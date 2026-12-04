@@ -217,12 +217,12 @@ button {
 
 .arena-option {
   min-height: 60px;
-  background: linear-gradient(180deg, #2a3d55 0%, #1a2a3c 100%);
-  border: 1.5px solid #3f5570;
+  background: linear-gradient(180deg, #2f4560 0%, #1a2a3c 100%);
+  border: 1.5px solid #4a6280;
   box-shadow:
     0 5px 0 #0c141e,
     0 8px 18px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   border-radius: 18px;
   transition:
     transform 0.08s ease,
@@ -231,29 +231,79 @@ button {
     filter 0.15s ease,
     opacity 0.2s ease;
 }
+.arena-option-fill {
+  min-height: 64px;
+  border-radius: 20px;
+  box-shadow:
+    0 6px 0 #0c141e,
+    0 10px 22px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.arena-option-playable:not(:disabled) {
+  animation: optionIdleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.arena-option-playable:not(:disabled):hover {
+  border-color: #69dda0;
+  filter: brightness(1.06);
+  box-shadow:
+    0 6px 0 #0c141e,
+    0 0 20px rgba(105, 221, 160, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
 .arena-option:active:not(:disabled) {
   transform: translateY(4px);
   box-shadow: 0 1px 0 #0c141e, inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  filter: brightness(1.05);
+  filter: brightness(1.08);
+}
+.arena-option-fill:active:not(:disabled) {
+  transform: translateY(5px) scale(0.992);
+  border-color: #7ef0b5;
 }
 .arena-option.opt-correct {
-  background: linear-gradient(180deg, rgba(105, 221, 160, 0.42) 0%, rgba(45, 142, 93, 0.5) 100%);
+  background: linear-gradient(180deg, rgba(105, 221, 160, 0.55) 0%, rgba(45, 142, 93, 0.62) 100%);
   border-color: #69dda0;
-  box-shadow: 0 5px 0 #246e48, 0 0 28px rgba(105, 221, 160, 0.45);
+  box-shadow: 0 5px 0 #246e48, 0 0 32px rgba(105, 221, 160, 0.55);
+  animation: optionPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .arena-option.opt-wrong {
-  background: linear-gradient(180deg, rgba(237, 139, 145, 0.38) 0%, rgba(155, 55, 65, 0.48) 100%);
+  background: linear-gradient(180deg, rgba(237, 139, 145, 0.5) 0%, rgba(155, 55, 65, 0.58) 100%);
   border-color: #ed8b91;
-  box-shadow: 0 5px 0 #7c2b33, 0 0 22px rgba(237, 139, 145, 0.38);
+  box-shadow: 0 5px 0 #7c2b33, 0 0 26px rgba(237, 139, 145, 0.48);
+  animation: optionPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .arena-option.opt-locked {
-  background: linear-gradient(180deg, rgba(145, 183, 237, 0.32) 0%, rgba(62, 106, 166, 0.42) 100%);
+  background: linear-gradient(180deg, rgba(145, 183, 237, 0.42) 0%, rgba(62, 106, 166, 0.52) 100%);
   border-color: #91b7ed;
-  box-shadow: 0 5px 0 #2b4c78, 0 0 22px rgba(145, 183, 237, 0.4);
+  box-shadow: 0 5px 0 #2b4c78, 0 0 26px rgba(145, 183, 237, 0.5);
+  animation: optionPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .arena-option.opt-dim {
-  opacity: 0.38;
-  filter: saturate(0.55);
+  opacity: 0.32;
+  filter: saturate(0.4);
+  transform: scale(0.985);
+}
+
+@keyframes optionIdleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes optionPop {
+  from {
+    transform: scale(0.97);
+  }
+  55% {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 .arena-broadcast-hud {
@@ -270,14 +320,14 @@ button {
 
 .arena-jumbotron {
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(105, 221, 160, 0.12) 0%, transparent 55%),
-    linear-gradient(180deg, #27405a 0%, #152434 100%);
-  border: 2px solid #45607c;
-  border-radius: 28px;
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(105, 221, 160, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, #2a4662 0%, #152434 100%);
+  border: 2px solid #4d6a88;
+  border-radius: 22px;
   box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.5),
+    0 12px 28px rgba(0, 0, 0, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -12px 24px rgba(0, 0, 0, 0.25);
+    inset 0 -10px 20px rgba(0, 0, 0, 0.22);
 }
 
 .arena-live-dot {
@@ -292,6 +342,78 @@ button {
 .arena-kick-flash {
   background: radial-gradient(circle at 50% 60%, rgba(105, 221, 160, 0.55) 0%, transparent 55%);
   animation: kickFlash 0.28s ease-out forwards;
+}
+
+.arena-kickoff-stage {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 18%, rgba(105, 221, 160, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 78%, rgba(145, 183, 237, 0.1) 0%, transparent 60%),
+    linear-gradient(180deg, #24384f 0%, #152232 55%, #101820 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 28px rgba(105, 221, 160, 0.12);
+  animation: kickoffStageIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.arena-kickoff-fighter {
+  animation: kickoffFighterIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.arena-kickoff-fighter:last-child {
+  animation-delay: 0.08s;
+}
+
+.arena-vs-badge {
+  animation: vsPulse 1.6s ease-in-out infinite;
+}
+
+.arena-option-preview-pulse {
+  animation: optionPreviewPulse 1.5s ease-in-out infinite;
+  background: linear-gradient(180deg, rgba(105, 221, 160, 0.16) 0%, rgba(36, 54, 72, 0.7) 100%);
+}
+
+@keyframes kickoffStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kickoffFighterIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vsPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 16px rgba(105, 221, 160, 0.22);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 26px rgba(105, 221, 160, 0.45);
+  }
+}
+
+@keyframes optionPreviewPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(105, 221, 160, 0);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(105, 221, 160, 0.35);
+  }
 }
 
 .vault-pulse {
@@ -323,6 +445,11 @@ button {
   flex-shrink: 0;
   background: #0e1621;
   color: var(--primary);
+}
+.hex-badge-lg {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
 }
 
 .hud-pill {
@@ -547,6 +674,14 @@ button {
   .arena-seg-pulse,
   .arena-live-dot,
   .arena-kick-flash,
+  .arena-kickoff-stage,
+  .arena-kickoff-fighter,
+  .arena-vs-badge,
+  .arena-option-preview-pulse,
+  .arena-option-playable,
+  .arena-option.opt-correct,
+  .arena-option.opt-wrong,
+  .arena-option.opt-locked,
   .vault-pulse,
   .home-cta-pulse,
   .home-badge-pulse {

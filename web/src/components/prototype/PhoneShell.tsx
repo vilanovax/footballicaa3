@@ -2,19 +2,46 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { demoPlayer } from "@/lib/prototype-data";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  dailyMissions,
+  demoPlayer,
+  weeklyMissions,
+} from "@/lib/prototype-data";
 import { WalletPills } from "./ui";
+
+const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
 
 const sideTabs = [
   { href: "/prototype/home", label: "خانه", icon: "⌂", key: "home" },
-  { href: "/prototype/missions", label: "مأموریت", icon: "⚑", key: "missions", dot: true },
+  { href: "/prototype/missions", label: "مأموریت", icon: "⚑", key: "missions" },
   { href: "/prototype/rankings", label: "رتبه", icon: "◆", key: "rankings" },
   { href: "/prototype/profile", label: "پروفایل", icon: "☺", key: "profile" },
 ];
 
 function isTabActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function readClaimedIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(CLAIM_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function hasUnclaimedMissionReward() {
+  const claimed = readClaimedIds();
+  return [...dailyMissions, ...weeklyMissions].some((m) => {
+    const done = Boolean(m.done || m.progress >= m.target);
+    const isClaimed = Boolean(m.claimed) || claimed.includes(m.id);
+    return done && !isClaimed;
+  });
 }
 
 export function PhoneShell({ children }: { children: ReactNode }) {
@@ -24,6 +51,20 @@ export function PhoneShell({ children }: { children: ReactNode }) {
   const showChrome = !isLogin && !isArena;
   const xpPct = Math.min(100, Math.round((demoPlayer.xp / demoPlayer.xpNext) * 100));
   const initial = demoPlayer.displayName.trim().charAt(0) || "ف";
+  const [missionDot, setMissionDot] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setMissionDot(hasUnclaimedMissionReward());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("footballica-missions-claimed", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("footballica-missions-claimed", sync);
+    };
+  }, [pathname]);
 
   return (
     <div className="phone-shell">
@@ -79,11 +120,17 @@ export function PhoneShell({ children }: { children: ReactNode }) {
       ) : null}
 
       <main
-        className={`relative z-10 flex-1 overflow-y-auto no-scrollbar ${
-          showChrome ? "pb-24" : "pb-4"
-        } ${isLogin ? "px-4 py-4" : isArena ? "" : "px-3.5 py-3.5"}`}
+        className={`relative z-10 flex min-h-0 flex-1 flex-col ${
+          isArena ? "overflow-hidden" : "overflow-y-auto no-scrollbar"
+        } ${showChrome ? "pb-24" : isArena ? "pb-0" : "pb-4"} ${
+          isLogin ? "px-4 py-4" : isArena ? "" : "px-3.5 py-3.5"
+        }`}
       >
-        <div className="animate-fade-pop">{children}</div>
+        <div
+          className={`animate-fade-pop ${isArena ? "flex min-h-0 flex-1 flex-col" : ""}`}
+        >
+          {children}
+        </div>
       </main>
 
       {showChrome ? (
@@ -102,8 +149,8 @@ export function PhoneShell({ children }: { children: ReactNode }) {
                     <span className="text-base leading-none">{tab.icon}</span>
                     <span className="mt-1 font-extrabold">{tab.label}</span>
                   </Link>
-                  {"dot" in tab && tab.dot ? (
-                    <span className="absolute top-1 right-4 h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_#69DDA0]" />
+                  {tab.key === "missions" && missionDot ? (
+                    <span className="absolute top-1 right-4 h-2 w-2 rounded-full bg-coin shadow-[0_0_8px_rgba(232,196,95,0.8)]" />
                   ) : null}
                 </li>
               );
@@ -121,7 +168,7 @@ export function PhoneShell({ children }: { children: ReactNode }) {
                 >
                   <span className="text-2xl font-black">▶</span>
                 </div>
-                <span className="text-xs font-extrabold text-primary">بازی</span>
+                <span className="text-xs font-extrabold text-primary">بازی جدید</span>
               </Link>
             </li>
 

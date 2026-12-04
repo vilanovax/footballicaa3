@@ -12,105 +12,69 @@ function formatMoney(n: number) {
   return n.toLocaleString("en-US");
 }
 
-function VaultHero({
+/** Compact door — identity stays king of the profile fold */
+function VaultMeter({
   stored,
   capacity,
   fillPct,
   accent,
-  level,
-  nameFa,
 }: {
   stored: number;
   capacity: number;
   fillPct: number;
   accent: string;
-  level: number;
-  nameFa: string;
 }) {
   const clamped = Math.max(0, Math.min(100, fillPct));
 
   return (
-    <div className="relative mx-auto w-full max-w-[240px]">
+    <div className="flex items-center gap-3">
       <div
-        className="pointer-events-none absolute inset-x-4 -bottom-1 h-10 rounded-full blur-2xl"
-        style={{ background: `radial-gradient(circle, ${accent}66 0%, transparent 70%)` }}
-      />
-
-      <div
-        className="relative overflow-hidden rounded-[32px] border-2 px-4 pb-4 pt-5"
+        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-[#0b121a] shadow-[inset_0_6px_16px_rgba(0,0,0,0.65)]"
         style={{
           borderColor: `${accent}99`,
-          background:
-            "linear-gradient(165deg, #314660 0%, #1a2a3c 45%, #0e1620 100%)",
-          boxShadow: `0 18px 40px rgba(0,0,0,0.55), 0 0 36px ${accent}28, inset 0 1px 0 rgba(255,255,255,0.16)`,
+          boxShadow: `0 0 18px ${accent}22, inset 0 6px 16px rgba(0,0,0,0.65)`,
         }}
       >
-        {[
-          "top-3 right-3",
-          "top-3 left-3",
-          "bottom-3 right-3",
-          "bottom-3 left-3",
-        ].map((pos) => (
-          <span
-            key={pos}
-            className={`absolute h-2.5 w-2.5 rounded-full border border-black/50 bg-gradient-to-br from-[#c5d0da] to-[#5a6a78] ${pos}`}
-          />
-        ))}
-
-        <div className="mb-3 flex items-center justify-center gap-2">
-          <span
-            className="rounded-full px-2.5 py-0.5 text-[10px] font-black"
-            style={{ background: `${accent}22`, color: accent, border: `1px solid ${accent}66` }}
+        <div
+          className="absolute inset-x-0 bottom-0 transition-all duration-500 ease-out"
+          style={{
+            height: `${clamped}%`,
+            background: `linear-gradient(180deg, ${accent}e6 0%, ${accent}66 100%)`,
+            boxShadow: `0 0 16px ${accent}66`,
+          }}
+        />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div
+            className="flex h-7 w-7 items-center justify-center rounded-full border-2 bg-[#0a1018]/9"
+            style={{ borderColor: accent, boxShadow: `0 0 10px ${accent}44` }}
           >
-            Lv {level.toLocaleString("fa-IR")} · {nameFa}
-          </span>
-        </div>
-
-        {/* Door */}
-        <div className="relative mx-auto aspect-square w-[86%] overflow-hidden rounded-[26px] border border-white/10 bg-[#0b121a] shadow-[inset_0_8px_24px_rgba(0,0,0,0.65)]">
-          <div
-            className="absolute inset-x-0 bottom-0 transition-all duration-500 ease-out"
-            style={{
-              height: `${clamped}%`,
-              background: `linear-gradient(180deg, ${accent}e6 0%, ${accent}66 100%)`,
-              boxShadow: `0 0 28px ${accent}88`,
-            }}
-          />
-          <div
-            className="pointer-events-none absolute inset-0 opacity-25"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-              backgroundSize: "14px 14px",
-            }}
-          />
-
-          {/* Big stored amount — the only number player needs */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
             <div
-              className="relative mb-1 flex h-12 w-12 items-center justify-center rounded-full border-[3px] bg-[#0a1018]/85"
-              style={{ borderColor: accent, boxShadow: `0 0 18px ${accent}55` }}
-            >
-              <div
-                className="h-2 w-2 rounded-full"
-                style={{ background: accent, boxShadow: `0 0 10px ${accent}` }}
-              />
-            </div>
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <div>
             <div className="text-[10px] font-bold text-secondary">داخل صندوق</div>
             <div
-              className="text-2xl font-black tabular-nums leading-none drop-shadow"
+              className="text-xl font-black tabular-nums leading-none"
               style={{ color: accent }}
             >
               {formatMoney(stored)}
             </div>
-            <div className="mt-1 text-[10px] font-bold tabular-nums text-text/80">
-              از {formatMoney(capacity)}
+          </div>
+          <div className="text-left">
+            <div className="text-[10px] font-bold text-secondary">ظرفیت</div>
+            <div className="text-sm font-black tabular-nums text-text/85">
+              {formatMoney(capacity)}
             </div>
           </div>
         </div>
-
-        {/* Slim fill bar under door */}
-        <div className="mx-auto mt-3 h-2 w-[86%] overflow-hidden rounded-full bg-bg/80">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg/80">
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{
@@ -118,6 +82,9 @@ function VaultHero({
               background: `linear-gradient(90deg, ${accent}, #34B374)`,
             }}
           />
+        </div>
+        <div className="mt-1 text-[10px] font-bold tabular-nums text-secondary">
+          {clamped.toLocaleString("fa-IR")}٪ پر
         </div>
       </div>
     </div>
@@ -130,6 +97,7 @@ export function VaultPanel() {
   const [level, setLevel] = useState(demoPlayer.vaultLevel);
   const [toast, setToast] = useState<string | null>(null);
   const [pulse, setPulse] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const tier = useMemo(() => getVaultTier(level), [level]);
   const nextTier = useMemo(
@@ -144,6 +112,10 @@ export function VaultPanel() {
   const canUpgrade = Boolean(nextTier) && wallet >= (nextTier?.upgradeCost ?? Infinity);
   const upgradeNeed = nextTier ? Math.max(0, nextTier.upgradeCost - wallet) : 0;
   const isFull = freeSpace <= 0;
+  const nearFull = fillPct >= 85;
+
+  // Full / near-full / ready-to-buy → show upgrade without forcing a second primary
+  const showUpgradeExpanded = upgradeOpen || isFull || nearFull || canUpgrade;
 
   function flash(msg: string) {
     setToast(msg);
@@ -158,6 +130,7 @@ export function VaultPanel() {
   function depositAll() {
     if (!canDeposit) {
       flash(isFull ? "پر شد — ارتقا بده" : "پول نقد نداری");
+      if (isFull) setUpgradeOpen(true);
       return;
     }
     const amount = depositAllAmount;
@@ -179,134 +152,175 @@ export function VaultPanel() {
     setWallet((w) => w - nextTier.upgradeCost);
     setLevel(nextTier.level);
     bumpPulse();
+    setUpgradeOpen(false);
     flash(`⬆️ ${nextTier.nameFa} · ظرفیت ${formatMoney(nextTier.capacity)}`);
   }
 
   return (
     <section
-      className={`relative overflow-hidden rounded-[24px] border-2 p-4 ${pulse ? "vault-pulse" : ""}`}
+      className={`relative overflow-hidden rounded-[20px] border p-3 ${pulse ? "vault-pulse" : ""}`}
       style={{
-        borderColor: `${tier.accent}55`,
+        borderColor: `${tier.accent}44`,
         background:
-          "radial-gradient(ellipse 90% 55% at 50% -10%, rgba(105,221,160,0.16) 0%, transparent 55%), linear-gradient(165deg, #24364c 0%, #142232 100%)",
-        boxShadow: `0 12px 32px rgba(0,0,0,0.45), 0 0 28px ${tier.accent}14`,
+          "radial-gradient(ellipse 90% 50% at 50% -10%, rgba(105,221,160,0.10) 0%, transparent 55%), linear-gradient(165deg, #1e3044 0%, #121c28 100%)",
+        boxShadow: `0 8px 24px rgba(0,0,0,0.35), 0 0 18px ${tier.accent}10`,
       }}
     >
       {toast ? (
-        <div className="absolute left-1/2 top-3 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-money/40 bg-bg/95 px-3 py-1.5 text-[11px] font-black text-money shadow-lg animate-fade-pop">
+        <div className="absolute left-1/2 top-2.5 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-money/40 bg-bg/95 px-3 py-1 text-[11px] font-black text-money shadow-lg animate-fade-pop">
           {toast}
         </div>
       ) : null}
 
-      {/* Title row — one job */}
-      <div className="mb-3 text-center">
-        <h2 className="text-base font-black text-text">گاوصندوق</h2>
-        <p className="mt-0.5 text-[11px] font-bold text-secondary">
-          پول برنده‌ات را اینجا قفل کن
-        </p>
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-black text-text">گاوصندوق</h2>
+          <p className="mt-0.5 text-[10px] font-bold text-secondary">
+            بردها را اینجا قفل کن
+          </p>
+        </div>
+        <span
+          className="rounded-full px-2 py-0.5 text-[10px] font-black"
+          style={{
+            background: `${tier.accent}22`,
+            color: tier.accent,
+            border: `1px solid ${tier.accent}55`,
+          }}
+        >
+          Lv {tier.level.toLocaleString("fa-IR")} · {tier.nameFa}
+        </span>
       </div>
 
-      <VaultHero
+      <VaultMeter
         stored={stored}
         capacity={tier.capacity}
         fillPct={fillPct}
         accent={tier.accent}
-        level={tier.level}
-        nameFa={tier.nameFa}
       />
 
-      {/* Pocket money — simple */}
-      <div className="mt-4 flex items-center justify-between rounded-2xl border border-border/60 bg-bg/55 px-3.5 py-3">
-        <div>
-          <div className="text-[10px] font-bold text-secondary">در جیب تو</div>
-          <div className="text-lg font-black tabular-nums text-money">
+      {/* Pocket + free space — one slim row */}
+      <div className="mt-2.5 flex items-center justify-between rounded-xl border border-border/50 bg-bg/50 px-3 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] font-bold text-secondary">جیب</span>
+          <span className="text-sm font-black tabular-nums text-money">
             {formatMoney(wallet)}
-            <span className="mr-1 text-sm">◆</span>
-          </div>
+            <span className="mr-0.5 text-xs">◆</span>
+          </span>
         </div>
-        <div className="text-left text-[10px] font-bold text-secondary">
+        <div className="text-[10px] font-bold text-secondary">
           {isFull ? (
-            <span className="text-fan">صندوق پر است</span>
+            <span className="text-fan">پر است</span>
           ) : (
             <>
-              جا برای{" "}
+              جا{" "}
               <span className="tabular-nums text-text">{formatMoney(freeSpace)}</span>
             </>
           )}
         </div>
       </div>
 
-      {/* One primary action */}
+      {/* Single primary — deposit */}
       <EmeraldButton
         onClick={depositAll}
         disabled={!canDeposit}
-        className="mt-3 text-sm"
+        className="mt-2.5 h-11 text-sm"
       >
         {isFull
           ? "ظرفیت پر · ارتقا لازم"
           : canDeposit
-            ? `ذخیره ${formatMoney(depositAllAmount)} در صندوق`
+            ? `ذخیره ${formatMoney(depositAllAmount)}`
             : "پول نقدی برای ذخیره نیست"}
       </EmeraldButton>
 
-      {/* Level dots — glanceable ladder */}
-      <div className="mt-4 flex items-center justify-center gap-1.5">
-        {VAULT_TIERS.map((t) => {
-          const active = t.level === level;
-          const done = t.level < level;
-          return (
-            <div
-              key={t.id}
-              title={`${t.nameFa} · ${formatMoney(t.capacity)}`}
-              className={`h-2 rounded-full transition-all ${
-                active ? "w-6" : "w-2"
-              }`}
-              style={{
-                background: active || done ? t.accent : "#35465a",
-                opacity: active ? 1 : done ? 0.7 : 0.35,
-                boxShadow: active ? `0 0 10px ${t.accent}` : undefined,
-              }}
-            />
-          );
-        })}
+      {/* Ladder — tiny */}
+      <div className="mt-2.5 flex items-center justify-between gap-2">
+        <span className="text-[10px] font-bold text-secondary">نردبان</span>
+        <div className="flex items-center gap-1">
+          {VAULT_TIERS.map((t) => {
+            const active = t.level === level;
+            const done = t.level < level;
+            return (
+              <div
+                key={t.id}
+                title={`${t.nameFa} · ${formatMoney(t.capacity)}`}
+                className={`flex h-5 min-w-5 items-center justify-center rounded text-[9px] font-black tabular-nums ${
+                  active ? "px-1.5" : "px-1"
+                }`}
+                style={{
+                  background: active || done ? `${t.accent}33` : "#1a2433",
+                  color: active || done ? t.accent : "#6a7d92",
+                  border: `1px solid ${active ? t.accent : "#35465a"}`,
+                  boxShadow: active ? `0 0 8px ${t.accent}55` : undefined,
+                }}
+              >
+                {t.level.toLocaleString("fa-IR")}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Upgrade — secondary, compact */}
+      {/* Upgrade — secondary / progressive disclosure */}
       {nextTier ? (
-        <div className="mt-3 rounded-2xl border border-border/50 bg-bg/40 px-3 py-2.5">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="truncate text-[11px] font-black text-text">
-                ارتقا → {nextTier.nameFa}
+        <div className="mt-2.5">
+          {!showUpgradeExpanded ? (
+            <button
+              type="button"
+              onClick={() => setUpgradeOpen(true)}
+              className="flex w-full items-center justify-between rounded-xl border border-border/45 bg-bg/35 px-3 py-2 text-right transition hover:border-coin/40"
+            >
+              <span className="text-[11px] font-black text-text">
+                ارتقا ظرفیت → {nextTier.nameFa}
+              </span>
+              <span className="text-[10px] font-bold tabular-nums text-coin">
+                {formatMoney(nextTier.capacity)} · باز
+              </span>
+            </button>
+          ) : (
+            <div className="rounded-xl border border-border/45 bg-bg/35 px-3 py-2.5">
+              <div className="mb-1.5 flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[11px] font-black text-text">
+                    ارتقا → {nextTier.nameFa}
+                  </div>
+                  <p className="mt-0.5 text-[10px] font-bold leading-snug text-secondary">
+                    اول ذخیره کن · برای {nextTier.nameFa}{" "}
+                    {formatMoney(nextTier.upgradeCost)} ◆ لازم است
+                  </p>
+                </div>
+                {!isFull && !canUpgrade ? (
+                  <button
+                    type="button"
+                    onClick={() => setUpgradeOpen(false)}
+                    className="shrink-0 text-[10px] font-bold text-secondary"
+                  >
+                    بستن
+                  </button>
+                ) : null}
               </div>
-              <div className="text-[10px] font-bold text-secondary">
-                ظرفیت {formatMoney(nextTier.capacity)}
+              <div className="mb-2 h-1 overflow-hidden rounded-full bg-bg">
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-coin to-[#B8942E] transition-all"
+                  style={{
+                    width: `${Math.min(100, Math.round((wallet / nextTier.upgradeCost) * 100))}%`,
+                  }}
+                />
               </div>
+              {/* Secondary CTA — shorter, only loud when full/ready */}
+              <GoldButton
+                onClick={upgrade}
+                disabled={!canUpgrade}
+                className={`text-xs ${isFull || canUpgrade ? "h-11" : "h-9 opacity-90"}`}
+              >
+                {canUpgrade
+                  ? `ارتقا به سطح ${nextTier.level.toLocaleString("fa-IR")}`
+                  : `${formatMoney(upgradeNeed)} دیگر تا ارتقا`}
+              </GoldButton>
             </div>
-            <div className="shrink-0 text-[11px] font-black tabular-nums text-coin">
-              {formatMoney(nextTier.upgradeCost)} ◆
-            </div>
-          </div>
-          <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-bg">
-            <div
-              className="h-full rounded-full bg-gradient-to-l from-coin to-[#B8942E] transition-all"
-              style={{
-                width: `${Math.min(100, Math.round((wallet / nextTier.upgradeCost) * 100))}%`,
-              }}
-            />
-          </div>
-          <GoldButton
-            onClick={upgrade}
-            disabled={!canUpgrade}
-            className="h-11 text-xs"
-          >
-            {canUpgrade
-              ? `ارتقا به سطح ${nextTier.level.toLocaleString("fa-IR")}`
-              : `${formatMoney(upgradeNeed)} دیگر تا ارتقا`}
-          </GoldButton>
+          )}
         </div>
       ) : (
-        <div className="mt-3 rounded-2xl border border-coin/35 bg-coin/10 px-3 py-2 text-center text-[11px] font-black text-coin">
+        <div className="mt-2.5 rounded-xl border border-coin/30 bg-coin/10 px-3 py-1.5 text-center text-[10px] font-black text-coin">
           Legendary · حداکثر ظرفیت
         </div>
       )}

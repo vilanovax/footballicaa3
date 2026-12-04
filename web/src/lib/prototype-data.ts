@@ -150,7 +150,11 @@ export const homeTurns = [
     type: "Ranked",
     opponent: "حریف ناشناس",
     timeLeft: "۱۸ ساعت مانده",
+    hoursLeft: 18,
     status: "yourTurn" as const,
+    /** وضعیت مچ برای کارت هوم — انگیزه روایی کنار تایمر */
+    matchStatus: "نوبت شما · سؤال ۶ از ۱۰",
+    stakeNote: "تأثیر روی Elo",
   },
   {
     id: "d2",
@@ -158,7 +162,10 @@ export const homeTurns = [
     type: "Friendly",
     opponent: "علیرضا",
     timeLeft: "۴ ساعت مانده",
+    hoursLeft: 4,
     status: "yourTurn" as const,
+    matchStatus: "نوبت شما · سؤال ۳ از ۱۰",
+    stakeNote: "بدون Elo",
   },
   {
     id: "d3",
@@ -166,7 +173,10 @@ export const homeTurns = [
     type: "Ranked",
     opponent: "حریف ناشناس",
     timeLeft: "۲۱ ساعت مانده",
+    hoursLeft: 21,
     status: "waiting" as const,
+    matchStatus: "در انتظار حریف · سؤال ۱–۵ زده شد",
+    stakeNote: "تأثیر روی Elo",
   },
 ];
 
@@ -186,7 +196,7 @@ export type MissionItem = {
 export const dailyMissions: MissionItem[] = [
   {
     id: "m1",
-    title: "۳ بازی Classic انجام بده",
+    title: "۳ بازی کلاسیک انجام بده",
     hint: "سولو یا دوئل کلاسیک",
     progress: 2,
     target: 3,
@@ -196,7 +206,7 @@ export const dailyMissions: MissionItem[] = [
   },
   {
     id: "m2",
-    title: "یک دوئل Ranked تکمیل کن",
+    title: "یک دوئل رتبه‌ای تکمیل کن",
     hint: "نتیجه معتبر رنکد",
     progress: 0,
     target: 1,

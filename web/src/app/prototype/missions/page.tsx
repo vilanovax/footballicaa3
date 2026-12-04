@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FutureBadge } from "@/components/prototype/ui";
 import {
   dailyMissions,
   weeklyMissions,
@@ -10,12 +9,12 @@ import {
 } from "@/lib/prototype-data";
 
 /**
- * Missions hub — game-ui-design:
- * - Claimables first (priority queue)
- * - Glance → detail → act
- * - Touch targets ≥ 48px
- * - Status via icon + label + progress (not color alone)
+ * Missions hub — shortened for mobile game glanceability:
+ * claim queue first → pack meter → dense list
+ * Gold = claim · Blue = go play · no future teasers on Ship surface
  */
+
+const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
 
 type MissionState = "claimable" | "active" | "claimed";
 
@@ -37,7 +36,28 @@ function sortMissions(list: MissionItem[]) {
   });
 }
 
-function GiftIcon({ className = "h-5 w-5" }: { className?: string }) {
+function readClaimedIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(CLAIM_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeClaimedIds(ids: string[]) {
+  try {
+    window.sessionStorage.setItem(CLAIM_STORAGE_KEY, JSON.stringify(ids));
+    window.dispatchEvent(new Event("footballica-missions-claimed"));
+  } catch {
+    /* ignore */
+  }
+}
+
+function GiftIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
       <path d="M12 8v13M4 12h16v9H4zM4 8h16v4H4z" />
@@ -46,9 +66,9 @@ function GiftIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
-function CheckIcon() {
+function CheckIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden>
       <path d="M5 13l4 4L19 7" />
     </svg>
   );
@@ -62,6 +82,49 @@ function PlayMiniIcon() {
   );
 }
 
+function RewardPills({ mission }: { mission: MissionItem }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs font-black">
+      <span className="rounded-lg bg-xp/15 px-2 py-1 text-xp">
+        +{mission.xp.toLocaleString("fa-IR")} XP
+      </span>
+      {mission.coin > 0 ? (
+        <span className="rounded-lg bg-coin/15 px-2 py-1 text-coin">
+          +{mission.coin.toLocaleString("fa-IR")} سکه
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function missionKind(mission: MissionItem): "ranked" | "classic" | "play" {
+  const blob = mission.title + mission.hint;
+  if (/ranked|رتبه/i.test(blob)) return "ranked";
+  if (/classic|کلاسیک/i.test(blob)) return "classic";
+  return "play";
+}
+
+function playHrefFor(mission: MissionItem) {
+  const kind = missionKind(mission);
+  if (kind === "ranked") return "/prototype/arena?mode=ranked";
+  if (kind === "classic") return "/prototype/arena?mode=solo";
+  return "/prototype/play";
+}
+
+function playLabelFor(mission: MissionItem) {
+  const kind = missionKind(mission);
+  if (kind === "ranked") return "دوئل رتبه‌ای";
+  if (kind === "classic") return "سولو کلاسیک";
+  return "برو بازی";
+}
+
+function showNearMiss(mission: MissionItem) {
+  const left = mission.target - mission.progress;
+  if (mission.progress <= 0 || left <= 0) return false;
+  const pct = mission.progress / Math.max(mission.target, 1);
+  return left === 1 || pct >= 0.5;
+}
+
 function MissionCard({
   mission,
   onClaim,
@@ -71,111 +134,90 @@ function MissionCard({
 }) {
   const state = getState(mission);
   const pct = Math.min(100, Math.round((mission.progress / Math.max(mission.target, 1)) * 100));
+  const left = Math.max(0, mission.target - mission.progress);
+  const nearMiss = state === "active" && showNearMiss(mission);
+
+  if (state === "claimed") {
+    return (
+      <article className="flex items-center gap-2.5 rounded-2xl border border-border/50 bg-surface/40 px-3 py-2.5 opacity-65">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+          <CheckIcon />
+        </span>
+        <p className="min-w-0 flex-1 truncate text-sm font-black text-secondary">{mission.title}</p>
+        <span className="shrink-0 text-xs font-black text-primary">دریافت شد</span>
+      </article>
+    );
+  }
 
   return (
     <article
-      className={`game-card overflow-hidden p-4 ${
-        state === "claimable"
-          ? "border-primary/55 shadow-[0_0_22px_rgba(105,221,160,0.18)]"
-          : state === "claimed"
-            ? "opacity-70"
-            : ""
+      className={`game-card overflow-hidden p-3.5 ${
+        state === "claimable" ? "border-coin/50 shadow-[0_0_18px_rgba(232,196,95,0.16)]" : ""
       }`}
     >
-      <div className="mb-3 flex items-start gap-3">
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-base font-black ${
-            state === "claimable"
-              ? "border-primary/50 bg-primary/20 text-primary"
-              : state === "claimed"
-                ? "border-primary/30 bg-primary/10 text-primary"
-                : "border-border bg-elevated text-secondary"
-          }`}
-          aria-hidden
-        >
-          {state === "claimed" ? <CheckIcon /> : state === "claimable" ? <GiftIcon /> : `${pct}٪`}
-        </div>
-
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-black leading-snug text-text">{mission.title}</h3>
+            <h3 className="text-sm font-black leading-snug text-text">{mission.title}</h3>
             <span
-              className={`rounded-lg px-2 py-0.5 text-sm font-black ${
-                state === "claimable"
-                  ? "bg-primary/20 text-primary"
-                  : state === "claimed"
-                    ? "bg-elevated text-secondary"
-                    : "bg-elevated text-text"
+              className={`rounded-md px-2 py-0.5 text-[11px] font-black tabular-nums ${
+                state === "claimable" ? "bg-coin/20 text-coin" : "bg-elevated text-text"
               }`}
             >
               {state === "claimable"
-                ? "آماده دریافت"
-                : state === "claimed"
-                  ? "تمام"
-                  : `${mission.progress.toLocaleString("fa-IR")} از ${mission.target.toLocaleString("fa-IR")}`}
+                ? "آماده"
+                : `${mission.progress.toLocaleString("fa-IR")}/${mission.target.toLocaleString("fa-IR")}`}
             </span>
           </div>
-          <p className="mt-1 text-sm font-bold text-secondary">{mission.hint}</p>
+          <p className="mt-0.5 text-xs font-bold text-secondary">{mission.hint}</p>
+          {nearMiss ? (
+            <p className="mt-1 text-xs font-black text-primary">
+              {left === 1 ? "۱ تا جایزه" : `${left.toLocaleString("fa-IR")} تا جایزه`}
+            </p>
+          ) : null}
         </div>
-      </div>
-
-      {state !== "claimed" ? (
-        <div className="mb-3 h-3 overflow-hidden rounded-full border border-border/70 bg-bg p-0.5">
-          <div
-            className={`h-full rounded-full transition-all ${
-              state === "claimable"
-                ? "bg-primary shadow-[0_0_10px_rgba(105,221,160,0.5)]"
-                : "bg-gradient-to-l from-primary to-[#3CB878]"
-            }`}
-            style={{ width: `${pct}%` }}
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`پیشرفت ${pct} درصد`}
-          />
-        </div>
-      ) : null}
-
-      <div className="flex flex-wrap items-center gap-2 text-sm font-black">
-        <span className="rounded-xl bg-xp/15 px-2.5 py-1.5 text-xp">
-          +{mission.xp.toLocaleString("fa-IR")} XP
-        </span>
-        {mission.coin > 0 ? (
-          <span className="rounded-xl bg-coin/15 px-2.5 py-1.5 text-coin">
-            +{mission.coin.toLocaleString("fa-IR")} سکه
-          </span>
-        ) : null}
-        {mission.money > 0 ? (
-          <span className="rounded-xl bg-money/15 px-2.5 py-1.5 text-money">
-            +{mission.money.toLocaleString("fa-IR")} پول
+        {state === "claimable" ? (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-coin/50 bg-coin/20 text-coin">
+            <GiftIcon className="h-4 w-4" />
           </span>
         ) : null}
       </div>
 
-      <div className="mt-3.5">
+      <div className="mt-2.5 h-2 overflow-hidden rounded-full border border-border/70 bg-bg p-0.5">
+        <div
+          className={`h-full rounded-full ${
+            state === "claimable"
+              ? "bg-gradient-to-l from-coin to-[#C9A43A]"
+              : "bg-gradient-to-l from-primary to-[#3CB878]"
+          }`}
+          style={{ width: `${pct}%` }}
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        />
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+        <RewardPills mission={mission} />
+
         {state === "claimable" ? (
           <button
             type="button"
             onClick={() => onClaim(mission.id)}
-            className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center gap-2 text-sm"
+            className="game-btn-gold inline-flex h-10 min-w-[7rem] items-center justify-center gap-1.5 px-3 text-xs"
           >
-            <GiftIcon className="h-5 w-5" />
-            دریافت پاداش
+            <GiftIcon />
+            ثبت جایزه
           </button>
-        ) : state === "active" ? (
+        ) : (
           <Link
-            href="/prototype/play"
-            className="game-btn-blue inline-flex min-h-12 w-full items-center justify-center gap-2 text-sm"
+            href={playHrefFor(mission)}
+            className="game-btn-blue inline-flex h-10 min-w-[7.5rem] items-center justify-center gap-1.5 px-3 text-xs"
           >
             <PlayMiniIcon />
-            ادامه در بازی
+            {playLabelFor(mission)}
           </Link>
-        ) : (
-          <p className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-primary/25 bg-primary/10 text-sm font-black text-primary">
-            <CheckIcon />
-            پاداش دریافت شد
-          </p>
         )}
       </div>
     </article>
@@ -184,184 +226,173 @@ function MissionCard({
 
 export default function MissionsPage() {
   const [tab, setTab] = useState<"daily" | "weekly">("daily");
-  const [claimedIds, setClaimedIds] = useState<Set<string>>(() => new Set());
+  const [claimedIds, setClaimedIds] = useState<string[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setClaimedIds(readClaimedIds());
+    setHydrated(true);
+  }, []);
 
   const source = tab === "daily" ? dailyMissions : weeklyMissions;
 
   const items = useMemo(() => {
     const patched = source.map((m) =>
-      claimedIds.has(m.id) ? { ...m, claimed: true, done: true } : m,
+      claimedIds.includes(m.id) || m.claimed ? { ...m, claimed: true, done: true } : m,
     );
     return sortMissions(patched);
   }, [source, claimedIds]);
 
   const summary = useMemo(() => {
-    const completed = items.filter((m) => getState(m) !== "active").length;
     const claimable = items.filter((m) => getState(m) === "claimable").length;
-    const active = items.filter((m) => getState(m) === "active").length;
-    const bonusDone = items.filter((m) => getState(m) !== "active").length;
+    const activeItems = items.filter((m) => getState(m) === "active");
+    const doneOrClaimed = items.filter((m) => getState(m) !== "active").length;
+    const nearest = activeItems[0] ?? null;
+    const nearestLeft = nearest ? Math.max(0, nearest.target - nearest.progress) : 0;
+    let nearestHint = "";
+    if (nearest && nearest.progress > 0 && nearestLeft > 0) {
+      nearestHint =
+        nearestLeft === 1
+          ? `نزدیک‌ترین: ۱ ${missionKind(nearest) === "classic" ? "بازی کلاسیک" : "قدم"} مانده`
+          : `نزدیک‌ترین: ${nearestLeft.toLocaleString("fa-IR")} مانده`;
+    }
     return {
       total: items.length,
-      completed,
       claimable,
-      active,
-      bonusDone,
-      bonusTarget: 3,
-      bonusPct: Math.min(100, Math.round((bonusDone / 3) * 100)),
+      active: activeItems.length,
+      nearestHint,
+      packDone: doneOrClaimed,
+      packTarget: Math.min(3, items.length),
+      packPct: Math.min(100, Math.round((doneOrClaimed / Math.min(3, Math.max(items.length, 1))) * 100)),
     };
   }, [items]);
 
-  const claimAllReady = summary.claimable > 0;
+  function persist(next: string[]) {
+    setClaimedIds(next);
+    writeClaimedIds(next);
+  }
 
   function claimOne(id: string) {
-    setClaimedIds((prev) => new Set(prev).add(id));
+    persist(claimedIds.includes(id) ? claimedIds : [...claimedIds, id]);
   }
 
   function claimAll() {
-    setClaimedIds((prev) => {
-      const next = new Set(prev);
-      items.filter((m) => getState(m) === "claimable").forEach((m) => next.add(m.id));
-      return next;
-    });
+    const ids = items.filter((m) => getState(m) === "claimable").map((m) => m.id);
+    const merged = Array.from(new Set([...claimedIds, ...ids]));
+    persist(merged);
   }
 
   return (
-    <div className="space-y-4 pb-2">
-      {/* Glance header */}
-      <section className="hero-matchday-card relative overflow-hidden p-5" aria-labelledby="missions-title">
-        <div className="pointer-events-none absolute -left-10 -top-8 h-36 w-36 rounded-full bg-primary/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-10 -right-6 h-28 w-28 rounded-full bg-coin/15 blur-3xl" />
-
-        <div className="relative z-10">
-          <p className="mb-1 text-sm font-bold text-primary">مأموریت‌ها</p>
-          <h1 id="missions-title" className="text-2xl font-black text-text">
-            {summary.claimable > 0 ? "پاداش منتظرته" : "پیشرفت امروزت"}
-          </h1>
-          <p className="mt-2 text-sm font-bold leading-relaxed text-secondary">
-            {summary.claimable > 0
-              ? `${summary.claimable.toLocaleString("fa-IR")} مأموریت آماده دریافت است.`
-              : summary.active > 0
-                ? `${summary.active.toLocaleString("fa-IR")} مأموریت باز داری — یکی را تمام کن.`
-                : "همه مأموریت‌های این بخش تمام شده‌اند."}
-          </p>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              { label: "آماده", value: summary.claimable, tone: "text-primary" },
-              { label: "فعال", value: summary.active, tone: "text-rating" },
-              {
-                label: "تمام",
-                value: `${summary.completed.toLocaleString("fa-IR")}/${summary.total.toLocaleString("fa-IR")}`,
-                tone: "text-text",
-              },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl border border-border/60 bg-bg/55 px-2 py-2.5 text-center"
-              >
-                <div className="text-sm font-bold text-secondary">{stat.label}</div>
-                <div className={`mt-0.5 text-base font-black tabular-nums ${stat.tone}`}>
-                  {typeof stat.value === "number" ? stat.value.toLocaleString("fa-IR") : stat.value}
-                </div>
-              </div>
-            ))}
+    <div className="space-y-3 pb-2">
+      {/* Compact claim / status strip — not a full hero dashboard */}
+      <section
+        className={`relative overflow-hidden rounded-2xl border p-3.5 ${
+          summary.claimable > 0
+            ? "border-coin/50 bg-gradient-to-l from-[#2B2A22] via-[#243044] to-[#1B2433] shadow-[0_0_18px_rgba(232,196,95,0.14)]"
+            : "border-border/70 bg-surface/60"
+        }`}
+        aria-labelledby="missions-title"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 id="missions-title" className="text-base font-black text-text">
+              {summary.claimable > 0 ? "پاداش منتظرته" : "مأموریت‌ها"}
+            </h1>
+            <p className="mt-0.5 text-xs font-bold text-secondary">
+              {summary.claimable > 0
+                ? `${summary.claimable.toLocaleString("fa-IR")} آماده دریافت`
+                : summary.nearestHint
+                  ? summary.nearestHint
+                  : summary.active > 0
+                    ? `${summary.active.toLocaleString("fa-IR")} فعال`
+                    : "همه این بخش تمام شد"}
+            </p>
           </div>
-
-          {claimAllReady ? (
+          {summary.claimable > 0 ? (
             <button
               type="button"
               onClick={claimAll}
-              className="game-btn-emerald relative z-10 mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 text-sm"
+              className="game-btn-gold inline-flex h-11 shrink-0 items-center gap-1.5 px-3.5 text-xs"
             >
-              <GiftIcon />
-              دریافت همه پاداش‌ها
+              <GiftIcon className="h-4 w-4" />
+              دریافت همه
             </button>
           ) : null}
         </div>
       </section>
 
-      {/* Segmented control — large touch */}
-      <div
-        className="game-card grid grid-cols-2 gap-1.5 p-1.5"
-        role="tablist"
-        aria-label="نوع مأموریت"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "daily"}
-          onClick={() => setTab("daily")}
-          className={`inline-flex min-h-12 items-center justify-center rounded-xl text-sm font-black transition-all ${
-            tab === "daily"
-              ? "bg-gradient-to-b from-[#7EF0B5] to-[#4CC588] text-bg shadow-[0_3px_0_#26784E]"
-              : "text-secondary"
-          }`}
-        >
-          روزانه
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "weekly"}
-          onClick={() => setTab("weekly")}
-          className={`inline-flex min-h-12 items-center justify-center rounded-xl text-sm font-black transition-all ${
-            tab === "weekly"
-              ? "bg-gradient-to-b from-[#F5D77F] to-[#D9AD3E] text-[#1A1405] shadow-[0_3px_0_#99741D]"
-              : "text-secondary"
-          }`}
-        >
-          هفتگی
-        </button>
+      {/* Tabs + pack meter fused to cut vertical stack */}
+      <div className="game-card space-y-3 p-2">
+        <div className="grid grid-cols-2 gap-1.5" role="tablist" aria-label="نوع مأموریت">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "daily"}
+            onClick={() => setTab("daily")}
+            className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-black transition-all ${
+              tab === "daily"
+                ? "bg-gradient-to-b from-[#7EF0B5] to-[#4CC588] text-bg shadow-[0_3px_0_#26784E]"
+                : "text-secondary"
+            }`}
+          >
+            روزانه
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "weekly"}
+            onClick={() => setTab("weekly")}
+            className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-black transition-all ${
+              tab === "weekly"
+                ? "bg-gradient-to-b from-[#F5D77F] to-[#D9AD3E] text-[#1A1405] shadow-[0_3px_0_#99741D]"
+                : "text-secondary"
+            }`}
+          >
+            هفتگی
+          </button>
+        </div>
+
+        <div className="px-1.5 pb-1" aria-label="پاداش بسته‌ای">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-xs font-black text-secondary">
+              {tab === "daily" ? "بسته روزانه" : "بسته هفتگی"}
+              <span className="mx-1 text-border">·</span>
+              <span className="text-coin">
+                {tab === "daily" ? "+۵۰XP · ۱۵سکه" : "+۲۰۰XP · ۶۰سکه"}
+              </span>
+            </span>
+            <span className="text-xs font-black tabular-nums text-text">
+              {summary.packDone.toLocaleString("fa-IR")}/{summary.packTarget.toLocaleString("fa-IR")}
+              <span className="mr-1 font-bold text-secondary">
+                · {tab === "daily" ? "۲۴س" : "یکشنبه"}
+              </span>
+            </span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full border border-border/70 bg-bg p-0.5">
+            <div
+              className="h-full rounded-full bg-gradient-to-l from-coin to-[#E8C45F]"
+              style={{ width: `${summary.packPct}%` }}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Bonus meter — secondary, glanceable */}
-      <section className="rounded-2xl border border-border/70 bg-bg/50 p-4" aria-label="پاداش بسته‌ای">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-black text-text">
-              {tab === "daily" ? "بسته روزانه" : "بسته هفتگی"}
-            </h2>
-            <p className="mt-0.5 text-sm font-bold text-secondary">
-              {tab === "daily"
-                ? "+۵۰ XP · +۱۵ سکه · +۱۲۵ پول"
-                : "+۲۰۰ XP · +۶۰ سکه · +۵۰۰ پول"}
-            </p>
-          </div>
-          <span className="rounded-xl bg-elevated px-2.5 py-1.5 text-sm font-black tabular-nums text-text">
-            {summary.bonusDone.toLocaleString("fa-IR")} / ۳
-          </span>
-        </div>
-        <div className="h-2.5 overflow-hidden rounded-full border border-border/70 bg-bg p-0.5">
-          <div
-            className="h-full rounded-full bg-gradient-to-l from-coin to-[#E8C45F]"
-            style={{ width: `${summary.bonusPct}%` }}
-          />
-        </div>
-        <p className="mt-2 text-sm font-bold text-secondary">
-          {tab === "daily" ? "ریست تا ۲۴:۰۰" : "تا پایان یکشنبه"}
-        </p>
-      </section>
-
-      {/* Mission list */}
-      <section aria-labelledby="mission-list-title" className="space-y-3">
-        <h2 id="mission-list-title" className="px-0.5 text-base font-black text-text">
+      {/* Dense mission list */}
+      <section aria-labelledby="mission-list-title" className="space-y-2.5">
+        <h2 id="mission-list-title" className="px-0.5 text-sm font-black text-secondary">
           {tab === "daily" ? "لیست امروز" : "لیست هفته"}
+          {hydrated ? (
+            <span className="mr-1 font-bold text-border">
+              · {summary.active.toLocaleString("fa-IR")} فعال
+              {summary.claimable > 0
+                ? ` · ${summary.claimable.toLocaleString("fa-IR")} آماده`
+                : ""}
+            </span>
+          ) : null}
         </h2>
         {items.map((mission) => (
           <MissionCard key={mission.id} mission={mission} onClaim={claimOne} />
         ))}
-      </section>
-
-      <section className="flex items-center justify-between rounded-2xl border border-dashed border-border/60 bg-surface/30 px-3.5 py-3 opacity-65">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-black text-secondary">Academy / Career</span>
-            <FutureBadge />
-          </div>
-          <p className="mt-0.5 text-sm font-bold text-secondary/80">
-            مسیر مرحله‌ای بعد از لانچ
-          </p>
-        </div>
       </section>
     </div>
   );

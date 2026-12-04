@@ -2,42 +2,41 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { FutureBadge } from "@/components/prototype/ui";
 import { demoPlayer, leaderboard } from "@/lib/prototype-data";
 
 /**
- * Rankings — game-ui-design:
- * - Glance: your place first, then podium, then full list
- * - Progressive disclosure: score label + value + delta icon
- * - Large touch tabs; readable type; you-row always obvious
- * - Color never the only signal for up/down
+ * Rankings — competitive chase first, podium fantasy, then rest of board.
+ * No duplicated top-3 in the list. CTA full-width under chase (readable contrast).
  */
 
 type Board = "rating" | "xp";
 
+type BoardRow = (typeof leaderboard)[number] & { displayRank: number };
+
 function TrendIcon({ delta }: { delta: string }) {
   if (delta === "0") {
     return (
-      <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+      <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
         <path d="M5 12h14" />
       </svg>
     );
   }
   if (delta.startsWith("+")) {
     return (
-      <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+      <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
         <path d="M12 19V5M5 12l7-7 7 7" />
       </svg>
     );
   }
   return (
-    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
       <path d="M12 5v14M19 12l-7 7-7-7" />
     </svg>
   );
 }
 
-function RankBadge({ rank, me }: { rank: number; me?: boolean }) {
+function RankMark({ rank, me, size = "md" }: { rank: number; me?: boolean; size?: "sm" | "md" | "lg" }) {
+  const box = size === "lg" ? "h-11 w-11 text-sm" : size === "sm" ? "h-8 w-8 text-[11px]" : "h-9 w-9 text-xs";
   if (rank <= 3) {
     const styles =
       rank === 1
@@ -47,7 +46,7 @@ function RankBadge({ rank, me }: { rank: number; me?: boolean }) {
           : "bg-gradient-to-b from-[#E8A57A] to-[#C67A43] text-[#1A120C]";
     return (
       <span
-        className={`flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-black tabular-nums ${styles}`}
+        className={`flex shrink-0 items-center justify-center rounded-xl font-black tabular-nums ${box} ${styles}`}
         aria-label={`رتبه ${rank}`}
       >
         {rank.toLocaleString("fa-IR")}
@@ -56,8 +55,8 @@ function RankBadge({ rank, me }: { rank: number; me?: boolean }) {
   }
   return (
     <span
-      className={`flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-black tabular-nums ${
-        me ? "bg-primary/20 text-primary" : "bg-elevated text-secondary"
+      className={`flex shrink-0 items-center justify-center rounded-xl border font-black tabular-nums ${box} ${
+        me ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-elevated text-secondary"
       }`}
       aria-label={`رتبه ${rank}`}
     >
@@ -73,7 +72,7 @@ function DeltaChip({ delta }: { delta: string }) {
 
   return (
     <span
-      className={`inline-flex min-h-8 items-center gap-1 rounded-xl px-2 py-1 text-sm font-black tabular-nums ${
+      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-black tabular-nums ${
         neutral
           ? "bg-elevated text-secondary"
           : up
@@ -86,6 +85,59 @@ function DeltaChip({ delta }: { delta: string }) {
       <TrendIcon delta={delta} />
       {delta}
     </span>
+  );
+}
+
+function gapChaseCopy(rank: number, gap: number, board: Board, aboveName?: string) {
+  if (rank <= 1) return "نفر اولی — جایگاهت را نگه دار";
+  if (!aboveName || gap <= 0) return "";
+  const unit = board === "rating" ? "امتیاز" : "XP";
+  return `${gap.toLocaleString("fa-IR")} ${unit} تا عبور از ${aboveName}`;
+}
+
+function PodiumCard({
+  player,
+  board,
+  featured,
+}: {
+  player: BoardRow;
+  board: Board;
+  featured?: boolean;
+}) {
+  const value = board === "rating" ? player.rating : player.xp;
+  const ring =
+    player.displayRank === 1
+      ? "border-coin/60 bg-gradient-to-b from-coin/20 to-bg/40"
+      : player.displayRank === 2
+        ? "border-secondary/35 bg-gradient-to-b from-secondary/10 to-bg/40"
+        : "border-fan/45 bg-gradient-to-b from-fan/15 to-bg/40";
+
+  return (
+    <div
+      className={`flex flex-col items-center rounded-2xl border px-2 py-3 text-center ${ring} ${
+        featured ? "pb-4 pt-3.5 shadow-[0_8px_20px_rgba(232,196,95,0.18)]" : "opacity-95"
+      } ${player.me ? "ring-2 ring-primary/55" : ""}`}
+    >
+      <RankMark rank={player.displayRank} me={player.me} size={featured ? "lg" : "md"} />
+      <div
+        className={`mt-2 flex items-center justify-center rounded-full border bg-elevated font-black ${
+          featured ? "h-10 w-10 text-sm" : "h-8 w-8 text-xs"
+        } ${player.me ? "border-primary/50 text-primary" : "border-border text-text"}`}
+        aria-hidden
+      >
+        {player.name.charAt(0)}
+      </div>
+      <div className={`mt-1.5 w-full truncate font-black text-text ${featured ? "text-sm" : "text-xs"}`}>
+        {player.me ? "تو" : player.name}
+      </div>
+      <div
+        className={`mt-0.5 font-black tabular-nums ${featured ? "text-sm" : "text-xs"} ${
+          board === "rating" ? "text-rating" : "text-xp"
+        }`}
+      >
+        {value.toLocaleString("fa-IR")}
+      </div>
+    </div>
   );
 }
 
@@ -109,73 +161,62 @@ export default function RankingsPage() {
       : nearAbove
         ? nearAbove.xp - me.xp
         : 0;
+  const chase = gapChaseCopy(me.displayRank, gapToNext, board, nearAbove?.name);
+  const playHref = board === "rating" ? "/prototype/arena?mode=ranked" : "/prototype/arena?mode=solo";
+  const playLabel = board === "rating" ? "دوئل رتبه‌ای" : "سولو کلاسیک";
+  const restRows = rows.filter((r) => r.displayRank > 3);
+  const meOutsidePodium = me.displayRank > 3;
+
+  // Visual podium order: 2 · 1 · 3 (center = champion). In RTL grid, first cell is rightmost.
+  const podiumVisual = [podium[1], podium[0], podium[2]].filter(Boolean) as BoardRow[];
 
   return (
-    <div className="space-y-4 pb-2">
-      {/* Glance: your standing */}
+    <div className="space-y-3.5 pb-2">
+      {/* Chase card — info then full-width CTA (no side competition) */}
       <section
-        className="hero-matchday-card relative overflow-hidden p-5"
+        className="game-card relative overflow-hidden border-rating/40 p-3.5"
         aria-labelledby="rankings-title"
       >
-        <div className="pointer-events-none absolute -left-10 -top-8 h-36 w-36 rounded-full bg-rating/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-10 -right-6 h-28 w-28 rounded-full bg-primary/15 blur-3xl" />
-
+        <div className="pointer-events-none absolute -left-8 top-0 h-24 w-24 rounded-full bg-rating/15 blur-2xl" />
         <div className="relative z-10">
-          <p className="mb-1 text-sm font-bold text-rating">جدول Classic</p>
-          <h1 id="rankings-title" className="text-2xl font-black text-text">
-            جایگاه تو: #{me.displayRank.toLocaleString("fa-IR")}
-          </h1>
-          <p className="mt-2 text-sm font-bold leading-relaxed text-secondary">
-            {demoPlayer.league}
-            {gapToTopCopy(me.displayRank, gapToNext, board, nearAbove?.name)}
-          </p>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              {
-                label: "رتبه",
-                value: `#${me.displayRank.toLocaleString("fa-IR")}`,
-                tone: "text-primary",
-              },
-              {
-                label: board === "rating" ? "Rating" : "XP",
-                value: meValue.toLocaleString("fa-IR"),
-                tone: board === "rating" ? "text-rating" : "text-xp",
-              },
-              {
-                label: "تغییر",
-                value: me.delta,
-                tone: me.delta.startsWith("+")
-                  ? "text-primary"
-                  : me.delta === "0"
-                    ? "text-secondary"
-                    : "text-danger",
-              },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl border border-border/60 bg-bg/55 px-2 py-2.5 text-center"
-              >
-                <div className="text-sm font-bold text-secondary">{stat.label}</div>
-                <div className={`mt-0.5 text-base font-black tabular-nums ${stat.tone}`}>
-                  {stat.value}
-                </div>
-              </div>
-            ))}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold text-rating">جدول کلاسیک · فصل جاری</p>
+              <h1 id="rankings-title" className="mt-0.5 text-xl font-black text-text">
+                جایگاه تو #{me.displayRank.toLocaleString("fa-IR")}
+              </h1>
+            </div>
+            <RankMark rank={me.displayRank} me size="lg" />
           </div>
 
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold text-secondary">
+            <span>{demoPlayer.league}</span>
+            <span className="text-border">·</span>
+            <span className={`tabular-nums ${board === "rating" ? "text-rating" : "text-xp"}`}>
+              {meValue.toLocaleString("fa-IR")} {board === "rating" ? "امتیاز" : "XP"}
+            </span>
+            <DeltaChip delta={me.delta} />
+          </div>
+
+          {chase ? (
+            <p className="mt-2 rounded-xl border border-border/60 bg-bg/60 px-2.5 py-2 text-sm font-black text-text">
+              {chase}
+            </p>
+          ) : null}
+
           <Link
-            href="/prototype/play"
-            className="game-btn-blue mt-4 inline-flex min-h-12 w-full items-center justify-center text-sm"
+            href={playHref}
+            className="game-btn-emerald mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 text-sm"
           >
-            برو بالاتر — بازی کن
+            {playLabel}
+            <span className="text-xs font-extrabold opacity-80">← صعود کن</span>
           </Link>
         </div>
       </section>
 
-      {/* Board switch */}
+      {/* Board tabs */}
       <div
-        className="game-card grid grid-cols-2 gap-1.5 p-1.5"
+        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-border/70 bg-surface/50 p-1.5"
         role="tablist"
         aria-label="نوع جدول"
       >
@@ -184,189 +225,134 @@ export default function RankingsPage() {
           role="tab"
           aria-selected={board === "rating"}
           onClick={() => setBoard("rating")}
-          className={`inline-flex min-h-12 items-center justify-center rounded-xl text-sm font-black transition-all ${
+          className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-black transition-all ${
             board === "rating"
               ? "bg-gradient-to-b from-[#A9C9F5] to-[#6D9EE0] text-[#0D1726] shadow-[0_3px_0_#3E6AA6]"
               : "text-secondary"
           }`}
         >
-          Rating
+          امتیاز
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={board === "xp"}
           onClick={() => setBoard("xp")}
-          className={`inline-flex min-h-12 items-center justify-center rounded-xl text-sm font-black transition-all ${
+          className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-black transition-all ${
             board === "xp"
               ? "bg-gradient-to-b from-[#D4C0F8] to-[#A988E8] text-bg shadow-[0_3px_0_#6E4FB0]"
               : "text-secondary"
           }`}
         >
-          XP
+          تجربه
         </button>
       </div>
 
-      {/* Podium — top 3 glance */}
-      <section className="game-card p-4" aria-label="سکو برتر">
-        <h2 className="mb-3 text-center text-sm font-black text-secondary">سکو برتر</h2>
-        <div className="flex items-end justify-center gap-2">
-          {[podium[1], podium[0], podium[2]].map((player, visualIndex) => {
-            if (!player) return null;
-            const height = visualIndex === 1 ? "h-28" : visualIndex === 0 ? "h-24" : "h-20";
-            const value = board === "rating" ? player.rating : player.xp;
-            const medal =
-              player.displayRank === 1 ? "۱ طلا" : player.displayRank === 2 ? "۲ نقره" : "۳ برنز";
-            const accent =
-              player.displayRank === 1
-                ? "border-coin/50 from-coin/30"
-                : player.displayRank === 2
-                  ? "border-secondary/40 from-secondary/20"
-                  : "border-fan/40 from-fan/25";
-
-            return (
-              <div key={player.name} className="flex w-[31%] flex-col items-center">
-                <div
-                  className={`mb-2 flex h-12 w-12 items-center justify-center rounded-2xl border-2 bg-elevated text-base font-black ${
-                    player.me ? "border-primary text-primary" : "border-border text-text"
-                  }`}
-                  aria-hidden
-                >
-                  {player.name.charAt(0)}
-                </div>
-                <div className="mb-1 w-full truncate text-center text-sm font-black text-text">
-                  {player.name}
-                  {player.me ? " (تو)" : ""}
-                </div>
-                <div
-                  className={`flex ${height} w-full flex-col items-center rounded-t-2xl border bg-gradient-to-b to-transparent pt-2.5 ${accent}`}
-                  aria-label={`${medal}: ${player.name}`}
-                >
-                  <span className="text-sm font-black text-text">
-                    #{player.displayRank.toLocaleString("fa-IR")}
-                  </span>
-                  <span
-                    className={`mt-1 text-sm font-black tabular-nums ${
-                      board === "rating" ? "text-rating" : "text-xp"
-                    }`}
-                  >
-                    {value.toLocaleString("fa-IR")}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+      {/* Classic podium: 2 · 1 · 3 with champion featured */}
+      <section aria-label="سه نفر برتر">
+        <div className="mb-2 flex items-center justify-between px-0.5">
+          <h2 className="text-sm font-black text-secondary">سکو برتر</h2>
+          <span className="text-[11px] font-bold text-border">نفرات ۱ تا ۳</span>
+        </div>
+        <div className="grid grid-cols-3 items-end gap-2.5">
+          {podiumVisual.map((player) => (
+            <PodiumCard
+              key={player.name}
+              player={player}
+              board={board}
+              featured={player.displayRank === 1}
+            />
+          ))}
         </div>
       </section>
 
-      {/* Sticky you strip for mid-list context */}
-      <section
-        aria-label="خلاصه جایگاه تو"
-        className="sticky top-0 z-10 -mx-0.5 rounded-2xl border border-primary/45 bg-[#132030]/95 px-3.5 py-3 shadow-[0_8px_20px_rgba(0,0,0,0.35)] backdrop-blur-md"
-      >
-        <div className="flex items-center gap-3">
-          <RankBadge rank={me.displayRank} me />
+      {meOutsidePodium ? (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-primary/45 bg-primary/10 px-3 py-2.5">
+          <RankMark rank={me.displayRank} me />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-black text-primary">تو · {me.name}</p>
-            <p className="mt-0.5 text-sm font-bold text-secondary">{me.league}</p>
+            <p className="truncate text-sm font-black text-primary">تو · {me.name}</p>
+            <p className="text-[11px] font-bold text-secondary">{chase || me.league}</p>
           </div>
-          <div className="text-left">
-            <p
-              className={`text-base font-black tabular-nums ${
-                board === "rating" ? "text-rating" : "text-xp"
-              }`}
-            >
-              {meValue.toLocaleString("fa-IR")}
-            </p>
-            <DeltaChip delta={me.delta} />
-          </div>
+          <p
+            className={`text-sm font-black tabular-nums ${
+              board === "rating" ? "text-rating" : "text-xp"
+            }`}
+          >
+            {meValue.toLocaleString("fa-IR")}
+          </p>
         </div>
-      </section>
+      ) : null}
 
-      {/* Full list */}
-      <section aria-labelledby="board-list-title" className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5">
-          <h2 id="board-list-title" className="text-base font-black text-text">
-            {board === "rating" ? "جدول Rating" : "جدول XP"}
-          </h2>
-          <span className="text-sm font-bold text-secondary">فصل جاری</span>
-        </div>
+      {/* Rest of board from #4 */}
+      <section aria-labelledby="board-list-title" className="space-y-2">
+        <h2 id="board-list-title" className="px-0.5 text-sm font-black text-secondary">
+          ادامه جدول
+          <span className="mr-1 font-bold text-border">
+            · از #{Math.min(4, rows.length).toLocaleString("fa-IR")}
+          </span>
+        </h2>
 
-        <ul className="space-y-2">
-          {rows.map((row) => {
-            const value = board === "rating" ? row.rating : row.xp;
-            return (
-              <li key={`${row.name}-${row.displayRank}`}>
-                <article
-                  className={`flex min-h-[72px] items-center gap-3 rounded-2xl border px-3 py-3 ${
-                    row.me
-                      ? "border-primary/50 bg-primary/10 shadow-[0_0_18px_rgba(105,221,160,0.12)]"
-                      : "border-border/70 bg-surface/70"
-                  }`}
-                >
-                  <RankBadge rank={row.displayRank} me={row.me} />
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-base font-black ${
+        {restRows.length === 0 ? (
+          <p className="rounded-2xl border border-border/60 bg-surface/50 px-3 py-3 text-sm font-bold text-secondary">
+            فعلاً نفر بیشتری در این بورد نیست.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {restRows.map((row) => {
+              const value = board === "rating" ? row.rating : row.xp;
+              return (
+                <li key={`${row.name}-${row.displayRank}`}>
+                  <article
+                    className={`flex min-h-[58px] items-center gap-3 rounded-2xl border px-3 py-2.5 ${
                       row.me
-                        ? "border-primary/50 bg-primary/15 text-primary"
-                        : "border-border bg-elevated text-text"
+                        ? "border-primary/50 bg-primary/10 shadow-[0_0_16px_rgba(105,221,160,0.12)]"
+                        : "border-border/60 bg-surface/60"
                     }`}
-                    aria-hidden
                   >
-                    {row.name.charAt(0)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-black text-text">
-                      {row.name}
-                      {row.me ? (
-                        <span className="mr-1 text-sm font-bold text-primary"> (تو)</span>
-                      ) : null}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-secondary">{row.league}</span>
-                      <DeltaChip delta={row.delta} />
+                    {/* Single identity mark: rank badge doubles as avatar frame */}
+                    <div className="relative shrink-0">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl border text-sm font-black ${
+                          row.me
+                            ? "border-primary/50 bg-primary/15 text-primary"
+                            : "border-border bg-elevated text-text"
+                        }`}
+                        aria-hidden
+                      >
+                        {row.name.charAt(0)}
+                      </div>
+                      <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-md bg-bg px-1 text-[10px] font-black tabular-nums text-secondary ring-1 ring-border">
+                        {row.displayRank.toLocaleString("fa-IR")}
+                      </span>
                     </div>
-                  </div>
-                  <div className="shrink-0 text-left">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-black text-text">
+                        {row.name}
+                        {row.me ? (
+                          <span className="mr-1 text-xs font-bold text-primary"> (تو)</span>
+                        ) : null}
+                      </p>
+                      <div className="mt-1 flex items-center gap-1.5">
+                        <span className="truncate text-[11px] font-bold text-secondary">
+                          {row.league}
+                        </span>
+                        <DeltaChip delta={row.delta} />
+                      </div>
+                    </div>
                     <p
-                      className={`text-base font-black tabular-nums ${
+                      className={`shrink-0 text-base font-black tabular-nums ${
                         board === "rating" ? "text-rating" : "text-xp"
                       }`}
                     >
                       {value.toLocaleString("fa-IR")}
                     </p>
-                    <p className="text-sm font-bold text-secondary">
-                      {board === "rating" ? "Rating" : "XP"}
-                    </p>
-                  </div>
-                </article>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className="flex items-center justify-between rounded-2xl border border-dashed border-border/60 bg-surface/30 px-3.5 py-3 opacity-65">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-black text-secondary">فن · ثروت · آرشیو فصل</span>
-            <FutureBadge />
-          </div>
-          <p className="mt-0.5 text-sm font-bold text-secondary/80">بوردهای اضافه بعد از لانچ</p>
-        </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
     </div>
   );
-}
-
-function gapToTopCopy(
-  rank: number,
-  gap: number,
-  board: Board,
-  aboveName?: string,
-): string {
-  if (rank <= 1) return " — نفر اولی.";
-  if (!aboveName || gap <= 0) return "";
-  const unit = board === "rating" ? "امتیاز" : "XP";
-  return ` — ${gap.toLocaleString("fa-IR")} ${unit} تا ${aboveName}`;
 }
