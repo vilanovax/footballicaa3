@@ -1,0 +1,25 @@
+# اگر کانتینر قبلی footballica-postgres روی 15432 فعال است،
+# همین پروژه از دیتابیس جداگانه footballica_v3 روی همان سرور استفاده می‌کند.
+# برای استک کاملاً جدا:
+#   docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: footballica3-postgres
+    restart: unless-stopped
+    ports:
+      - "15433:5432"
+    environment:
+      POSTGRES_USER: footballica
+      POSTGRES_PASSWORD: footballica
+      POSTGRES_DB: footballica_v3
+    volumes:
+      - footballica3_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U footballica -d footballica_v3"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  footballica3_pg_data:

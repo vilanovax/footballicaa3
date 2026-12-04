@@ -1,0 +1,266 @@
+export const demoPlayer = {
+  displayName: "امیررامتین",
+  username: "@ramtin_fc",
+  phone: "0912•••••••",
+  level: 12,
+  xp: 2350,
+  xpNext: 2700,
+  coin: 145,
+  fan: 1240,
+  money: 6450,
+  fanTier: "Fan Favorite",
+  rating: 1480,
+  league: "Gold II",
+  title: "استراتژیست خط میانی",
+  activeDuels: 2,
+  maxDuels: 3,
+  wins: 18,
+  losses: 11,
+  streakBest: 9,
+  classicRecord: 700,
+  medals: ["🏅 رکورددار کلاسیک", "⚡ سرعتی‌ترین پاسخ", "🔥 زنجیره ۹تایی"],
+};
+
+export const QUESTIONS = [
+  {
+    q: "کدام بازیکن بیشترین تعداد گل را در تاریخ مرحله حذفی لیگ قهرمانان اروپا به ثمر رسانده است؟",
+    options: ["لیونل مسی", "کریستیانو رونالدو", "کریم بنزما", "روبرت لواندوفسکی"],
+    correct: 1,
+    category: "لیگ قهرمانان اروپا",
+  },
+  {
+    q: "تیم ملی ایران اولین برد تاریخ خود در جام جهانی فوتبال را برابر کدام تیم به دست آورد؟",
+    options: ["اسکاتلند", "مراکش", "ایالات متحده آمریکا", "ولز"],
+    correct: 2,
+    category: "فوتبال ایران",
+  },
+  {
+    q: "کدام کشور میزبان و قهرمان نخستین دوره جام جهانی فوتبال در سال ۱۹۳۰ بود؟",
+    options: ["برزیل", "ایتالیا", "آرژانتین", "اروگوئه"],
+    correct: 3,
+    category: "جام جهانی",
+  },
+  {
+    q: "لقب «جنتلمن فوتبال» و اسطوره خط دفاعی باشگاه آث میلان کیست؟",
+    options: ["پائولو مالدینی", "فابیو کاناوارو", "آلساندرو نستا", "فرانکو بارزی"],
+    correct: 0,
+    category: "اسطوره‌ها",
+  },
+  {
+    q: "کدام باشگاه انگلیسی در فصل ۲۰۰۳-۲۰۰۴ بدون شکست قهرمان لیگ برتر شد؟",
+    options: ["منچستریونایتد", "چلسی", "آرسنال", "لیورپول"],
+    correct: 2,
+    category: "لیگ‌های اروپایی",
+  },
+  {
+    q: "سریع‌ترین گل تاریخ جام جهانی (ثانیه ۱۱) توسط کدام بازیکن زده شد؟",
+    options: ["هاکان شوکور", "کلینت دمپسی", "رونالدو نازاریو", "کیلیان امباپه"],
+    correct: 0,
+    category: "جام جهانی",
+  },
+  {
+    q: "کدام بازیکن ایرانی با بایرن مونیخ در لیگ قهرمانان گل زده است؟",
+    options: ["مهدی مهدوی‌کیا", "علی دایی", "علی کریمی", "وحید هاشمیان"],
+    correct: 2,
+    category: "فوتبال ایران",
+  },
+  {
+    q: "کدام سرمربی بیشترین قهرمانی لیگ قهرمانان اروپا را دارد؟",
+    options: ["پپ گواردیولا", "زین‌الدین زیدان", "کارلو آنچلوتی", "الکس فرگوسن"],
+    correct: 2,
+    category: "مربیان",
+  },
+  {
+    q: "برنده اولین توپ طلای تاریخ فوتبال در سال ۱۹۵۶ کیست؟",
+    options: ["آلفردو دی‌استفانو", "استنلی متیوز", "فرانس پوشکاش", "پله"],
+    correct: 1,
+    category: "جوایز",
+  },
+  {
+    q: "ایران در جام ملت‌های آسیا ۱۹۷۶ با شکست کدام تیم قهرمان شد؟",
+    options: ["کویت", "کره جنوبی", "عراق", "ژاپن"],
+    correct: 0,
+    category: "فوتبال آسیا",
+  },
+];
+
+export const homeTurns = [
+  {
+    id: "d1",
+    mode: "Classic",
+    type: "Ranked",
+    opponent: "حریف ناشناس",
+    timeLeft: "۱۸ ساعت مانده",
+    status: "yourTurn" as const,
+  },
+  {
+    id: "d2",
+    mode: "Classic",
+    type: "Friendly",
+    opponent: "علیرضا",
+    timeLeft: "۴ ساعت مانده",
+    status: "yourTurn" as const,
+  },
+  {
+    id: "d3",
+    mode: "Classic",
+    type: "Ranked",
+    opponent: "حریف ناشناس",
+    timeLeft: "۲۱ ساعت مانده",
+    status: "waiting" as const,
+  },
+];
+
+export type MissionItem = {
+  id: string;
+  title: string;
+  hint: string;
+  progress: number;
+  target: number;
+  xp: number;
+  coin: number;
+  money: number;
+  done?: boolean;
+  claimed?: boolean;
+};
+
+export const dailyMissions: MissionItem[] = [
+  {
+    id: "m1",
+    title: "۳ بازی Classic انجام بده",
+    hint: "سولو یا دوئل کلاسیک",
+    progress: 2,
+    target: 3,
+    xp: 50,
+    coin: 15,
+    money: 125,
+  },
+  {
+    id: "m2",
+    title: "یک دوئل Ranked تکمیل کن",
+    hint: "نتیجه معتبر رنکد",
+    progress: 0,
+    target: 1,
+    xp: 100,
+    coin: 30,
+    money: 250,
+  },
+  {
+    id: "m3",
+    title: "به ۱۰ سؤال صحیح پاسخ بده",
+    hint: "در هر مود رسمی",
+    progress: 10,
+    target: 10,
+    xp: 25,
+    coin: 6,
+    money: 50,
+    done: true,
+    claimed: false,
+  },
+];
+
+export const weeklyMissions: MissionItem[] = [
+  {
+    id: "w1",
+    title: "۵ برد در دوئل Ranked",
+    hint: "بردهای معتبر این هفته",
+    progress: 3,
+    target: 5,
+    xp: 300,
+    coin: 90,
+    money: 750,
+  },
+  {
+    id: "w2",
+    title: "رکورد بالای ۶۰۰ در Classic",
+    hint: "سولو رسمی",
+    progress: 1,
+    target: 1,
+    xp: 150,
+    coin: 60,
+    money: 500,
+    done: true,
+    claimed: true,
+  },
+  {
+    id: "w3",
+    title: "۳ چالش روزانه را کامل کن",
+    hint: "حداقل ۳ روز این هفته",
+    progress: 1,
+    target: 3,
+    xp: 200,
+    coin: 60,
+    money: 500,
+  },
+];
+
+export const leaderboard = [
+  { rank: 1, name: "شهاب", rating: 1620, xp: 18400, league: "Platinum III", delta: "+28" },
+  { rank: 2, name: "نیکا", rating: 1550, xp: 16220, league: "Gold I", delta: "+12" },
+  { rank: 3, name: "امیررامتین", rating: 1480, xp: 2350, league: "Gold II", delta: "+16", me: true },
+  { rank: 4, name: "کیان", rating: 1410, xp: 2310, league: "Gold III", delta: "-8" },
+  { rank: 5, name: "آوا", rating: 1360, xp: 2105, league: "Silver I", delta: "+4" },
+  { rank: 6, name: "مهرداد", rating: 1320, xp: 1980, league: "Silver I", delta: "0" },
+  { rank: 7, name: "کسری", rating: 1285, xp: 1760, league: "Silver II", delta: "-14" },
+];
+
+export const shipModes = [
+  {
+    id: "classic-solo",
+    title: "سولو کلاسیک",
+    subtitle: "۱۰ سؤال · ۱۵ ثانیه · رکورد رسمی",
+    href: "/prototype/arena?mode=solo",
+    ship: true,
+    accent: "#69DDA0",
+  },
+  {
+    id: "classic-friendly",
+    title: "دوئل دوستانه",
+    subtitle: "نوبتی · بات نامحسوس در صورت نبود حریف",
+    href: "/prototype/arena?mode=friendly",
+    ship: true,
+    accent: "#91B7ED",
+  },
+  {
+    id: "classic-ranked",
+    title: "رنکد کلاسیک",
+    subtitle: "Elo · بدون بات · تأثیر روی Rating",
+    href: "/prototype/arena?mode=ranked",
+    ship: true,
+    accent: "#EBA65A",
+  },
+];
+
+export const laterModes = [
+  { id: "speed", title: "Speed", subtitle: "۶۰ ثانیه رگباری" },
+  { id: "penalty", title: "Penalty", subtitle: "ضربات پنالتی" },
+  { id: "survival", title: "Survival", subtitle: "۳ جان بقا" },
+  { id: "streak", title: "Streak", subtitle: "زنجیره آتشین" },
+  { id: "marathon", title: "Marathon", subtitle: "۹۰ سؤال استقامتی" },
+];
+
+export const roadmapItems = [
+  {
+    phase: "Ship MVP",
+    status: "now" as const,
+    items: [
+      "ورود OTP",
+      "Classic Solo",
+      "Classic Friendly",
+      "Classic Ranked",
+      "میشن روزانه/هفتگی",
+      "لیدربورد Rating/XP",
+      "نمایش XP/Coin/Fan/Money",
+    ],
+  },
+  {
+    phase: "بعداً — مودها",
+    status: "later" as const,
+    items: ["Speed", "Survival", "Streak", "Marathon", "Penalty", "Practice کامل"],
+  },
+  {
+    phase: "بعداً — اجتماعی و اقتصاد",
+    status: "later" as const,
+    items: ["Clan", "دوستان کامل", "Vault ارتقا", "فروشگاه بزرگ", "Player Card"],
+  },
+];

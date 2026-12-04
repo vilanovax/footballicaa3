@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MatchKind {
+  SOLO
+  FRIENDLY_DUEL
+  RANKED_DUEL
+}
+
+enum MatchStatus {
+  CREATED
+  PLAYING
+  YOUR_TURN
+  WAITING
+  COMPLETED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+enum QuestionDifficulty {
+  EASY
+  MEDIUM
+  HARD
+  EXPERT
+  LEGENDARY
+}
+
+model User {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  displayName  String
+  username     String?  @unique
+  level        Int      @default(1)
+  xp           Int      @default(0)
+  coin         Int      @default(100)
+  fan          Int      @default(0)
+  money        Int      @default(1000)
+  ratingClassic Int     @default(1000)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sessions     AuthSession[]
+  matches      MatchPlayer[]
+  missionProgress UserMission[]
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  titleFa     String
+  titleEn     String?
+  isActive    Boolean    @default(true)
+  questions   Question[]
+  createdAt   DateTime   @default(now())
+}
+
+model Question {
+  id           String             @id @default(cuid())
+  categoryId   String
+  category     Category           @relation(fields: [categoryId], references: [id])
+  promptFa     String
+  optionA      String
+  optionB      String
+  optionC      String
+  optionD      String
+  correctKey   String
+  difficulty   QuestionDifficulty @default(MEDIUM)
+  isPublished  Boolean            @default(false)
+  locale       String             @default("fa")
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([isPublished, difficulty])
+}
+
+model GameConfig {
+  id                        String @id @default("default")
+  secondPlayerDeadlineHours Int    @default(24)
+  maxActiveDuelsBase        Int    @default(3)
+  maxActiveDuelsPer10Levels Int    @default(1)
+  maxActiveDuelsCap         Int    @default(10)
+  friendlyBotAfterSeconds   Int    @default(20)
+  rankedBotEnabled          Boolean @default(false)
+  otpDevCode                String @default("123456")
+  updatedAt                 DateTime @updatedAt
+}
+
+model Match {
+  id           String      @id @default(cuid())
+  kind         MatchKind
+  status       MatchStatus @default(CREATED)
+  ruleVersion  String      @default("classic-v1")
+  questionCount Int        @default(10)
+  deadlineAt   DateTime?
+  isBotMatch   Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  players      MatchPlayer[]
+  turns        MatchTurn[]
+}
+
+model MatchPlayer {
+  id        String  @id @default(cuid())
+  matchId   String
+  match     Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id])
+  isBot     Boolean @default(false)
+  seat      Int
+  score     Int     @default(0)
+  finished  Boolean @default(false)
+
+  @@unique([matchId, seat])
+  @@index([userId, finished])
+}
+
+model MatchTurn {
+  id           String   @id @default(cuid())
+  matchId      String
+  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  seat         Int
+  questionIndex Int
+  questionId   String
+  selectedKey  String?
+  isCorrect    Boolean?
+  answeredAt   DateTime?
+  timeMs       Int?
+
+  @@unique([matchId, seat, questionIndex])
+}
+
+model MissionDefinition {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  titleFa     String
+  period      String
+  target      Int
+  xpReward    Int
+  coinReward  Int
+  moneyReward Int
+  isActive    Boolean  @default(true)
+  progress    UserMission[]
+}
+
+model UserMission {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  missionId  String
+  mission    MissionDefinition @relation(fields: [missionId], references: [id])
+  progress   Int      @default(0)
+  completed  Boolean  @default(false)
+  periodKey  String
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, missionId, periodKey])
+}
