@@ -114,27 +114,28 @@ export function WalletPills({
   fan: number;
 }) {
   return (
-    <div className="flex shrink-0 flex-col items-end gap-1">
-      <div className="flex items-center gap-1">
-        <div className="hud-pill flex items-center gap-1 rounded-full px-2 py-0.5">
-          <span className="text-[10px] text-coin">●</span>
-          <span className="text-[11px] font-black tabular-nums text-coin">
-            {coin.toLocaleString("en-US")}
-          </span>
-        </div>
-        <div className="hud-pill flex items-center gap-1 rounded-full px-2 py-0.5">
-          <span className="text-[10px] text-money">◆</span>
-          <span className="text-[11px] font-black tabular-nums text-money">
-            {money.toLocaleString("en-US")}
-          </span>
-        </div>
-      </div>
-      <div className="hud-pill flex items-center gap-1 rounded-full px-2 py-0.5">
-        <span className="text-[10px] text-fan">★</span>
-        <span className="text-[10px] font-black tabular-nums text-fan">
-          {fan.toLocaleString("en-US")}
-        </span>
-      </div>
+    <div
+      className="hud-pill flex shrink-0 items-center gap-2 rounded-full px-2.5 py-1.5"
+      title={`سکه ${coin} · پول ${money} · هوادار ${fan}`}
+    >
+      <span className="flex items-center gap-1 text-sm font-black tabular-nums text-coin">
+        <span aria-hidden>●</span>
+        {coin.toLocaleString("en-US")}
+      </span>
+      <span className="text-border" aria-hidden>
+        ·
+      </span>
+      <span className="flex items-center gap-1 text-sm font-black tabular-nums text-money">
+        <span aria-hidden>◆</span>
+        {money.toLocaleString("en-US")}
+      </span>
+      <span className="text-border" aria-hidden>
+        ·
+      </span>
+      <span className="flex items-center gap-1 text-sm font-black tabular-nums text-fan">
+        <span aria-hidden>★</span>
+        {fan.toLocaleString("en-US")}
+      </span>
     </div>
   );
 }

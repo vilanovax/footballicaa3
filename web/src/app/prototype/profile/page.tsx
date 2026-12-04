@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DarkButton, FutureBadge } from "@/components/prototype/ui";
+import { VaultPanel } from "@/components/prototype/VaultPanel";
 import { demoPlayer } from "@/lib/prototype-data";
 
 const xpPct = Math.min(
@@ -70,6 +71,9 @@ export default function ProfilePage() {
         </div>
       </section>
 
+      {/* Interactive Vault — visual now, economy hooks later */}
+      <VaultPanel />
+
       {/* Career stats */}
       <section className="grid grid-cols-4 gap-2">
         {[
@@ -96,7 +100,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-2 gap-2">
           {[
             { label: "سکه", value: demoPlayer.coin, color: "text-coin", border: "border-coin/35 bg-coin/10" },
-            { label: "پول", value: demoPlayer.money, color: "text-money", border: "border-money/35 bg-money/10" },
+            { label: "پول نقد", value: demoPlayer.money, color: "text-money", border: "border-money/35 bg-money/10" },
             { label: "فن", value: demoPlayer.fan, color: "text-fan", border: "border-fan/35 bg-fan/10" },
             { label: "XP", value: demoPlayer.xp, color: "text-xp", border: "border-xp/35 bg-xp/10" },
           ].map((item) => (
@@ -128,12 +132,11 @@ export default function ProfilePage() {
         </Link>
       </section>
 
-      {/* Locked game systems */}
-      <section className="grid grid-cols-3 gap-2">
+      {/* Locked systems (Vault moved out) */}
+      <section className="grid grid-cols-2 gap-2">
         {[
-          { title: "Vault", sub: "گاوصندوق" },
-          { title: "Shop", sub: "فروشگاه" },
-          { title: "Friends", sub: "دوستان" },
+          { title: "Shop", sub: "فروشگاه بزرگ" },
+          { title: "Friends", sub: "دوستان کامل" },
         ].map((item) => (
           <div
             key={item.title}

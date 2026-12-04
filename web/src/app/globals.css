@@ -216,31 +216,99 @@ button {
 }
 
 .arena-option {
-  min-height: 58px;
-  background: linear-gradient(180deg, #25364c 0%, #1c2a3b 100%);
-  border: 1.5px solid #3a4e66;
-  box-shadow: 0 4px 0 #0f1824, inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease;
+  min-height: 60px;
+  background: linear-gradient(180deg, #2a3d55 0%, #1a2a3c 100%);
+  border: 1.5px solid #3f5570;
+  box-shadow:
+    0 5px 0 #0c141e,
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease,
+    opacity 0.2s ease;
 }
 .arena-option:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #0f1824;
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #0c141e, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  filter: brightness(1.05);
 }
 .arena-option.opt-correct {
-  background: linear-gradient(180deg, rgba(105, 221, 160, 0.35) 0%, rgba(45, 142, 93, 0.45) 100%);
+  background: linear-gradient(180deg, rgba(105, 221, 160, 0.42) 0%, rgba(45, 142, 93, 0.5) 100%);
   border-color: #69dda0;
-  box-shadow: 0 4px 0 #246e48, 0 0 20px rgba(105, 221, 160, 0.35);
+  box-shadow: 0 5px 0 #246e48, 0 0 28px rgba(105, 221, 160, 0.45);
 }
 .arena-option.opt-wrong {
-  background: linear-gradient(180deg, rgba(237, 139, 145, 0.32) 0%, rgba(155, 55, 65, 0.42) 100%);
+  background: linear-gradient(180deg, rgba(237, 139, 145, 0.38) 0%, rgba(155, 55, 65, 0.48) 100%);
   border-color: #ed8b91;
-  box-shadow: 0 4px 0 #7c2b33, 0 0 18px rgba(237, 139, 145, 0.3);
+  box-shadow: 0 5px 0 #7c2b33, 0 0 22px rgba(237, 139, 145, 0.38);
 }
 .arena-option.opt-locked {
-  background: linear-gradient(180deg, rgba(145, 183, 237, 0.28) 0%, rgba(62, 106, 166, 0.38) 100%);
+  background: linear-gradient(180deg, rgba(145, 183, 237, 0.32) 0%, rgba(62, 106, 166, 0.42) 100%);
   border-color: #91b7ed;
-  box-shadow: 0 4px 0 #2b4c78, 0 0 18px rgba(145, 183, 237, 0.35);
+  box-shadow: 0 5px 0 #2b4c78, 0 0 22px rgba(145, 183, 237, 0.4);
+}
+.arena-option.opt-dim {
+  opacity: 0.38;
+  filter: saturate(0.55);
+}
+
+.arena-broadcast-hud {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 40%),
+    linear-gradient(165deg, #24364c 0%, #152232 100%);
+  border: 1.5px solid rgba(105, 221, 160, 0.28);
+  border-radius: 22px;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(105, 221, 160, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.arena-jumbotron {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(105, 221, 160, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, #27405a 0%, #152434 100%);
+  border: 2px solid #45607c;
+  border-radius: 28px;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -12px 24px rgba(0, 0, 0, 0.25);
+}
+
+.arena-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ed8b91;
+  box-shadow: 0 0 10px rgba(237, 139, 145, 0.85);
+  animation: liveBlink 1.2s ease-in-out infinite;
+}
+
+.arena-kick-flash {
+  background: radial-gradient(circle at 50% 60%, rgba(105, 221, 160, 0.55) 0%, transparent 55%);
+  animation: kickFlash 0.28s ease-out forwards;
+}
+
+.vault-pulse {
+  animation: vaultPulse 0.42s ease-out;
+}
+
+@keyframes vaultPulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.015);
+    filter: brightness(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .hex-badge {
@@ -343,6 +411,64 @@ button {
     box-shadow: 0 0 0 0 rgba(145, 183, 237, 0);
   }
 }
+@keyframes liveBlink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+@keyframes timerUrgent {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes timerCritical {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.2);
+  }
+}
+@keyframes qIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes segPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes kickFlash {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
 
 .animate-fade-pop {
   animation: fadePop 0.22s ease-out forwards;
@@ -359,13 +485,71 @@ button {
 .animate-radar {
   animation: radarPulse 1.2s infinite;
 }
+.animate-timer-urgent {
+  animation: timerUrgent 0.7s ease-in-out infinite;
+}
+.animate-timer-critical {
+  animation: timerCritical 0.45s ease-in-out infinite;
+}
+.animate-q-in {
+  animation: qIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.arena-seg-pulse {
+  animation: segPulse 1s ease-in-out infinite;
+}
+
+@keyframes homeCtaPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 0 #2d8e5d,
+      0 8px 20px rgba(105, 221, 160, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 4px 0 #2d8e5d,
+      0 10px 28px rgba(105, 221, 160, 0.55),
+      0 0 22px rgba(105, 221, 160, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+}
+
+@keyframes homeBadgePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(237, 139, 145, 0.5);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 16px rgba(237, 139, 145, 0.75);
+  }
+}
+
+.home-cta-pulse {
+  animation: homeCtaPulse 1.8s ease-in-out infinite;
+}
+
+.home-badge-pulse {
+  animation: homeBadgePulse 1.4s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-pop,
   .animate-slide-up,
   .animate-shake,
   .animate-float-score,
-  .animate-radar {
+  .animate-radar,
+  .animate-timer-urgent,
+  .animate-timer-critical,
+  .animate-q-in,
+  .arena-seg-pulse,
+  .arena-live-dot,
+  .arena-kick-flash,
+  .vault-pulse,
+  .home-cta-pulse,
+  .home-badge-pulse {
     animation: none;
   }
 }

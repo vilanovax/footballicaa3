@@ -1,3 +1,58 @@
+/** پنج سطح گاوصندوق — ظرفیت ذخیره Money با ارتقا بیشتر می‌شود */
+export const VAULT_TIERS = [
+  {
+    level: 1,
+    id: "iron",
+    nameEn: "Iron Safe",
+    nameFa: "آهنین",
+    capacity: 2_000,
+    upgradeCost: 0,
+    accent: "#8FA3B8",
+  },
+  {
+    level: 2,
+    id: "steel",
+    nameEn: "Steel Safe",
+    nameFa: "فولادی",
+    capacity: 5_000,
+    upgradeCost: 5_000,
+    accent: "#69DDA0",
+  },
+  {
+    level: 3,
+    id: "titanium",
+    nameEn: "Titanium Safe",
+    nameFa: "تیتانیوم",
+    capacity: 15_000,
+    upgradeCost: 15_000,
+    accent: "#91B7ED",
+  },
+  {
+    level: 4,
+    id: "platinum",
+    nameEn: "Platinum Vault",
+    nameFa: "پلاتینیوم",
+    capacity: 40_000,
+    upgradeCost: 40_000,
+    accent: "#C4ADF2",
+  },
+  {
+    level: 5,
+    id: "legendary",
+    nameEn: "Legendary Vault",
+    nameFa: "افسانه‌ای",
+    capacity: 100_000,
+    upgradeCost: 100_000,
+    accent: "#E8C45F",
+  },
+] as const;
+
+export type VaultTier = (typeof VAULT_TIERS)[number];
+
+export function getVaultTier(level: number): VaultTier {
+  return VAULT_TIERS.find((t) => t.level === level) ?? VAULT_TIERS[0];
+}
+
 export const demoPlayer = {
   displayName: "امیررامتین",
   username: "@ramtin_fc",
@@ -7,7 +62,11 @@ export const demoPlayer = {
   xpNext: 2700,
   coin: 145,
   fan: 1240,
+  /** پول نقد قابل خرج / قابل واریز به گاوصندوق */
   money: 6450,
+  /** پول قفل‌شده داخل گاوصندوق */
+  vaultStored: 3200,
+  vaultLevel: 2,
   fanTier: "Fan Favorite",
   rating: 1480,
   league: "Gold II",
@@ -261,6 +320,12 @@ export const roadmapItems = [
   {
     phase: "بعداً — اجتماعی و اقتصاد",
     status: "later" as const,
-    items: ["Clan", "دوستان کامل", "Vault ارتقا", "فروشگاه بزرگ", "Player Card"],
+    items: [
+      "Clan",
+      "دوستان کامل",
+      "Vault سروری (واریز/برداشت پایدار)",
+      "فروشگاه بزرگ",
+      "Player Card",
+    ],
   },
 ];
