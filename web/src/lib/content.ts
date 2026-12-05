@@ -1,4 +1,4 @@
-import { ContentScope, Prisma } from "@prisma/client";
+import { ContentScope, Prisma, QuestionDifficulty, QuestionTemplate } from "@prisma/client";
 import { prisma } from "@/lib/db";
 
 export type ContentMarket = "IR" | "GLOBAL";
@@ -39,6 +39,9 @@ export type PlayableQuestion = {
   optionB: string;
   optionC: string;
   optionD: string;
+  difficulty: QuestionDifficulty;
+  template: QuestionTemplate;
+  payload: Prisma.JsonValue | null;
   categories: {
     category: {
       slug: string;
@@ -51,7 +54,8 @@ export type PlayableQuestion = {
 
 /**
  * Playable pool rules:
- * - published + matching locale
+ * - published + matching locale + template
+ * - optional difficulty + category slug filter
  * - at least one category (optionally filtered by slug)
  * - EVERY linked category is active, allows locale, and
  *   if market=GLOBAL → scope must be GLOBAL (IRAN_ONLY excluded)
@@ -62,10 +66,19 @@ export async function findPlayableQuestions(opts: {
   market: ContentMarket;
   locale: string;
   categorySlugs?: string[];
+  difficulty?: QuestionDifficulty;
+  template?: QuestionTemplate;
   /** Max pool size before random pick. Default scales with need. */
   take?: number;
 }): Promise<PlayableQuestion[]> {
-  const { market, locale, categorySlugs, take = 80 } = opts;
+  const {
+    market,
+    locale,
+    categorySlugs,
+    difficulty,
+    template = "CLASSIC_MCQ",
+    take = 80,
+  } = opts;
 
   const categoryGate: Prisma.CategoryWhereInput = {
     isActive: true,
@@ -76,6 +89,8 @@ export async function findPlayableQuestions(opts: {
   const where: Prisma.QuestionWhereInput = {
     isPublished: true,
     locale,
+    template,
+    ...(difficulty ? { difficulty } : {}),
     AND: [
       {
         categories: {
@@ -102,6 +117,9 @@ export async function findPlayableQuestions(opts: {
       optionB: true,
       optionC: true,
       optionD: true,
+      difficulty: true,
+      template: true,
+      payload: true,
       categories: {
         select: {
           category: {
@@ -127,4 +145,84 @@ export function poolTakeFor(count: number) {
 
 export function primaryCategoryTitle(q: PlayableQuestion) {
   return q.categories[0]?.category.titleFa ?? "عمومی";
+}
+
+/** Client-safe question (never includes correctKey or HL numeric answers). */
+export function toClientQuestion(
+  q: PlayableQuestion,
+  index: number,
+): {
+  index: number;
+  id: string;
+  key: string;
+  prompt: string;
+  category: string;
+  difficulty: QuestionDifficulty;
+  template: QuestionTemplate;
+  options: { key: string; text: string }[];
+  payload: unknown;
+} {
+  let payload: unknown = null;
+  if (q.template === "CAREER_PATH" && q.payload && typeof q.payload === "object") {
+    const raw = q.payload as { clubs?: unknown; hint?: unknown };
+    payload = {
+      clubs: Array.isArray(raw.clubs) ? raw.clubs : [],
+      hint: typeof raw.hint === "string" ? raw.hint : undefined,
+    };
+  } else if (q.template === "HIGHER_LOWER" && q.payload && typeof q.payload === "object") {
+    const raw = q.payload as {
+      statLabelFa?: unknown;
+      anchor?: { name?: unknown };
+      challenge?: { name?: unknown };
+    };
+    // Never send numeric values to client before answer.
+    payload = {
+      statLabelFa: typeof raw.statLabelFa === "string" ? raw.statLabelFa : "",
+      anchor: { name: String(raw.anchor?.name ?? "") },
+      challenge: { name: String(raw.challenge?.name ?? "") },
+    };
+  } else if (q.template === "MISSING_XI" && q.payload && typeof q.payload === "object") {
+    const raw = q.payload as {
+      teamName?: unknown;
+      formation?: unknown;
+      blankIndex?: unknown;
+      slots?: { pos?: unknown; name?: unknown }[];
+    };
+    payload = {
+      teamName: typeof raw.teamName === "string" ? raw.teamName : "",
+      formation: typeof raw.formation === "string" ? raw.formation : undefined,
+      blankIndex: typeof raw.blankIndex === "number" ? raw.blankIndex : 0,
+      slots: Array.isArray(raw.slots)
+        ? raw.slots.map((s) => ({
+            pos: String(s?.pos ?? ""),
+            name: s?.name == null || s.name === "" ? null : String(s.name),
+          }))
+        : [],
+    };
+  }
+
+  const options =
+    q.template === "HIGHER_LOWER"
+      ? [
+          { key: "A", text: q.optionA || "بیشتر" },
+          { key: "B", text: q.optionB || "کمتر" },
+        ]
+      : [
+          { key: "A", text: q.optionA },
+          { key: "B", text: q.optionB },
+          { key: "C", text: q.optionC },
+          { key: "D", text: q.optionD },
+        ];
+
+  return {
+    index,
+    id: q.id,
+    key: q.key,
+    prompt: q.promptFa,
+    category: primaryCategoryTitle(q),
+    difficulty: q.difficulty,
+    template: q.template,
+    options,
+    payload,
+  };
 }

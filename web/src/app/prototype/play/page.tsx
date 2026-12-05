@@ -305,7 +305,7 @@ function ModeLinks({
       ) : null}
 
       <Link
-        href="/prototype/arena?mode=solo"
+        href="/prototype/solo"
         className="rounded-xl border border-border/45 bg-bg/30 px-2 py-2 text-center transition active:scale-[0.98]"
       >
         <div className="mx-auto mb-1 flex h-7 w-7 items-center justify-center rounded-lg text-secondary">
@@ -313,7 +313,7 @@ function ModeLinks({
         </div>
         <div className="text-[10px] font-black text-text">سولو</div>
         <div className="text-[9px] font-bold tabular-nums text-secondary">
-          {demoPlayer.classicRecord.toLocaleString("fa-IR")}
+          فیلتر · مود
         </div>
       </Link>
 
@@ -393,6 +393,30 @@ function MoreGamesPanel({
       {open ? (
         <div className="space-y-2.5 border-t border-border/40 px-3 py-2.5">
           <ModeLinks showRanked={showRanked} freeSlots={freeSlots} />
+
+          <div className="grid grid-cols-3 gap-1.5">
+            <Link
+              href="/prototype/arena?mode=career"
+              className="rounded-xl border border-xp/35 bg-xp/10 px-2 py-2 transition active:scale-[0.98]"
+            >
+              <div className="text-[10px] font-black text-text">مسیر</div>
+              <div className="text-[9px] font-bold text-secondary">باشگاهی</div>
+            </Link>
+            <Link
+              href="/prototype/arena?mode=higher"
+              className="rounded-xl border border-fan/35 bg-fan/10 px-2 py-2 transition active:scale-[0.98]"
+            >
+              <div className="text-[10px] font-black text-text">بیشتر</div>
+              <div className="text-[9px] font-bold text-secondary">کمتر</div>
+            </Link>
+            <Link
+              href="/prototype/arena?mode=missing"
+              className="rounded-xl border border-money/35 bg-money/10 px-2 py-2 transition active:scale-[0.98]"
+            >
+              <div className="text-[10px] font-black text-text">ترکیب</div>
+              <div className="text-[9px] font-bold text-secondary">ناقص</div>
+            </Link>
+          </div>
 
           {waiting.length > 0 ? (
             <div>

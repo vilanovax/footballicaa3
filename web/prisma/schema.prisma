@@ -32,6 +32,15 @@ enum QuestionDifficulty {
   LEGENDARY
 }
 
+/** Phase 07 multi-format templates (Modes Roadmap). */
+enum QuestionTemplate {
+  CLASSIC_MCQ
+  CAREER_PATH
+  HIGHER_LOWER
+  MISSING_XI
+  VISUAL_ASSET
+}
+
 /** Content visibility: IRAN_ONLY never enters global/EN pools. */
 enum ContentScope {
   GLOBAL
@@ -58,6 +67,8 @@ model User {
   sessions      AuthSession[]
   matches       MatchPlayer[]
   missionProgress UserMission[]
+  questionReports QuestionReport[]
+  dailyAttempts DailyAttempt[]
 
   @@index([isActive])
 }
@@ -97,14 +108,40 @@ model Question {
   optionD      String
   correctKey   String
   difficulty   QuestionDifficulty @default(MEDIUM)
+  /** classic_mcq default; career/higher use payload for rich UI */
+  template     QuestionTemplate   @default(CLASSIC_MCQ)
+  /** Structured side-data (clubs path, HL cards, visual meta). Never send secrets. */
+  payload      Json?
   isPublished  Boolean            @default(false)
   /** Primary content locale for this row (Ship FA texts live here) */
   locale       String             @default("fa")
   categories   QuestionCategory[]
+  reports      QuestionReport[]
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 
   @@index([isPublished, difficulty, locale])
+  @@index([isPublished, template, locale])
+}
+
+/** Player-filed content report (Phase 06). */
+model QuestionReport {
+  id         String    @id @default(cuid())
+  questionId String
+  question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /** typo | wrong_answer | offensive | duplicate | other */
+  reason     String
+  note       String?
+  /** OPEN | REVIEWED | DISMISSED */
+  status     String    @default("OPEN")
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([questionId])
+  @@index([userId, createdAt])
 }
 
 model QuestionCategory {
@@ -126,6 +163,27 @@ model GameConfig {
   friendlyBotAfterSeconds   Int      @default(20)
   rankedBotEnabled          Boolean  @default(false)
   otpDevCode                String   @default("123456")
+  /** Phase 06 balance knobs (Ship Classic). */
+  soloXpBase                Int      @default(20)
+  soloXpPerCorrect          Int      @default(5)
+  soloCoinBase              Int      @default(5)
+  soloCoinPerCorrect        Int      @default(1)
+  soloMoneyBase             Int      @default(50)
+  soloMoneyPerCorrect       Int      @default(10)
+  duelXpBase                Int      @default(30)
+  duelXpPerCorrect          Int      @default(5)
+  duelCoinBase              Int      @default(8)
+  duelCoinPerCorrect        Int      @default(1)
+  duelMoneyBase             Int      @default(80)
+  duelMoneyPerCorrect       Int      @default(10)
+  rankedFanWin              Int      @default(30)
+  rankedFanDraw             Int      @default(12)
+  rankedFanLoss             Int      @default(5)
+  rankedXpBonus             Int      @default(15)
+  rankedCoinBonus           Int      @default(5)
+  eloK                      Int      @default(32)
+  eloProvisionalK           Int      @default(40)
+  eloProvisionalGames       Int      @default(20)
   updatedAt                 DateTime @updatedAt
 }
 
@@ -176,12 +234,34 @@ model MatchTurn {
   @@unique([matchId, seat, questionIndex])
 }
 
+/** Phase 08: one Daily Challenge attempt per Tehran calendar day. */
+model DailyAttempt {
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /** Tehran YYYY-MM-DD */
+  dayKey       String
+  template     QuestionTemplate
+  /** Featured category slug when template is classic MCQ */
+  categorySlug String?
+  matchId      String?
+  /** PLAYING | COMPLETED */
+  status       String           @default("PLAYING")
+  score        Int              @default(0)
+  correctCount Int              @default(0)
+  createdAt    DateTime         @default(now())
+  completedAt  DateTime?
+
+  @@unique([userId, dayKey])
+  @@index([dayKey, status])
+}
+
 model MissionDefinition {
   id          String   @id @default(cuid())
   code        String   @unique
   titleFa     String
   period      String
-  /** classic_match | ranked_match | ranked_win | correct_answers | solo_score_ge */
+  /** classic_match | ranked_match | ranked_win | correct_answers | solo_score_ge | daily_challenge */
   metric      String   @default("classic_match")
   /** For solo_score_ge: threshold score. Unused for counters. */
   metricValue Int      @default(0)

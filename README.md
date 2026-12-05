@@ -1,9 +1,9 @@
 # فوتبالیکا (Footballica) — Ship MVP v1.1
 
 کوییز فوتبال موبایل‌وب با دوئل نوبتی.  
-**فاز فعلی:** پروتوتایپ UI فاینال‌شده (اصل یک‌قلاب) — قبل از منطق واقعی بازی.
+**فاز فعلی:** موج ۰۸ Daily Challenge روشن — OTP تست هنوز `123456`.
 
-اسناد: `docs/GDD-Ship-MVP-v1.1.md` · `docs/PROTOTYPE.md` · `docs/Modes-Roadmap.md`
+اسناد: `docs/GDD-Ship-MVP-v1.1.md` · `docs/PROTOTYPE.md` · `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`
 
 ## ساختار
 
@@ -13,7 +13,8 @@
 │   ├── GDD-Ship-MVP-v1.1.md
 │   ├── GDD-CHANGELOG-v1.1.md
 │   ├── PROTOTYPE.md            # قرارداد UI فاز 00
-│   └── Modes-Roadmap.md        # مودهای پس از Ship
+│   ├── Modes-Roadmap.md        # مودهای پس از Ship
+│   └── INTERNAL-RELEASE.md     # چک‌لیست انتشار داخلی فاز 06
 └── web/                        # Next.js + Prisma
 ```
 
@@ -77,12 +78,24 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - فاز 03: Elo رنکد روی `ratingClassic` (K=32) + نتیجه + `/api/leaderboard` + rankings2 زنده
 - فاز 04: میشن روزانه/هفتگی پایدار · claim · `soloBestScore` · missions2 زنده
 - فاز 05: ادمین UI در `/admin` (سؤال، دسته، کاربر، میشن، GameConfig) با `ADMIN_PHONES`
+- فاز 06: بالانس GameConfig · امنیت (origin/rate/headers) · گزارش سؤال · Elo provisional · `npm run smoke:phase06` · `docs/INTERNAL-RELEASE.md`
+- موج ۰۷: `QuestionTemplate` + payload · فیلتر دسته/سختی Solo (`/prototype/solo`) · Career Path · Higher/Lower · میشن‌های content · `npm run smoke:phase07`
+- موج ۰۸: Daily Challenge (۱ تلاش/روز تهران) · چرخش Career/Higher/Missing/Classic · کارت Home · `DailyAttempt` · `npm run smoke:phase08`
+- Missing XI: ترکیب ناقص · `mode=missing` · seed ۱۲ ترکیب · میشن `missing_match`
+
+ادمین: `/admin` · گزارش‌ها: `/admin/reports` · تنظیم بالانس: `/admin/config`  
+مود محتوا: `/prototype/solo` · `/prototype/arena?mode=career|higher|missing|daily`
+
+```bash
+cd web
+npm run smoke:phase06
+npm run smoke:phase07
+npm run smoke:phase08
+```
 
 ## قدم پیشنهادی بعدی
 
-1. فاز 06: بالانس، امنیت، تست، انتشار داخلی  
-2. SMS OTP واقعی  
-3. اختیاری: گزارش سؤال بازیکن + provisional K
+1. موج ۰۹ Visual Pack (Kit → Logo → …)  
+2. SMS OTP واقعی وقتی لازم شد
 
-جزئیات فازها: `docs/GDD-Ship-MVP-v1.1.md`  
-مودهای بعد از Classic: `docs/Modes-Roadmap.md`
+جزئیات: `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`

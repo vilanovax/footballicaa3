@@ -1,0 +1,164 @@
+"use client";
+
+/**
+ * Phase 07 — Classic Solo picker: category + difficulty → arena.
+ */
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+type Cat = { slug: string; titleFa: string; questionLinks: number };
+
+const DIFFS = [
+  { value: "", label: "همه سطوح" },
+  { value: "EASY", label: "آسان ★" },
+  { value: "MEDIUM", label: "متوسط ★★" },
+  { value: "HARD", label: "سخت ★★★" },
+] as const;
+
+export default function SoloPickerPage() {
+  const router = useRouter();
+  const [cats, setCats] = useState<Cat[]>([]);
+  const [cat, setCat] = useState("");
+  const [diff, setDiff] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/content/categories?market=IR&locale=fa");
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          categories?: Cat[];
+        };
+        if (res.status === 401) {
+          router.push("/prototype/login?next=/prototype/solo");
+          return;
+        }
+        if (!res.ok || !data.ok) {
+          setError(data.error || "بارگذاری دسته ناموفق");
+          return;
+        }
+        setCats(data.categories ?? []);
+      } catch {
+        setError("اتصال برقرار نشد");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [router]);
+
+  function startHref() {
+    const qs = new URLSearchParams({ mode: "solo" });
+    if (cat) qs.set("cat", cat);
+    if (diff) qs.set("diff", diff);
+    return `/prototype/arena?${qs.toString()}`;
+  }
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div>
+        <p className="text-[11px] font-bold text-primary">سولو کلاسیک</p>
+        <h1 className="text-xl font-black text-text">تخصصی / لیگ‌ها</h1>
+        <p className="mt-1 text-xs font-bold text-secondary">
+          دسته و سختی را انتخاب کن، بعد وارد آرنا شو
+        </p>
+      </div>
+
+      {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
+
+      <section className="rounded-2xl border border-border/50 bg-bg/35 p-3">
+        <h2 className="mb-2 text-[11px] font-black text-secondary">دسته</h2>
+        {loading ? (
+          <p className="text-xs font-bold text-secondary">بارگذاری…</p>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCat("")}
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition ${
+                !cat
+                  ? "border-primary/50 bg-primary/15 text-primary"
+                  : "border-border/50 text-secondary"
+              }`}
+            >
+              همه
+            </button>
+            {cats.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                onClick={() => setCat(c.slug)}
+                className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition ${
+                  cat === c.slug
+                    ? "border-primary/50 bg-primary/15 text-primary"
+                    : "border-border/50 text-secondary"
+                }`}
+              >
+                {c.titleFa}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-border/50 bg-bg/35 p-3">
+        <h2 className="mb-2 text-[11px] font-black text-secondary">سختی</h2>
+        <div className="flex flex-wrap gap-1.5">
+          {DIFFS.map((d) => (
+            <button
+              key={d.value || "all"}
+              type="button"
+              onClick={() => setDiff(d.value)}
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition ${
+                diff === d.value
+                  ? "border-coin/50 bg-coin/15 text-coin"
+                  : "border-border/50 text-secondary"
+              }`}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <Link
+        href={startHref()}
+        className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center text-base"
+      >
+        شروع سولو
+      </Link>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Link
+          href="/prototype/arena?mode=career"
+          className="rounded-xl border border-xp/40 bg-xp/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">مسیر</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Career</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=higher"
+          className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">بیشتر</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">H / L</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=missing"
+          className="rounded-xl border border-money/40 bg-money/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">ترکیب</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Missing XI</div>
+        </Link>
+      </div>
+
+      <Link href="/prototype/play" className="block text-center text-[11px] font-bold text-secondary">
+        بازگشت به مرکز بازی
+      </Link>
+    </div>
+  );
+}

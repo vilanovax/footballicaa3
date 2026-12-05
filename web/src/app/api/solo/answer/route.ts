@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import { loadBalanceConfig, soloRewards } from "@/lib/balance";
+import { completeDailyAttempt, dailyRewardBundle } from "@/lib/daily";
 import {
   bumpMissions,
   syncUserLevel,
   updateSoloBestScore,
 } from "@/lib/missions";
+import {
+  assertSameOrigin,
+  rateLimitOrThrow,
+  securityErrorResponse,
+  userOrIpKey,
+} from "@/lib/security";
 
 const KEYS = new Set(["A", "B", "C", "D"]);
 
@@ -15,10 +23,12 @@ const KEYS = new Set(["A", "B", "C", "D"]);
  */
 export async function POST(req: Request) {
   try {
+    assertSameOrigin(req);
     const user = await getSessionUser();
     if (!user) {
       return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
     }
+    rateLimitOrThrow(userOrIpKey("solo-answer", req, user.id), 120, 60_000);
 
     const body = (await req.json()) as {
       matchId?: string;
@@ -108,7 +118,7 @@ export async function POST(req: Request) {
       });
       const done = answeredCount >= match.questionCount;
 
-      let rewards: { xp: number; coin: number; money: number } | null = null;
+      let rewards: { xp: number; coin: number; money: number; fan: number } | null = null;
 
       if (done) {
         const completed = await tx.match.updateMany({
@@ -120,11 +130,13 @@ export async function POST(req: Request) {
           const correctCount = await tx.matchTurn.count({
             where: { matchId, seat: 0, isCorrect: true },
           });
-          rewards = {
-            xp: 20 + correctCount * 5,
-            coin: 5 + correctCount,
-            money: 50 + correctCount * 10,
-          };
+          const isDaily = match.ruleVersion.startsWith("daily");
+          if (isDaily) {
+            rewards = await dailyRewardBundle(correctCount);
+          } else {
+            const balance = await loadBalanceConfig();
+            rewards = soloRewards(correctCount, balance);
+          }
 
           await tx.matchPlayer.update({
             where: { id: player.id },
@@ -136,6 +148,7 @@ export async function POST(req: Request) {
               xp: { increment: rewards.xp },
               coin: { increment: rewards.coin },
               money: { increment: rewards.money },
+              ...(rewards.fan > 0 ? { fan: { increment: rewards.fan } } : {}),
             },
           });
         }
@@ -159,11 +172,35 @@ export async function POST(req: Request) {
       const correctCount = await prisma.matchTurn.count({
         where: { matchId, seat: 0, isCorrect: true },
       });
-      record = await updateSoloBestScore(user.id, result.score);
+      const rule = match.ruleVersion || "classic-v1";
+      const isDaily = rule.startsWith("daily");
+      const isClassic = rule.startsWith("classic") || rule.includes("classic");
+      const isCareer = rule.includes("career");
+      const isHigher = rule.includes("higher");
+      const isMissing = rule.includes("missing");
+
+      if (isDaily) {
+        await completeDailyAttempt({
+          userId: user.id,
+          matchId,
+          score: result.score,
+          correctCount,
+        });
+      }
+
+      if (isClassic && !isDaily) {
+        record = await updateSoloBestScore(user.id, result.score);
+      }
+
       const bumped = await bumpMissions(user.id, {
-        classicMatch: 1,
+        classicMatch: isClassic && !isDaily ? 1 : 0,
+        careerMatch: isCareer && !isDaily ? 1 : 0,
+        higherMatch: isHigher && !isDaily ? 1 : 0,
+        missingMatch: isMissing && !isDaily ? 1 : 0,
+        contentModeMatch: (isCareer || isHigher || isMissing) && !isDaily ? 1 : 0,
+        dailyChallenge: isDaily ? 1 : 0,
         correctAnswers: correctCount,
-        soloScore: result.score,
+        soloScore: isClassic && !isDaily ? result.score : undefined,
       });
       missionsTouched = bumped.touched;
       await syncUserLevel(user.id);
@@ -180,6 +217,14 @@ export async function POST(req: Request) {
       missionsTouched,
     });
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error &&
+      "status" in error &&
+      Number((error as { status: number }).status) < 500
+    ) {
+      return securityErrorResponse(error);
+    }
     return NextResponse.json(
       { ok: false, error: error instanceof Error ? error.message : "unknown" },
       { status: 500 },

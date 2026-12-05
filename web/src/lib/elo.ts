@@ -1,4 +1,4 @@
-/** Classic Elo for Ranked Duel (Ship). K=32 until provisional tiers exist. */
+/** Classic Elo for Ranked Duel (Ship). K from GameConfig; provisional via lib/balance. */
 
 export const ELO_K = 32;
 export const ELO_DEFAULT = 1000;

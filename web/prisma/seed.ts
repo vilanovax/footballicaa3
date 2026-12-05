@@ -2,8 +2,10 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import {
   ContentScope,
+  Prisma,
   PrismaClient,
   QuestionDifficulty,
+  QuestionTemplate,
 } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -26,10 +28,67 @@ type QRow = {
   prompt: string;
   options: [string, string, string, string];
   correct: "A" | "B" | "C" | "D";
+  template?: keyof typeof QuestionTemplate;
+  payload?: Prisma.InputJsonValue;
 };
 
 function loadJson<T>(name: string): T {
   return JSON.parse(readFileSync(join(seedDir, name), "utf8")) as T;
+}
+
+async function upsertQuestions(
+  rows: QRow[],
+  catIdBySlug: Map<string, string>,
+  template: QuestionTemplate,
+) {
+  for (const q of rows) {
+    const missing = q.categories.filter((s) => !catIdBySlug.has(s));
+    if (missing.length) {
+      throw new Error(`Question ${q.key}: unknown categories ${missing.join(",")}`);
+    }
+
+    const tpl = q.template ? QuestionTemplate[q.template] : template;
+
+    const question = await prisma.question.upsert({
+      where: { key: q.key },
+      create: {
+        key: q.key,
+        promptFa: q.prompt,
+        optionA: q.options[0],
+        optionB: q.options[1],
+        optionC: q.options[2],
+        optionD: q.options[3],
+        correctKey: q.correct,
+        difficulty: QuestionDifficulty[q.difficulty],
+        template: tpl,
+        payload: q.payload ?? Prisma.JsonNull,
+        isPublished: true,
+        locale: q.locale,
+      },
+      update: {
+        promptFa: q.prompt,
+        optionA: q.options[0],
+        optionB: q.options[1],
+        optionC: q.options[2],
+        optionD: q.options[3],
+        correctKey: q.correct,
+        difficulty: QuestionDifficulty[q.difficulty],
+        template: tpl,
+        payload: q.payload ?? Prisma.JsonNull,
+        isPublished: true,
+        locale: q.locale,
+      },
+    });
+
+    await prisma.questionCategory.deleteMany({ where: { questionId: question.id } });
+    await prisma.questionCategory.createMany({
+      data: q.categories.map((slug) => ({
+        questionId: question.id,
+        categoryId: catIdBySlug.get(slug)!,
+      })),
+      skipDuplicates: true,
+    });
+  }
 }
 
 async function main() {
@@ -41,6 +100,9 @@ async function main() {
 
   const categories = loadJson<CatRow[]>("categories.json");
   const questions = loadJson<QRow[]>("questions.json");
+  const career = loadJson<QRow[]>("career.json");
+  const higher = loadJson<QRow[]>("higher.json");
+  const missingXi = loadJson<QRow[]>("missing-xi.json");
 
   const catIdBySlug = new Map<string, string>();
 
@@ -68,50 +130,11 @@ async function main() {
     catIdBySlug.set(c.slug, row.id);
   }
 
-  for (const q of questions) {
-    const missing = q.categories.filter((s) => !catIdBySlug.has(s));
-    if (missing.length) {
-      throw new Error(`Question ${q.key}: unknown categories ${missing.join(",")}`);
-    }
+  await upsertQuestions(questions, catIdBySlug, QuestionTemplate.CLASSIC_MCQ);
+  await upsertQuestions(career, catIdBySlug, QuestionTemplate.CAREER_PATH);
+  await upsertQuestions(higher, catIdBySlug, QuestionTemplate.HIGHER_LOWER);
+  await upsertQuestions(missingXi, catIdBySlug, QuestionTemplate.MISSING_XI);
 
-    const question = await prisma.question.upsert({
-      where: { key: q.key },
-      create: {
-        key: q.key,
-        promptFa: q.prompt,
-        optionA: q.options[0],
-        optionB: q.options[1],
-        optionC: q.options[2],
-        optionD: q.options[3],
-        correctKey: q.correct,
-        difficulty: QuestionDifficulty[q.difficulty],
-        isPublished: true,
-        locale: q.locale,
-      },
-      update: {
-        promptFa: q.prompt,
-        optionA: q.options[0],
-        optionB: q.options[1],
-        optionC: q.options[2],
-        optionD: q.options[3],
-        correctKey: q.correct,
-        difficulty: QuestionDifficulty[q.difficulty],
-        isPublished: true,
-        locale: q.locale,
-      },
-    });
-
-    await prisma.questionCategory.deleteMany({ where: { questionId: question.id } });
-    await prisma.questionCategory.createMany({
-      data: q.categories.map((slug) => ({
-        questionId: question.id,
-        categoryId: catIdBySlug.get(slug)!,
-      })),
-      skipDuplicates: true,
-    });
-  }
-
-  // Remove legacy seed rows without editorial keys we still want? keep all keyed rows.
   await prisma.question.deleteMany({
     where: { key: { startsWith: "legacy_" } },
   });
@@ -151,6 +174,50 @@ async function main() {
       moneyReward: 50,
     },
     {
+      code: "daily_challenge_1",
+      titleFa: "چالش امروز را کامل کن",
+      period: "daily",
+      metric: "daily_challenge",
+      metricValue: 0,
+      target: 1,
+      xpReward: 80,
+      coinReward: 25,
+      moneyReward: 200,
+    },
+    {
+      code: "daily_career_1",
+      titleFa: "یک مسیر باشگاهی کامل کن",
+      period: "daily",
+      metric: "career_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 60,
+      coinReward: 18,
+      moneyReward: 150,
+    },
+    {
+      code: "daily_higher_1",
+      titleFa: "یک بیشتر/کمتر کامل کن",
+      period: "daily",
+      metric: "higher_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 60,
+      coinReward: 18,
+      moneyReward: 150,
+    },
+    {
+      code: "daily_missing_1",
+      titleFa: "یک ترکیب ناقص کامل کن",
+      period: "daily",
+      metric: "missing_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 70,
+      coinReward: 20,
+      moneyReward: 160,
+    },
+    {
       code: "weekly_ranked_wins_5",
       titleFa: "۵ برد در دوئل Ranked",
       period: "weekly",
@@ -183,6 +250,17 @@ async function main() {
       coinReward: 60,
       moneyReward: 500,
     },
+    {
+      code: "weekly_content_5",
+      titleFa: "۵ مود محتوایی (مسیر/بیشتر)",
+      period: "weekly",
+      metric: "content_mode_match",
+      metricValue: 0,
+      target: 5,
+      xpReward: 220,
+      coinReward: 70,
+      moneyReward: 550,
+    },
   ];
 
   for (const m of missions) {
@@ -195,9 +273,19 @@ async function main() {
 
   console.log("Seed OK", {
     categories: await prisma.category.count(),
-    questions: await prisma.question.count({ where: { isPublished: true } }),
+    classic: await prisma.question.count({
+      where: { isPublished: true, template: "CLASSIC_MCQ" },
+    }),
+    career: await prisma.question.count({
+      where: { isPublished: true, template: "CAREER_PATH" },
+    }),
+    higher: await prisma.question.count({
+      where: { isPublished: true, template: "HIGHER_LOWER" },
+    }),
+    missingXi: await prisma.question.count({
+      where: { isPublished: true, template: "MISSING_XI" },
+    }),
     links: await prisma.questionCategory.count(),
-    iranOnlyCats: await prisma.category.count({ where: { scope: "IRAN_ONLY" } }),
   });
 }
 

@@ -278,7 +278,7 @@ export const shipModes = [
     id: "classic-solo",
     title: "سولو کلاسیک",
     subtitle: "۱۰ سؤال · ۱۵ ثانیه · رکورد رسمی",
-    href: "/prototype/arena?mode=solo",
+    href: "/prototype/solo",
     ship: true,
     accent: "#69DDA0",
   },
@@ -298,9 +298,34 @@ export const shipModes = [
     ship: true,
     accent: "#EBA65A",
   },
+  {
+    id: "career-path",
+    title: "مسیر باشگاهی",
+    subtitle: "ترتیب باشگاه · حدس بازیکن",
+    href: "/prototype/arena?mode=career",
+    ship: true,
+    accent: "#C4ADF2",
+  },
+  {
+    id: "higher-lower",
+    title: "بیشتر یا کمتر",
+    subtitle: "دو کارت آمار",
+    href: "/prototype/arena?mode=higher",
+    ship: true,
+    accent: "#E8C45F",
+  },
+  {
+    id: "missing-xi",
+    title: "ترکیب ناقص",
+    subtitle: "۱۰ نفر پر · یک جای خالی",
+    href: "/prototype/arena?mode=missing",
+    ship: true,
+    accent: "#69DDA0",
+  },
 ];
 
 export const laterModes = [
+  { id: "kit", title: "Kit Quiz", subtitle: "پیراهن مینیمال" },
   { id: "speed", title: "Speed", subtitle: "۶۰ ثانیه رگباری" },
   { id: "penalty", title: "Penalty", subtitle: "ضربات پنالتی" },
   { id: "survival", title: "Survival", subtitle: "۳ جان بقا" },
@@ -310,22 +335,22 @@ export const laterModes = [
 
 export const roadmapItems = [
   {
-    phase: "Ship MVP",
+    phase: "Ship MVP + موج ۰۷",
     status: "now" as const,
     items: [
       "ورود OTP",
-      "Classic Solo",
-      "Classic Friendly",
-      "Classic Ranked",
+      "Classic Solo / Friendly / Ranked",
+      "فیلتر دسته و سختی Solo",
+      "Career Path",
+      "Higher or Lower",
       "میشن روزانه/هفتگی",
       "لیدربورد Rating/XP",
-      "نمایش XP/Coin/Fan/Money",
     ],
   },
   {
     phase: "بعداً — مودها",
     status: "later" as const,
-    items: ["Speed", "Survival", "Streak", "Marathon", "Penalty", "Practice کامل"],
+    items: ["Missing XI", "Daily", "Visual Pack", "Speed", "Survival", "Streak", "Marathon", "Penalty"],
   },
   {
     phase: "بعداً — اجتماعی و اقتصاد",

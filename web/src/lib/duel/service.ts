@@ -1,5 +1,13 @@
 import { MatchKind, MatchStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import {
+  duelSeatRewards,
+  loadBalanceConfig,
+  pairEloK,
+  rankedFanForOutcome,
+  type BalanceConfig,
+  type RewardBundle,
+} from "@/lib/balance";
 import { applyEloPair } from "@/lib/elo";
 import { bumpMissions, syncUserLevel } from "@/lib/missions";
 import {
@@ -25,12 +33,15 @@ const Q_COUNT = 10;
 const KEYS = new Set(["A", "B", "C", "D"]);
 const OPTION_KEYS = ["A", "B", "C", "D"] as const;
 
-function duelSeatRewards(correctCount: number) {
-  return {
-    xp: 30 + correctCount * 5,
-    coin: 8 + correctCount,
-    money: 80 + correctCount * 10,
-  };
+async function countCompletedRanked(userId: string) {
+  return prisma.matchPlayer.count({
+    where: {
+      userId,
+      isBot: false,
+      finished: true,
+      match: { kind: "RANKED_DUEL", status: "COMPLETED" },
+    },
+  });
 }
 
 export type ClientQuestion = {
@@ -70,6 +81,9 @@ async function loadQuestionsByIds(ids: string[]): Promise<PlayableQuestion[]> {
       optionB: true,
       optionC: true,
       optionD: true,
+      difficulty: true,
+      template: true,
+      payload: true,
       categories: {
         select: {
           category: {
@@ -435,7 +449,7 @@ export async function submitDuelAnswer(opts: {
     const seatDone = answeredCount >= match.questionCount;
 
     let matchStatus = match.status;
-    let rewards: { xp: number; coin: number; money: number } | null = null;
+    let rewards: RewardBundle | null = null;
     let waitingForOpponent = false;
     let completed = false;
     let elo: {
@@ -463,17 +477,19 @@ export async function submitDuelAnswer(opts: {
         if (completedUpdate.count === 1) {
           matchStatus = "COMPLETED";
           completed = true;
+          const balance: BalanceConfig = await loadBalanceConfig();
+          const ranked = match.kind === "RANKED_DUEL";
           const correctCount = await tx.matchTurn.count({
             where: { matchId: opts.matchId, seat: me.seat, isCorrect: true },
           });
-          rewards = duelSeatRewards(correctCount);
+          rewards = duelSeatRewards(correctCount, balance, { ranked });
 
           for (const p of players) {
             if (!p.userId || p.isBot) continue;
             const seatCorrect = await tx.matchTurn.count({
               where: { matchId: opts.matchId, seat: p.seat, isCorrect: true },
             });
-            const seatRewards = duelSeatRewards(seatCorrect);
+            const seatRewards = duelSeatRewards(seatCorrect, balance, { ranked });
             await tx.user.update({
               where: { id: p.userId },
               data: {
@@ -495,11 +511,16 @@ export async function submitDuelAnswer(opts: {
               });
               const ratingA = users.find((u) => u.id === a.userId)?.ratingClassic ?? 1000;
               const ratingB = users.find((u) => u.id === b.userId)?.ratingClassic ?? 1000;
+              const gamesA = await countCompletedRanked(a.userId!);
+              const gamesB = await countCompletedRanked(b.userId!);
+              // Exclude current match from provisional count (already finished in txn).
+              const k = pairEloK(Math.max(0, gamesA - 1), Math.max(0, gamesB - 1), balance);
               const pair = applyEloPair({
                 ratingA,
                 ratingB,
                 scoreA: a.score,
                 scoreB: b.score,
+                k,
               });
 
               await tx.user.update({
@@ -507,7 +528,7 @@ export async function submitDuelAnswer(opts: {
                 data: {
                   ratingClassic: pair.afterA,
                   fan: {
-                    increment: pair.outcomeA === 1 ? 30 : pair.outcomeA === 0.5 ? 12 : 5,
+                    increment: rankedFanForOutcome(pair.outcomeA, balance),
                   },
                 },
               });
@@ -516,7 +537,10 @@ export async function submitDuelAnswer(opts: {
                 data: {
                   ratingClassic: pair.afterB,
                   fan: {
-                    increment: pair.outcomeA === 0 ? 30 : pair.outcomeA === 0.5 ? 12 : 5,
+                    increment: rankedFanForOutcome(
+                      (1 - pair.outcomeA) as 0 | 0.5 | 1,
+                      balance,
+                    ),
                   },
                 },
               });
@@ -996,7 +1020,8 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
   const hostCorrect = await prisma.matchTurn.count({
     where: { matchId: match.id, seat: 0, isCorrect: true },
   });
-  const hostRewards = duelSeatRewards(hostCorrect);
+  const balance = await loadBalanceConfig();
+  const hostRewards = duelSeatRewards(hostCorrect, balance, { ranked: false });
   const botCorrect = botAnswers.filter((a) => a.isCorrect).length;
 
   await prisma.$transaction(async (tx) => {

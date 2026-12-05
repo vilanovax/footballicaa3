@@ -1,66 +1,104 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
 import {
   findPlayableQuestions,
   parseLocale,
   parseMarket,
   pickRandom,
   poolTakeFor,
-  primaryCategoryTitle,
+  toClientQuestion,
 } from "@/lib/content";
-
-const Q_COUNT = 10;
+import {
+  parseDifficulty,
+  parseSoloMode,
+  secondsForDifficulty,
+  SOLO_MODE_META,
+} from "@/lib/modes";
+import {
+  assertSameOrigin,
+  rateLimitOrThrow,
+  securityErrorResponse,
+  userOrIpKey,
+} from "@/lib/security";
+import { getSessionUser } from "@/lib/auth";
 
 /**
- * Start Classic Solo from online bank.
- * Body: { market?: "IR"|"GLOBAL", locale?: "fa", categorySlugs?: string[] }
- * Returns questions WITHOUT correctKey.
+ * Start Solo content mode (Phase 07).
+ * Body: {
+ *   mode?: "classic"|"career"|"higher",
+ *   market?, locale?,
+ *   categorySlugs?: string[],
+ *   difficulty?: EASY|MEDIUM|HARD|...
+ * }
  */
 export async function POST(req: Request) {
   try {
+    assertSameOrigin(req);
     const user = await getSessionUser();
     if (!user) {
       return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
     }
+    rateLimitOrThrow(userOrIpKey("solo-start", req, user.id), 12, 60_000);
 
     const body = (await req.json().catch(() => ({}))) as {
+      mode?: string;
       market?: string;
       locale?: string;
       categorySlugs?: string[];
+      difficulty?: string;
     };
 
+    const mode = parseSoloMode(body.mode);
+    const meta = SOLO_MODE_META[mode];
     const market = parseMarket(body.market);
     const locale = parseLocale(body.locale ?? "fa");
+    const difficulty = parseDifficulty(body.difficulty);
     const categorySlugs = Array.isArray(body.categorySlugs)
-      ? body.categorySlugs.filter((s) => typeof s === "string")
+      ? body.categorySlugs.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim())
       : undefined;
+
+    // Category filter only for classic (career/higher have smaller banks).
+    const slugs = mode === "classic" ? categorySlugs : undefined;
 
     const pool = await findPlayableQuestions({
       market,
       locale,
-      categorySlugs,
-      take: poolTakeFor(Q_COUNT),
+      categorySlugs: slugs?.length ? slugs : undefined,
+      difficulty,
+      template: meta.template,
+      take: poolTakeFor(meta.questionCount),
     });
 
-    if (pool.length < Q_COUNT) {
+    const filteredClassic = mode === "classic" && Boolean(slugs?.length || difficulty);
+    const minNeeded = filteredClassic ? 5 : Math.min(meta.minPool, meta.questionCount);
+    if (pool.length < minNeeded) {
       return NextResponse.json(
         {
           ok: false,
-          error: `استخر سؤال کافی نیست (${pool.length}/${Q_COUNT}) برای market=${market} locale=${locale}`,
+          error: `استخر سؤال کافی نیست (${pool.length}/${minNeeded}) برای ${meta.titleFa}`,
           poolSize: pool.length,
+          mode,
+          template: meta.template,
+          difficulty: difficulty ?? null,
+          categorySlugs: slugs ?? [],
         },
         { status: 400 },
       );
     }
 
-    const shuffled = pickRandom(pool, Q_COUNT);
+    const targetCount = filteredClassic
+      ? Math.min(meta.questionCount, Math.max(5, pool.length))
+      : meta.questionCount;
+    const count = Math.min(targetCount, pool.length);
+    const shuffled = pickRandom(pool, count);
+    const secondsPerQuestion = secondsForDifficulty(difficulty, meta.defaultSeconds);
 
     const match = await prisma.match.create({
       data: {
         kind: "SOLO",
         status: "PLAYING",
-        questionCount: Q_COUNT,
+        ruleVersion: meta.ruleVersion,
+        questionCount: count,
         players: {
           create: {
             userId: user.id,
@@ -81,30 +119,25 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       matchId: match.id,
+      mode,
+      ruleVersion: meta.ruleVersion,
       market,
       locale,
-      questionCount: Q_COUNT,
-      secondsPerQuestion: 15,
-      questions: shuffled.map((q, index) => ({
-        index,
-        id: q.id,
-        key: q.key,
-        prompt: q.promptFa,
-        category: primaryCategoryTitle(q),
-        categories: q.categories.map((c) => ({
-          slug: c.category.slug,
-          titleFa: c.category.titleFa,
-          scope: c.category.scope,
-        })),
-        options: [
-          { key: "A", text: q.optionA },
-          { key: "B", text: q.optionB },
-          { key: "C", text: q.optionC },
-          { key: "D", text: q.optionD },
-        ],
-      })),
+      difficulty: difficulty ?? null,
+      categorySlugs: slugs ?? [],
+      questionCount: count,
+      secondsPerQuestion,
+      questions: shuffled.map((q, index) => toClientQuestion(q, index)),
     });
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error &&
+      "status" in error &&
+      Number((error as { status: number }).status) < 500
+    ) {
+      return securityErrorResponse(error);
+    }
     return NextResponse.json(
       { ok: false, error: error instanceof Error ? error.message : "unknown" },
       { status: 500 },

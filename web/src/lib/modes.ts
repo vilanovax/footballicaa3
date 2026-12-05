@@ -1,0 +1,146 @@
+import type { QuestionDifficulty, QuestionTemplate } from "@prisma/client";
+
+export type SoloContentMode = "classic" | "career" | "higher" | "missing";
+
+export const SOLO_MODE_META: Record<
+  SoloContentMode,
+  {
+    titleFa: string;
+    titleEn: string;
+    ruleVersion: string;
+    template: QuestionTemplate;
+    defaultSeconds: number;
+    questionCount: number;
+    minPool: number;
+  }
+> = {
+  classic: {
+    titleFa: "سولو کلاسیک",
+    titleEn: "CLASSIC",
+    ruleVersion: "classic-v1",
+    template: "CLASSIC_MCQ",
+    defaultSeconds: 15,
+    questionCount: 10,
+    minPool: 10,
+  },
+  career: {
+    titleFa: "مسیر باشگاهی",
+    titleEn: "CAREER",
+    ruleVersion: "career-v1",
+    template: "CAREER_PATH",
+    defaultSeconds: 12,
+    questionCount: 8,
+    minPool: 5,
+  },
+  higher: {
+    titleFa: "بیشتر یا کمتر",
+    titleEn: "HIGHER / LOWER",
+    ruleVersion: "higher-v1",
+    template: "HIGHER_LOWER",
+    defaultSeconds: 10,
+    questionCount: 10,
+    minPool: 5,
+  },
+  missing: {
+    titleFa: "ترکیب ناقص",
+    titleEn: "MISSING XI",
+    ruleVersion: "missing-v1",
+    template: "MISSING_XI",
+    defaultSeconds: 14,
+    questionCount: 8,
+    minPool: 5,
+  },
+};
+
+export function parseSoloMode(raw: unknown): SoloContentMode {
+  if (raw === "career" || raw === "CAREER_PATH" || raw === "career_path") return "career";
+  if (raw === "higher" || raw === "HIGHER_LOWER" || raw === "higher_lower") return "higher";
+  if (
+    raw === "missing" ||
+    raw === "missing_xi" ||
+    raw === "MISSING_XI" ||
+    raw === "missing-xi"
+  ) {
+    return "missing";
+  }
+  return "classic";
+}
+
+export function parseDifficulty(raw: unknown): QuestionDifficulty | undefined {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  const v = raw.trim().toUpperCase();
+  if (v === "EASY" || v === "MEDIUM" || v === "HARD" || v === "EXPERT" || v === "LEGENDARY") {
+    return v;
+  }
+  return undefined;
+}
+
+/** Arena timer by difficulty (Modes Roadmap § سختی روی قوانین اجرا). */
+export function secondsForDifficulty(
+  difficulty: QuestionDifficulty | undefined,
+  fallback: number,
+): number {
+  switch (difficulty) {
+    case "EASY":
+      return Math.max(fallback, 20);
+    case "MEDIUM":
+      return fallback;
+    case "HARD":
+      return Math.min(fallback, 12);
+    case "EXPERT":
+      return Math.min(fallback, 10);
+    case "LEGENDARY":
+      return Math.min(fallback, 8);
+    default:
+      return fallback;
+  }
+}
+
+export type CareerPayload = {
+  clubs: { name: string; years?: string; flag?: string }[];
+  hint?: string;
+};
+
+export type HigherPayload = {
+  statLabelFa: string;
+  anchor: { name: string; value: number };
+  challenge: { name: string; value: number };
+};
+
+export type MissingXiPayload = {
+  teamName: string;
+  formation?: string;
+  blankIndex: number;
+  slots: { pos: string; name: string | null }[];
+};
+
+export function isMissingXiPayload(v: unknown): v is MissingXiPayload {
+  if (!v || typeof v !== "object") return false;
+  const p = v as MissingXiPayload;
+  return (
+    typeof p.teamName === "string" &&
+    typeof p.blankIndex === "number" &&
+    Array.isArray(p.slots) &&
+    p.slots.length >= 5
+  );
+}
+
+export function isCareerPayload(v: unknown): v is CareerPayload {
+  if (!v || typeof v !== "object") return false;
+  const clubs = (v as CareerPayload).clubs;
+  return Array.isArray(clubs) && clubs.length > 0;
+}
+
+export function isHigherPayload(v: unknown): v is HigherPayload {
+  if (!v || typeof v !== "object") return false;
+  const p = v as HigherPayload;
+  return (
+    typeof p.statLabelFa === "string" &&
+    !!p.anchor &&
+    typeof p.anchor.name === "string" &&
+    typeof p.anchor.value === "number" &&
+    !!p.challenge &&
+    typeof p.challenge.name === "string" &&
+    typeof p.challenge.value === "number"
+  );
+}

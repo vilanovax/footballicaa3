@@ -1,0 +1,57 @@
+import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
+import { startDailyChallenge } from "@/lib/daily";
+import {
+  assertSameOrigin,
+  rateLimitOrThrow,
+  securityErrorResponse,
+  userOrIpKey,
+} from "@/lib/security";
+
+/** Start or resume today's Daily Challenge (1 attempt / Tehran day). */
+export async function POST(req: Request) {
+  try {
+    assertSameOrigin(req);
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
+    }
+    rateLimitOrThrow(userOrIpKey("daily-start", req, user.id), 8, 60_000);
+
+    const started = await startDailyChallenge(user.id);
+
+    return NextResponse.json({
+      ok: true,
+      mode: "daily",
+      resumed: started.resumed,
+      dayKey: started.dayKey,
+      matchId: started.matchId,
+      rotation: {
+        mode: started.rotation.mode,
+        template: started.rotation.template,
+        titleFa: started.rotation.titleFa,
+        titleEn: started.rotation.titleEn,
+        blurbFa: started.rotation.blurbFa,
+        categorySlug: started.rotation.categorySlug ?? null,
+      },
+      questionCount: started.questionCount,
+      secondsPerQuestion: started.secondsPerQuestion,
+      nextIndex: started.nextIndex,
+      score: started.score,
+      questions: started.questions,
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error &&
+      "status" in error &&
+      Number((error as { status: number }).status) < 500
+    ) {
+      return securityErrorResponse(error);
+    }
+    return NextResponse.json(
+      { ok: false, error: error instanceof Error ? error.message : "unknown" },
+      { status: 500 },
+    );
+  }
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "key": "hl-wc-goals-ronaldo-messi",
+    "categories": ["world-cup", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گل در جام‌های جهانی — چالش نسبت به لنگر بیشتر است یا کمتر؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "گل جام جهانی",
+      "anchor": { "name": "رونالدو برزیلی", "value": 15 },
+      "challenge": { "name": "لیونل مسی", "value": 13 }
+    }
+  },
+  {
+    "key": "hl-daeii-vs-ronaldo-intl",
+    "categories": ["team-melli", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل ملی — چالش نسبت به لنگر؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل ملی",
+      "anchor": { "name": "علی دایی", "value": 109 },
+      "challenge": { "name": "کریستیانو رونالدو", "value": 130 }
+    }
+  },
+  {
+    "key": "hl-ucl-messi-ronaldo",
+    "categories": ["ucl", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل لیگ قهرمانان — چالش نسبت به لنگر؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل UCL",
+      "anchor": { "name": "لیونل مسی", "value": 129 },
+      "challenge": { "name": "کریستیانو رونالدو", "value": 140 }
+    }
+  },
+  {
+    "key": "hl-ballon-messi-ronaldo",
+    "categories": ["awards", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "تعداد توپ طلا — چالش نسبت به لنگر؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "توپ طلا",
+      "anchor": { "name": "لیونل مسی", "value": 8 },
+      "challenge": { "name": "کریستیانو رونالدو", "value": 5 }
+    }
+  },
+  {
+    "key": "hl-wc-titles-brazil-germany",
+    "categories": ["world-cup"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی جام جهانی — چالش نسبت به لنگر؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی جام جهانی",
+      "anchor": { "name": "برزیل", "value": 5 },
+      "challenge": { "name": "آلمان", "value": 4 }
+    }
+  },
+  {
+    "key": "hl-premier-invincible",
+    "categories": ["euro-leagues"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "امتیاز فصل شکست‌ناپذیر آرسنال ۰۳–۰۴ نسبت به ۱۰۰؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "امتیاز لیگ",
+      "anchor": { "name": "آستانه ۱۰۰", "value": 100 },
+      "challenge": { "name": "آرسنال ۰۳–۰۴", "value": 90 }
+    }
+  },
+  {
+    "key": "hl-iran-wc-appearances",
+    "categories": ["team-melli", "world-cup"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "حضور ایران در جام جهانی تا ۲۰۲۲ نسبت به ۸؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "حضور در جام جهانی",
+      "anchor": { "name": "آستانه ۸", "value": 8 },
+      "challenge": { "name": "ایران تا ۲۰۲۲", "value": 6 }
+    }
+  },
+  {
+    "key": "hl-pele-wc-goals",
+    "categories": ["world-cup", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گل پله در جام‌های جهانی نسبت به ۱۰؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل جام جهانی",
+      "anchor": { "name": "آستانه ۱۰", "value": 10 },
+      "challenge": { "name": "پله", "value": 12 }
+    }
+  },
+  {
+    "key": "hl-bayern-ucl",
+    "categories": ["ucl", "euro-leagues"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قهرمانی UCL بایرن نسبت به رئال؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی لیگ قهرمانان",
+      "anchor": { "name": "رئال مادرید", "value": 15 },
+      "challenge": { "name": "بایرن مونیخ", "value": 6 }
+    }
+  },
+  {
+    "key": "hl-maradona-wc",
+    "categories": ["world-cup", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی جام جهانی مارادونا به‌عنوان بازیکن نسبت به ۲؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی جام جهانی",
+      "anchor": { "name": "آستانه ۲", "value": 2 },
+      "challenge": { "name": "دیه‌گو مارادونا", "value": 1 }
+    }
+  },
+  {
+    "key": "hl-perspolis-acl",
+    "categories": ["iran", "asia"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قهرمانی لیگ قهرمانان آسیا پرسپولیس نسبت به ۲؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی ACL",
+      "anchor": { "name": "آستانه ۲", "value": 2 },
+      "challenge": { "name": "پرسپولیس", "value": 0 }
+    }
+  },
+  {
+    "key": "hl-mbappe-wc2022",
+    "categories": ["world-cup"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل امباپه در جام ۲۰۲۲ نسبت به ۵؟",
+    "options": ["بیشتر", "کمتر", "—", "—"],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل جام جهانی ۲۰۲۲",
+      "anchor": { "name": "آستانه ۵", "value": 5 },
+      "challenge": { "name": "کیلیان امباپه", "value": 8 }
+    }
+  }
+]

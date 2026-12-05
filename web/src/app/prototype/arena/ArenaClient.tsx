@@ -18,6 +18,19 @@ type ArenaQuestion = {
   prompt: string;
   category: string;
   options: ArenaOption[];
+  template?: string;
+  difficulty?: string;
+  payload?: {
+    clubs?: { name: string; years?: string; flag?: string }[];
+    hint?: string;
+    statLabelFa?: string;
+    anchor?: { name: string };
+    challenge?: { name: string };
+    teamName?: string;
+    formation?: string;
+    blankIndex?: number;
+    slots?: { pos: string; name: string | null }[];
+  } | null;
 };
 
 function PlayIcon() {
@@ -38,9 +51,22 @@ export function ArenaClient() {
   const params = useSearchParams();
   const mode = params.get("mode") ?? "solo";
   const existingMatchId = params.get("matchId");
+  const catParam = params.get("cat");
+  const diffParam = params.get("diff");
   const isDuel = mode === "ranked" || mode === "friendly";
   const isDaily = mode === "daily";
-  const isSolo = mode === "solo";
+  const isCareer = mode === "career";
+  const isHigher = mode === "higher";
+  const isMissing = mode === "missing";
+  /** Server-graded single-player paths (solo content + daily). */
+  const isSolo = mode === "solo" || isCareer || isHigher || isMissing || isDaily;
+  const soloApiMode = isCareer
+    ? "career"
+    : isHigher
+      ? "higher"
+      : isMissing
+        ? "missing"
+        : "classic";
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
@@ -74,20 +100,54 @@ export function ArenaClient() {
         exitNote: "خروج الان = تلاش امروز می‌سوزد",
       };
     }
+    if (isCareer) {
+      return {
+        titleEn: "CAREER",
+        titleFa: "مسیر باشگاهی",
+        accent: "text-xp border-xp/50 bg-xp/15",
+        badge: "ترتیب باشگاه‌ها · حدس بازیکن",
+        kickCta: "سوت شروع · مسیر ۱",
+        exitNote: "خروج الان = بدون پاداش مسیر",
+      };
+    }
+    if (isHigher) {
+      return {
+        titleEn: "HIGHER / LOWER",
+        titleFa: "بیشتر یا کمتر",
+        accent: "text-fan border-fan/50 bg-fan/15",
+        badge: "دو کارت آمار · بدون عدد چالش",
+        kickCta: "سوت شروع · کارت ۱",
+        exitNote: "خروج الان = بدون پاداش",
+      };
+    }
+    if (isMissing) {
+      return {
+        titleEn: "MISSING XI",
+        titleFa: "ترکیب ناقص",
+        accent: "text-money border-money/50 bg-money/15",
+        badge: "۱۰ نفر پر · یک جای خالی",
+        kickCta: "سوت شروع · ترکیب ۱",
+        exitNote: "خروج الان = بدون پاداش ترکیب",
+      };
+    }
+    const catLabel = catParam ? ` · ${catParam}` : "";
+    const diffLabel = diffParam ? ` · ${diffParam}` : "";
     return {
       titleEn: "SOLO",
       titleFa: "سولو کلاسیک",
       accent: "text-primary border-primary/50 bg-primary/15",
-      badge: "بانک آنلاین · رکورد شخصی",
+      badge: `بانک آنلاین · رکورد${catLabel}${diffLabel}`,
       kickCta: "سوت شروع · برو سؤال ۱",
       exitNote: "خروج الان = بدون پاداش و بدون ثبت رکورد",
     };
-  }, [mode]);
+  }, [mode, isCareer, isHigher, isMissing, catParam, diffParam]);
 
   const [deck, setDeck] = useState<ArenaQuestion[]>([]);
   const [matchId, setMatchId] = useState<string | null>(null);
   const [deckError, setDeckError] = useState("");
   const [deckLoading, setDeckLoading] = useState(false);
+  const [secondsPerQ, setSecondsPerQ] = useState(TIME_PER_Q);
+  const [totalQ, setTotalQ] = useState(Q_COUNT);
 
   const [phase, setPhase] = useState<Phase>("rules");
   const [index, setIndex] = useState(0);
@@ -102,6 +162,9 @@ export function ArenaClient() {
   const [floatText, setFloatText] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [kickFlash, setKickFlash] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportMsg, setReportMsg] = useState("");
 
   useEffect(() => {
     if (phase !== "playing" || locked) return;
@@ -122,17 +185,61 @@ export function ArenaClient() {
       let startScore = 0;
       let startCorrect = 0;
 
-      if (isSolo) {
-        const res = await fetch("/api/solo/start", {
+      if (isDaily) {
+        const res = await fetch("/api/daily/start", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ market: "IR", locale: "fa" }),
+          body: JSON.stringify({}),
         });
         const data = (await res.json()) as {
           ok?: boolean;
           error?: string;
           matchId?: string;
           questions?: ArenaQuestion[];
+          secondsPerQuestion?: number;
+          questionCount?: number;
+          nextIndex?: number;
+          score?: number;
+          resumed?: boolean;
+        };
+        if (res.status === 401) {
+          router.push("/prototype/login");
+          return;
+        }
+        if (!res.ok || !data.ok || !data.questions?.length || !data.matchId) {
+          setDeckError(data.error || "چالش امروز در دسترس نیست");
+          return;
+        }
+        setMatchId(data.matchId);
+        setDeck(data.questions);
+        const secs = data.secondsPerQuestion ?? 12;
+        setSecondsPerQ(secs);
+        setTotalQ(data.questionCount ?? data.questions.length);
+        setTimeLeft(secs);
+        startIndex = data.nextIndex ?? 0;
+        startScore = typeof data.score === "number" ? data.score : 0;
+      } else if (isSolo) {
+        const body: Record<string, unknown> = {
+          mode: soloApiMode,
+          market: "IR",
+          locale: "fa",
+        };
+        if (soloApiMode === "classic") {
+          if (catParam) body.categorySlugs = [catParam];
+          if (diffParam) body.difficulty = diffParam;
+        }
+        const res = await fetch("/api/solo/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          matchId?: string;
+          questions?: ArenaQuestion[];
+          secondsPerQuestion?: number;
+          questionCount?: number;
         };
         if (res.status === 401) {
           router.push("/prototype/login");
@@ -144,6 +251,10 @@ export function ArenaClient() {
         }
         setMatchId(data.matchId);
         setDeck(data.questions);
+        const secs = data.secondsPerQuestion ?? TIME_PER_Q;
+        setSecondsPerQ(secs);
+        setTotalQ(data.questionCount ?? data.questions.length);
+        setTimeLeft(secs);
       } else if (isDuel) {
         if (existingMatchId) {
           const res = await fetch(`/api/duel/${existingMatchId}`);
@@ -282,7 +393,7 @@ export function ArenaClient() {
         setKickFlash(false);
         setPhase("playing");
         setIndex(startIndex);
-        setTimeLeft(TIME_PER_Q);
+        setTimeLeft(secondsPerQ);
         setScore(startScore);
         setCorrectCount(startCorrect);
         setStreak(0);
@@ -317,7 +428,7 @@ export function ArenaClient() {
       mode,
       score: String(finalScore),
       correct: String(finalCorrect),
-      total: String(Q_COUNT),
+      total: String(deck.length || totalQ || Q_COUNT),
     });
     if (opts?.matchId) qs.set("matchId", opts.matchId);
     if (typeof opts?.eloBefore === "number") qs.set("eloBefore", String(opts.eloBefore));
@@ -351,7 +462,7 @@ export function ArenaClient() {
             matchId,
             questionIndex: index,
             selectedKey,
-            timeMs: (TIME_PER_Q - timeLeft) * 1000,
+            timeMs: (secondsPerQ - timeLeft) * 1000,
           }),
         });
         const data = (await res.json()) as {
@@ -380,7 +491,7 @@ export function ArenaClient() {
             matchId,
             questionIndex: index,
             selectedKey,
-            timeMs: (TIME_PER_Q - timeLeft) * 1000,
+            timeMs: (secondsPerQ - timeLeft) * 1000,
           }),
         });
         const data = (await res.json()) as {
@@ -491,7 +602,7 @@ export function ArenaClient() {
         });
       } else {
         setIndex((i) => i + 1);
-        setTimeLeft(TIME_PER_Q);
+        setTimeLeft(secondsPerQ);
         setSelected(null);
         setCorrectIdx(null);
         setLocked(false);
@@ -657,8 +768,8 @@ export function ArenaClient() {
               </div>
               <p className="relative z-10 text-lg font-black text-text">زمین آماده است</p>
               <p className="relative z-10 mt-1.5 text-xs font-bold leading-relaxed text-secondary">
-                {Q_COUNT.toLocaleString("fa-IR")} سؤال · هر کدام{" "}
-                {TIME_PER_Q.toLocaleString("fa-IR")} ثانیه
+                {(isMissing ? 8 : isCareer ? 8 : isHigher ? 10 : Q_COUNT).toLocaleString("fa-IR")} سؤال · هر کدام{" "}
+                {(isHigher ? 10 : isCareer ? 12 : isMissing ? 14 : TIME_PER_Q).toLocaleString("fa-IR")} ثانیه
                 {isDuel ? " · جواب حریف مخفی" : ""}
               </p>
               <p
@@ -696,7 +807,7 @@ export function ArenaClient() {
                     : "border-primary/30 bg-primary/10 text-primary"
                 }`}
               >
-                {TIME_PER_Q.toLocaleString("fa-IR")}ث / سؤال
+                {(isHigher ? 10 : isCareer ? 12 : TIME_PER_Q).toLocaleString("fa-IR")}ث / سؤال
               </span>
               {isDuel ? (
                 <span className="rounded-md border border-rating/30 bg-rating/10 px-2 py-0.5 text-[10px] font-black text-rating">
@@ -768,10 +879,13 @@ export function ArenaClient() {
   }
 
   const q = deck[index];
-  const totalQ = deck.length || Q_COUNT;
-  const timePct = Math.max(0, (timeLeft / TIME_PER_Q) * 100);
+  const liveTotal = deck.length || totalQ || Q_COUNT;
+  const timePct = Math.max(0, (timeLeft / secondsPerQ) * 100);
   const urgent = timeLeft <= 5;
   const critical = timeLeft <= 3;
+  const isHigherQ = q?.template === "HIGHER_LOWER" || isHigher;
+  const isCareerQ = q?.template === "CAREER_PATH" || isCareer;
+  const isMissingQ = q?.template === "MISSING_XI" || isMissing;
 
   if (!q) {
     return (
@@ -829,7 +943,7 @@ export function ArenaClient() {
               </div>
               <div className="mt-0.5 truncate text-[11px] font-extrabold text-secondary">
                 <span className="text-text">
-                  سؤال {(index + 1).toLocaleString("fa-IR")} از {totalQ.toLocaleString("fa-IR")}
+                  سؤال {(index + 1).toLocaleString("fa-IR")} از {liveTotal.toLocaleString("fa-IR")}
                 </span>
                 <span className="mx-1 text-border">·</span>
                 <span className="text-primary">{q.category}</span>
@@ -849,7 +963,7 @@ export function ArenaClient() {
                   <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-rating">
                     {answers.length.toLocaleString("fa-IR")}
                     <span className="text-[10px] text-rating/70">
-                      /{totalQ.toLocaleString("fa-IR")}
+                      /{liveTotal.toLocaleString("fa-IR")}
                     </span>
                   </span>
                 </>
@@ -898,10 +1012,10 @@ export function ArenaClient() {
 
           <div
             className="grid gap-1"
-            style={{ gridTemplateColumns: `repeat(${totalQ}, minmax(0,1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${liveTotal}, minmax(0,1fr))` }}
             aria-hidden
           >
-            {Array.from({ length: totalQ }).map((_, i) => {
+            {Array.from({ length: liveTotal }).map((_, i) => {
               const ans = answers[i];
               let cls = "bg-bg/80 border border-border/50";
               if (ans) {
@@ -923,6 +1037,75 @@ export function ArenaClient() {
           className="arena-jumbotron animate-q-in relative mb-2.5 shrink-0 px-3.5 py-4 text-center"
         >
           <p className="text-[17px] font-black leading-[1.75] text-text drop-shadow-sm">{q.prompt}</p>
+          {isCareerQ && q.payload?.clubs?.length ? (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              {q.payload.clubs.map((club, i) => (
+                <span
+                  key={`${club.name}-${i}`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-xp/35 bg-xp/10 px-2 py-1 text-[10px] font-black text-text"
+                >
+                  <span>{club.flag ?? "⚽"}</span>
+                  <span>{club.name}</span>
+                  {club.years ? (
+                    <span className="font-bold text-secondary">{club.years}</span>
+                  ) : null}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {isCareerQ && q.payload?.hint && !locked ? (
+            <p className="mt-2 text-[10px] font-bold text-xp/90">راهنما: {q.payload.hint}</p>
+          ) : null}
+          {isHigherQ && q.payload ? (
+            <div className="mt-3 grid grid-cols-2 gap-2 text-center">
+              <div className="rounded-xl border border-border/45 bg-bg/50 px-2 py-2.5">
+                <p className="text-[9px] font-bold text-secondary">لنگر</p>
+                <p className="mt-1 text-xs font-black text-text">{q.payload.anchor?.name}</p>
+                <p className="mt-1 text-[10px] font-bold text-fan">{q.payload.statLabelFa}</p>
+              </div>
+              <div className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-2.5">
+                <p className="text-[9px] font-bold text-fan">چالش</p>
+                <p className="mt-1 text-xs font-black text-text">{q.payload.challenge?.name}</p>
+                <p className="mt-1 text-[10px] font-bold text-secondary">؟ نسبت به لنگر</p>
+              </div>
+            </div>
+          ) : null}
+          {isMissingQ && q.payload?.slots?.length ? (
+            <div className="mt-3">
+              <div className="mb-2 flex items-center justify-center gap-2 text-[10px] font-bold text-secondary">
+                <span className="font-black text-money">{q.payload.teamName}</span>
+                {q.payload.formation ? (
+                  <span className="rounded-md border border-border/50 px-1.5 py-0.5">
+                    {q.payload.formation}
+                  </span>
+                ) : null}
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {q.payload.slots.map((slot, i) => {
+                  const blank = slot.name == null || i === q.payload?.blankIndex;
+                  return (
+                    <div
+                      key={`${slot.pos}-${i}`}
+                      className={`rounded-lg border px-1 py-1.5 text-center ${
+                        blank
+                          ? "border-money/50 bg-money/15 shadow-[0_0_12px_rgba(105,221,160,0.15)]"
+                          : "border-border/40 bg-bg/45"
+                      }`}
+                    >
+                      <div className="text-[8px] font-bold text-secondary">{slot.pos}</div>
+                      <div
+                        className={`mt-0.5 truncate text-[10px] font-black ${
+                          blank ? "text-money" : "text-text"
+                        }`}
+                      >
+                        {blank ? "؟" : slot.name}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           {urgent && !locked ? (
             <p className="mt-2 text-[11px] font-black text-danger">
               {timeLeft.toLocaleString("fa-IR")}ث · زود باش
@@ -933,6 +1116,67 @@ export function ArenaClient() {
           ) : null}
           {deckError ? (
             <p className="mt-2 text-[11px] font-bold text-danger">{deckError}</p>
+          ) : null}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              className="text-[10px] font-bold text-secondary underline-offset-2 hover:text-text hover:underline"
+              onClick={() => {
+                setReportMsg("");
+                setReportOpen((v) => !v);
+              }}
+            >
+              گزارش سؤال
+            </button>
+            {reportMsg ? (
+              <span className="text-[10px] font-bold text-primary">{reportMsg}</span>
+            ) : null}
+          </div>
+          {reportOpen ? (
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+              {(
+                [
+                  ["typo", "غلط املا"],
+                  ["wrong_answer", "پاسخ اشتباه"],
+                  ["offensive", "نامناسب"],
+                  ["duplicate", "تکراری"],
+                  ["other", "سایر"],
+                ] as const
+              ).map(([reason, label]) => (
+                <button
+                  key={reason}
+                  type="button"
+                  disabled={reportBusy}
+                  className="rounded-lg border border-border/50 bg-bg/70 px-2 py-1 text-[10px] font-black text-secondary disabled:opacity-50"
+                  onClick={() => {
+                    void (async () => {
+                      setReportBusy(true);
+                      setReportMsg("");
+                      try {
+                        const res = await fetch("/api/questions/report", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ questionId: q.id, reason }),
+                        });
+                        const data = (await res.json()) as { ok?: boolean; error?: string };
+                        if (!res.ok || !data.ok) {
+                          setReportMsg(data.error || "گزارش ثبت نشد");
+                          return;
+                        }
+                        setReportMsg("گزارش ثبت شد");
+                        setReportOpen(false);
+                      } catch {
+                        setReportMsg("اتصال برقرار نشد");
+                      } finally {
+                        setReportBusy(false);
+                      }
+                    })();
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           ) : null}
         </div>
 

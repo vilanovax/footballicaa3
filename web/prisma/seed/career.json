@@ -1,0 +1,208 @@
+[
+  {
+    "key": "career-ali-daeii",
+    "categories": ["legends", "team-melli"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "این مسیر باشگاهی مال کدام اسطوره است؟",
+    "options": ["علی دایی", "کریم باقری", "خداداد عزیزی", "احمدرضا عابدزاده"],
+    "correct": "A",
+    "payload": {
+      "hint": "بمبافکن تاریخ",
+      "clubs": [
+        { "name": "پرسپولیس", "years": "۹۴–۹۶", "flag": "🇮🇷" },
+        { "name": "الریاض", "years": "۹۶–۹۷", "flag": "🇸🇦" },
+        { "name": "بایرن مونیخ", "years": "۹۸–۹۹", "flag": "🇩🇪" },
+        { "name": "هرتابرلین", "years": "۹۹–۰۲", "flag": "🇩🇪" }
+      ]
+    }
+  },
+  {
+    "key": "career-ali-karimi",
+    "categories": ["legends", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جادوگر آسیا با این مسیر باشگاهی کیست؟",
+    "options": ["علی کریمی", "مهدی مهدوی‌کیا", "جواد نکونام", "آندرانیک تیموریان"],
+    "correct": "A",
+    "payload": {
+      "hint": "پاس‌های کوتاه و دریبل",
+      "clubs": [
+        { "name": "پرسپولیس", "years": "۹۸–۰۱", "flag": "🇮🇷" },
+        { "name": "العین", "years": "۰۱–۰۵", "flag": "🇦🇪" },
+        { "name": "بایرن مونیخ", "years": "۰۵–۰۷", "flag": "🇩🇪" },
+        { "name": "القطر", "years": "۰۸–۰۹", "flag": "🇶🇦" }
+      ]
+    }
+  },
+  {
+    "key": "career-mehdi-mk",
+    "categories": ["legends", "euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "این مسیر به کدام وینگر ایرانی می‌رسد؟",
+    "options": ["مهدی مهدوی‌کیا", "اشکان دژاگه", "علیرضا جهانبخش", "سردار آزمون"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "پرسپولیس", "years": "۹۵–۹۹", "flag": "🇮🇷" },
+        { "name": "هامبورگ", "years": "۹۹–۰۷", "flag": "🇩🇪" },
+        { "name": "اینتراخت فرانکفورت", "years": "۱۰–۱۲", "flag": "🇩🇪" },
+        { "name": "پرسپولیس", "years": "۱۲–۱۳", "flag": "🇮🇷" }
+      ]
+    }
+  },
+  {
+    "key": "career-zlatan",
+    "categories": ["legends", "euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "این تور اروپایی مال کیست؟",
+    "options": ["زلاتان ابراهیموویچ", "روبرت لواندوفسکی", "کریم بنزما", "ادین ژکو"],
+    "correct": "A",
+    "payload": {
+      "hint": "شیر سوئدی",
+      "clubs": [
+        { "name": "آژاکس", "years": "۰۱–۰۴", "flag": "🇳🇱" },
+        { "name": "یوونتوس", "years": "۰۴–۰۶", "flag": "🇮🇹" },
+        { "name": "اینتر", "years": "۰۶–۰۹", "flag": "🇮🇹" },
+        { "name": "بارسلونا", "years": "۰۹–۱۱", "flag": "🇪🇸" },
+        { "name": "پاری‌سن‌ژرمن", "years": "۱۲–۱۶", "flag": "🇫🇷" }
+      ]
+    }
+  },
+  {
+    "key": "career-messi-path",
+    "categories": ["legends", "ucl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "این مسیر کوتاه ولی تاریخی مال کیست؟",
+    "options": ["لیونل مسی", "نه مار، نیمار", "لوییس سوارز", "آندرس اینیستا"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "بارسلونا", "years": "۰۴–۲۱", "flag": "🇪🇸" },
+        { "name": "پاری‌سن‌ژرمن", "years": "۲۱–۲۳", "flag": "🇫🇷" },
+        { "name": "اینتر میامی", "years": "۲۳–", "flag": "🇺🇸" }
+      ]
+    }
+  },
+  {
+    "key": "career-ronaldo-path",
+    "categories": ["legends", "ucl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "از لیسبون تا ریاض؛ این کیست؟",
+    "options": ["کریستیانو رونالدو", "لوئیس فیگو", "ریکاردو کوارشما", "نانی"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "اسپورتینگ", "years": "۰۲–۰۳", "flag": "🇵🇹" },
+        { "name": "منچستریونایتد", "years": "۰۳–۰۹", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+        { "name": "رئال مادرید", "years": "۰۹–۱۸", "flag": "🇪🇸" },
+        { "name": "یوونتوس", "years": "۱۸–۲۱", "flag": "🇮🇹" },
+        { "name": "النصر", "years": "۲۳–", "flag": "🇸🇦" }
+      ]
+    }
+  },
+  {
+    "key": "career-azmoun",
+    "categories": ["team-melli", "euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "این مهاجم ایرانی با این مسیر کیست؟",
+    "options": ["سردار آزمون", "کریم انصاری‌فرد", "مهدی طارمی", "رضا قوچان‌نژاد"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "روبین کازان", "years": "۱۳–۱۶", "flag": "🇷🇺" },
+        { "name": "روستوف", "years": "۱۷–۱۹", "flag": "🇷🇺" },
+        { "name": "زنیت", "years": "۱۹–۲۲", "flag": "🇷🇺" },
+        { "name": "بایر لورکوزن", "years": "۲۲–۲۴", "flag": "🇩🇪" }
+      ]
+    }
+  },
+  {
+    "key": "career-taremi",
+    "categories": ["team-melli", "euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "از پرسپولیس تا اینتر؛ این مهاجم کیست؟",
+    "options": ["مهدی طارمی", "سردار آزمون", "کاوه رضایی", "اللهیار صیادمنش"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "پرسپولیس", "years": "۱۴–۱۸", "flag": "🇮🇷" },
+        { "name": "الریان", "years": "۱۸–۱۹", "flag": "🇶🇦" },
+        { "name": "ریو آوه", "years": "۱۹–۲۰", "flag": "🇵🇹" },
+        { "name": "پورتو", "years": "۲۰–۲۴", "flag": "🇵🇹" },
+        { "name": "اینتر", "years": "۲۴–", "flag": "🇮🇹" }
+      ]
+    }
+  },
+  {
+    "key": "career-maldini",
+    "categories": ["legends", "euro-leagues"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "یک باشگاه در تمام دوران؛ کیست؟",
+    "options": ["پائولو مالدینی", "فرانچسکو توتی", "کارلس پویول", "جیمی جرارد"],
+    "correct": "A",
+    "payload": {
+      "hint": "کاپیتان میلان",
+      "clubs": [{ "name": "آث میلان", "years": "۸۵–۰۹", "flag": "🇮🇹" }]
+    }
+  },
+  {
+    "key": "career-henry",
+    "categories": ["legends", "euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "این مسیر گلزنی مال کیست؟",
+    "options": ["تیری آنری", "دیوید ترزگه", "نیکولا آنلکا", "رابرت پیرس"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "موناکو", "years": "۹۴–۹۹", "flag": "🇫🇷" },
+        { "name": "یوونتوس", "years": "۹۹", "flag": "🇮🇹" },
+        { "name": "آرسنال", "years": "۹۹–۰۷", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+        { "name": "بارسلونا", "years": "۰۷–۱۰", "flag": "🇪🇸" }
+      ]
+    }
+  },
+  {
+    "key": "career-jahanbakhsh",
+    "categories": ["team-melli", "euro-leagues"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "وینگر ایرانی با این مسیر اروپایی؟",
+    "options": ["علیرضا جهانبخش", "اشکان دژاگه", "سامان قدوس", "سعید عزت‌اللهی"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "داماش", "years": "۱۱–۱۳", "flag": "🇮🇷" },
+        { "name": "ان‌ئی‌سی", "years": "۱۳–۱۵", "flag": "🇳🇱" },
+        { "name": "آز آلکمار", "years": "۱۵–۱۸", "flag": "🇳🇱" },
+        { "name": "برایتون", "years": "۱۸–۲۱", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+        { "name": "فاینورد", "years": "۲۱–", "flag": "🇳🇱" }
+      ]
+    }
+  },
+  {
+    "key": "career-kaka",
+    "categories": ["legends", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "توپ طلا ۲۰۰۷ با این مسیر؟",
+    "options": ["کاکا", "رونالدینیو", "آندریا پیرلو", "فرانچسکو توتی"],
+    "correct": "A",
+    "payload": {
+      "clubs": [
+        { "name": "سائوپائولو", "years": "۰۱–۰۳", "flag": "🇧🇷" },
+        { "name": "آث میلان", "years": "۰۳–۰۹", "flag": "🇮🇹" },
+        { "name": "رئال مادرید", "years": "۰۹–۱۳", "flag": "🇪🇸" },
+        { "name": "آث میلان", "years": "۱۳–۱۴", "flag": "🇮🇹" }
+      ]
+    }
+  }
+]

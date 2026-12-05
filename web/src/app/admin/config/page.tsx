@@ -21,19 +21,55 @@ type Config = {
   maxActiveDuelsCap: number;
   friendlyBotAfterSeconds: number;
   rankedBotEnabled: boolean;
+  soloXpBase: number;
+  soloXpPerCorrect: number;
+  soloCoinBase: number;
+  soloCoinPerCorrect: number;
+  soloMoneyBase: number;
+  soloMoneyPerCorrect: number;
+  duelXpBase: number;
+  duelXpPerCorrect: number;
+  duelCoinBase: number;
+  duelCoinPerCorrect: number;
+  duelMoneyBase: number;
+  duelMoneyPerCorrect: number;
+  rankedFanWin: number;
+  rankedFanDraw: number;
+  rankedFanLoss: number;
+  rankedXpBonus: number;
+  rankedCoinBonus: number;
+  eloK: number;
+  eloProvisionalK: number;
+  eloProvisionalGames: number;
   otpDevCode?: string;
   otpDevCodeSet?: boolean;
   isProduction?: boolean;
   updatedAt?: string;
-  defaults?: {
-    secondPlayerDeadlineHours: number;
-    maxActiveDuelsBase: number;
-    maxActiveDuelsPer10Levels: number;
-    maxActiveDuelsCap: number;
-    friendlyBotAfterSeconds: number;
-    rankedBotEnabled: boolean;
-  };
+  defaults?: Record<string, number | boolean>;
 };
+
+const BALANCE_FIELDS: { key: keyof Config; label: string }[] = [
+  { key: "soloXpBase", label: "Solo XP پایه" },
+  { key: "soloXpPerCorrect", label: "Solo XP هر درست" },
+  { key: "soloCoinBase", label: "Solo سکه پایه" },
+  { key: "soloCoinPerCorrect", label: "Solo سکه هر درست" },
+  { key: "soloMoneyBase", label: "Solo پول پایه" },
+  { key: "soloMoneyPerCorrect", label: "Solo پول هر درست" },
+  { key: "duelXpBase", label: "Duel XP پایه" },
+  { key: "duelXpPerCorrect", label: "Duel XP هر درست" },
+  { key: "duelCoinBase", label: "Duel سکه پایه" },
+  { key: "duelCoinPerCorrect", label: "Duel سکه هر درست" },
+  { key: "duelMoneyBase", label: "Duel پول پایه" },
+  { key: "duelMoneyPerCorrect", label: "Duel پول هر درست" },
+  { key: "rankedXpBonus", label: "بونوس XP رنکد" },
+  { key: "rankedCoinBonus", label: "بونوس سکه رنکد" },
+  { key: "rankedFanWin", label: "فن برد رنکد" },
+  { key: "rankedFanDraw", label: "فن مساوی رنکد" },
+  { key: "rankedFanLoss", label: "فن باخت رنکد" },
+  { key: "eloK", label: "Elo K" },
+  { key: "eloProvisionalK", label: "Elo K موقت" },
+  { key: "eloProvisionalGames", label: "تعداد بازی موقت" },
+];
 
 function duelCapForLevel(
   level: number,
@@ -99,6 +135,7 @@ export default function AdminConfigPage() {
       "friendlyBotAfterSeconds",
       "rankedBotEnabled",
       "otpDevCode",
+      ...BALANCE_FIELDS.map((f) => f.key),
     ];
     const set = new Set<string>();
     for (const k of keys) {
@@ -153,6 +190,9 @@ export default function AdminConfigPage() {
         friendlyBotAfterSeconds: config.friendlyBotAfterSeconds,
         rankedBotEnabled: config.rankedBotEnabled,
       };
+      for (const f of BALANCE_FIELDS) {
+        payload[f.key] = config[f.key];
+      }
       if (!config.isProduction && typeof config.otpDevCode === "string") {
         payload.otpDevCode = config.otpDevCode;
       }
@@ -419,11 +459,40 @@ export default function AdminConfigPage() {
             </label>
           </AdminPanel>
 
+          <AdminPanel className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-black text-text">بالانس پاداش / Elo</h2>
+              <span className="text-[10px] font-bold text-secondary">
+                پاداش = پایه + (درست × هر درست) · رنکد بونوس جدا
+              </span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {BALANCE_FIELDS.map((f) => (
+                <AdminLabel
+                  key={f.key}
+                  label={
+                    <>
+                      <ChangedDot dirty={dirtyKeys.has(f.key)} />
+                      {f.label}
+                    </>
+                  }
+                >
+                  <AdminInput
+                    type="number"
+                    min={0}
+                    value={Number(config[f.key] ?? 0)}
+                    onChange={(e) => setNum(f.key, e.target.value)}
+                  />
+                </AdminLabel>
+              ))}
+            </div>
+          </AdminPanel>
+
           {!config.isProduction ? (
             <AdminPanel className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-black text-text">توسعه</h2>
-                <AdminBadge tone="info">فقط non-production</AdminBadge>
+                <AdminBadge tone="info">فقط non-production · OTP=123456</AdminBadge>
               </div>
               <AdminLabel
                 label={

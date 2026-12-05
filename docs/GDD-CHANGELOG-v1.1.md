@@ -45,7 +45,37 @@
 - Money در نتیجه → لینک پروفایل/گاوصندوق.
 - معیار پذیرش بصری فاز 00 در GDD تیک خورد؛ قدم بعدی = فاز 01 Auth + Solo.
 
+## فاز 06 — انتشار داخلی (۵ دسامبر ۲۰۲۶)
+
+- بالانس متمرکز `lib/balance.ts` + knobهای GameConfig (Solo/Duel/Ranked Fan/Elo provisional)
+- امنیت: same-origin روی mutating API، rate limit Solo/Duel/گزارش، security headers
+- گزارش سؤال بازیکن → `/admin/reports`
+- smoke: `web/scripts/smoke-phase06.mjs` · چک‌لیست `docs/INTERNAL-RELEASE.md`
+- OTP تست عمداً همان `123456` (SMS واقعی بعداً)
+
+## موج ۰۷ — Content Modes (۵ دسامبر ۲۰۲۶)
+
+- `QuestionTemplate` + `payload` روی Question
+- فیلتر دسته/سختی Solo در `/prototype/solo`
+- Career Path و Higher/Lower در آرنا (`mode=career|higher`)
+- میشن‌های `career_match` / `higher_match` / `content_mode_match`
+- smoke: `npm run smoke:phase07`
+
+## موج ۰۸ — Daily / Special (۵ دسامبر ۲۰۲۶)
+
+- `DailyAttempt` یک‌بار در روز (تقویم تهران)
+- چرخش قالب: Career / Higher / Classic تماتیک
+- API: `GET /api/daily` · `POST /api/daily/start`
+- کارت Daily روی Home (`home2`) · آرنا `mode=daily`
+- پاداش بونوس روزانه + میشن `daily_challenge`
+- smoke: `npm run smoke:phase08`
+
+## Missing XI (۵ دسامبر ۲۰۲۶)
+
+- قالب `MISSING_XI` + payload ترکیب · seed ۱۲ سؤال
+- Solo `mode=missing` · چرخش Daily lane · میشن `missing_match`
+- UI گرید ترکیب در آرنا
+
 ## اقدام بعدی
 
-فاز 01–05: Auth/Solo/Content؛ Duel؛ Elo؛ میشن؛ ادمین UI (`/admin`: سؤال، دسته، کاربر، میشن، GameConfig).  
-بعد از پایدار شدن Classic: فاز 02–03 Duel/Elo؛ سپس موج ۰۷ طبق Modes Roadmap.
+موج ۰۹ Visual Pack (Kit) · SMS وقتی لازم شد.

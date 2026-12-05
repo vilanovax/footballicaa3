@@ -17,6 +17,7 @@ type Stats = {
   activeDuels: number;
   waitingDuels: number;
   missions: number;
+  openReports: number;
 };
 
 type Card = {
@@ -96,6 +97,12 @@ export default function AdminDashboardPage() {
           value: stats.missions,
           href: "/admin/missions",
           tone: "text-money",
+        },
+        {
+          label: "گزارش باز",
+          value: stats.openReports,
+          href: "/admin/reports",
+          tone: "text-danger",
         },
       ]
     : [];

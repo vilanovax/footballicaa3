@@ -4,11 +4,12 @@
  * home2 vs home:
  * - home = dense dashboard (many CTAs)
  * - home2 = one next-action lobby; secondary lanes stay quiet
+ * Phase 08: Daily Challenge is the Home fold when no duel obligation.
  */
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { EmeraldButton } from "@/components/prototype/ui";
+import { GoldButton } from "@/components/prototype/ui";
 import {
   dailyMissions,
   demoPlayer,
@@ -16,8 +17,22 @@ import {
   type MissionItem,
 } from "@/lib/prototype-data";
 
-const VIP_RESET_MS = 6 * 3600_000 + 42 * 60_000 + 10_000;
 const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
+
+type DailyPayload = {
+  ok?: boolean;
+  completed?: boolean;
+  canStart?: boolean;
+  resetsAt?: string;
+  rotation?: {
+    mode: string;
+    titleFa: string;
+    titleEn: string;
+    blurbFa: string;
+    questionCount: number;
+  };
+  attempt?: { status: string; score: number } | null;
+};
 
 function ClassicEmblem({ className = "h-6 w-6" }: { className?: string }) {
   return (
@@ -46,14 +61,6 @@ function ClockIcon() {
       <path d="M12 7v5l3 2" />
     </svg>
   );
-}
-
-function formatCountdown(ms: number) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return [h, m, s].map((n) => n.toString().padStart(2, "0")).join(":");
 }
 
 function opponentInitial(name: string) {
@@ -132,36 +139,84 @@ function ClaimRow({
   );
 }
 
-function SoloHero({ pulse }: { pulse?: boolean }) {
+function formatResetClock(resetsAt?: string) {
+  if (!resetsAt) return "—:—:—";
+  const ms = Math.max(0, new Date(resetsAt).getTime() - Date.now());
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return [h, m, s].map((n) => n.toString().padStart(2, "0")).join(":");
+}
+
+function DailyHero({
+  daily,
+  pulse,
+}: {
+  daily: DailyPayload | null;
+  pulse?: boolean;
+}) {
+  const done = Boolean(daily?.completed);
+  const title = daily?.rotation?.titleFa ?? "چالش امروز";
+  const blurb = daily?.rotation?.blurbFa ?? "۱ تلاش در روز · قالب چرخشی";
+  const count = daily?.rotation?.questionCount ?? 8;
+  const [clock, setClock] = useState(() => formatResetClock(daily?.resetsAt));
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setClock(formatResetClock(daily?.resetsAt));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [daily?.resetsAt]);
+
   return (
-    <section className="hero-matchday-card relative overflow-hidden p-4">
-      <div className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-primary/20 blur-3xl" />
-      <div className="relative z-10 mb-3">
-        <span className="angled-tag rounded-md border border-primary/50 bg-primary/20 px-2.5 py-0.5">
-          <span className="text-[10px] font-black tracking-wide text-primary">NEXT MATCH</span>
+    <section className="hero-matchday-card relative overflow-hidden border-coin/40 p-4">
+      <div className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-coin/25 blur-3xl" />
+      <div className="pointer-events-none absolute -right-6 bottom-0 h-28 w-28 rounded-full bg-primary/12 blur-3xl" />
+      <div className="relative z-10 mb-3 flex items-center justify-between gap-2">
+        <span className="angled-tag rounded-md border border-coin/50 bg-coin/20 px-2.5 py-0.5">
+          <span className="text-[10px] font-black tracking-wide text-coin">DAILY</span>
+        </span>
+        <span className="rounded-lg border border-border/50 bg-bg/50 px-2 py-1 font-mono text-[10px] font-black tabular-nums text-secondary" dir="ltr">
+          {clock}
         </span>
       </div>
       <div className="relative z-10 mb-4 flex items-center gap-3.5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-primary/55 bg-gradient-to-b from-[#2A425D] to-[#172638] text-primary shadow-[0_0_22px_rgba(105,221,160,0.28)]">
-          <ClassicEmblem className="h-7 w-7" />
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-coin/55 bg-gradient-to-b from-[#3d3420] to-[#1a2230] text-2xl shadow-[0_0_22px_rgba(232,196,95,0.28)]">
+          ★
         </div>
         <div className="min-w-0">
-          <div className="text-lg font-black text-text">کلاسیک سولو</div>
-          <div className="mt-0.5 text-xs font-bold text-secondary">
-            ۱۰ سؤال · ۱۵ث · رکورد{" "}
-            <span className="tabular-nums text-coin">
-              {demoPlayer.classicRecord.toLocaleString("fa-IR")}
-            </span>
+          <div className="text-lg font-black text-text">{title}</div>
+          <div className="mt-0.5 text-xs font-bold text-secondary">{blurb}</div>
+          <div className="mt-1 text-[10px] font-bold text-coin">
+            {count.toLocaleString("fa-IR")} سؤال · ۱ تلاش
           </div>
         </div>
       </div>
-      <EmeraldButton
-        href="/prototype/arena?mode=solo"
-        className={`relative z-10 ${pulse ? "home-cta-pulse" : ""}`}
-      >
-        شروع سولو
-        <span aria-hidden>←</span>
-      </EmeraldButton>
+      {done ? (
+        <div className="relative z-10 space-y-2">
+          <div className="rounded-xl border border-primary/35 bg-primary/10 px-3 py-2.5 text-center text-xs font-black text-primary">
+            تمام شد
+            {typeof daily?.attempt?.score === "number"
+              ? ` · امتیاز ${daily.attempt.score.toLocaleString("fa-IR")}`
+              : ""}
+          </div>
+          <Link
+            href="/prototype/rankings2"
+            className="block text-center text-[12px] font-bold text-secondary"
+          >
+            جدول رتبه‌ها
+          </Link>
+        </div>
+      ) : (
+        <GoldButton
+          href="/prototype/arena?mode=daily"
+          className={`relative z-10 ${pulse ? "home-cta-pulse" : ""}`}
+        >
+          {daily?.attempt?.status === "PLAYING" ? "ادامه چالش" : "شروع چالش امروز"}
+          <span aria-hidden>←</span>
+        </GoldButton>
+      )}
     </section>
   );
 }
@@ -319,27 +374,18 @@ function DuelHero({ yourTurn }: { yourTurn: typeof homeTurns }) {
 
 /** Secondary panel: modes + optional claim — one card, no green CTAs */
 function LobbyExtras({
-  showSolo,
+  showDailyCompact,
+  dailyDone,
   mission,
   claimable,
   onClaim,
 }: {
-  showSolo: boolean;
+  showDailyCompact: boolean;
+  dailyDone: boolean;
   mission: MissionItem | null;
   claimable: MissionItem | null;
   onClaim: (id: string) => void;
 }) {
-  const [remaining, setRemaining] = useState(VIP_RESET_MS);
-
-  useEffect(() => {
-    const started = Date.now();
-    const id = window.setInterval(() => {
-      setRemaining(VIP_RESET_MS - ((Date.now() - started) % VIP_RESET_MS));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const clock = formatCountdown(remaining);
   const pct = mission
     ? Math.min(100, Math.round((mission.progress / Math.max(mission.target, 1)) * 100))
     : 0;
@@ -353,35 +399,32 @@ function LobbyExtras({
         </Link>
       </div>
 
-      <div className={`grid gap-0 ${showSolo ? "grid-cols-3" : "grid-cols-2"}`}>
-        {showSolo ? (
+      <div className={`grid gap-0 ${showDailyCompact ? "grid-cols-3" : "grid-cols-2"}`}>
+        <Link
+          href="/prototype/solo"
+          className="border-l border-border/35 px-2 py-3 text-center transition active:bg-primary/5"
+        >
+          <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-primary/35 bg-primary/10 text-primary">
+            <ClassicEmblem className="h-4 w-4" />
+          </div>
+          <div className="text-[11px] font-black text-text">سولو</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">فیلتر · مود</div>
+        </Link>
+
+        {showDailyCompact ? (
           <Link
-            href="/prototype/arena?mode=solo"
-            className="border-l border-border/35 px-2 py-3 text-center transition active:bg-primary/5"
+            href="/prototype/arena?mode=daily"
+            className="border-l border-border/35 px-2 py-3 text-center transition active:bg-coin/5"
           >
-            <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-primary/35 bg-primary/10 text-primary">
-              <ClassicEmblem className="h-4 w-4" />
+            <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-coin/35 bg-coin/10 text-coin">
+              ★
             </div>
-            <div className="text-[11px] font-black text-text">سولو</div>
+            <div className="text-[11px] font-black text-text">چالش</div>
             <div className="mt-0.5 text-[9px] font-bold text-secondary">
-              رکورد{" "}
-              <span className="tabular-nums text-coin">
-                {demoPlayer.classicRecord.toLocaleString("fa-IR")}
-              </span>
+              {dailyDone ? "تمام" : "۱ تلاش"}
             </div>
           </Link>
         ) : null}
-
-        <Link
-          href="/prototype/arena?mode=daily"
-          className="border-l border-border/35 px-2 py-3 text-center transition active:bg-coin/5"
-        >
-          <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-coin/35 bg-coin/10 text-[10px] font-black tabular-nums text-coin" dir="ltr">
-            {clock.slice(0, 5)}
-          </div>
-          <div className="text-[11px] font-black text-text">چالش</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">۱ تلاش امروز</div>
-        </Link>
 
         <Link
           href="/prototype/missions2"
@@ -434,10 +477,27 @@ export default function Home2Page() {
 
   const [claimedIds, setClaimedIds] = useState<string[]>([]);
   const [claimReady, setClaimReady] = useState(false);
+  const [daily, setDaily] = useState<DailyPayload | null>(null);
 
   useEffect(() => {
     setClaimedIds(readClaimedIds());
     setClaimReady(true);
+  }, []);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const res = await fetch("/api/daily");
+          if (res.status === 401) return;
+          const data = (await res.json()) as DailyPayload;
+          if (res.ok && data.ok) setDaily(data);
+        } catch {
+          /* offline / guest */
+        }
+      })();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   const claimable = useMemo(() => {
@@ -465,11 +525,12 @@ export default function Home2Page() {
 
   return (
     <div className="space-y-3">
-      {/* Hero only — never share the fold with claim/gold */}
-      {hasDuels ? <DuelHero yourTurn={yourTurn} /> : <SoloHero pulse />}
+      {/* Fold: duel obligation OR Daily Challenge (Phase 08) */}
+      {hasDuels ? <DuelHero yourTurn={yourTurn} /> : <DailyHero daily={daily} pulse />}
 
       <LobbyExtras
-        showSolo={hasDuels}
+        showDailyCompact={hasDuels}
+        dailyDone={Boolean(daily?.completed)}
         mission={activeMission}
         claimable={claimable}
         onClaim={handleClaim}

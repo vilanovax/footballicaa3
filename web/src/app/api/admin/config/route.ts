@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
+import { BALANCE_DEFAULTS } from "@/lib/balance";
 
 const DEFAULTS = {
   secondPlayerDeadlineHours: 24,
@@ -10,22 +11,38 @@ const DEFAULTS = {
   friendlyBotAfterSeconds: 20,
   rankedBotEnabled: false,
   otpDevCode: "123456",
+  ...BALANCE_DEFAULTS,
 } as const;
 
-const INT_RULES: Record<
-  | "secondPlayerDeadlineHours"
-  | "maxActiveDuelsBase"
-  | "maxActiveDuelsPer10Levels"
-  | "maxActiveDuelsCap"
-  | "friendlyBotAfterSeconds",
-  { min: number; max: number }
-> = {
+const INT_RULES: Record<string, { min: number; max: number }> = {
   secondPlayerDeadlineHours: { min: 1, max: 168 },
   maxActiveDuelsBase: { min: 1, max: 50 },
   maxActiveDuelsPer10Levels: { min: 0, max: 20 },
   maxActiveDuelsCap: { min: 1, max: 100 },
   friendlyBotAfterSeconds: { min: 5, max: 600 },
+  soloXpBase: { min: 0, max: 500 },
+  soloXpPerCorrect: { min: 0, max: 100 },
+  soloCoinBase: { min: 0, max: 200 },
+  soloCoinPerCorrect: { min: 0, max: 50 },
+  soloMoneyBase: { min: 0, max: 5000 },
+  soloMoneyPerCorrect: { min: 0, max: 500 },
+  duelXpBase: { min: 0, max: 500 },
+  duelXpPerCorrect: { min: 0, max: 100 },
+  duelCoinBase: { min: 0, max: 200 },
+  duelCoinPerCorrect: { min: 0, max: 50 },
+  duelMoneyBase: { min: 0, max: 5000 },
+  duelMoneyPerCorrect: { min: 0, max: 500 },
+  rankedFanWin: { min: 0, max: 500 },
+  rankedFanDraw: { min: 0, max: 200 },
+  rankedFanLoss: { min: 0, max: 100 },
+  rankedXpBonus: { min: 0, max: 200 },
+  rankedCoinBonus: { min: 0, max: 100 },
+  eloK: { min: 8, max: 64 },
+  eloProvisionalK: { min: 8, max: 80 },
+  eloProvisionalGames: { min: 0, max: 100 },
 };
+
+const BALANCE_KEYS = Object.keys(BALANCE_DEFAULTS) as (keyof typeof BALANCE_DEFAULTS)[];
 
 function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean) {
   const { otpDevCode, ...rest } = row as T & { otpDevCode?: string };
@@ -41,6 +58,7 @@ function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean
       maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
       friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
       rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+      ...BALANCE_DEFAULTS,
     },
   };
 }
@@ -64,18 +82,9 @@ export async function GET() {
 export async function PATCH(req: Request) {
   try {
     await requireAdmin();
-    const body = (await req.json()) as {
-      secondPlayerDeadlineHours?: number;
-      maxActiveDuelsBase?: number;
-      maxActiveDuelsPer10Levels?: number;
-      maxActiveDuelsCap?: number;
-      friendlyBotAfterSeconds?: number;
-      rankedBotEnabled?: boolean;
-      otpDevCode?: string;
-      resetDefaults?: boolean;
-    };
+    const body = (await req.json()) as Record<string, unknown>;
 
-    if (body.resetDefaults) {
+    if (body.resetDefaults === true) {
       const row = await prisma.gameConfig.upsert({
         where: { id: "default" },
         create: { id: "default", ...DEFAULTS },
@@ -86,6 +95,7 @@ export async function PATCH(req: Request) {
           maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+          ...BALANCE_DEFAULTS,
           ...(process.env.NODE_ENV !== "production"
             ? { otpDevCode: DEFAULTS.otpDevCode }
             : {}),
@@ -98,11 +108,11 @@ export async function PATCH(req: Request) {
     const data: Record<string, number | boolean | string> = {};
     const errors: string[] = [];
 
-    for (const key of Object.keys(INT_RULES) as (keyof typeof INT_RULES)[]) {
+    for (const key of Object.keys(INT_RULES)) {
       const v = body[key];
       if (typeof v !== "number" || !Number.isFinite(v)) continue;
       const n = Math.floor(v);
-      const { min, max } = INT_RULES[key];
+      const { min, max } = INT_RULES[key]!;
       if (n < min || n > max) {
         errors.push(`${key} باید بین ${min} و ${max} باشد`);
         continue;
@@ -131,11 +141,8 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: false, error: "هیچ فیلدی برای ذخیره نیست" }, { status: 400 });
     }
 
-    // Cap should not be below base
     const nextBase =
-      typeof data.maxActiveDuelsBase === "number"
-        ? data.maxActiveDuelsBase
-        : undefined;
+      typeof data.maxActiveDuelsBase === "number" ? data.maxActiveDuelsBase : undefined;
     const nextCap =
       typeof data.maxActiveDuelsCap === "number" ? data.maxActiveDuelsCap : undefined;
     if (nextBase !== undefined && nextCap !== undefined && nextCap < nextBase) {
@@ -151,7 +158,11 @@ export async function PATCH(req: Request) {
       update: data,
     });
     const isProd = process.env.NODE_ENV === "production";
-    return NextResponse.json({ ok: true, config: publicConfig(row, isProd) });
+    return NextResponse.json({
+      ok: true,
+      config: publicConfig(row, isProd),
+      balanceKeys: BALANCE_KEYS,
+    });
   } catch (error) {
     const { body, status } = adminErrorResponse(error);
     return NextResponse.json(body, { status });

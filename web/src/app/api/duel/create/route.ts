@@ -2,16 +2,24 @@ import { NextResponse } from "next/server";
 import { MatchKind } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
 import { createDuelInvite } from "@/lib/duel";
+import {
+  assertSameOrigin,
+  rateLimitOrThrow,
+  securityErrorResponse,
+  userOrIpKey,
+} from "@/lib/security";
 
 const KINDS = new Set<string>(["FRIENDLY_DUEL", "RANKED_DUEL"]);
 
 /** Start Classic Friendly/Ranked as first player (full attempt → then waiting). */
 export async function POST(req: Request) {
   try {
+    assertSameOrigin(req);
     const user = await getSessionUser();
     if (!user) {
       return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
     }
+    rateLimitOrThrow(userOrIpKey("duel-create", req, user.id), 10, 60_000);
 
     const body = (await req.json().catch(() => ({}))) as {
       kind?: string;
@@ -46,6 +54,14 @@ export async function POST(req: Request) {
       questions: created.questions,
     });
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error &&
+      "status" in error &&
+      Number((error as { status: number }).status) < 500
+    ) {
+      return securityErrorResponse(error);
+    }
     const status =
       typeof error === "object" && error && "status" in error
         ? Number((error as { status: number }).status)

@@ -14,6 +14,7 @@ export async function GET() {
       activeDuels,
       missions,
       waitingDuels,
+      openReports,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.question.count(),
@@ -27,6 +28,7 @@ export async function GET() {
       }),
       prisma.missionDefinition.count({ where: { isActive: true } }),
       prisma.match.count({ where: { status: "WAITING" } }),
+      prisma.questionReport.count({ where: { status: "OPEN" } }),
     ]);
 
     return NextResponse.json({
@@ -40,6 +42,7 @@ export async function GET() {
         activeDuels,
         waitingDuels,
         missions,
+        openReports,
       },
     });
   } catch (error) {

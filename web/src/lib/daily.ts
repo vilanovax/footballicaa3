@@ -1,0 +1,341 @@
+import type { QuestionTemplate } from "@prisma/client";
+import { prisma } from "@/lib/db";
+import {
+  findPlayableQuestions,
+  pickRandom,
+  poolTakeFor,
+  toClientQuestion,
+  type PlayableQuestion,
+} from "@/lib/content";
+import { periodKeyFor } from "@/lib/missions";
+import { soloRewards, loadBalanceConfig } from "@/lib/balance";
+
+export type DailyRotation = {
+  template: QuestionTemplate;
+  mode: "career" | "higher" | "classic" | "missing";
+  titleFa: string;
+  titleEn: string;
+  blurbFa: string;
+  categorySlug?: string;
+  questionCount: number;
+  secondsPerQuestion: number;
+  ruleVersion: string;
+};
+
+const CLASSIC_THEMES = [
+  { slug: "legends", titleFa: "اسطوره‌ها" },
+  { slug: "world-cup", titleFa: "جام جهانی" },
+  { slug: "team-melli", titleFa: "تیم ملی" },
+  { slug: "ucl", titleFa: "لیگ قهرمانان" },
+  { slug: "iran", titleFa: "فوتبال ایران" },
+] as const;
+
+/** Deterministic daily rotation from Tehran day key. */
+export function dailyRotationForDay(dayKey: string): DailyRotation {
+  const seed = [...dayKey].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const lane = seed % 4;
+
+  if (lane === 0) {
+    return {
+      template: "CAREER_PATH",
+      mode: "career",
+      titleFa: "چالش امروز · مسیر باشگاهی",
+      titleEn: "DAILY · CAREER",
+      blurbFa: "مسیر باشگاه‌ها را بخوان و بازیکن را حدس بزن",
+      questionCount: 8,
+      secondsPerQuestion: 12,
+      ruleVersion: "daily-career-v1",
+    };
+  }
+  if (lane === 1) {
+    return {
+      template: "HIGHER_LOWER",
+      mode: "higher",
+      titleFa: "چالش امروز · بیشتر یا کمتر",
+      titleEn: "DAILY · H/L",
+      blurbFa: "دو کارت آمار · بدون عدد چالش",
+      questionCount: 10,
+      secondsPerQuestion: 10,
+      ruleVersion: "daily-higher-v1",
+    };
+  }
+  if (lane === 2) {
+    return {
+      template: "MISSING_XI",
+      mode: "missing",
+      titleFa: "چالش امروز · ترکیب ناقص",
+      titleEn: "DAILY · MISSING XI",
+      blurbFa: "۱۰ نفر پر · یک جای خالی را حدس بزن",
+      questionCount: 8,
+      secondsPerQuestion: 14,
+      ruleVersion: "daily-missing-v1",
+    };
+  }
+
+  const theme = CLASSIC_THEMES[seed % CLASSIC_THEMES.length]!;
+  return {
+    template: "CLASSIC_MCQ",
+    mode: "classic",
+    titleFa: `چالش امروز · ${theme.titleFa}`,
+    titleEn: "DAILY · CLASSIC",
+    blurbFa: `بسته ویژه ${theme.titleFa} · یک تلاش`,
+    categorySlug: theme.slug,
+    questionCount: 8,
+    secondsPerQuestion: 15,
+    ruleVersion: "daily-classic-v1",
+  };
+}
+
+export function tehranDayKey(now = new Date()) {
+  return periodKeyFor("daily", now);
+}
+
+/** Next Tehran midnight approx for countdown UI. */
+export function nextTehranResetIso(now = new Date()) {
+  const dayKey = tehranDayKey(now);
+  // Approximate: add 24h from parsed day start in Tehran is complex;
+  // return ISO of now+ms until local next day boundary using Intl parts.
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = Object.fromEntries(
+    fmt.formatToParts(now).filter((p) => p.type !== "literal").map((p) => [p.type, p.value]),
+  ) as { hour: string; minute: string; second: string };
+  const elapsed =
+    Number(parts.hour) * 3600_000 +
+    Number(parts.minute) * 60_000 +
+    Number(parts.second) * 1000;
+  const remain = 24 * 3600_000 - elapsed;
+  return new Date(now.getTime() + Math.max(1000, remain)).toISOString();
+}
+
+async function loadQuestionsByIds(ids: string[]): Promise<PlayableQuestion[]> {
+  const rows = await prisma.question.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true,
+      key: true,
+      promptFa: true,
+      optionA: true,
+      optionB: true,
+      optionC: true,
+      optionD: true,
+      difficulty: true,
+      template: true,
+      payload: true,
+      categories: {
+        select: {
+          category: {
+            select: { slug: true, titleFa: true, scope: true, sortOrder: true },
+          },
+        },
+        orderBy: { category: { sortOrder: "asc" } },
+      },
+    },
+  });
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids.map((id) => {
+    const row = byId.get(id);
+    if (!row) throw Object.assign(new Error("بانک سؤال ناقص"), { status: 500 });
+    return row;
+  });
+}
+
+export async function getDailyStatus(userId: string) {
+  const dayKey = tehranDayKey();
+  const rotation = dailyRotationForDay(dayKey);
+  const attempt = await prisma.dailyAttempt.findUnique({
+    where: { userId_dayKey: { userId, dayKey } },
+  });
+
+  return {
+    dayKey,
+    resetsAt: nextTehranResetIso(),
+    rotation: {
+      mode: rotation.mode,
+      template: rotation.template,
+      titleFa: rotation.titleFa,
+      titleEn: rotation.titleEn,
+      blurbFa: rotation.blurbFa,
+      categorySlug: rotation.categorySlug ?? null,
+      questionCount: rotation.questionCount,
+      secondsPerQuestion: rotation.secondsPerQuestion,
+    },
+    attempt: attempt
+      ? {
+          status: attempt.status,
+          matchId: attempt.matchId,
+          score: attempt.score,
+          correctCount: attempt.correctCount,
+          completedAt: attempt.completedAt,
+        }
+      : null,
+    canStart: !attempt || attempt.status === "PLAYING",
+    completed: attempt?.status === "COMPLETED",
+  };
+}
+
+export async function startDailyChallenge(userId: string) {
+  const dayKey = tehranDayKey();
+  const rotation = dailyRotationForDay(dayKey);
+
+  const existing = await prisma.dailyAttempt.findUnique({
+    where: { userId_dayKey: { userId, dayKey } },
+  });
+
+  if (existing?.status === "COMPLETED") {
+    throw Object.assign(new Error("چالش امروز را تمام کردی · فردا برگرد"), {
+      status: 409,
+      code: "DAILY_DONE",
+    });
+  }
+
+  if (existing?.status === "PLAYING" && existing.matchId) {
+    const match = await prisma.match.findUnique({
+      where: { id: existing.matchId },
+      include: {
+        turns: { where: { seat: 0 }, orderBy: { questionIndex: "asc" } },
+        players: { where: { userId, seat: 0 } },
+      },
+    });
+    if (match && match.status === "PLAYING" && match.turns.length) {
+      const playable = await loadQuestionsByIds(match.turns.map((t) => t.questionId));
+      const answered = match.turns.filter((t) => t.answeredAt).length;
+      return {
+        resumed: true as const,
+        dayKey,
+        rotation,
+        matchId: match.id,
+        questionCount: match.questionCount,
+        secondsPerQuestion: rotation.secondsPerQuestion,
+        nextIndex: answered,
+        score: match.players[0]?.score ?? 0,
+        questions: playable.map((q, index) => toClientQuestion(q, index)),
+      };
+    }
+  }
+
+  const pool = await findPlayableQuestions({
+    market: "IR",
+    locale: "fa",
+    template: rotation.template,
+    categorySlugs: rotation.categorySlug ? [rotation.categorySlug] : undefined,
+    take: poolTakeFor(rotation.questionCount),
+  });
+
+  // Fallback: classic without category if themed pool too small
+  let usePool = pool;
+  if (usePool.length < Math.min(5, rotation.questionCount) && rotation.categorySlug) {
+    usePool = await findPlayableQuestions({
+      market: "IR",
+      locale: "fa",
+      template: rotation.template,
+      take: poolTakeFor(rotation.questionCount),
+    });
+  }
+
+  const minNeeded = Math.min(5, rotation.questionCount);
+  if (usePool.length < minNeeded) {
+    throw Object.assign(
+      new Error(`استخر چالش امروز کافی نیست (${usePool.length}/${minNeeded})`),
+      { status: 400 },
+    );
+  }
+
+  const count = Math.min(rotation.questionCount, usePool.length);
+  const picked = pickRandom(usePool, count);
+
+  const match = await prisma.match.create({
+    data: {
+      kind: "SOLO",
+      status: "PLAYING",
+      ruleVersion: rotation.ruleVersion,
+      questionCount: count,
+      players: {
+        create: { userId, seat: 0, isBot: false },
+      },
+      turns: {
+        create: picked.map((q, index) => ({
+          seat: 0,
+          questionIndex: index,
+          questionId: q.id,
+        })),
+      },
+    },
+  });
+
+  const attempt = await prisma.dailyAttempt.upsert({
+    where: { userId_dayKey: { userId, dayKey } },
+    create: {
+      userId,
+      dayKey,
+      template: rotation.template,
+      categorySlug: rotation.categorySlug,
+      matchId: match.id,
+      status: "PLAYING",
+    },
+    update: {
+      template: rotation.template,
+      categorySlug: rotation.categorySlug,
+      matchId: match.id,
+      status: "PLAYING",
+      score: 0,
+      correctCount: 0,
+      completedAt: null,
+    },
+  });
+
+  return {
+    resumed: false as const,
+    dayKey,
+    attemptId: attempt.id,
+    rotation,
+    matchId: match.id,
+    questionCount: count,
+    secondsPerQuestion: rotation.secondsPerQuestion,
+    nextIndex: 0,
+    score: 0,
+    questions: picked.map((q, index) => toClientQuestion(q, index)),
+  };
+}
+
+/** Called when a daily match completes — idempotent. */
+export async function completeDailyAttempt(opts: {
+  userId: string;
+  matchId: string;
+  score: number;
+  correctCount: number;
+}) {
+  const dayKey = tehranDayKey();
+  const attempt = await prisma.dailyAttempt.findUnique({
+    where: { userId_dayKey: { userId: opts.userId, dayKey } },
+  });
+  if (!attempt || attempt.matchId !== opts.matchId) return null;
+  if (attempt.status === "COMPLETED") return attempt;
+
+  return prisma.dailyAttempt.update({
+    where: { id: attempt.id },
+    data: {
+      status: "COMPLETED",
+      score: opts.score,
+      correctCount: opts.correctCount,
+      completedAt: new Date(),
+    },
+  });
+}
+
+/** Daily loot uses solo formula + flat bonus. */
+export async function dailyRewardBundle(correctCount: number) {
+  const balance = await loadBalanceConfig();
+  const base = soloRewards(correctCount, balance);
+  return {
+    xp: base.xp + 30,
+    coin: base.coin + 8,
+    money: base.money + 50,
+    fan: 8,
+  };
+}

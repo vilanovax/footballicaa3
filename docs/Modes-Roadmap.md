@@ -54,7 +54,7 @@ Elo / Rating فقط روی **Classic Ranked**. بقیه مودها: رکورد �
 | **فیلتر دسته در Solo** | لیگ ایران، UCL، جام جهانی، اسطوره‌ها… + ۳ سطح سختی/ستاره | استفاده از دستهٔ ادمین موجود | A |
 | **Career Path** | مسیر باشگاهی با سال/پرچم؛ حدس بازیکن در ~۱۰ث | داده ساختاری بازیکن–باشگاه | A |
 | **Higher or Lower** | دو کارت آمار؛ بیشتر/کمتر؛ مناسب Streak | آمار عددی قابل‌تأیید | A |
-| **Missing XI** | ترکیب معروف؛ ۱۰ نفر پر، ۱ خالی | ترکیب رویداد/تیم | A− |
+| **Missing XI** | ترکیب معروف؛ ۱۰ نفر پر، ۱ خالی | **انجام‌شده** · `mode=missing` · چرخش Daily | A− |
 
 ### ۳.۲ Visual Pack (اولویت B/C)
 
@@ -78,8 +78,8 @@ Speed، Survival، Streak (موتور زمان‌بندی)، Marathon، Penalty�
 | فاز | خروجی | معیار پذیرش کوتاه |
 |-----|--------|-------------------|
 | **00–06 Ship** | Classic Solo + Duel + Ranked + بانک ≈۱۰۰۰ + ادمین دسته | بدون مود بصری اجباری روی Play |
-| **07 — Content Modes** | فیلتر دسته/سختی در Solo؛ `career_path`؛ `higher_lower`؛ اسکمای چندقالبی | حداقل ۱ مسیر Solo غیر از Classic خام؛ پاداش/میشن کار می‌کند |
-| **08 — Daily / Special** | چالش روزانه (۱ تلاش)؛ چرخش Career / Higher / Missing XI / یک Visual سبک | کارت Daily در Home؛ بدون شلوغ‌کردن هاب Play |
+| **07 — Content Modes** | فیلتر دسته/سختی در Solo؛ `career_path`؛ `higher_lower`؛ اسکمای چندقالبی | **انجام‌شده** (۵ دسامبر ۲۰۲۶): `/prototype/solo` · آرنا `career`/`higher` · `QuestionTemplate` · میشن content |
+| **08 — Daily / Special** | چالش روزانه (۱ تلاش)؛ چرخش Career / Higher / Missing XI / یک Visual سبک | **انجام‌شده** (۵ دسامبر ۲۰۲۶): `DailyAttempt` · چرخش Career/Higher/Classic تماتیک · کارت Home · `npm run smoke:phase08` |
 | **09 — Visual Pack** | ترتیب: Kit → Logo → Silhouette → Stadium؛ اختیاری به‌عنوان مود Solo یا فقط Daily | Kit قابل‌بازی با SVG؛ بقیه پشت پرچم محتوا |
 | **10+ Vision timed** | Speed / Survival / Streak / Marathon / Penalty / Practice | وقتی حداقل یک مود A و یک مسیر Daily پایدار شده |
 
