@@ -114,8 +114,13 @@ export function ResultClient() {
 
   const [duel, setDuel] = useState<DuelResultState | null>(null);
 
+  const ranked = mode === "ranked";
+  const friendly = mode === "friendly";
+
+  // Solo / content / vision matches are MatchKind.SOLO — /api/duel/[id] 404s them.
+  // Query params already carry score/correct/total for those modes.
   useEffect(() => {
-    if (!matchId) return;
+    if (!matchId || (!ranked && !friendly)) return;
     const id = window.setTimeout(() => {
       void (async () => {
         try {
@@ -129,10 +134,8 @@ export function ResultClient() {
       })();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [matchId]);
+  }, [matchId, ranked, friendly]);
 
-  const ranked = mode === "ranked";
-  const friendly = mode === "friendly";
   const daily = mode === "daily";
   const career = mode === "career";
   const higher = mode === "higher";

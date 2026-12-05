@@ -77,7 +77,7 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - بات Friendly خودکار بعد از `friendlyBotAfterSeconds` (پیش‌فرض ۲۰ث)
 - تیِر سختی بات (EASY/FAIR/HARD) از سطح/ریتینگ میزبان · دقت در GameConfig · seat-bot بدون User · `npm run smoke:bot`
 - `BotPersona` در `/admin/bots` (فعال/آواتار/تیِر) · گزارش مچ در `/admin/matches` · جدا از گزارش سؤال
-- بانک Classic گسترش‌یافته (`questions` + `questions-extra`) · هدف میانی به‌سوی ~۱۰۰۰
+- بانک Classic ≈۱۰۰۰ (`questions` + `questions-extra` + `questions-extra-2`)
 - دوئل کاستوم/دعوت دوست: `isPrivate` + کد ۶حرفی · بدون صف عمومی/بات خودکار · `npm run smoke:invite`
 - فاز 03: Elo رنکد روی `ratingClassic` (K=32) + نتیجه + `/api/leaderboard` + rankings2 زنده
 - فاز 04: میشن روزانه/هفتگی پایدار · claim · `soloBestScore` · missions2 زنده
@@ -104,8 +104,8 @@ npm run smoke:phase08
 
 ## قدم پیشنهادی بعدی
 
-1. ادامه رشد بانک Classic به‌سوی ~۱۰۰۰  
-2. دوستان کامل / Player Card (فراتر از کد دعوت)  
+1. دوستان کامل / Player Card (فراتر از کد دعوت)  
+2. کیفیت‌سنجی و غنی‌سازی بیشتر بانک Classic (دسته/سختی)  
 3. SMS OTP واقعی وقتی لازم شد (عمداً فعلاً نه)
 
 جزئیات: `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`

@@ -102,6 +102,7 @@ async function main() {
   const questions = [
     ...loadJson<QRow[]>("questions.json"),
     ...loadJson<QRow[]>("questions-extra.json"),
+    ...loadJson<QRow[]>("questions-extra-2.json"),
   ];
   const career = loadJson<QRow[]>("career.json");
   const higher = loadJson<QRow[]>("higher.json");

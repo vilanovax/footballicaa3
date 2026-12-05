@@ -268,12 +268,10 @@ export default function AdminBotsPage() {
       <AdminSuccess message={okMsg} />
 
       <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-[10rem] flex-1">
-          <AdminLabel>جستجو</AdminLabel>
+        <AdminLabel label="جستجو" className="min-w-[10rem] flex-1">
           <AdminInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="نام یا slug" />
-        </div>
-        <div className="w-36">
-          <AdminLabel>تیِر</AdminLabel>
+        </AdminLabel>
+        <AdminLabel label="تیِر" className="w-36">
           <AdminSelect value={tier} onChange={(e) => setTier(e.target.value)}>
             {TIERS.map((t) => (
               <option key={t.value || "all"} value={t.value}>
@@ -281,15 +279,14 @@ export default function AdminBotsPage() {
               </option>
             ))}
           </AdminSelect>
-        </div>
-        <div className="w-36">
-          <AdminLabel>وضعیت</AdminLabel>
+        </AdminLabel>
+        <AdminLabel label="وضعیت" className="w-36">
           <AdminSelect value={activeFilter} onChange={(e) => setActiveFilter(e.target.value)}>
             <option value="">همه</option>
             <option value="true">فعال</option>
             <option value="false">غیرفعال</option>
           </AdminSelect>
-        </div>
+        </AdminLabel>
         <AdminButton type="button" onClick={() => openCreate()}>
           بات جدید
         </AdminButton>
@@ -304,38 +301,33 @@ export default function AdminBotsPage() {
             {edit ? `ویرایش · ${edit.displayName}` : "بات جدید"}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <AdminLabel>نام نمایشی</AdminLabel>
+            <AdminLabel label="نام نمایشی">
               <AdminInput
                 value={form.displayName}
                 onChange={(e) => setForm({ ...form, displayName: e.target.value })}
               />
-            </div>
-            <div>
-              <AdminLabel>slug</AdminLabel>
+            </AdminLabel>
+            <AdminLabel label="slug">
               <AdminInput
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
                 placeholder="auto از نام"
                 disabled={Boolean(edit)}
               />
-            </div>
-            <div>
-              <AdminLabel>آواتار (emoji/کلید)</AdminLabel>
+            </AdminLabel>
+            <AdminLabel label="آواتار (emoji/کلید)">
               <AdminInput
                 value={form.avatarKey}
                 onChange={(e) => setForm({ ...form, avatarKey: e.target.value })}
               />
-            </div>
-            <div>
-              <AdminLabel>URL آواتار (اختیاری)</AdminLabel>
+            </AdminLabel>
+            <AdminLabel label="URL آواتار (اختیاری)">
               <AdminInput
                 value={form.avatarUrl}
                 onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
               />
-            </div>
-            <div>
-              <AdminLabel>تیِر</AdminLabel>
+            </AdminLabel>
+            <AdminLabel label="تیِر">
               <AdminSelect
                 value={form.tier}
                 onChange={(e) => setForm({ ...form, tier: e.target.value })}
@@ -344,29 +336,26 @@ export default function AdminBotsPage() {
                 <option value="FAIR">FAIR</option>
                 <option value="HARD">HARD</option>
               </AdminSelect>
-            </div>
-            <div>
-              <AdminLabel>دقت٪ (خالی = پیش‌فرض config)</AdminLabel>
+            </AdminLabel>
+            <AdminLabel label="دقت٪ (خالی = پیش‌فرض config)">
               <AdminInput
                 value={form.accuracyPct}
                 onChange={(e) => setForm({ ...form, accuracyPct: e.target.value })}
                 placeholder="۲۰–۹۵"
               />
-            </div>
-            <div>
-              <AdminLabel>وزن انتخاب</AdminLabel>
+            </AdminLabel>
+            <AdminLabel label="وزن انتخاب">
               <AdminInput
                 value={form.weight}
                 onChange={(e) => setForm({ ...form, weight: e.target.value })}
               />
-            </div>
-            <div>
-              <AdminLabel>یادداشت</AdminLabel>
+            </AdminLabel>
+            <AdminLabel label="یادداشت">
               <AdminInput
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
               />
-            </div>
+            </AdminLabel>
           </div>
           <label className="flex items-center gap-2 text-sm font-bold text-text">
             <input

@@ -206,25 +206,22 @@ export default function AdminMatchesPage() {
       <AdminError message={error} />
 
       <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-[10rem] flex-1">
-          <AdminLabel>جستجو</AdminLabel>
+        <AdminLabel label="جستجو" className="min-w-[10rem] flex-1">
           <AdminInput
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="نام / تلفن / slug / id"
           />
-        </div>
-        <div className="w-40">
-          <AdminLabel>نوع</AdminLabel>
+        </AdminLabel>
+        <AdminLabel label="نوع" className="w-40">
           <AdminSelect value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="">همه</option>
             <option value="FRIENDLY_DUEL">دوستانه</option>
             <option value="RANKED_DUEL">رنکد</option>
             <option value="SOLO">سولو</option>
           </AdminSelect>
-        </div>
-        <div className="w-40">
-          <AdminLabel>وضعیت</AdminLabel>
+        </AdminLabel>
+        <AdminLabel label="وضعیت" className="w-40">
           <AdminSelect value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">همه</option>
             <option value="COMPLETED">COMPLETED</option>
@@ -233,15 +230,14 @@ export default function AdminMatchesPage() {
             <option value="CANCELLED">CANCELLED</option>
             <option value="EXPIRED">EXPIRED</option>
           </AdminSelect>
-        </div>
-        <div className="w-36">
-          <AdminLabel>حریف</AdminLabel>
+        </AdminLabel>
+        <AdminLabel label="حریف" className="w-36">
           <AdminSelect value={bot} onChange={(e) => setBot(e.target.value)}>
             <option value="">همه</option>
             <option value="1">بات</option>
             <option value="0">انسان</option>
           </AdminSelect>
-        </div>
+        </AdminLabel>
       </div>
 
       {detail ? (
