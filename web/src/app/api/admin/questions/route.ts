@@ -118,15 +118,18 @@ export async function GET(req: Request) {
       }),
     ]);
 
-    return NextResponse.json({
-      ok: true,
-      total,
-      take,
-      skip,
-      sort,
-      dir,
-      questions: rows.map(mapQuestion),
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        total,
+        take,
+        skip,
+        sort,
+        dir,
+        questions: rows.map(mapQuestion),
+      },
+      { headers: { "Cache-Control": "private, max-age=3" } },
+    );
   } catch (error) {
     const { body, status } = adminErrorResponse(error);
     return NextResponse.json(body, { status });

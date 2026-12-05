@@ -8,7 +8,6 @@ import {
   AdminError,
   AdminGuide,
   AdminInput,
-  AdminLabel,
   AdminList,
   AdminPageHeader,
   AdminPanel,
@@ -102,8 +101,8 @@ export default function AdminMissionsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [sort, setSort] = useState<"code" | "completion" | "claimed" | "reward">("code");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (opts?: { soft?: boolean }) => {
+    if (!opts?.soft) setLoading(true);
     try {
       const res = await fetch("/api/admin/missions");
       const data = (await res.json()) as {
@@ -125,7 +124,6 @@ export default function AdminMissionsPage() {
         for (const m of missions) {
           const baseline = emptyDraft(m);
           const old = prev[m.id];
-          // Preserve local unsaved edits across reload
           next[m.id] =
             old &&
             (old.titleFa !== baseline.titleFa ||
@@ -209,21 +207,37 @@ export default function AdminMissionsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, ...body }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        mission?: Partial<Mission> & { id: string };
+      };
+      if (!res.ok || !data.ok || !data.mission) {
         setError(data.error || "ذخیره ناموفق");
         return false;
       }
       setError("");
       setOkMsg(successMsg);
-      if (opts?.resetDraft) {
-        setDrafts((prev) => {
-          const copy = { ...prev };
-          delete copy[id];
-          return copy;
-        });
+      const mission = data.mission;
+      const current = rows.find((m) => m.id === id);
+      const merged: Mission | null = current
+        ? { ...current, ...mission, stats: current.stats }
+        : null;
+      if (merged) {
+        setRows((prev) => prev.map((m) => (m.id === id ? merged : m)));
+        if (opts?.resetDraft) setDrafts((d) => ({ ...d, [id]: emptyDraft(merged) }));
       }
-      await load();
+      if (typeof body.isActive === "boolean") {
+        setSummary((s) =>
+          s
+            ? {
+                ...s,
+                active: Math.max(0, s.active + (body.isActive ? 1 : -1)),
+                inactive: Math.max(0, s.inactive + (body.isActive ? -1 : 1)),
+              }
+            : s,
+        );
+      }
       return true;
     } finally {
       setBusyId(null);
@@ -460,107 +474,103 @@ export default function AdminMissionsPage() {
                 </div>
 
                 {open ? (
-                  <div className="mt-3 space-y-3 border-t border-border/35 pt-3">
-                    <AdminLabel label="عنوان فارسی">
-                      <AdminInput
-                        value={d.titleFa}
+                  <div className="mt-3 space-y-2.5 border-t border-border/35 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[11px] font-black text-secondary">
+                        ویرایش ·{" "}
+                        <span className="text-text" dir="ltr">
+                          {m.code}
+                        </span>
+                        {" · "}
+                        {METRIC_LABEL[m.metric] ?? m.metric}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        <AdminButton
+                          disabled={busy || !dirty}
+                          onClick={() => void saveDraft(m)}
+                          className="px-3 py-1.5 text-xs"
+                        >
+                          ذخیره
+                        </AdminButton>
+                        <AdminButton
+                          variant="ghost"
+                          disabled={busy || !dirty}
+                          onClick={() => {
+                            resetDraft(m);
+                            setExpandedId(null);
+                          }}
+                          className="px-3 py-1.5 text-xs"
+                        >
+                          لغو
+                        </AdminButton>
+                      </div>
+                    </div>
+
+                    <AdminInput
+                      value={d.titleFa}
+                      disabled={busy}
+                      onChange={(e) => updateDraft(m.id, { titleFa: e.target.value })}
+                      placeholder="عنوان فارسی"
+                      aria-label="عنوان فارسی"
+                    />
+
+                    <div
+                      className={`grid gap-2 ${
+                        m.metric === "solo_score_ge"
+                          ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+                          : "grid-cols-2 sm:grid-cols-4"
+                      }`}
+                    >
+                      <CompactNum
+                        label="هدف"
+                        value={d.target}
                         disabled={busy}
-                        onChange={(e) => updateDraft(m.id, { titleFa: e.target.value })}
+                        dirty={d.target !== m.target}
+                        onChange={(n) => updateDraft(m.id, { target: n })}
                       />
-                    </AdminLabel>
-                    <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                      <AdminLabel label="هدف">
-                        <AdminInput
-                          type="number"
-                          value={d.target}
-                          disabled={busy}
-                          onChange={(e) =>
-                            updateDraft(m.id, { target: Number(e.target.value) || 0 })
-                          }
-                        />
-                      </AdminLabel>
-                      <AdminLabel
-                        label={
-                          m.metric === "solo_score_ge"
-                            ? "آستانه رکورد"
-                            : `متریک (${METRIC_LABEL[m.metric] ?? m.metric})`
-                        }
-                      >
-                        <AdminInput
-                          type="number"
+                      {m.metric === "solo_score_ge" ? (
+                        <CompactNum
+                          label="آستانه رکورد"
                           value={d.metricValue}
-                          disabled={busy || m.metric !== "solo_score_ge"}
-                          onChange={(e) =>
-                            updateDraft(m.id, { metricValue: Number(e.target.value) || 0 })
-                          }
-                          title={
-                            m.metric === "solo_score_ge"
-                              ? "حداقل امتیاز سولو"
-                              : "برای این متریک استفاده نمی‌شود"
-                          }
-                        />
-                      </AdminLabel>
-                      <AdminLabel label="XP">
-                        <AdminInput
-                          type="number"
-                          value={d.xpReward}
                           disabled={busy}
-                          onChange={(e) =>
-                            updateDraft(m.id, { xpReward: Number(e.target.value) || 0 })
-                          }
+                          dirty={d.metricValue !== m.metricValue}
+                          onChange={(n) => updateDraft(m.id, { metricValue: n })}
                         />
-                      </AdminLabel>
-                      <AdminLabel label="سکه">
-                        <AdminInput
-                          type="number"
-                          value={d.coinReward}
-                          disabled={busy}
-                          onChange={(e) =>
-                            updateDraft(m.id, { coinReward: Number(e.target.value) || 0 })
-                          }
-                        />
-                      </AdminLabel>
-                      <AdminLabel label="پول">
-                        <AdminInput
-                          type="number"
-                          value={d.moneyReward}
-                          disabled={busy}
-                          onChange={(e) =>
-                            updateDraft(m.id, { moneyReward: Number(e.target.value) || 0 })
-                          }
-                        />
-                      </AdminLabel>
+                      ) : null}
+                      <CompactNum
+                        label="XP"
+                        value={d.xpReward}
+                        disabled={busy}
+                        dirty={d.xpReward !== m.xpReward}
+                        tone="text-xp"
+                        onChange={(n) => updateDraft(m.id, { xpReward: n })}
+                      />
+                      <CompactNum
+                        label="سکه"
+                        value={d.coinReward}
+                        disabled={busy}
+                        dirty={d.coinReward !== m.coinReward}
+                        tone="text-coin"
+                        onChange={(n) => updateDraft(m.id, { coinReward: n })}
+                      />
+                      <CompactNum
+                        label="پول"
+                        value={d.moneyReward}
+                        disabled={busy}
+                        dirty={d.moneyReward !== m.moneyReward}
+                        tone="text-money"
+                        onChange={(n) => updateDraft(m.id, { moneyReward: n })}
+                      />
                     </div>
 
-                    <div className="rounded-xl border border-border/40 bg-[#0f1824]/70 px-3 py-2 text-[11px] font-bold text-secondary">
-                      گزارش دوره{" "}
-                      <span dir="ltr" className="text-text">
-                        {m.stats.periodKey}
-                      </span>
-                      {" · "}
-                      شروع {faNum(m.stats.started)} · در حال انجام {faNum(m.stats.inProgress)} ·
-                      تکمیل {faNum(m.stats.completed)} · دریافت جایزه {faNum(m.stats.claimed)}
-                      {" · "}
-                      نرخ تکمیل {faNum(m.stats.completionRate)}٪ · نرخ دریافت{" "}
-                      {faNum(m.stats.claimRate)}٪
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <AdminButton
-                        disabled={busy || !dirty}
-                        onClick={() => void saveDraft(m)}
-                        className="text-xs"
-                      >
-                        ذخیره تغییرات
-                      </AdminButton>
-                      <AdminButton
-                        variant="ghost"
-                        disabled={busy || !dirty}
-                        onClick={() => resetDraft(m)}
-                        className="text-xs"
-                      >
-                        لغو
-                      </AdminButton>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-secondary">
+                      <span dir="ltr">{m.stats.periodKey}</span>
+                      <span>·</span>
+                      <span>شروع {faNum(m.stats.started)}</span>
+                      <span>·</span>
+                      <span>تکمیل {faNum(m.stats.completed)} ({faNum(m.stats.completionRate)}٪)</span>
+                      <span>·</span>
+                      <span>دریافت {faNum(m.stats.claimed)} ({faNum(m.stats.claimRate)}٪)</span>
                     </div>
                   </div>
                 ) : null}
@@ -597,6 +607,71 @@ function ReportCard({
           {hint}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function CompactNum({
+  label,
+  value,
+  onChange,
+  disabled,
+  dirty,
+  tone = "text-text",
+}: {
+  label: string;
+  value: number;
+  onChange: (n: number) => void;
+  disabled?: boolean;
+  dirty?: boolean;
+  tone?: string;
+}) {
+  function step(delta: number) {
+    if (disabled) return;
+    onChange(Math.max(0, Math.floor(value) + delta));
+  }
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center gap-1 text-[10px] font-black text-secondary">
+        {dirty ? <span className="h-1.5 w-1.5 rounded-full bg-coin" /> : null}
+        <span className={tone}>{label}</span>
+      </div>
+      <div
+        className={`flex items-stretch overflow-hidden rounded-xl border bg-[#0f1824] ${
+          dirty ? "border-coin/45" : "border-border/60"
+        } ${disabled ? "opacity-50" : ""}`}
+      >
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => step(-1)}
+          className="w-8 shrink-0 text-sm font-black text-secondary hover:bg-elevated/40 hover:text-text disabled:cursor-not-allowed"
+          aria-label={`کاهش ${label}`}
+        >
+          −
+        </button>
+        <input
+          type="number"
+          min={0}
+          disabled={disabled}
+          value={value}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            if (Number.isFinite(n)) onChange(Math.max(0, n));
+          }}
+          className="min-w-0 flex-1 border-x border-border/40 bg-transparent px-1 py-1.5 text-center text-sm font-black tabular-nums text-text outline-none disabled:cursor-not-allowed"
+        />
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => step(1)}
+          className="w-8 shrink-0 text-sm font-black text-secondary hover:bg-elevated/40 hover:text-text disabled:cursor-not-allowed"
+          aria-label={`افزایش ${label}`}
+        >
+          +
+        </button>
+      </div>
     </div>
   );
 }

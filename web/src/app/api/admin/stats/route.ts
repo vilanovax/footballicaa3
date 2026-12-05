@@ -31,20 +31,23 @@ export async function GET() {
       prisma.questionReport.count({ where: { status: "OPEN" } }),
     ]);
 
-    return NextResponse.json({
-      ok: true,
-      stats: {
-        users,
-        questions,
-        published,
-        draft: questions - published,
-        categories,
-        activeDuels,
-        waitingDuels,
-        missions,
-        openReports,
+    return NextResponse.json(
+      {
+        ok: true,
+        stats: {
+          users,
+          questions,
+          published,
+          draft: questions - published,
+          categories,
+          activeDuels,
+          waitingDuels,
+          missions,
+          openReports,
+        },
       },
-    });
+      { headers: { "Cache-Control": "private, max-age=8" } },
+    );
   } catch (error) {
     const { body, status } = adminErrorResponse(error);
     return NextResponse.json(body, { status });

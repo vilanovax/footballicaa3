@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { adminJson } from "@/lib/admin-client";
 import {
   AdminBadge,
   AdminButton,
@@ -137,24 +138,75 @@ function AdminQuestionsInner() {
   }, [published, difficulty, category, locale, debouncedQ]);
 
   useEffect(() => {
+    const ac = new AbortController();
     void (async () => {
       try {
-        const cr = await fetch("/api/admin/categories");
-        const cd = (await cr.json()) as { ok?: boolean; categories?: Cat[] };
-        if (cd.ok) setCats(cd.categories ?? []);
+        const cd = await adminJson<{ categories?: Cat[] }>("/api/admin/categories?lite=1", {
+          signal: ac.signal,
+        });
+        setCats(cd.categories ?? []);
       } catch {
-        /* optional */
+        /* optional / aborted */
       }
     })();
+    return () => ac.abort();
   }, []);
 
-  // Reset to first page when filters/sort change
+  const filterKey = useMemo(
+    () =>
+      [debouncedQ, published, difficulty, category, locale, sort, dir, pageSize].join("|"),
+    [debouncedQ, published, difficulty, category, locale, sort, dir, pageSize],
+  );
+  const prevFilterKey = useRef(filterKey);
+  const pageForFetch = prevFilterKey.current !== filterKey ? 1 : page;
+
   useEffect(() => {
-    setPage(1);
-  }, [debouncedQ, published, difficulty, category, locale, sort, dir, pageSize]);
+    if (prevFilterKey.current !== filterKey) {
+      prevFilterKey.current = filterKey;
+      if (page !== 1) setPage(1);
+    }
+  }, [filterKey, page]);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    const hasData = rows.length > 0;
+    if (!hasData) setLoading(true);
+
+    void (async () => {
+      const params = new URLSearchParams({
+        take: String(pageSize),
+        skip: String((pageForFetch - 1) * pageSize),
+        sort,
+        dir,
+      });
+      if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
+      if (published) params.set("published", published);
+      if (difficulty) params.set("difficulty", difficulty);
+      if (category) params.set("category", category);
+      if (locale.trim()) params.set("locale", locale.trim());
+
+      try {
+        const qd = await adminJson<{ total?: number; questions?: QRow[] }>(
+          `/api/admin/questions?${params}`,
+          { signal: ac.signal },
+        );
+        setError("");
+        setRows(qd.questions ?? []);
+        setTotal(qd.total ?? 0);
+      } catch (e) {
+        if (ac.signal.aborted) return;
+        setError(e instanceof Error ? e.message : "بارگذاری سؤال ناموفق");
+      } finally {
+        if (!ac.signal.aborted) setLoading(false);
+      }
+    })();
+
+    return () => ac.abort();
+    // rows.length intentionally omitted — only for soft-loading first paint
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQ, published, difficulty, category, locale, sort, dir, pageForFetch, pageSize]);
 
   const load = useCallback(async () => {
-    setLoading(true);
     const params = new URLSearchParams({
       take: String(pageSize),
       skip: String((page - 1) * pageSize),
@@ -166,32 +218,12 @@ function AdminQuestionsInner() {
     if (difficulty) params.set("difficulty", difficulty);
     if (category) params.set("category", category);
     if (locale.trim()) params.set("locale", locale.trim());
-
-    try {
-      const qr = await fetch(`/api/admin/questions?${params}`);
-      const qd = (await qr.json()) as {
-        ok?: boolean;
-        error?: string;
-        total?: number;
-        questions?: QRow[];
-      };
-      if (!qr.ok || !qd.ok) {
-        setError(qd.error || "بارگذاری سؤال ناموفق");
-        return;
-      }
-      setError("");
-      setRows(qd.questions ?? []);
-      setTotal(qd.total ?? 0);
-    } catch {
-      setError("اتصال برقرار نشد");
-    } finally {
-      setLoading(false);
-    }
+    const qd = await adminJson<{ total?: number; questions?: QRow[] }>(
+      `/api/admin/questions?${params}`,
+    );
+    setRows(qd.questions ?? []);
+    setTotal(qd.total ?? 0);
   }, [debouncedQ, published, difficulty, category, locale, sort, dir, page, pageSize]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   function clearFilters() {
     setQ("");

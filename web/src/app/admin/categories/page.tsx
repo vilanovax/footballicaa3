@@ -75,8 +75,8 @@ export default function AdminCategoriesPage() {
   const [editing, setEditing] = useState<Cat | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (opts?: { soft?: boolean }) => {
+    if (!opts?.soft) setLoading(true);
     try {
       const res = await fetch("/api/admin/categories");
       const data = (await res.json()) as { ok?: boolean; error?: string; categories?: Cat[] };
@@ -163,7 +163,7 @@ export default function AdminCategoriesPage() {
       setForm(emptyForm);
       setShowCreate(false);
       setOkMsg("دسته اضافه شد");
-      await load();
+      await load({ soft: true });
     } finally {
       setBusy(false);
     }
@@ -195,7 +195,7 @@ export default function AdminCategoriesPage() {
           prev.map((c) => (c.id === id ? { ...c, isActive: patchBody.isActive as boolean } : c)),
         );
       }
-      await load();
+      await load({ soft: true });
     } finally {
       setBusy(false);
       setBusyId(null);
@@ -262,7 +262,7 @@ export default function AdminCategoriesPage() {
       if (data.errors?.length) {
         setError(data.errors.slice(0, 3).join(" · "));
       }
-      await load();
+      await load({ soft: true });
     } catch {
       setError("خواندن / بازیابی فایل ناموفق");
     } finally {

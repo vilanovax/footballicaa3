@@ -54,33 +54,53 @@ export default function AdminReportsPage() {
   const [okMsg, setOkMsg] = useState("");
   const [busyId, setBusyId] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/admin/reports?status=${filter}&take=50`);
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        reports?: ReportRow[];
-        openCount?: number;
-      };
-      if (!res.ok || !data.ok) {
-        setError(data.error || "بارگذاری ناموفق");
-        return;
+  useEffect(() => {
+    const ac = new AbortController();
+    if (reports.length === 0) setLoading(true);
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/reports?status=${filter}&take=50`, {
+          signal: ac.signal,
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          reports?: ReportRow[];
+          openCount?: number;
+        };
+        if (ac.signal.aborted) return;
+        if (!res.ok || !data.ok) {
+          setError(data.error || "بارگذاری ناموفق");
+          return;
+        }
+        setReports(data.reports ?? []);
+        setOpenCount(data.openCount ?? 0);
+        setError("");
+      } catch {
+        if (!ac.signal.aborted) setError("اتصال برقرار نشد");
+      } finally {
+        if (!ac.signal.aborted) setLoading(false);
       }
-      setReports(data.reports ?? []);
-      setOpenCount(data.openCount ?? 0);
-      setError("");
-    } catch {
-      setError("اتصال برقرار نشد");
-    } finally {
-      setLoading(false);
-    }
+    })();
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const load = useCallback(async () => {
+    const res = await fetch(`/api/admin/reports?status=${filter}&take=50`);
+    const data = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      reports?: ReportRow[];
+      openCount?: number;
+    };
+    if (!res.ok || !data.ok) {
+      setError(data.error || "بارگذاری ناموفق");
+      return;
+    }
+    setReports(data.reports ?? []);
+    setOpenCount(data.openCount ?? 0);
+  }, [filter]);
 
   async function setStatus(id: string, status: "REVIEWED" | "DISMISSED" | "OPEN") {
     setBusyId(id);

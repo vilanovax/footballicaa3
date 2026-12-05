@@ -3,27 +3,44 @@ import { ContentScope } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     await requireAdmin();
+    const lite = new URL(req.url).searchParams.get("lite") === "1";
+
+    if (lite) {
+      const rows = await prisma.category.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, slug: true, titleFa: true, scope: true },
+      });
+      return NextResponse.json(
+        { ok: true, categories: rows },
+        { headers: { "Cache-Control": "private, max-age=30" } },
+      );
+    }
+
     const rows = await prisma.category.findMany({
       orderBy: { sortOrder: "asc" },
       include: { _count: { select: { questions: true } } },
     });
-    return NextResponse.json({
-      ok: true,
-      categories: rows.map((c) => ({
-        id: c.id,
-        slug: c.slug,
-        titleFa: c.titleFa,
-        titleEn: c.titleEn,
-        scope: c.scope,
-        allowedLocales: c.allowedLocales,
-        isActive: c.isActive,
-        sortOrder: c.sortOrder,
-        questionLinks: c._count.questions,
-      })),
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        categories: rows.map((c) => ({
+          id: c.id,
+          slug: c.slug,
+          titleFa: c.titleFa,
+          titleEn: c.titleEn,
+          scope: c.scope,
+          allowedLocales: c.allowedLocales,
+          isActive: c.isActive,
+          sortOrder: c.sortOrder,
+          questionLinks: c._count.questions,
+        })),
+      },
+      { headers: { "Cache-Control": "private, max-age=10" } },
+    );
   } catch (error) {
     const { body, status } = adminErrorResponse(error);
     return NextResponse.json(body, { status });

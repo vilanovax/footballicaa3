@@ -13,45 +13,58 @@ type MissionStats = {
   claimRate: number;
 };
 
+type AggRow = {
+  missionId: string;
+  started: number;
+  claimed: number;
+  completed: number;
+  inProgress: number;
+};
+
 export async function GET() {
   try {
     await requireAdmin();
-    const rows = await prisma.missionDefinition.findMany({
-      orderBy: [{ period: "asc" }, { code: "asc" }],
-    });
-
     const dailyKey = periodKeyFor("daily");
     const weeklyKey = periodKeyFor("weekly");
-    const periodKeys = [dailyKey, weeklyKey];
 
-    const progressRows = await prisma.userMission.findMany({
-      where: { periodKey: { in: periodKeys } },
-      select: {
-        missionId: true,
-        periodKey: true,
-        progress: true,
-        completed: true,
-        claimed: true,
-      },
-    });
+    const [rows, agg] = await Promise.all([
+      prisma.missionDefinition.findMany({
+        orderBy: [{ period: "asc" }, { code: "asc" }],
+      }),
+      // Aggregate in DB instead of loading every UserMission row into Node.
+      prisma.$queryRaw<AggRow[]>`
+        SELECT
+          um."missionId" AS "missionId",
+          COUNT(*)::int AS started,
+          COUNT(*) FILTER (WHERE um.claimed)::int AS claimed,
+          COUNT(*) FILTER (
+            WHERE um.completed OR um.progress >= md.target
+          )::int AS completed,
+          COUNT(*) FILTER (
+            WHERE NOT um.claimed
+              AND NOT um.completed
+              AND um.progress > 0
+              AND um.progress < md.target
+          )::int AS "inProgress"
+        FROM "UserMission" um
+        INNER JOIN "MissionDefinition" md ON md.id = um."missionId"
+        WHERE (
+          (md.period = 'daily' AND um."periodKey" = ${dailyKey})
+          OR (md.period = 'weekly' AND um."periodKey" = ${weeklyKey})
+        )
+        GROUP BY um."missionId"
+      `,
+    ]);
 
-    const byMission = new Map<string, typeof progressRows>();
-    for (const row of progressRows) {
-      const list = byMission.get(row.missionId) ?? [];
-      list.push(row);
-      byMission.set(row.missionId, list);
-    }
+    const aggById = new Map(agg.map((r) => [r.missionId, r]));
 
     const missions = rows.map((m) => {
       const currentKey = m.period === "weekly" ? weeklyKey : dailyKey;
-      const current = (byMission.get(m.id) ?? []).filter((r) => r.periodKey === currentKey);
-      const started = current.length;
-      const completed = current.filter((r) => r.completed || r.progress >= m.target).length;
-      const claimed = current.filter((r) => r.claimed).length;
-      const inProgress = current.filter(
-        (r) => !r.claimed && !r.completed && r.progress > 0 && r.progress < m.target,
-      ).length;
-
+      const a = aggById.get(m.id);
+      const started = a?.started ?? 0;
+      const completed = a?.completed ?? 0;
+      const claimed = a?.claimed ?? 0;
+      const inProgress = a?.inProgress ?? 0;
       const stats: MissionStats = {
         periodKey: currentKey,
         started,
@@ -61,7 +74,6 @@ export async function GET() {
         completionRate: started ? Math.round((completed / started) * 100) : 0,
         claimRate: completed ? Math.round((claimed / completed) * 100) : 0,
       };
-
       return { ...m, stats };
     });
 
@@ -82,7 +94,14 @@ export async function GET() {
       },
     };
 
-    return NextResponse.json({ ok: true, missions, summary });
+    return NextResponse.json(
+      { ok: true, missions, summary },
+      {
+        headers: {
+          "Cache-Control": "private, max-age=5",
+        },
+      },
+    );
   } catch (error) {
     const { body, status } = adminErrorResponse(error);
     return NextResponse.json(body, { status });

@@ -34,19 +34,22 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const ac = new AbortController();
     void (async () => {
       try {
-        const res = await fetch("/api/admin/stats");
+        const res = await fetch("/api/admin/stats", { signal: ac.signal });
         const data = (await res.json()) as { ok?: boolean; error?: string; stats?: Stats };
+        if (ac.signal.aborted) return;
         if (!res.ok || !data.ok || !data.stats) {
           setError(data.error || "بارگذاری آمار ناموفق");
           return;
         }
         setStats(data.stats);
       } catch {
-        setError("اتصال برقرار نشد");
+        if (!ac.signal.aborted) setError("اتصال برقرار نشد");
       }
     })();
+    return () => ac.abort();
   }, []);
 
   const contentCards: Card[] = stats

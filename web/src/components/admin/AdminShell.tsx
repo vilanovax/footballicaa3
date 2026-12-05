@@ -14,18 +14,52 @@ const NAV = [
   { href: "/admin/config", label: "تنظیمات" },
 ];
 
+const ME_CACHE_KEY = "footballica_admin_me_v1";
+
+type MeCache = { displayName: string; phone: string; at: number };
+
+function readMeCache(): MeCache | null {
+  try {
+    const raw = sessionStorage.getItem(ME_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as MeCache;
+    // 10 minutes
+    if (!parsed?.displayName || Date.now() - parsed.at > 10 * 60_000) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeMeCache(user: { displayName: string; phone: string }) {
+  try {
+    sessionStorage.setItem(
+      ME_CACHE_KEY,
+      JSON.stringify({ ...user, at: Date.now() } satisfies MeCache),
+    );
+  } catch {
+    /* ignore quota */
+  }
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [ready, setReady] = useState(false);
   const [adminName, setAdminName] = useState("");
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
+    const cached = readMeCache();
+    if (cached) {
+      setAdminName(cached.displayName || cached.phone);
+      setChecking(false);
+    }
+
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch("/api/admin/me");
+        const res = await fetch("/api/admin/me", { cache: "no-store" });
         const data = (await res.json()) as {
           ok?: boolean;
           error?: string;
@@ -33,20 +67,31 @@ export function AdminShell({ children }: { children: ReactNode }) {
         };
         if (cancelled) return;
         if (res.status === 401) {
+          try {
+            sessionStorage.removeItem(ME_CACHE_KEY);
+          } catch {
+            /* ignore */
+          }
           router.replace("/prototype/login?next=/admin");
           return;
         }
-        if (!res.ok || !data.ok) {
+        if (!res.ok || !data.ok || !data.user) {
           setError(data.error || "دسترسی ادمین نداری");
-          setReady(true);
+          setChecking(false);
           return;
         }
-        setAdminName(data.user?.displayName || data.user?.phone || "ادمین");
-        setReady(true);
+        const name = data.user.displayName || data.user.phone || "ادمین";
+        setAdminName(name);
+        setError("");
+        writeMeCache({
+          displayName: data.user.displayName,
+          phone: data.user.phone,
+        });
+        setChecking(false);
       } catch {
         if (!cancelled) {
-          setError("اتصال برقرار نشد");
-          setReady(true);
+          if (!cached) setError("اتصال برقرار نشد");
+          setChecking(false);
         }
       }
     })();
@@ -55,18 +100,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
-  // Always keep `{children}` in the tree so Instant Navigation can validate
-  // admin page segments (Next.js drops unrendered route segments).
-  if (!ready) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-bg text-sm font-bold text-secondary">
-        بررسی دسترسی…
-        <div hidden>{children}</div>
-      </div>
-    );
-  }
-
-  if (error) {
+  if (error && !adminName) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-bg px-4 text-center">
         <p className="text-base font-black text-danger">{error}</p>
@@ -94,7 +128,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
             <div className="mt-1 text-[11px] font-bold text-secondary">فوتبالیکا · Ship</div>
             <div className="mt-3 truncate text-xs font-black text-text" title={adminName}>
-              {adminName}
+              {checking && !adminName ? "…" : adminName || "ادمین"}
             </div>
           </div>
           <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:flex-1 md:flex-col md:overflow-y-auto md:overflow-x-visible md:px-3 md:pb-4">
@@ -106,6 +140,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch
                   aria-current={active ? "page" : undefined}
                   className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-sm font-black transition ${
                     active

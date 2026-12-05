@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AdminBadge,
   AdminButton,
@@ -57,43 +57,76 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState<UserRow | null>(null);
 
+  const filterKey = `${debouncedQ}|${activeFilter}|${pageSize}`;
+  const prevFilterKey = useRef(filterKey);
+  const pageForFetch = prevFilterKey.current !== filterKey ? 1 : page;
+
   useEffect(() => {
-    setPage(1);
-  }, [debouncedQ, activeFilter, pageSize]);
+    if (prevFilterKey.current !== filterKey) {
+      prevFilterKey.current = filterKey;
+      if (page !== 1) setPage(1);
+    }
+  }, [filterKey, page]);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    if (rows.length === 0) setLoading(true);
+    const params = new URLSearchParams({
+      take: String(pageSize),
+      skip: String((pageForFetch - 1) * pageSize),
+    });
+    if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
+    if (activeFilter) params.set("active", activeFilter);
+
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/users?${params}`, { signal: ac.signal });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          total?: number;
+          users?: UserRow[];
+        };
+        if (ac.signal.aborted) return;
+        if (!res.ok || !data.ok) {
+          setError(data.error || "بارگذاری کاربران ناموفق");
+          return;
+        }
+        setError("");
+        setRows(data.users ?? []);
+        setTotal(data.total ?? 0);
+      } catch {
+        if (!ac.signal.aborted) setError("اتصال برقرار نشد");
+      } finally {
+        if (!ac.signal.aborted) setLoading(false);
+      }
+    })();
+
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQ, activeFilter, pageForFetch, pageSize]);
 
   const load = useCallback(async () => {
-    setLoading(true);
     const params = new URLSearchParams({
       take: String(pageSize),
       skip: String((page - 1) * pageSize),
     });
     if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
     if (activeFilter) params.set("active", activeFilter);
-    try {
-      const res = await fetch(`/api/admin/users?${params}`);
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        total?: number;
-        users?: UserRow[];
-      };
-      if (!res.ok || !data.ok) {
-        setError(data.error || "بارگذاری کاربران ناموفق");
-        return;
-      }
-      setError("");
-      setRows(data.users ?? []);
-      setTotal(data.total ?? 0);
-    } catch {
-      setError("اتصال برقرار نشد");
-    } finally {
-      setLoading(false);
+    const res = await fetch(`/api/admin/users?${params}`);
+    const data = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      total?: number;
+      users?: UserRow[];
+    };
+    if (!res.ok || !data.ok) {
+      setError(data.error || "بارگذاری کاربران ناموفق");
+      return;
     }
+    setRows(data.users ?? []);
+    setTotal(data.total ?? 0);
   }, [debouncedQ, activeFilter, page, pageSize]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   async function save() {
     if (!edit) return;
