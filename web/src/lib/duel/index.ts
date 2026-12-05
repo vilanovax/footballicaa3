@@ -25,6 +25,7 @@ export {
   listMyDuels,
   loadGameConfig,
   processDueFriendlyBots,
+  scheduleDuelMaintenance,
   submitDuelAnswer,
   type ClientQuestion,
 } from "./service";

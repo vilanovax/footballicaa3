@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Phase 10 Vision timed smoke (Speed + Survival + Streak + Marathon + Penalty).
+ * Phase 10 Vision timed smoke (Speed…Penalty + Practice no-rewards).
  * OTP stays 123456. No SMS.
  *
  * Usage: node scripts/smoke-phase10.mjs
@@ -222,6 +222,41 @@ async function main() {
     }
     assert(last.json.done === true, "penalty should finish on 5th");
     assert(last.json.rewards, "penalty rewards");
+  });
+
+  await step("practice-no-rewards", async () => {
+    const before = await api("/api/auth/me");
+    assert(before.res.ok && before.json.ok && before.json.user, "me before");
+    const xp0 = before.json.user.xp;
+    const coin0 = before.json.user.coin;
+
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "practice", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length === 10, JSON.stringify(json));
+    assert(json.ruleVersion === "practice-v1", "ruleVersion");
+    assert(json.secondsPerQuestion === 20, "per-q");
+
+    for (let i = 0; i < 2; i += 1) {
+      const ans = await api("/api/solo/answer", {
+        method: "POST",
+        body: { matchId: json.matchId, questionIndex: i, selectedKey: "A", timeMs: 400 },
+      });
+      assert(ans.res.ok && ans.json.ok, `practice ans ${i}`);
+    }
+    const end = await api("/api/solo/complete", {
+      method: "POST",
+      body: { matchId: json.matchId },
+    });
+    assert(end.res.ok && end.json.ok && end.json.done === true, JSON.stringify(end.json));
+    assert(end.json.rewards?.xp === 0 && end.json.rewards?.coin === 0, "zero rewards");
+    assert((end.json.missionsTouched || []).length === 0, "no missions");
+
+    const after = await api("/api/auth/me");
+    assert(after.res.ok && after.json.ok, "me after");
+    assert(after.json.user.xp === xp0, "xp unchanged");
+    assert(after.json.user.coin === coin0, "coin unchanged");
   });
 
   console.log(`\nPASS ${steps.length} steps`);

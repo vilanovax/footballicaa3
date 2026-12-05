@@ -8,6 +8,7 @@ import {
   type BalanceConfig,
   type RewardBundle,
 } from "@/lib/balance";
+import { getGameConfig } from "@/lib/game-config";
 import { applyEloPair } from "@/lib/elo";
 import { bumpMissions, syncUserLevel } from "@/lib/missions";
 import {
@@ -28,6 +29,10 @@ import {
   maxActiveDuelsForLevel,
   nextStatus,
 } from "./transitions";
+
+const MAINT_INTERVAL_MS = 15_000;
+let lastMaintAt = 0;
+let maintInflight: Promise<void> | null = null;
 
 const Q_COUNT = 10;
 const KEYS = new Set(["A", "B", "C", "D"]);
@@ -116,11 +121,29 @@ export async function countActiveDuels(userId: string) {
 }
 
 export async function loadGameConfig() {
-  return prisma.gameConfig.upsert({
-    where: { id: "default" },
-    create: { id: "default" },
-    update: {},
-  });
+  return getGameConfig();
+}
+
+/**
+ * Throttled background duel housekeeping (expire + friendly bots).
+ * Fire-and-forget so read paths like /api/duel/mine stay fast.
+ */
+export function scheduleDuelMaintenance(opts?: { force?: boolean }) {
+  const now = Date.now();
+  if (!opts?.force && (maintInflight || now - lastMaintAt < MAINT_INTERVAL_MS)) {
+    return;
+  }
+  lastMaintAt = now;
+  maintInflight = (async () => {
+    try {
+      await expireOverdueDuels(20);
+      await processDueFriendlyBots(10);
+    } catch {
+      /* best-effort */
+    } finally {
+      maintInflight = null;
+    }
+  })();
 }
 
 /**
@@ -825,8 +848,8 @@ export async function processDueFriendlyBots(limit = 20, matchId?: string) {
 }
 
 export async function listMyDuels(userId: string) {
-  await expireOverdueDuels(20);
-  await processDueFriendlyBots(10);
+  // Do not block lobby reads on expiry/bot fills — run in background.
+  scheduleDuelMaintenance();
 
   const rows = await prisma.matchPlayer.findMany({
     where: {

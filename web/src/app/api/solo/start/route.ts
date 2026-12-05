@@ -26,7 +26,7 @@ import { VISION_MODE_META, type VisionMode } from "@/lib/vision";
 /**
  * Start Solo content / vision mode.
  * Body: {
- *   mode?: classic|…|speed|survival|streak|marathon|penalty,
+ *   mode?: classic|…|speed|survival|streak|marathon|penalty|practice,
  *   market?, locale?,
  *   categorySlugs?: string[],
  *   difficulty?: EASY|MEDIUM|HARD|...
@@ -144,7 +144,9 @@ export async function POST(req: Request) {
       timerMode: vision?.timerMode ?? "question",
       sessionSeconds: vision?.sessionSeconds ?? null,
       lives: vision?.lives ?? null,
-      questions: shuffled.map((q, index) => toClientQuestion(q, index)),
+      questions: shuffled.map((q, index) =>
+        toClientQuestion(q, index, { includeSvg: index === 0 }),
+      ),
     });
   } catch (error) {
     if (

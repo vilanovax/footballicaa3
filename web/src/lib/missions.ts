@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { getGameConfig } from "@/lib/game-config";
+import { levelFromXp } from "@/lib/vault";
 
 export type MissionMetric =
   | "classic_match"
@@ -79,8 +81,11 @@ export function periodKeyFor(period: string, now = new Date()) {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-export function levelFromXp(xp: number) {
-  return Math.max(1, 1 + Math.floor(Math.max(0, xp) / 500));
+export { levelFromXp } from "@/lib/vault";
+
+async function xpPerLevelFromConfig() {
+  const cfg = await getGameConfig();
+  return cfg.xpPerLevel;
 }
 
 function eventDelta(metric: string, events: MissionEvents): number | null {
@@ -132,27 +137,19 @@ function eventDelta(metric: string, events: MissionEvents): number | null {
 
 async function ensureProgressRows(userId: string) {
   const defs = await prisma.missionDefinition.findMany({ where: { isActive: true } });
-  for (const def of defs) {
-    const periodKey = periodKeyFor(def.period);
-    await prisma.userMission.upsert({
-      where: {
-        userId_missionId_periodKey: {
-          userId,
-          missionId: def.id,
-          periodKey,
-        },
-      },
-      create: {
-        userId,
-        missionId: def.id,
-        periodKey,
-        progress: 0,
-        completed: false,
-        claimed: false,
-      },
-      update: {},
-    });
-  }
+  if (!defs.length) return defs;
+
+  await prisma.userMission.createMany({
+    data: defs.map((def) => ({
+      userId,
+      missionId: def.id,
+      periodKey: periodKeyFor(def.period),
+      progress: 0,
+      completed: false,
+      claimed: false,
+    })),
+    skipDuplicates: true,
+  });
   return defs;
 }
 
@@ -304,7 +301,7 @@ export async function claimMission(opts: { userId: string; missionId: string }) 
     });
   });
 
-  const level = levelFromXp(user.xp);
+  const level = levelFromXp(user.xp, await xpPerLevelFromConfig());
   if (level !== user.level) {
     await prisma.user.update({ where: { id: user.id }, data: { level } });
   }
@@ -350,7 +347,7 @@ export async function syncUserLevel(userId: string) {
     select: { xp: true, level: true },
   });
   if (!user) return null;
-  const level = levelFromXp(user.xp);
+  const level = levelFromXp(user.xp, await xpPerLevelFromConfig());
   if (level !== user.level) {
     return prisma.user.update({
       where: { id: userId },

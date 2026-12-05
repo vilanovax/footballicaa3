@@ -6,7 +6,7 @@ import {
   syncUserLevel,
   updateSoloBestScore,
 } from "@/lib/missions";
-import { isVisionRule } from "@/lib/vision";
+import { isPracticeRule, isVisionRule } from "@/lib/vision";
 
 export type SoloFinishResult = {
   alreadyDone: boolean;
@@ -58,9 +58,13 @@ export async function finishSoloMatch(opts: {
 
   const rule = match.ruleVersion || "classic-v1";
   const isDaily = rule.startsWith("daily");
-  const rewards = isDaily
-    ? await dailyRewardBundle(correctCount)
-    : soloRewards(correctCount, await loadBalanceConfig());
+  const isPractice = isPracticeRule(rule);
+  const zeroRewards: RewardBundle = { xp: 0, coin: 0, money: 0, fan: 0 };
+  const rewards = isPractice
+    ? zeroRewards
+    : isDaily
+      ? await dailyRewardBundle(correctCount)
+      : soloRewards(correctCount, await loadBalanceConfig());
 
   await prisma.$transaction(async (tx) => {
     const marked = await tx.match.updateMany({
@@ -73,21 +77,34 @@ export async function finishSoloMatch(opts: {
       where: { id: player.id },
       data: { finished: true },
     });
-    await tx.user.update({
-      where: { id: opts.userId },
-      data: {
-        xp: { increment: rewards.xp },
-        coin: { increment: rewards.coin },
-        money: { increment: rewards.money },
-        ...(rewards.fan > 0 ? { fan: { increment: rewards.fan } } : {}),
-      },
-    });
+    if (!isPractice) {
+      await tx.user.update({
+        where: { id: opts.userId },
+        data: {
+          xp: { increment: rewards.xp },
+          coin: { increment: rewards.coin },
+          money: { increment: rewards.money },
+          ...(rewards.fan > 0 ? { fan: { increment: rewards.fan } } : {}),
+        },
+      });
+    }
   });
 
   // Re-read in case race completed elsewhere without rewards path.
   const fresh = await prisma.match.findUnique({ where: { id: match.id } });
   if (fresh?.status !== "COMPLETED") {
     throw Object.assign(new Error("اتمام مچ ناموفق"), { status: 500 });
+  }
+
+  if (isPractice) {
+    return {
+      alreadyDone: false,
+      score: player.score,
+      correctCount,
+      rewards: zeroRewards,
+      record: null,
+      missionsTouched: [],
+    };
   }
 
   let record: SoloFinishResult["record"] = null;

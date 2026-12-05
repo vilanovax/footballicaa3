@@ -7,6 +7,7 @@ import {
   normalizePhone,
   setSessionCookie,
 } from "@/lib/auth";
+import { getGameConfig } from "@/lib/game-config";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -39,11 +40,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const config = await prisma.gameConfig.upsert({
-      where: { id: "default" },
-      create: { id: "default", otpDevCode: "123456" },
-      update: {},
-    });
+    const config = await getGameConfig();
 
     if (otp !== config.otpDevCode) {
       return NextResponse.json({ ok: false, error: "کد نادرست است" }, { status: 401 });

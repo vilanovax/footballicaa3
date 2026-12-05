@@ -15,6 +15,14 @@ import {
   faNum,
 } from "@/components/admin/adminUi";
 
+type VaultTierRow = {
+  level: number;
+  capacity: number;
+  upgradeCost: number;
+  nameFa?: string;
+  accent?: string;
+};
+
 type Config = {
   secondPlayerDeadlineHours: number;
   maxActiveDuelsBase: number;
@@ -42,13 +50,16 @@ type Config = {
   eloK: number;
   eloProvisionalK: number;
   eloProvisionalGames: number;
+  xpPerLevel: number;
+  vaultTiers: VaultTierRow[];
+  vaultTiersFull?: VaultTierRow[];
   otpDevCode?: string;
   otpDevCodeSet?: boolean;
   isProduction?: boolean;
   updatedAt?: string;
 };
 
-type TabId = "duel" | "solo" | "duelReward" | "ranked" | "dev";
+type TabId = "duel" | "solo" | "duelReward" | "ranked" | "economy" | "dev";
 
 const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
   {
@@ -102,6 +113,11 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
     ],
   },
   {
+    id: "economy",
+    label: "اقتصاد و پیشرفت",
+    keys: ["xpPerLevel", "vaultTiers"],
+  },
+  {
     id: "dev",
     label: "توسعه",
     keys: ["otpDevCode"],
@@ -109,8 +125,20 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
 ];
 
 const ALL_SAVE_KEYS: (keyof Config)[] = TABS.flatMap((t) => t.keys).filter(
-  (k) => k !== "otpDevCode",
+  (k) => k !== "otpDevCode" && k !== "vaultTiers",
 ) as (keyof Config)[];
+
+function vaultTiersEqual(a: VaultTierRow[] | undefined, b: VaultTierRow[] | undefined) {
+  const norm = (rows: VaultTierRow[] | undefined) =>
+    JSON.stringify(
+      (rows ?? []).map((r) => ({
+        level: r.level,
+        capacity: r.capacity,
+        upgradeCost: r.upgradeCost,
+      })),
+    );
+  return norm(a) === norm(b);
+}
 
 function duelCapForLevel(
   level: number,

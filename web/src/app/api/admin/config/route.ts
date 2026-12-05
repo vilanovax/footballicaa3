@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
 import { BALANCE_DEFAULTS } from "@/lib/balance";
+import { getGameConfig, invalidateGameConfigCache } from "@/lib/game-config";
+import {
+  DEFAULT_VAULT_TIERS,
+  DEFAULT_XP_PER_LEVEL,
+  VAULT_TIER_META,
+  mergeVaultTiers,
+  parseVaultTiersJson,
+  type VaultTierNumbers,
+} from "@/lib/vault";
 
 const DEFAULTS = {
   secondPlayerDeadlineHours: 24,
@@ -11,6 +20,8 @@ const DEFAULTS = {
   friendlyBotAfterSeconds: 20,
   rankedBotEnabled: false,
   otpDevCode: "123456",
+  xpPerLevel: DEFAULT_XP_PER_LEVEL,
+  vaultTiers: DEFAULT_VAULT_TIERS,
   ...BALANCE_DEFAULTS,
 } as const;
 
@@ -40,14 +51,68 @@ const INT_RULES: Record<string, { min: number; max: number }> = {
   eloK: { min: 8, max: 64 },
   eloProvisionalK: { min: 8, max: 80 },
   eloProvisionalGames: { min: 0, max: 100 },
+  xpPerLevel: { min: 1, max: 100_000 },
 };
 
 const BALANCE_KEYS = Object.keys(BALANCE_DEFAULTS) as (keyof typeof BALANCE_DEFAULTS)[];
 
+function normalizeVaultInput(raw: unknown): { ok: true; tiers: VaultTierNumbers[] } | { ok: false; error: string } {
+  if (!Array.isArray(raw)) {
+    return { ok: false, error: "vaultTiers باید آرایه باشد" };
+  }
+  const tiers: VaultTierNumbers[] = [];
+  for (const meta of VAULT_TIER_META) {
+    const row = raw.find(
+      (r) =>
+        r &&
+        typeof r === "object" &&
+        Number((r as { level?: unknown }).level) === meta.level,
+    ) as { capacity?: unknown; upgradeCost?: unknown } | undefined;
+    if (!row) {
+      return { ok: false, error: `سطح گاوصندوق ${meta.level} ناقص است` };
+    }
+    const capacity = Number(row.capacity);
+    const upgradeCost = Number(row.upgradeCost);
+    if (!Number.isFinite(capacity) || capacity < 0 || capacity > 10_000_000) {
+      return { ok: false, error: `ظرفیت سطح ${meta.level} نامعتبر است` };
+    }
+    if (!Number.isFinite(upgradeCost) || upgradeCost < 0 || upgradeCost > 10_000_000) {
+      return { ok: false, error: `هزینه ارتقا سطح ${meta.level} نامعتبر است` };
+    }
+    if (meta.level === 1 && Math.floor(upgradeCost) !== 0) {
+      return { ok: false, error: "هزینه ارتقا سطح ۱ باید ۰ باشد" };
+    }
+    tiers.push({
+      level: meta.level,
+      capacity: Math.floor(capacity),
+      upgradeCost: Math.floor(upgradeCost),
+    });
+  }
+  for (let i = 1; i < tiers.length; i++) {
+    if (tiers[i].capacity < tiers[i - 1].capacity) {
+      return {
+        ok: false,
+        error: `ظرفیت سطح ${tiers[i].level} نباید کمتر از سطح قبلی باشد`,
+      };
+    }
+  }
+  return { ok: true, tiers };
+}
+
 function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean) {
-  const { otpDevCode, ...rest } = row as T & { otpDevCode?: string };
+  const { otpDevCode, vaultTiers: rawVault, ...rest } = row as T & {
+    otpDevCode?: string;
+    vaultTiers?: unknown;
+  };
+  const vaultNumbers = parseVaultTiersJson(rawVault);
   return {
     ...rest,
+    xpPerLevel:
+      typeof rest.xpPerLevel === "number" && Number.isFinite(rest.xpPerLevel)
+        ? Math.max(1, Math.floor(rest.xpPerLevel as number))
+        : DEFAULT_XP_PER_LEVEL,
+    vaultTiers: vaultNumbers,
+    vaultTiersFull: mergeVaultTiers(vaultNumbers),
     otpDevCode: isProd ? undefined : otpDevCode,
     otpDevCodeSet: Boolean(otpDevCode),
     isProduction: isProd,
@@ -58,6 +123,8 @@ function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean
       maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
       friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
       rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+      xpPerLevel: DEFAULT_XP_PER_LEVEL,
+      vaultTiers: DEFAULT_VAULT_TIERS,
       ...BALANCE_DEFAULTS,
     },
   };
@@ -66,11 +133,7 @@ function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean
 export async function GET() {
   try {
     await requireAdmin();
-    const row = await prisma.gameConfig.upsert({
-      where: { id: "default" },
-      create: { id: "default" },
-      update: {},
-    });
+    const row = await getGameConfig();
     const isProd = process.env.NODE_ENV === "production";
     return NextResponse.json({ ok: true, config: publicConfig(row, isProd) });
   } catch (error) {
@@ -87,7 +150,19 @@ export async function PATCH(req: Request) {
     if (body.resetDefaults === true) {
       const row = await prisma.gameConfig.upsert({
         where: { id: "default" },
-        create: { id: "default", ...DEFAULTS },
+        create: {
+          id: "default",
+          ...BALANCE_DEFAULTS,
+          secondPlayerDeadlineHours: DEFAULTS.secondPlayerDeadlineHours,
+          maxActiveDuelsBase: DEFAULTS.maxActiveDuelsBase,
+          maxActiveDuelsPer10Levels: DEFAULTS.maxActiveDuelsPer10Levels,
+          maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
+          friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
+          rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+          xpPerLevel: DEFAULT_XP_PER_LEVEL,
+          vaultTiers: DEFAULT_VAULT_TIERS,
+          otpDevCode: DEFAULTS.otpDevCode,
+        },
         update: {
           secondPlayerDeadlineHours: DEFAULTS.secondPlayerDeadlineHours,
           maxActiveDuelsBase: DEFAULTS.maxActiveDuelsBase,
@@ -95,17 +170,20 @@ export async function PATCH(req: Request) {
           maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+          xpPerLevel: DEFAULT_XP_PER_LEVEL,
+          vaultTiers: DEFAULT_VAULT_TIERS,
           ...BALANCE_DEFAULTS,
           ...(process.env.NODE_ENV !== "production"
             ? { otpDevCode: DEFAULTS.otpDevCode }
             : {}),
         },
       });
+      invalidateGameConfigCache();
       const isProd = process.env.NODE_ENV === "production";
       return NextResponse.json({ ok: true, config: publicConfig(row, isProd) });
     }
 
-    const data: Record<string, number | boolean | string> = {};
+    const data: Record<string, number | boolean | string | VaultTierNumbers[]> = {};
     const errors: string[] = [];
 
     for (const key of Object.keys(INT_RULES)) {
@@ -122,6 +200,15 @@ export async function PATCH(req: Request) {
 
     if (typeof body.rankedBotEnabled === "boolean") {
       data.rankedBotEnabled = body.rankedBotEnabled;
+    }
+
+    if (body.vaultTiers !== undefined) {
+      const parsed = normalizeVaultInput(body.vaultTiers);
+      if (!parsed.ok) {
+        errors.push(parsed.error);
+      } else {
+        data.vaultTiers = parsed.tiers;
+      }
     }
 
     if (process.env.NODE_ENV !== "production" && typeof body.otpDevCode === "string") {
@@ -157,6 +244,7 @@ export async function PATCH(req: Request) {
       create: { id: "default", ...data },
       update: data,
     });
+    invalidateGameConfigCache();
     const isProd = process.env.NODE_ENV === "production";
     return NextResponse.json({
       ok: true,

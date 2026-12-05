@@ -1,9 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { demoPlayer } from "@/lib/prototype-data";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
+
+const VisualAssetPanel = dynamic(
+  () =>
+    import("@/components/prototype/VisualAssetPanel").then((m) => m.VisualAssetPanel),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="mx-auto mt-3 h-28 w-[46%] max-w-[160px] animate-pulse rounded-2xl border border-border/40 bg-elevated/50"
+        aria-hidden
+      />
+    ),
+  },
+);
 
 const Q_COUNT = 10;
 const TIME_PER_Q = 15;
@@ -40,6 +55,7 @@ type ArenaQuestion = {
     eraFa?: string;
     showCity?: boolean;
     svg?: string;
+    needsSvg?: boolean;
   } | null;
 };
 
@@ -77,7 +93,9 @@ export function ArenaClient() {
   const isStreak = mode === "streak";
   const isMarathon = mode === "marathon";
   const isPenalty = mode === "penalty";
-  const isVision = isSpeed || isSurvival || isStreak || isMarathon || isPenalty;
+  const isPractice = mode === "practice";
+  const isVision =
+    isSpeed || isSurvival || isStreak || isMarathon || isPenalty || isPractice;
   const isLivesMode = isSurvival || isStreak;
   /** Server-graded single-player paths (solo content + vision + daily). */
   const isSolo =
@@ -115,7 +133,9 @@ export function ArenaClient() {
                         ? "marathon"
                         : isPenalty
                           ? "penalty"
-                          : "classic";
+                          : isPractice
+                            ? "practice"
+                            : "classic";
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
@@ -269,6 +289,16 @@ export function ArenaClient() {
         exitNote: "خروج الان = بدون پاداش پنالتی",
       };
     }
+    if (isPractice) {
+      return {
+        titleEn: "PRACTICE",
+        titleFa: "تمرین",
+        accent: "text-secondary border-border/60 bg-elevated/40",
+        badge: "۱۰ سؤال · بدون جایزه و میشن",
+        kickCta: "سوت شروع · تمرین",
+        exitNote: "تمرین · خروج بدون جریمه اقتصادی",
+      };
+    }
     const catLabel = catParam ? ` · ${catParam}` : "";
     const diffLabel = diffParam ? ` · ${diffParam}` : "";
     return {
@@ -293,6 +323,7 @@ export function ArenaClient() {
     isStreak,
     isMarathon,
     isPenalty,
+    isPractice,
     catParam,
     diffParam,
   ]);
@@ -349,6 +380,16 @@ export function ArenaClient() {
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, ending, timerMode, sessionLeft]);
+
+  // Prefetch next visual SVG while answering current question.
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const next = deck[index + 1];
+    if (!next?.id || !next.payload?.needsSvg || next.payload.svg) return;
+    const ac = new AbortController();
+    void fetch(`/api/content/visual/${next.id}`, { signal: ac.signal }).catch(() => null);
+    return () => ac.abort();
+  }, [phase, deck, index]);
 
   async function startMatch() {
     setDeckError("");
@@ -1029,6 +1070,8 @@ export function ArenaClient() {
                         ? "تا ۹۰ سؤال · ۱۵ ثانیه هر کدام"
                         : isPenalty
                           ? "۵ ضربه پنالتی · ۸ ثانیه"
+                          : isPractice
+                            ? "۱۰ سؤال · ۲۰ ثانیه · بدون جایزه"
                     : `${(
                         isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
                           ? 8
@@ -1428,76 +1471,8 @@ export function ArenaClient() {
               </div>
             </div>
           ) : null}
-          {isKitQ && q.payload?.svg ? (
-            <div className="mt-3 flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2 text-[10px] font-bold text-secondary">
-                {q.payload.leagueFa ? <span>{q.payload.leagueFa}</span> : null}
-                {q.payload.season ? (
-                  <span className="rounded-md border border-coin/40 bg-coin/10 px-1.5 py-0.5 text-coin">
-                    {q.payload.season}
-                  </span>
-                ) : null}
-              </div>
-              <div
-                className="kit-jersey relative w-[42%] max-w-[148px] overflow-hidden rounded-2xl border border-coin/35 bg-bg/60 p-2 shadow-[0_0_28px_rgba(232,196,95,0.18)]"
-                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
-              />
-            </div>
-          ) : null}
-          {isLogoQ && q.payload?.svg ? (
-            <div className="mt-3 flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2 text-[10px] font-bold text-secondary">
-                {q.payload.leagueFa ? <span>{q.payload.leagueFa}</span> : null}
-                {q.payload.hardZoom ? (
-                  <span className="rounded-md border border-rating/40 bg-rating/10 px-1.5 py-0.5 text-rating">
-                    زوم سخت
-                  </span>
-                ) : null}
-              </div>
-              <div
-                className={`logo-mark relative w-[46%] max-w-[160px] overflow-hidden rounded-2xl border border-rating/35 bg-bg/60 p-3 shadow-[0_0_28px_rgba(145,183,237,0.2)] ${
-                  q.payload.hardZoom ? "logo-mark-zoom" : ""
-                }`}
-                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
-              />
-            </div>
-          ) : null}
-          {isSilhouetteQ && q.payload?.svg ? (
-            <div className="mt-3 flex flex-col items-center gap-2">
-              {q.payload.showHint && q.payload.hintFa ? (
-                <div className="rounded-md border border-fan/40 bg-fan/10 px-2 py-1 text-[10px] font-bold text-fan">
-                  {q.payload.hintFa}
-                </div>
-              ) : (
-                <div className="text-[10px] font-bold text-secondary">بدون راهنما</div>
-              )}
-              <div
-                className="silhouette-frame relative w-[48%] max-w-[168px] overflow-hidden rounded-2xl border border-fan/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(232,196,95,0.12)]"
-                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
-              />
-            </div>
-          ) : null}
-          {isStadiumQ && q.payload?.svg ? (
-            <div className="mt-3 flex flex-col items-center gap-2">
-              <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-secondary">
-                {q.payload.showCity && q.payload.cityFa ? (
-                  <span className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">
-                    {q.payload.cityFa}
-                  </span>
-                ) : (
-                  <span>بدون شهر</span>
-                )}
-                {q.payload.eraFa ? (
-                  <span className="rounded-md border border-border/50 px-1.5 py-0.5">
-                    {q.payload.eraFa}
-                  </span>
-                ) : null}
-              </div>
-              <div
-                className="stadium-view relative w-[78%] max-w-[280px] overflow-hidden rounded-2xl border border-primary/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(105,221,160,0.16)]"
-                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
-              />
-            </div>
+          {(isKitQ || isLogoQ || isSilhouetteQ || isStadiumQ) && q.payload ? (
+            <VisualAssetPanel questionId={q.id} payload={q.payload} />
           ) : null}
           {urgent && !locked ? (
             <p className="mt-2 text-[11px] font-black text-danger">

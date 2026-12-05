@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  VAULT_TIERS,
+  VAULT_TIERS as DEFAULT_VAULT_TIERS,
   demoPlayer,
-  getVaultTier,
 } from "@/lib/prototype-data";
+import {
+  getVaultTierFromList,
+  type VaultTier,
+} from "@/lib/vault";
 import { EmeraldButton, GoldButton } from "./ui";
 
 function formatMoney(n: number) {
@@ -98,11 +101,30 @@ export function VaultPanel() {
   const [toast, setToast] = useState<string | null>(null);
   const [pulse, setPulse] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [tiers, setTiers] = useState<VaultTier[]>(DEFAULT_VAULT_TIERS);
 
-  const tier = useMemo(() => getVaultTier(level), [level]);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/economy");
+        const data = (await res.json()) as { ok?: boolean; vaultTiers?: VaultTier[] };
+        if (!cancelled && data.ok && Array.isArray(data.vaultTiers) && data.vaultTiers.length) {
+          setTiers(data.vaultTiers);
+        }
+      } catch {
+        /* keep defaults */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const tier = useMemo(() => getVaultTierFromList(tiers, level), [tiers, level]);
   const nextTier = useMemo(
-    () => VAULT_TIERS.find((t) => t.level === level + 1) ?? null,
-    [level],
+    () => tiers.find((t) => t.level === level + 1) ?? null,
+    [tiers, level],
   );
 
   const fillPct = Math.round((stored / Math.max(tier.capacity, 1)) * 100);
@@ -236,7 +258,7 @@ export function VaultPanel() {
       <div className="mt-2.5 flex items-center justify-between gap-2">
         <span className="text-[10px] font-bold text-secondary">نردبان</span>
         <div className="flex items-center gap-1">
-          {VAULT_TIERS.map((t) => {
+          {tiers.map((t) => {
             const active = t.level === level;
             const done = t.level < level;
             return (

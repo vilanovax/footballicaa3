@@ -146,8 +146,9 @@ export function ResultClient() {
   const streak = mode === "streak";
   const marathon = mode === "marathon";
   const penalty = mode === "penalty";
+  const practice = mode === "practice";
   const contentMode = career || higher || missing || kit || logo || silhouette || stadium;
-  const visionMode = speed || survival || streak || marathon || penalty;
+  const visionMode = speed || survival || streak || marathon || penalty || practice;
   const solo =
     mode === "solo" || contentMode || visionMode || (!ranked && !friendly && !daily);
 
@@ -226,6 +227,8 @@ export function ResultClient() {
                                   ? "ماراتن تمام شد"
                                   : penalty
                                     ? "پنالتی تمام شد"
+                                    : practice
+                                      ? "تمرین تمام شد"
                               : daily
                                 ? "چالش امروز ثبت شد"
                                 : beatRecord
@@ -262,10 +265,13 @@ export function ResultClient() {
                               ? "MARATHON"
                               : penalty
                                 ? "PENALTY"
+                                : practice
+                                  ? "PRACTICE"
                           : "SOLO";
 
-  const xpGain =
-    daily
+  const xpGain = practice
+    ? 0
+    : daily
       ? 80
       : ranked
         ? 65
@@ -276,8 +282,9 @@ export function ResultClient() {
             : friendly && duelCompleted
               ? 40
               : 50;
-  const coinGain =
-    daily
+  const coinGain = practice
+    ? 0
+    : daily
       ? 12
       : ranked
         ? 12
@@ -300,8 +307,9 @@ export function ResultClient() {
         : daily
           ? 10
           : 0;
-  const moneyGain =
-    daily
+  const moneyGain = practice
+    ? 0
+    : daily
       ? 200
       : ranked
         ? 210
@@ -348,6 +356,8 @@ export function ResultClient() {
                             ? "/prototype/arena?mode=marathon"
                             : penalty
                               ? "/prototype/arena?mode=penalty"
+                              : practice
+                                ? "/prototype/arena?mode=practice"
                         : daily
                           ? "/prototype/rankings2"
                           : "/prototype/play";
@@ -383,6 +393,8 @@ export function ResultClient() {
                               ? "ماراتن دوباره"
                               : penalty
                                 ? "پنالتی دوباره"
+                                : practice
+                                  ? "تمرین دوباره"
                           : "مرکز بازی";
 
   const toneClass =
@@ -597,8 +609,16 @@ export function ResultClient() {
         </section>
       ) : null}
 
-      {/* Loot — secondary strip */}
-      {!waitingFriendly ? (
+      {/* Loot — secondary strip (hidden economy for Practice) */}
+      {!waitingFriendly && practice ? (
+        <section className="rounded-2xl border border-dashed border-border/55 bg-bg/30 px-3 py-3 text-center">
+          <div className="text-sm font-black text-text">تمرین · بدون جایزه</div>
+          <p className="mt-1 text-[11px] font-bold text-secondary">
+            XP / سکه / میشن واریز نمی‌شود
+          </p>
+        </section>
+      ) : null}
+      {!waitingFriendly && !practice ? (
         <section aria-labelledby="rewards-title">
           <div className="mb-2 flex items-center justify-between px-0.5">
             <h2 id="rewards-title" className="text-sm font-black text-text">

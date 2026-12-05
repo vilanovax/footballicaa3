@@ -1,6 +1,6 @@
 import type { GameConfig } from "@prisma/client";
-import { prisma } from "@/lib/db";
 import type { EloOutcome } from "@/lib/elo";
+import { getGameConfig } from "@/lib/game-config";
 
 /** Subset of GameConfig used for Ship Classic rewards / Elo K. */
 export type BalanceConfig = Pick<
@@ -58,11 +58,7 @@ export const BALANCE_DEFAULTS: BalanceConfig = {
 };
 
 export async function loadBalanceConfig(): Promise<BalanceConfig> {
-  const row = await prisma.gameConfig.upsert({
-    where: { id: "default" },
-    create: { id: "default", otpDevCode: "123456" },
-    update: {},
-  });
+  const row = await getGameConfig();
   return {
     soloXpBase: row.soloXpBase,
     soloXpPerCorrect: row.soloXpPerCorrect,

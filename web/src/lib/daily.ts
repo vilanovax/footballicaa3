@@ -275,7 +275,9 @@ export async function startDailyChallenge(userId: string) {
         secondsPerQuestion: rotation.secondsPerQuestion,
         nextIndex: answered,
         score: match.players[0]?.score ?? 0,
-        questions: playable.map((q, index) => toClientQuestion(q, index)),
+        questions: playable.map((q, index) =>
+          toClientQuestion(q, index, { includeSvg: index === 0 }),
+        ),
       };
     }
   }
@@ -362,7 +364,9 @@ export async function startDailyChallenge(userId: string) {
     secondsPerQuestion: rotation.secondsPerQuestion,
     nextIndex: 0,
     score: 0,
-    questions: picked.map((q, index) => toClientQuestion(q, index)),
+    questions: picked.map((q, index) =>
+      toClientQuestion(q, index, { includeSvg: index === 0 }),
+    ),
   };
 }
 

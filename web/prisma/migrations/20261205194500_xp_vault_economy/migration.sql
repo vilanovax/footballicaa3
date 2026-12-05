@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "GameConfig" ADD COLUMN "xpPerLevel" INTEGER NOT NULL DEFAULT 500;
+ALTER TABLE "GameConfig" ADD COLUMN "vaultTiers" JSONB;

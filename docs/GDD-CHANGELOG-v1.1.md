@@ -107,4 +107,4 @@
 
 ## اقدام بعدی
 
-Practice · یا پولیش retention / SMS وقتی لازم شد.
+پولیش retention / Daily · یا SMS وقتی لازم شد.

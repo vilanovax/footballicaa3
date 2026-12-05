@@ -1,7 +1,13 @@
 import type { QuestionTemplate } from "@prisma/client";
 
 /** Phase 10+ Vision timed modes — session/lives engines on Classic bank. */
-export type VisionMode = "speed" | "survival" | "streak" | "marathon" | "penalty";
+export type VisionMode =
+  | "speed"
+  | "survival"
+  | "streak"
+  | "marathon"
+  | "penalty"
+  | "practice";
 
 export type VisionModeMeta = {
   titleFa: string;
@@ -18,6 +24,8 @@ export type VisionModeMeta = {
   /** Starting lives (Survival=3, Streak=1). */
   lives?: number;
   timerMode: "session" | "question";
+  /** Practice: no XP/coin/money/missions. */
+  noRewards?: boolean;
 };
 
 export const VISION_MODE_META: Record<VisionMode, VisionModeMeta> = {
@@ -74,6 +82,17 @@ export const VISION_MODE_META: Record<VisionMode, VisionModeMeta> = {
     defaultSeconds: 8,
     timerMode: "question",
   },
+  practice: {
+    titleFa: "تمرین",
+    titleEn: "PRACTICE",
+    ruleVersion: "practice-v1",
+    template: "CLASSIC_MCQ",
+    questionCount: 10,
+    minPool: 10,
+    defaultSeconds: 20,
+    timerMode: "question",
+    noRewards: true,
+  },
 };
 
 export function parseVisionMode(raw: unknown): VisionMode | null {
@@ -82,9 +101,11 @@ export function parseVisionMode(raw: unknown): VisionMode | null {
   if (raw === "streak" || raw === "STREAK" || raw === "streak_run") return "streak";
   if (raw === "marathon" || raw === "MARATHON") return "marathon";
   if (raw === "penalty" || raw === "PENALTY" || raw === "penalties") return "penalty";
+  if (raw === "practice" || raw === "PRACTICE" || raw === "train") return "practice";
   return null;
 }
 
+/** Competitive / timed vision modes that grant rewards + vision missions. */
 export function isVisionRule(ruleVersion: string | null | undefined): boolean {
   const r = ruleVersion || "";
   return (
@@ -94,4 +115,8 @@ export function isVisionRule(ruleVersion: string | null | undefined): boolean {
     r.startsWith("marathon") ||
     r.startsWith("penalty")
   );
+}
+
+export function isPracticeRule(ruleVersion: string | null | undefined): boolean {
+  return (ruleVersion || "").startsWith("practice");
 }

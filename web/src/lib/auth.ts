@@ -50,6 +50,23 @@ export async function clearSessionCookie() {
   jar.delete(SESSION_COOKIE);
 }
 
+const SESSION_USER_SELECT = {
+  id: true,
+  phone: true,
+  displayName: true,
+  username: true,
+  level: true,
+  xp: true,
+  coin: true,
+  fan: true,
+  money: true,
+  ratingClassic: true,
+  soloBestScore: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 export async function getSessionUser() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
@@ -57,7 +74,12 @@ export async function getSessionUser() {
   const tokenHash = hashToken(token);
   const session = await prisma.authSession.findUnique({
     where: { token: tokenHash },
-    include: { user: true },
+    select: {
+      id: true,
+      userId: true,
+      expiresAt: true,
+      user: { select: SESSION_USER_SELECT },
+    },
   });
   if (!session || session.expiresAt.getTime() < Date.now()) {
     if (session) {

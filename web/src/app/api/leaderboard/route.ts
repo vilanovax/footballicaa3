@@ -18,7 +18,10 @@ export async function GET(req: Request) {
       viewerId: user?.id ?? null,
     });
 
-    return NextResponse.json({ ok: true, ...data });
+    return NextResponse.json(
+      { ok: true, ...data },
+      { headers: { "Cache-Control": "private, max-age=15, stale-while-revalidate=45" } },
+    );
   } catch (error) {
     return NextResponse.json(
       { ok: false, error: error instanceof Error ? error.message : "unknown" },

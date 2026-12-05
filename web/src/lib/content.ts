@@ -167,6 +167,7 @@ export function primaryCategoryTitle(q: PlayableQuestion) {
 export function toClientQuestion(
   q: PlayableQuestion,
   index: number,
+  opts?: { includeSvg?: boolean },
 ): {
   index: number;
   id: string;
@@ -235,9 +236,13 @@ export function toClientQuestion(
       raw.kind === "kit"
         ? raw.kind
         : "kit";
-    const svg = typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : "";
     const showHint = raw.showHint === true;
     const showCity = raw.showCity === true;
+    // Omit inline SVG from deck payloads — client lazy-loads via /api/content/visual/[id].
+    // Optionally keep first-question svg when includeSvg is true (warm start).
+    const includeSvg = opts?.includeSvg === true;
+    const svg =
+      includeSvg && typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : undefined;
     payload = {
       kind,
       season: typeof raw.season === "string" ? raw.season : undefined,
@@ -251,7 +256,8 @@ export function toClientQuestion(
       cityFa:
         showCity && typeof raw.cityFa === "string" ? raw.cityFa : undefined,
       eraFa: typeof raw.eraFa === "string" ? raw.eraFa : undefined,
-      svg,
+      needsSvg: true,
+      ...(svg ? { svg } : {}),
     };
   }
 

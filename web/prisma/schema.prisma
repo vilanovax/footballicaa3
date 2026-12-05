@@ -71,6 +71,8 @@ model User {
   dailyAttempts DailyAttempt[]
 
   @@index([isActive])
+  @@index([ratingClassic])
+  @@index([xp])
 }
 
 model AuthSession {
@@ -184,6 +186,10 @@ model GameConfig {
   eloK                      Int      @default(32)
   eloProvisionalK           Int      @default(40)
   eloProvisionalGames       Int      @default(20)
+  /// XP needed per level (level = 1 + floor(xp / xpPerLevel))
+  xpPerLevel                Int      @default(500)
+  /// [{ level, capacity, upgradeCost }, ...] — names/accents stay in code
+  vaultTiers                Json?
   updatedAt                 DateTime @updatedAt
 }
 
@@ -199,6 +205,9 @@ model Match {
   updatedAt     DateTime    @updatedAt
   players       MatchPlayer[]
   turns         MatchTurn[]
+
+  @@index([status, kind, deadlineAt])
+  @@index([kind, status, updatedAt])
 }
 
 model MatchPlayer {

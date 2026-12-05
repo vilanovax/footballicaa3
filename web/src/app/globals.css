@@ -107,6 +107,13 @@ button {
     linear-gradient(rgba(105, 221, 160, 0.9) 1px, transparent 1px),
     linear-gradient(90deg, rgba(105, 221, 160, 0.9) 1px, transparent 1px);
   background-size: 32px 32px;
+  contain: strict;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch-lines {
+    opacity: 0.03;
+  }
 }
 
 .game-btn-emerald {

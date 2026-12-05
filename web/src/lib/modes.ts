@@ -141,6 +141,15 @@ export const SOLO_MODE_META: Record<
     questionCount: VISION_MODE_META.penalty.questionCount,
     minPool: VISION_MODE_META.penalty.minPool,
   },
+  practice: {
+    titleFa: VISION_MODE_META.practice.titleFa,
+    titleEn: VISION_MODE_META.practice.titleEn,
+    ruleVersion: VISION_MODE_META.practice.ruleVersion,
+    template: VISION_MODE_META.practice.template,
+    defaultSeconds: VISION_MODE_META.practice.defaultSeconds,
+    questionCount: VISION_MODE_META.practice.questionCount,
+    minPool: VISION_MODE_META.practice.minPool,
+  },
 };
 
 export function parseSoloMode(raw: unknown): SoloContentMode {
@@ -235,7 +244,9 @@ export type VisualAssetPayload = {
   cityFa?: string;
   eraFa?: string;
   showCity?: boolean;
-  svg: string;
+  /** Present when inline; otherwise client lazy-loads via /api/content/visual. */
+  svg?: string;
+  needsSvg?: boolean;
 };
 
 /** @deprecated alias — use VisualAssetPayload */
@@ -244,11 +255,11 @@ export type VisualKitPayload = VisualAssetPayload;
 export function isVisualAssetPayload(v: unknown): v is VisualAssetPayload {
   if (!v || typeof v !== "object") return false;
   const p = v as VisualAssetPayload;
-  return (
-    (p.kind === "kit" || p.kind === "logo" || p.kind === "silhouette" || p.kind === "stadium") &&
-    typeof p.svg === "string" &&
-    p.svg.includes("<svg")
-  );
+  const kindOk =
+    p.kind === "kit" || p.kind === "logo" || p.kind === "silhouette" || p.kind === "stadium";
+  if (!kindOk) return false;
+  if (p.needsSvg === true) return true;
+  return typeof p.svg === "string" && p.svg.includes("<svg");
 }
 
 export const isVisualKitPayload = isVisualAssetPayload;

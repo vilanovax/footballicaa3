@@ -2,6 +2,27 @@ import { prisma } from "@/lib/db";
 
 export type LeaderboardBoard = "rating" | "xp";
 
+const BOARD_CACHE_TTL_MS = 30_000;
+const TOTAL_CACHE_TTL_MS = 60_000;
+
+type BoardCache = {
+  rows: {
+    rank: number;
+    userId: string;
+    name: string;
+    rating: number;
+    xp: number;
+    level: number;
+    fan: number;
+    league: string;
+    delta: string;
+  }[];
+  expiresAt: number;
+};
+
+const boardCache = new Map<string, BoardCache>();
+let totalCache: { value: number; expiresAt: number } | null = null;
+
 export function leagueFromRating(rating: number) {
   if (rating >= 1800) return "Diamond";
   if (rating >= 1600) return "Platinum";
@@ -11,16 +32,13 @@ export function leagueFromRating(rating: number) {
   return "Iron";
 }
 
-export async function getLeaderboard(opts: {
-  board: LeaderboardBoard;
-  limit?: number;
-  viewerId?: string | null;
-}) {
-  const limit = Math.min(50, Math.max(5, opts.limit ?? 20));
+async function loadBoardRows(board: LeaderboardBoard, limit: number) {
+  const key = `${board}:${limit}`;
+  const hit = boardCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.rows;
+
   const orderBy =
-    opts.board === "xp"
-      ? ({ xp: "desc" as const })
-      : ({ ratingClassic: "desc" as const });
+    board === "xp" ? ({ xp: "desc" as const }) : ({ ratingClassic: "desc" as const });
 
   const users = await prisma.user.findMany({
     orderBy: [orderBy, { id: "asc" }],
@@ -44,8 +62,31 @@ export async function getLeaderboard(opts: {
     level: u.level,
     fan: u.fan,
     league: leagueFromRating(u.ratingClassic),
-    me: opts.viewerId ? u.id === opts.viewerId : false,
     delta: "0",
+  }));
+
+  boardCache.set(key, { rows, expiresAt: Date.now() + BOARD_CACHE_TTL_MS });
+  return rows;
+}
+
+async function loadUserTotal() {
+  if (totalCache && totalCache.expiresAt > Date.now()) return totalCache.value;
+  const total = await prisma.user.count();
+  totalCache = { value: total, expiresAt: Date.now() + TOTAL_CACHE_TTL_MS };
+  return total;
+}
+
+export async function getLeaderboard(opts: {
+  board: LeaderboardBoard;
+  limit?: number;
+  viewerId?: string | null;
+}) {
+  const limit = Math.min(50, Math.max(5, opts.limit ?? 20));
+  const baseRows = await loadBoardRows(opts.board, limit);
+
+  const rows = baseRows.map((r) => ({
+    ...r,
+    me: opts.viewerId ? r.userId === opts.viewerId : false,
   }));
 
   let me:
@@ -91,5 +132,5 @@ export async function getLeaderboard(opts: {
     }
   }
 
-  return { board: opts.board, rows, me, total: await prisma.user.count() };
+  return { board: opts.board, rows, me, total: await loadUserTotal() };
 }

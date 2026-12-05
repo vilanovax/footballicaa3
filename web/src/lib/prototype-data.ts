@@ -1,56 +1,16 @@
-/** پنج سطح گاوصندوق — ظرفیت ذخیره Money با ارتقا بیشتر می‌شود */
-export const VAULT_TIERS = [
-  {
-    level: 1,
-    id: "iron",
-    nameEn: "Iron Safe",
-    nameFa: "آهنین",
-    capacity: 2_000,
-    upgradeCost: 0,
-    accent: "#8FA3B8",
-  },
-  {
-    level: 2,
-    id: "steel",
-    nameEn: "Steel Safe",
-    nameFa: "فولادی",
-    capacity: 5_000,
-    upgradeCost: 5_000,
-    accent: "#69DDA0",
-  },
-  {
-    level: 3,
-    id: "titanium",
-    nameEn: "Titanium Safe",
-    nameFa: "تیتانیوم",
-    capacity: 15_000,
-    upgradeCost: 15_000,
-    accent: "#91B7ED",
-  },
-  {
-    level: 4,
-    id: "platinum",
-    nameEn: "Platinum Vault",
-    nameFa: "پلاتینیوم",
-    capacity: 40_000,
-    upgradeCost: 40_000,
-    accent: "#C4ADF2",
-  },
-  {
-    level: 5,
-    id: "legendary",
-    nameEn: "Legendary Vault",
-    nameFa: "افسانه‌ای",
-    capacity: 100_000,
-    upgradeCost: 100_000,
-    accent: "#E8C45F",
-  },
-] as const;
+import {
+  mergeVaultTiers,
+  getVaultTierFromList,
+  type VaultTier,
+} from "@/lib/vault";
 
-export type VaultTier = (typeof VAULT_TIERS)[number];
+/** Default vault tiers (admin-editable via GameConfig.vaultTiers). */
+export const VAULT_TIERS = mergeVaultTiers(null);
+
+export type { VaultTier };
 
 export function getVaultTier(level: number): VaultTier {
-  return VAULT_TIERS.find((t) => t.level === level) ?? VAULT_TIERS[0];
+  return getVaultTierFromList(VAULT_TIERS, level);
 }
 
 export const demoPlayer = {
@@ -394,11 +354,17 @@ export const shipModes = [
     ship: true,
     accent: "#E8C45F",
   },
+  {
+    id: "practice",
+    title: "تمرین",
+    subtitle: "بدون جایزه و میشن",
+    href: "/prototype/arena?mode=practice",
+    ship: true,
+    accent: "#8BA3BC",
+  },
 ];
 
-export const laterModes = [
-  { id: "practice", title: "Practice", subtitle: "تمرین بدون جایزه" },
-];
+export const laterModes: { id: string; title: string; subtitle: string }[] = [];
 
 export const roadmapItems = [
   {
@@ -409,13 +375,13 @@ export const roadmapItems = [
       "Classic Solo / Friendly / Ranked",
       "Content + Visual Pack",
       "Daily + میشن + لیدربورد",
-      "Vision timed: Speed / Survival / Streak / Marathon / Penalty",
+      "Vision timed کامل (با Practice)",
     ],
   },
   {
     phase: "بعداً — مودها",
     status: "later" as const,
-    items: ["Practice"],
+    items: ["مودهای اجتماعی / کاستوم"],
   },
   {
     phase: "بعداً — اجتماعی و اقتصاد",

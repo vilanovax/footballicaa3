@@ -100,8 +100,8 @@ npm run smoke:phase08
 
 ## قدم پیشنهادی بعدی
 
-1. Practice (تمرین بدون جایزه)  
-2. پولیش بیشتر Daily / retention  
+1. پولیش بیشتر Daily / retention  
+2. مودهای اجتماعی / کاستوم  
 3. SMS OTP واقعی وقتی لازم شد (عمداً فعلاً نه)
 
 جزئیات: `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`

@@ -67,8 +67,7 @@ Elo / Rating فقط روی **Classic Ranked**. بقیه مودها: رکورد �
 
 ### ۳.۳ Vision timed (از GDD قبلی — جابه‌جا نشود جلوتر از A)
 
-**Speed / Survival / Streak / Marathon / Penalty انجام‌شده** (۵ دسامبر ۲۰۲۶): `mode=speed|survival|streak|marathon|penalty` · `/api/solo/complete` · میشن vision.  
-Practice هنوز قفل.
+**Vision timed کامل** (۵ دسامبر ۲۰۲۶): `mode=speed|survival|streak|marathon|penalty|practice` · Practice بدون جایزه/میشن.
 
 ---
 
@@ -82,13 +81,13 @@ Practice هنوز قفل.
 | **07 — Content Modes** | فیلتر دسته/سختی در Solo؛ `career_path`؛ `higher_lower`؛ اسکمای چندقالبی | **انجام‌شده** (۵ دسامبر ۲۰۲۶): `/prototype/solo` · آرنا `career`/`higher` · `QuestionTemplate` · میشن content |
 | **08 — Daily / Special** | چالش روزانه (۱ تلاش)؛ چرخش Career / Higher / Missing XI / یک Visual سبک | **انجام‌شده** (۵ دسامبر ۲۰۲۶): `DailyAttempt` · چرخش Career/Higher/Classic تماتیک · کارت Home · `npm run smoke:phase08` |
 | **09 — Visual Pack** | ترتیب: Kit → Logo → Silhouette → Stadium؛ اختیاری به‌عنوان مود Solo یا فقط Daily | **کامل** (۵ دسامبر ۲۰۲۶): هر ۴ مود قابل‌بازی · `smoke:phase07` |
-| **10+ Vision timed** | Speed / Survival / Streak / Marathon / Penalty / Practice | **پنج مود Vision انجام‌شده** · `smoke:phase10` · Practice بعدی |
+| **10+ Vision timed** | Speed / Survival / Streak / Marathon / Penalty / Practice | **کامل** · `smoke:phase10` |
 
 ### قرارگیری در UI
 
 - **Play / Solo:** Classic همیشه اول. بعد از ۰۷: «تخصصی / لیگ‌ها» + Career + Higher. Missing XI می‌تواند زیر تخصصی یا Daily باشد.
 - **Home:** Daily Challenge = ویترین Visual و Missing XI بدون فشار منو.
-- **Vision:** Speed / Survival / Streak / Marathon / Penalty روی Play باز؛ Practice هنوز «بعداً».
+- **Vision:** همه مودها روی Play باز (Practice = بدون اقتصاد).
 
 ---
 
