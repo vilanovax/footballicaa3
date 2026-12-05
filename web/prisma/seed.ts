@@ -103,6 +103,10 @@ async function main() {
   const career = loadJson<QRow[]>("career.json");
   const higher = loadJson<QRow[]>("higher.json");
   const missingXi = loadJson<QRow[]>("missing-xi.json");
+  const kits = loadJson<QRow[]>("kit.json");
+  const logos = loadJson<QRow[]>("logo.json");
+  const silhouettes = loadJson<QRow[]>("silhouette.json");
+  const stadiums = loadJson<QRow[]>("stadium.json");
 
   const catIdBySlug = new Map<string, string>();
 
@@ -134,6 +138,10 @@ async function main() {
   await upsertQuestions(career, catIdBySlug, QuestionTemplate.CAREER_PATH);
   await upsertQuestions(higher, catIdBySlug, QuestionTemplate.HIGHER_LOWER);
   await upsertQuestions(missingXi, catIdBySlug, QuestionTemplate.MISSING_XI);
+  await upsertQuestions(kits, catIdBySlug, QuestionTemplate.VISUAL_ASSET);
+  await upsertQuestions(logos, catIdBySlug, QuestionTemplate.VISUAL_ASSET);
+  await upsertQuestions(silhouettes, catIdBySlug, QuestionTemplate.VISUAL_ASSET);
+  await upsertQuestions(stadiums, catIdBySlug, QuestionTemplate.VISUAL_ASSET);
 
   await prisma.question.deleteMany({
     where: { key: { startsWith: "legacy_" } },
@@ -218,6 +226,50 @@ async function main() {
       moneyReward: 160,
     },
     {
+      code: "daily_kit_1",
+      titleFa: "یک کیت کوئیز کامل کن",
+      period: "daily",
+      metric: "kit_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 70,
+      coinReward: 20,
+      moneyReward: 160,
+    },
+    {
+      code: "daily_logo_1",
+      titleFa: "یک لوگو کوئیز کامل کن",
+      period: "daily",
+      metric: "logo_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 70,
+      coinReward: 20,
+      moneyReward: 160,
+    },
+    {
+      code: "daily_silhouette_1",
+      titleFa: "یک سایه بازیکن کامل کن",
+      period: "daily",
+      metric: "silhouette_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 75,
+      coinReward: 22,
+      moneyReward: 170,
+    },
+    {
+      code: "daily_stadium_1",
+      titleFa: "یک استادیوم کامل کن",
+      period: "daily",
+      metric: "stadium_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 75,
+      coinReward: 22,
+      moneyReward: 170,
+    },
+    {
       code: "weekly_ranked_wins_5",
       titleFa: "۵ برد در دوئل Ranked",
       period: "weekly",
@@ -284,6 +336,34 @@ async function main() {
     }),
     missingXi: await prisma.question.count({
       where: { isPublished: true, template: "MISSING_XI" },
+    }),
+    kit: await prisma.question.count({
+      where: {
+        isPublished: true,
+        template: "VISUAL_ASSET",
+        payload: { path: ["kind"], equals: "kit" },
+      },
+    }),
+    logo: await prisma.question.count({
+      where: {
+        isPublished: true,
+        template: "VISUAL_ASSET",
+        payload: { path: ["kind"], equals: "logo" },
+      },
+    }),
+    silhouette: await prisma.question.count({
+      where: {
+        isPublished: true,
+        template: "VISUAL_ASSET",
+        payload: { path: ["kind"], equals: "silhouette" },
+      },
+    }),
+    stadium: await prisma.question.count({
+      where: {
+        isPublished: true,
+        template: "VISUAL_ASSET",
+        payload: { path: ["kind"], equals: "stadium" },
+      },
     }),
     links: await prisma.questionCategory.count(),
   });

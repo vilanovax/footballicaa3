@@ -772,6 +772,24 @@ button {
   }
 }
 
+.kit-jersey svg,
+.logo-mark svg,
+.silhouette-frame svg,
+.stadium-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.logo-mark-zoom {
+  overflow: hidden;
+}
+
+.logo-mark-zoom svg {
+  transform: scale(1.85) translate(6%, -4%);
+  transform-origin: center;
+}
+
 .home-cta-pulse {
   animation: homeCtaPulse 1.8s ease-in-out infinite;
 }

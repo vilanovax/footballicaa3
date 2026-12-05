@@ -62,12 +62,24 @@ export type PlayableQuestion = {
  *
  * Loads only fields needed for client decks (no correctKey).
  */
+/** Strip scripts/events from seed SVG before sending to client. */
+export function sanitizeKitSvg(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("<svg") || !trimmed.includes("</svg>")) return "";
+  return trimmed
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, "")
+    .replace(/javascript:/gi, "");
+}
+
 export async function findPlayableQuestions(opts: {
   market: ContentMarket;
   locale: string;
   categorySlugs?: string[];
   difficulty?: QuestionDifficulty;
   template?: QuestionTemplate;
+  /** Filter VISUAL_ASSET by payload.kind (kit|logo|…). */
+  visualKind?: "kit" | "logo" | "silhouette" | "stadium";
   /** Max pool size before random pick. Default scales with need. */
   take?: number;
 }): Promise<PlayableQuestion[]> {
@@ -77,6 +89,7 @@ export async function findPlayableQuestions(opts: {
     categorySlugs,
     difficulty,
     template = "CLASSIC_MCQ",
+    visualKind,
     take = 80,
   } = opts;
 
@@ -91,6 +104,9 @@ export async function findPlayableQuestions(opts: {
     locale,
     template,
     ...(difficulty ? { difficulty } : {}),
+    ...(visualKind
+      ? { payload: { path: ["kind"], equals: visualKind } }
+      : {}),
     AND: [
       {
         categories: {
@@ -198,6 +214,44 @@ export function toClientQuestion(
             name: s?.name == null || s.name === "" ? null : String(s.name),
           }))
         : [],
+    };
+  } else if (q.template === "VISUAL_ASSET" && q.payload && typeof q.payload === "object") {
+    const raw = q.payload as {
+      kind?: unknown;
+      season?: unknown;
+      leagueFa?: unknown;
+      hardZoom?: unknown;
+      hintFa?: unknown;
+      showHint?: unknown;
+      cityFa?: unknown;
+      eraFa?: unknown;
+      showCity?: unknown;
+      svg?: unknown;
+    };
+    const kind =
+      raw.kind === "logo" ||
+      raw.kind === "silhouette" ||
+      raw.kind === "stadium" ||
+      raw.kind === "kit"
+        ? raw.kind
+        : "kit";
+    const svg = typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : "";
+    const showHint = raw.showHint === true;
+    const showCity = raw.showCity === true;
+    payload = {
+      kind,
+      season: typeof raw.season === "string" ? raw.season : undefined,
+      leagueFa: typeof raw.leagueFa === "string" ? raw.leagueFa : undefined,
+      hardZoom: raw.hardZoom === true,
+      showHint,
+      showCity,
+      // Only send hint text when flags allow (hard = no leak).
+      hintFa:
+        showHint && typeof raw.hintFa === "string" ? raw.hintFa : undefined,
+      cityFa:
+        showCity && typeof raw.cityFa === "string" ? raw.cityFa : undefined,
+      eraFa: typeof raw.eraFa === "string" ? raw.eraFa : undefined,
+      svg,
     };
   }
 

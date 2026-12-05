@@ -322,10 +322,41 @@ export const shipModes = [
     ship: true,
     accent: "#69DDA0",
   },
+  {
+    id: "kit-quiz",
+    title: "کیت کوئیز",
+    subtitle: "پیراهن مینیمال SVG",
+    href: "/prototype/arena?mode=kit",
+    ship: true,
+    accent: "#E8C45F",
+  },
+  {
+    id: "logo-quiz",
+    title: "لوگو کوئیز",
+    subtitle: "نشان مینیمال · زوم سخت",
+    href: "/prototype/arena?mode=logo",
+    ship: true,
+    accent: "#91B7ED",
+  },
+  {
+    id: "silhouette",
+    title: "سایه بازیکن",
+    subtitle: "Who's That? · سخت بدون راهنما",
+    href: "/prototype/arena?mode=silhouette",
+    ship: true,
+    accent: "#E8C45F",
+  },
+  {
+    id: "stadium",
+    title: "استادیوم",
+    subtitle: "نمای هوایی مینیمال",
+    href: "/prototype/arena?mode=stadium",
+    ship: true,
+    accent: "#69DDA0",
+  },
 ];
 
 export const laterModes = [
-  { id: "kit", title: "Kit Quiz", subtitle: "پیراهن مینیمال" },
   { id: "speed", title: "Speed", subtitle: "۶۰ ثانیه رگباری" },
   { id: "penalty", title: "Penalty", subtitle: "ضربات پنالتی" },
   { id: "survival", title: "Survival", subtitle: "۳ جان بقا" },
@@ -335,22 +366,21 @@ export const laterModes = [
 
 export const roadmapItems = [
   {
-    phase: "Ship MVP + موج ۰۷",
+    phase: "Ship MVP + موج ۰۷–۰۹",
     status: "now" as const,
     items: [
       "ورود OTP",
       "Classic Solo / Friendly / Ranked",
       "فیلتر دسته و سختی Solo",
-      "Career Path",
-      "Higher or Lower",
-      "میشن روزانه/هفتگی",
-      "لیدربورد Rating/XP",
+      "Career / Higher / Missing XI",
+      "Visual Pack کامل (Kit/Logo/Silhouette/Stadium)",
+      "Daily + میشن + لیدربورد",
     ],
   },
   {
     phase: "بعداً — مودها",
     status: "later" as const,
-    items: ["Missing XI", "Daily", "Visual Pack", "Speed", "Survival", "Streak", "Marathon", "Penalty"],
+    items: ["Speed", "Survival", "Streak", "Marathon", "Penalty"],
   },
   {
     phase: "بعداً — اجتماعی و اقتصاد",

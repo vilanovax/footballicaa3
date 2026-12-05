@@ -76,6 +76,28 @@
 - Solo `mode=missing` · چرخش Daily lane · میشن `missing_match`
 - UI گرید ترکیب در آرنا
 
+## موج ۰۹ Kit Quiz (۵ دسامبر ۲۰۲۶)
+
+- قالب `VISUAL_ASSET` · `kind=kit` · SVG مینیمال (ایران + اروپا)
+- Solo `mode=kit` · چرخش Daily lane · میشن `kit_match`
+- UI پیراهن در آرنا · Logo/Silhouette/Stadium هنوز قفل
+
+## Logo Quiz (۵ دسامبر ۲۰۲۶)
+
+- `mode=logo` · `kind=logo` · seed ۱۶ نشان مینیمال (زوم سخت روی HARD)
+- چرخش Daily lane · میشن `logo_match` · UI آرنا با `logo-mark-zoom`
+
+## Silhouette / Who's That? (۵ دسامبر ۲۰۲۶)
+
+- `mode=silhouette` · seed ۱۶ سایه · راهنما روی آسان/متوسط · HARD بدون hint
+- Daily lane · میشن `silhouette_match`
+
+## Stadium View (۵ دسامبر ۲۰۲۶)
+
+- `mode=stadium` · seed ۱۶ نمای هوایی SVG · HARD بدون شهر
+- Daily lane · میشن `stadium_match`
+- Visual Pack موج ۰۹ کامل شد
+
 ## اقدام بعدی
 
-موج ۰۹ Visual Pack (Kit) · SMS وقتی لازم شد.
+کامیت + پوش موج Visual · Vision timed (Speed/…) · SMS وقتی لازم شد.

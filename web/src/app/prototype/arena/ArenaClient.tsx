@@ -30,6 +30,16 @@ type ArenaQuestion = {
     formation?: string;
     blankIndex?: number;
     slots?: { pos: string; name: string | null }[];
+    kind?: string;
+    season?: string;
+    leagueFa?: string;
+    hardZoom?: boolean;
+    hintFa?: string;
+    showHint?: boolean;
+    cityFa?: string;
+    eraFa?: string;
+    showCity?: boolean;
+    svg?: string;
   } | null;
 };
 
@@ -58,15 +68,36 @@ export function ArenaClient() {
   const isCareer = mode === "career";
   const isHigher = mode === "higher";
   const isMissing = mode === "missing";
+  const isKit = mode === "kit";
+  const isLogo = mode === "logo";
+  const isSilhouette = mode === "silhouette";
+  const isStadium = mode === "stadium";
   /** Server-graded single-player paths (solo content + daily). */
-  const isSolo = mode === "solo" || isCareer || isHigher || isMissing || isDaily;
+  const isSolo =
+    mode === "solo" ||
+    isCareer ||
+    isHigher ||
+    isMissing ||
+    isKit ||
+    isLogo ||
+    isSilhouette ||
+    isStadium ||
+    isDaily;
   const soloApiMode = isCareer
     ? "career"
     : isHigher
       ? "higher"
       : isMissing
         ? "missing"
-        : "classic";
+        : isKit
+          ? "kit"
+          : isLogo
+            ? "logo"
+            : isSilhouette
+              ? "silhouette"
+              : isStadium
+                ? "stadium"
+                : "classic";
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
@@ -130,6 +161,46 @@ export function ArenaClient() {
         exitNote: "خروج الان = بدون پاداش ترکیب",
       };
     }
+    if (isKit) {
+      return {
+        titleEn: "KIT QUIZ",
+        titleFa: "کیت کوئیز",
+        accent: "text-coin border-coin/50 bg-coin/15",
+        badge: "پیراهن مینیمال · حدس باشگاه",
+        kickCta: "سوت شروع · کیت ۱",
+        exitNote: "خروج الان = بدون پاداش کیت",
+      };
+    }
+    if (isLogo) {
+      return {
+        titleEn: "LOGO QUIZ",
+        titleFa: "لوگو کوئیز",
+        accent: "text-rating border-rating/50 bg-rating/15",
+        badge: "نشان مینیمال · سخت = زوم",
+        kickCta: "سوت شروع · لوگو ۱",
+        exitNote: "خروج الان = بدون پاداش لوگو",
+      };
+    }
+    if (isSilhouette) {
+      return {
+        titleEn: "WHO'S THAT?",
+        titleFa: "سایه بازیکن",
+        accent: "text-fan border-fan/50 bg-fan/15",
+        badge: "سایه مشکی · سخت = بدون راهنما",
+        kickCta: "سوت شروع · سایه ۱",
+        exitNote: "خروج الان = بدون پاداش سایه",
+      };
+    }
+    if (isStadium) {
+      return {
+        titleEn: "STADIUM",
+        titleFa: "استادیوم",
+        accent: "text-primary border-primary/50 bg-primary/15",
+        badge: "نمای هوایی مینیمال · سخت = بدون شهر",
+        kickCta: "سوت شروع · استادیوم ۱",
+        exitNote: "خروج الان = بدون پاداش استادیوم",
+      };
+    }
     const catLabel = catParam ? ` · ${catParam}` : "";
     const diffLabel = diffParam ? ` · ${diffParam}` : "";
     return {
@@ -140,7 +211,18 @@ export function ArenaClient() {
       kickCta: "سوت شروع · برو سؤال ۱",
       exitNote: "خروج الان = بدون پاداش و بدون ثبت رکورد",
     };
-  }, [mode, isCareer, isHigher, isMissing, catParam, diffParam]);
+  }, [
+    mode,
+    isCareer,
+    isHigher,
+    isMissing,
+    isKit,
+    isLogo,
+    isSilhouette,
+    isStadium,
+    catParam,
+    diffParam,
+  ]);
 
   const [deck, setDeck] = useState<ArenaQuestion[]>([]);
   const [matchId, setMatchId] = useState<string | null>(null);
@@ -768,8 +850,24 @@ export function ArenaClient() {
               </div>
               <p className="relative z-10 text-lg font-black text-text">زمین آماده است</p>
               <p className="relative z-10 mt-1.5 text-xs font-bold leading-relaxed text-secondary">
-                {(isMissing ? 8 : isCareer ? 8 : isHigher ? 10 : Q_COUNT).toLocaleString("fa-IR")} سؤال · هر کدام{" "}
-                {(isHigher ? 10 : isCareer ? 12 : isMissing ? 14 : TIME_PER_Q).toLocaleString("fa-IR")} ثانیه
+                {(isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
+                  ? 8
+                  : isHigher
+                    ? 10
+                    : Q_COUNT
+                ).toLocaleString("fa-IR")}{" "}
+                سؤال · هر کدام{" "}
+                {(isHigher
+                  ? 10
+                  : isLogo
+                    ? 11
+                    : isKit || isCareer || isSilhouette || isStadium
+                      ? 12
+                      : isMissing
+                        ? 14
+                        : TIME_PER_Q
+                ).toLocaleString("fa-IR")}{" "}
+                ثانیه
                 {isDuel ? " · جواب حریف مخفی" : ""}
               </p>
               <p
@@ -886,6 +984,12 @@ export function ArenaClient() {
   const isHigherQ = q?.template === "HIGHER_LOWER" || isHigher;
   const isCareerQ = q?.template === "CAREER_PATH" || isCareer;
   const isMissingQ = q?.template === "MISSING_XI" || isMissing;
+  const isKitQ = q?.payload?.kind === "kit" || (isKit && !q?.payload?.kind);
+  const isLogoQ = q?.payload?.kind === "logo" || (isLogo && !q?.payload?.kind);
+  const isSilhouetteQ =
+    q?.payload?.kind === "silhouette" || (isSilhouette && !q?.payload?.kind);
+  const isStadiumQ =
+    q?.payload?.kind === "stadium" || (isStadium && !q?.payload?.kind);
 
   if (!q) {
     return (
@@ -1104,6 +1208,77 @@ export function ArenaClient() {
                   );
                 })}
               </div>
+            </div>
+          ) : null}
+          {isKitQ && q.payload?.svg ? (
+            <div className="mt-3 flex flex-col items-center gap-2">
+              <div className="flex items-center gap-2 text-[10px] font-bold text-secondary">
+                {q.payload.leagueFa ? <span>{q.payload.leagueFa}</span> : null}
+                {q.payload.season ? (
+                  <span className="rounded-md border border-coin/40 bg-coin/10 px-1.5 py-0.5 text-coin">
+                    {q.payload.season}
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className="kit-jersey relative w-[42%] max-w-[148px] overflow-hidden rounded-2xl border border-coin/35 bg-bg/60 p-2 shadow-[0_0_28px_rgba(232,196,95,0.18)]"
+                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
+              />
+            </div>
+          ) : null}
+          {isLogoQ && q.payload?.svg ? (
+            <div className="mt-3 flex flex-col items-center gap-2">
+              <div className="flex items-center gap-2 text-[10px] font-bold text-secondary">
+                {q.payload.leagueFa ? <span>{q.payload.leagueFa}</span> : null}
+                {q.payload.hardZoom ? (
+                  <span className="rounded-md border border-rating/40 bg-rating/10 px-1.5 py-0.5 text-rating">
+                    زوم سخت
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className={`logo-mark relative w-[46%] max-w-[160px] overflow-hidden rounded-2xl border border-rating/35 bg-bg/60 p-3 shadow-[0_0_28px_rgba(145,183,237,0.2)] ${
+                  q.payload.hardZoom ? "logo-mark-zoom" : ""
+                }`}
+                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
+              />
+            </div>
+          ) : null}
+          {isSilhouetteQ && q.payload?.svg ? (
+            <div className="mt-3 flex flex-col items-center gap-2">
+              {q.payload.showHint && q.payload.hintFa ? (
+                <div className="rounded-md border border-fan/40 bg-fan/10 px-2 py-1 text-[10px] font-bold text-fan">
+                  {q.payload.hintFa}
+                </div>
+              ) : (
+                <div className="text-[10px] font-bold text-secondary">بدون راهنما</div>
+              )}
+              <div
+                className="silhouette-frame relative w-[48%] max-w-[168px] overflow-hidden rounded-2xl border border-fan/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(232,196,95,0.12)]"
+                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
+              />
+            </div>
+          ) : null}
+          {isStadiumQ && q.payload?.svg ? (
+            <div className="mt-3 flex flex-col items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-secondary">
+                {q.payload.showCity && q.payload.cityFa ? (
+                  <span className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">
+                    {q.payload.cityFa}
+                  </span>
+                ) : (
+                  <span>بدون شهر</span>
+                )}
+                {q.payload.eraFa ? (
+                  <span className="rounded-md border border-border/50 px-1.5 py-0.5">
+                    {q.payload.eraFa}
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className="stadium-view relative w-[78%] max-w-[280px] overflow-hidden rounded-2xl border border-primary/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(105,221,160,0.16)]"
+                dangerouslySetInnerHTML={{ __html: q.payload.svg }}
+              />
             </div>
           ) : null}
           {urgent && !locked ? (

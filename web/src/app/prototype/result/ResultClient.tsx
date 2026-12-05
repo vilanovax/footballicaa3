@@ -137,8 +137,13 @@ export function ResultClient() {
   const career = mode === "career";
   const higher = mode === "higher";
   const missing = mode === "missing";
+  const kit = mode === "kit";
+  const logo = mode === "logo";
+  const silhouette = mode === "silhouette";
+  const stadium = mode === "stadium";
+  const contentMode = career || higher || missing || kit || logo || silhouette || stadium;
   const solo =
-    mode === "solo" || career || higher || missing || (!ranked && !friendly && !daily);
+    mode === "solo" || contentMode || (!ranked && !friendly && !daily);
 
   const score = typeof duel?.score === "number" ? duel.score : scoreParam;
   const correct =
@@ -197,11 +202,19 @@ export function ResultClient() {
                 ? "بیشتر/کمتر تمام شد"
                 : missing
                   ? "ترکیب تمام شد"
-                  : daily
-                    ? "چالش امروز ثبت شد"
-                    : beatRecord
-                      ? "رکورد جدید"
-                      : "سوت پایان";
+                  : kit
+                    ? "کیت تمام شد"
+                    : logo
+                      ? "لوگو تمام شد"
+                      : silhouette
+                        ? "سایه تمام شد"
+                        : stadium
+                          ? "استادیوم تمام شد"
+                          : daily
+                            ? "چالش امروز ثبت شد"
+                            : beatRecord
+                              ? "رکورد جدید"
+                              : "سوت پایان";
 
   const modeChip = daily
     ? "DAILY"
@@ -215,12 +228,36 @@ export function ResultClient() {
             ? "H/L"
             : missing
               ? "XI"
-              : "SOLO";
+              : kit
+                ? "KIT"
+                : logo
+                  ? "LOGO"
+                  : silhouette
+                    ? "SHADOW"
+                    : stadium
+                      ? "STADIUM"
+                      : "SOLO";
 
   const xpGain =
-    daily ? 80 : ranked ? 65 : career || higher || missing ? 55 : friendly && duelCompleted ? 40 : 50;
+    daily
+      ? 80
+      : ranked
+        ? 65
+        : contentMode
+          ? 55
+          : friendly && duelCompleted
+            ? 40
+            : 50;
   const coinGain =
-    daily ? 12 : ranked ? 12 : career || higher || missing ? 10 : friendly && duelCompleted ? 8 : 7;
+    daily
+      ? 12
+      : ranked
+        ? 12
+        : contentMode
+          ? 10
+          : friendly && duelCompleted
+            ? 8
+            : 7;
   const fanGain =
     ranked && eloDelta != null
       ? eloDelta > 0
@@ -238,7 +275,7 @@ export function ResultClient() {
       ? 200
       : ranked
         ? 210
-        : career || higher || missing
+        : contentMode
           ? 140
           : friendly && duelCompleted
             ? 100
@@ -261,9 +298,17 @@ export function ResultClient() {
           ? "/prototype/arena?mode=higher"
           : missing
             ? "/prototype/arena?mode=missing"
-            : daily
-              ? "/prototype/rankings2"
-              : "/prototype/play";
+            : kit
+              ? "/prototype/arena?mode=kit"
+              : logo
+                ? "/prototype/arena?mode=logo"
+                : silhouette
+                  ? "/prototype/arena?mode=silhouette"
+                  : stadium
+                    ? "/prototype/arena?mode=stadium"
+                    : daily
+                      ? "/prototype/rankings2"
+                      : "/prototype/play";
 
   const primaryLabel =
     daily
@@ -278,7 +323,15 @@ export function ResultClient() {
             ? "بیشتر/کمتر دوباره"
             : missing
               ? "ترکیب دوباره"
-              : "مرکز بازی";
+              : kit
+                ? "کیت دوباره"
+                : logo
+                  ? "لوگو دوباره"
+                  : silhouette
+                    ? "سایه دوباره"
+                    : stadium
+                      ? "استادیوم دوباره"
+                      : "مرکز بازی";
 
   const toneClass =
     outcome === "win" || beatRecord

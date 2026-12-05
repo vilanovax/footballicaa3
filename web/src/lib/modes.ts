@@ -1,6 +1,14 @@
 import type { QuestionDifficulty, QuestionTemplate } from "@prisma/client";
 
-export type SoloContentMode = "classic" | "career" | "higher" | "missing";
+export type SoloContentMode =
+  | "classic"
+  | "career"
+  | "higher"
+  | "missing"
+  | "kit"
+  | "logo"
+  | "silhouette"
+  | "stadium";
 
 export const SOLO_MODE_META: Record<
   SoloContentMode,
@@ -50,6 +58,42 @@ export const SOLO_MODE_META: Record<
     questionCount: 8,
     minPool: 5,
   },
+  kit: {
+    titleFa: "کیت کوئیز",
+    titleEn: "KIT QUIZ",
+    ruleVersion: "kit-v1",
+    template: "VISUAL_ASSET",
+    defaultSeconds: 12,
+    questionCount: 8,
+    minPool: 5,
+  },
+  logo: {
+    titleFa: "لوگو کوئیز",
+    titleEn: "LOGO QUIZ",
+    ruleVersion: "logo-v1",
+    template: "VISUAL_ASSET",
+    defaultSeconds: 11,
+    questionCount: 8,
+    minPool: 5,
+  },
+  silhouette: {
+    titleFa: "سایه بازیکن",
+    titleEn: "WHO'S THAT?",
+    ruleVersion: "silhouette-v1",
+    template: "VISUAL_ASSET",
+    defaultSeconds: 12,
+    questionCount: 8,
+    minPool: 5,
+  },
+  stadium: {
+    titleFa: "استادیوم",
+    titleEn: "STADIUM",
+    ruleVersion: "stadium-v1",
+    template: "VISUAL_ASSET",
+    defaultSeconds: 12,
+    questionCount: 8,
+    minPool: 5,
+  },
 };
 
 export function parseSoloMode(raw: unknown): SoloContentMode {
@@ -62,6 +106,24 @@ export function parseSoloMode(raw: unknown): SoloContentMode {
     raw === "missing-xi"
   ) {
     return "missing";
+  }
+  if (raw === "kit" || raw === "kit_quiz" || raw === "KIT") {
+    return "kit";
+  }
+  if (raw === "logo" || raw === "logo_quiz" || raw === "LOGO") {
+    return "logo";
+  }
+  if (
+    raw === "silhouette" ||
+    raw === "whos" ||
+    raw === "who" ||
+    raw === "whos_that" ||
+    raw === "SILHOUETTE"
+  ) {
+    return "silhouette";
+  }
+  if (raw === "stadium" || raw === "stadium_view" || raw === "STADIUM") {
+    return "stadium";
   }
   return "classic";
 }
@@ -113,6 +175,34 @@ export type MissingXiPayload = {
   blankIndex: number;
   slots: { pos: string; name: string | null }[];
 };
+
+export type VisualAssetPayload = {
+  kind: "kit" | "logo" | "silhouette" | "stadium";
+  season?: string;
+  leagueFa?: string;
+  hardZoom?: boolean;
+  hintFa?: string;
+  showHint?: boolean;
+  cityFa?: string;
+  eraFa?: string;
+  showCity?: boolean;
+  svg: string;
+};
+
+/** @deprecated alias — use VisualAssetPayload */
+export type VisualKitPayload = VisualAssetPayload;
+
+export function isVisualAssetPayload(v: unknown): v is VisualAssetPayload {
+  if (!v || typeof v !== "object") return false;
+  const p = v as VisualAssetPayload;
+  return (
+    (p.kind === "kit" || p.kind === "logo" || p.kind === "silhouette" || p.kind === "stadium") &&
+    typeof p.svg === "string" &&
+    p.svg.includes("<svg")
+  );
+}
+
+export const isVisualKitPayload = isVisualAssetPayload;
 
 export function isMissingXiPayload(v: unknown): v is MissingXiPayload {
   if (!v || typeof v !== "object") return false;

@@ -66,6 +66,16 @@ export async function POST(req: Request) {
       categorySlugs: slugs?.length ? slugs : undefined,
       difficulty,
       template: meta.template,
+      visualKind:
+        mode === "kit"
+          ? "kit"
+          : mode === "logo"
+            ? "logo"
+            : mode === "silhouette"
+              ? "silhouette"
+              : mode === "stadium"
+                ? "stadium"
+                : undefined,
       take: poolTakeFor(meta.questionCount),
     });
 

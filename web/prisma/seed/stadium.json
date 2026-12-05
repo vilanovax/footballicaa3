@@ -1,0 +1,258 @@
+[
+  {
+    "key": "std-azadi",
+    "categories": ["iran", "team-melli"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "این استادیوم کدام است؟",
+    "options": ["آزادی تهران", "نقش جهان", "یادگار امام تبریز", "ثامن مشهد"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "تهران",
+      "eraFa": "۱۹۷۱",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0c1810'/><ellipse cx='80' cy='58' rx='68' ry='38' fill='#1a3d28' stroke='#69DDA0' stroke-width='3'/><ellipse cx='80' cy='58' rx='42' ry='22' fill='#2d6b45'/><rect x='62' y='48' width='36' height='20' rx='2' fill='#3d8f5c' opacity='.7'/><path d='M20 40 Q80 8 140 40' fill='none' stroke='#91B7ED' stroke-width='4' opacity='.5'/><text x='80' y='100' text-anchor='middle' font-size='9' fill='#69DDA0' font-weight='700'>AZADI</text></svg>"
+    }
+  },
+  {
+    "key": "std-naqsh-jahan",
+    "categories": ["iran"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استادیوم خانگی سپاهان؟",
+    "options": ["نقش جهان اصفهان", "آزادی", "فولاد آرنا", "امام رضا"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "اصفهان",
+      "eraFa": "۲۰۰۳+",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#12100a'/><ellipse cx='80' cy='60' rx='66' ry='36' fill='#3a3218' stroke='#F5C518' stroke-width='3'/><ellipse cx='80' cy='60' rx='40' ry='20' fill='#2d6b45'/><path d='M30 50 L80 22 L130 50' fill='none' stroke='#F5C518' stroke-width='3'/><rect x='70' y='18' width='20' height='8' rx='2' fill='#F5C518'/></svg>"
+    }
+  },
+  {
+    "key": "std-camp-nou",
+    "categories": ["ucl", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "خانه بارسلونا کدام استادیوم است؟",
+    "options": ["کمپ نو", "سانتیاگو برنابئو", "ویسنته کالدرون", "متropolitانو"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "بارسلون",
+      "eraFa": "۱۹۵۷",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1220'/><ellipse cx='80' cy='58' rx='70' ry='40' fill='#1a2840' stroke='#004D98' stroke-width='3'/><ellipse cx='80' cy='58' rx='44' ry='24' fill='#2d6b45'/><path d='M18 48 H142' stroke='#A50044' stroke-width='2' opacity='.6'/><path d='M18 68 H142' stroke='#A50044' stroke-width='2' opacity='.4'/><text x='80' y='100' text-anchor='middle' font-size='8' fill='#FFED02' font-weight='700'>CAMP NOU</text></svg>"
+    }
+  },
+  {
+    "key": "std-bernabeu",
+    "categories": ["ucl", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "استادیوم سفید رئال مادرید؟",
+    "options": ["سانتیاگو برنابئو", "کمپ نو", "واندا", "متropolitانو"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "مادرید",
+      "eraFa": "۱۹۴۷+",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#101418'/><ellipse cx='80' cy='58' rx='68' ry='38' fill='#e8ecf0' stroke='#FEBE10' stroke-width='3'/><ellipse cx='80' cy='58' rx='42' ry='22' fill='#2d6b45'/><rect x='22' y='36' width='116' height='10' rx='2' fill='#fff' opacity='.85'/><rect x='22' y='70' width='116' height='10' rx='2' fill='#fff' opacity='.7'/></svg>"
+    }
+  },
+  {
+    "key": "std-old-trafford",
+    "categories": ["ucl", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "تئاتر رویاها کدام است؟",
+    "options": ["اولدترافورد", "آنفیلد", "امارات", "استمفورد بریج"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "منچستر",
+      "eraFa": "۱۹۱۰",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#160808'/><path d='M16 78 L30 28 H130 L144 78 Z' fill='#3a1212' stroke='#DA291C' stroke-width='3'/><ellipse cx='80' cy='58' rx='40' ry='18' fill='#2d6b45'/><rect x='70' y='22' width='20' height='12' fill='#FBE122'/></svg>"
+    }
+  },
+  {
+    "key": "std-anfield",
+    "categories": ["ucl", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خانه لیورپول با سکوهای نزدیک؟",
+    "options": ["آنفیلد", "اولدترافورد", "گودیسون", "سنت جیمز"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "لیورپول",
+      "eraFa": "۱۸۸۴",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#120808'/><ellipse cx='80' cy='60' rx='64' ry='34' fill='#4a1018' stroke='#C8102E' stroke-width='3'/><ellipse cx='80' cy='60' rx='38' ry='18' fill='#2d6b45'/><path d='M24 48 H136' stroke='#00B2A9' stroke-width='3'/><text x='80' y='98' text-anchor='middle' font-size='8' fill='#F6EB61' font-weight='700'>YNWA</text></svg>"
+    }
+  },
+  {
+    "key": "std-wembley",
+    "categories": ["world-cup", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "استادیوم با طاق سفید معروف لندن؟",
+    "options": ["ومبلی", "تاتنهام هاتسپر", "امارات", "استمفورد"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "لندن",
+      "eraFa": "۲۰۰۷",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0e141c'/><path d='M20 70 Q80 8 140 70' fill='none' stroke='#e8ecf0' stroke-width='5'/><ellipse cx='80' cy='72' rx='58' ry='26' fill='#1a2840' stroke='#91B7ED' stroke-width='2'/><ellipse cx='80' cy='72' rx='34' ry='14' fill='#2d6b45'/><circle cx='80' cy='18' r='4' fill='#FEBE10'/></svg>"
+    }
+  },
+  {
+    "key": "std-allianz",
+    "categories": ["ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استادیوم رنگی بایرن مونیخ؟",
+    "options": ["آلیانز آرنا", "سیگنال ایدونا", "المپیاشتادیون", "ردبول آرنا"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "مونیخ",
+      "eraFa": "۲۰۰۵",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#140808'/><ellipse cx='80' cy='58' rx='62' ry='40' fill='#DC052D' opacity='.85'/><ellipse cx='80' cy='58' rx='50' ry='30' fill='#fff' opacity='.15'/><ellipse cx='80' cy='58' rx='36' ry='18' fill='#2d6b45'/><path d='M30 40 Q80 20 130 40' fill='none' stroke='#fff' stroke-width='2' opacity='.5'/></svg>"
+    }
+  },
+  {
+    "key": "std-san-siro",
+    "categories": ["ucl", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استادیوم مشترک میلان و اینتر؟",
+    "options": ["سان سیرو", "یوونتوس استادیوم", "المپیکو رم", "دیه‌گو آرماندو"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "میلان",
+      "eraFa": "۱۹۲۶",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0c1018'/><ellipse cx='80' cy='60' rx='66' ry='36' fill='#2a2030' stroke='#A8A9AD' stroke-width='3'/><ellipse cx='80' cy='60' rx='40' ry='20' fill='#2d6b45'/><rect x='28' y='28' width='8' height='50' fill='#FB090B' opacity='.7'/><rect x='124' y='28' width='8' height='50' fill='#010E80' opacity='.7'/><rect x='48' y='24' width='8' height='54' fill='#A8A9AD' opacity='.5'/><rect x='104' y='24' width='8' height='54' fill='#A8A9AD' opacity='.5'/></svg>"
+    }
+  },
+  {
+    "key": "std-maracana",
+    "categories": ["world-cup", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "استادیوم افسانه‌ای ریودوژانیرو؟",
+    "options": ["ماراکانا", "مورومبی", "آرنا کورینتیانس", "بئیرا ریو"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "ریو",
+      "eraFa": "۱۹۵۰",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1810'/><ellipse cx='80' cy='56' rx='70' ry='42' fill='#1a4030' stroke='#69DDA0' stroke-width='3'/><ellipse cx='80' cy='56' rx='46' ry='26' fill='#2d6b45'/><ellipse cx='80' cy='56' rx='70' ry='42' fill='none' stroke='#F5C518' stroke-width='2' stroke-dasharray='6 4'/></svg>"
+    }
+  },
+  {
+    "key": "std-signal-iduna",
+    "categories": ["ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "این نما بدون شهر — استادیوم زرد؟",
+    "options": ["سیگنال ایدونا پارک", "آلیانز آرنا", "ولتیس آرنا", "مرسدس بنز"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "دورتموند",
+      "eraFa": "۱۹۷۴",
+      "showCity": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#12100a'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#F5C518' opacity='.9'/><ellipse cx='80' cy='58' rx='52' ry='28' fill='#1a1a1a' opacity='.35'/><ellipse cx='80' cy='58' rx='36' ry='18' fill='#2d6b45'/><path d='M20 70 H140' stroke='#1a1a1a' stroke-width='4'/></svg>"
+    }
+  },
+  {
+    "key": "std-emirates-nohint",
+    "categories": ["ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "نمای هوایی بدون راهنما — لندن شمال؟",
+    "options": ["امارات (آرسنال)", "تاتنهام", "ومبلی", "استمفورد بریج"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "لندن",
+      "eraFa": "۲۰۰۶",
+      "showCity": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#140808'/><ellipse cx='80' cy='58' rx='64' ry='36' fill='#EF0107' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/><rect x='30' y='32' width='100' height='8' rx='2' fill='#fff' opacity='.5'/><rect x='30' y='76' width='100' height='8' rx='2' fill='#fff' opacity='.4'/></svg>"
+    }
+  },
+  {
+    "key": "std-stamford",
+    "categories": ["ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خانه چلسی کنار تیمز؟",
+    "options": ["استمفورد بریج", "امارات", "سلهرست", "کراون"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "لندن",
+      "eraFa": "۱۸۷۷",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1424'/><path d='M22 82 L36 30 H124 L138 82 Z' fill='#034694' stroke='#D4AF37' stroke-width='3'/><ellipse cx='80' cy='58' rx='38' ry='16' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-parque-dos",
+    "categories": ["ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "نمای شب پاریس — استادیوم؟",
+    "options": ["پارک دو پرنس", "استاد دو فرانس", "ولودروم", "ژرلان"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "پاریس",
+      "eraFa": "۱۹۷۲",
+      "showCity": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#060a14'/><ellipse cx='80' cy='58' rx='66' ry='36' fill='#004170'/><rect x='72' y='20' width='16' height='76' fill='#DA291C'/><ellipse cx='80' cy='58' rx='38' ry='18' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-yadegar",
+    "categories": ["iran"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "استادیوم تبریز بدون نام شهر؟",
+    "options": ["یادگار امام تبریز", "آزادی", "نقش جهان", "ثامن"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "تبریز",
+      "eraFa": "۱۹۹۶",
+      "showCity": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#140a08'/><ellipse cx='80' cy='58' rx='64' ry='36' fill='#E31837' opacity='.7'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/><path d='M30 44 H130' stroke='#FFD100' stroke-width='3'/></svg>"
+    }
+  },
+  {
+    "key": "std-etihad",
+    "categories": ["ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خانه منچسترسیتی؟",
+    "options": ["اتحادی (Etihad)", "اولدترافورد", "آنفیلد", "سنت جیمز"],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "منچستر",
+      "eraFa": "۲۰۰۳",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1824'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#6CABDD' opacity='.85'/><ellipse cx='80' cy='58' rx='42' ry='22' fill='#2d6b45'/><rect x='26' y='34' width='108' height='6' rx='2' fill='#1C2C5B' opacity='.6'/><rect x='26' y='76' width='108' height='6' rx='2' fill='#1C2C5B' opacity='.5'/></svg>"
+    }
+  }
+]

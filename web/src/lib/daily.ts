@@ -12,11 +12,20 @@ import { soloRewards, loadBalanceConfig } from "@/lib/balance";
 
 export type DailyRotation = {
   template: QuestionTemplate;
-  mode: "career" | "higher" | "classic" | "missing";
+  mode:
+    | "career"
+    | "higher"
+    | "classic"
+    | "missing"
+    | "kit"
+    | "logo"
+    | "silhouette"
+    | "stadium";
   titleFa: string;
   titleEn: string;
   blurbFa: string;
   categorySlug?: string;
+  visualKind?: "kit" | "logo" | "silhouette" | "stadium";
   questionCount: number;
   secondsPerQuestion: number;
   ruleVersion: string;
@@ -33,7 +42,7 @@ const CLASSIC_THEMES = [
 /** Deterministic daily rotation from Tehran day key. */
 export function dailyRotationForDay(dayKey: string): DailyRotation {
   const seed = [...dayKey].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const lane = seed % 4;
+  const lane = seed % 8;
 
   if (lane === 0) {
     return {
@@ -69,6 +78,58 @@ export function dailyRotationForDay(dayKey: string): DailyRotation {
       questionCount: 8,
       secondsPerQuestion: 14,
       ruleVersion: "daily-missing-v1",
+    };
+  }
+  if (lane === 3) {
+    return {
+      template: "VISUAL_ASSET",
+      mode: "kit",
+      titleFa: "چالش امروز · کیت کوئیز",
+      titleEn: "DAILY · KIT",
+      blurbFa: "پیراهن مینیمال · باشگاه را حدس بزن",
+      visualKind: "kit",
+      questionCount: 8,
+      secondsPerQuestion: 12,
+      ruleVersion: "daily-kit-v1",
+    };
+  }
+  if (lane === 4) {
+    return {
+      template: "VISUAL_ASSET",
+      mode: "logo",
+      titleFa: "چالش امروز · لوگو کوئیز",
+      titleEn: "DAILY · LOGO",
+      blurbFa: "نشان مینیمال · باشگاه را حدس بزن",
+      visualKind: "logo",
+      questionCount: 8,
+      secondsPerQuestion: 11,
+      ruleVersion: "daily-logo-v1",
+    };
+  }
+  if (lane === 5) {
+    return {
+      template: "VISUAL_ASSET",
+      mode: "silhouette",
+      titleFa: "چالش امروز · سایه بازیکن",
+      titleEn: "DAILY · WHO'S THAT?",
+      blurbFa: "سایه مشکی · حدس بزن کیست",
+      visualKind: "silhouette",
+      questionCount: 8,
+      secondsPerQuestion: 12,
+      ruleVersion: "daily-silhouette-v1",
+    };
+  }
+  if (lane === 6) {
+    return {
+      template: "VISUAL_ASSET",
+      mode: "stadium",
+      titleFa: "چالش امروز · استادیوم",
+      titleEn: "DAILY · STADIUM",
+      blurbFa: "نمای هوایی مینیمال · استادیوم را حدس بزن",
+      visualKind: "stadium",
+      questionCount: 8,
+      secondsPerQuestion: 12,
+      ruleVersion: "daily-stadium-v1",
     };
   }
 
@@ -224,6 +285,7 @@ export async function startDailyChallenge(userId: string) {
     locale: "fa",
     template: rotation.template,
     categorySlugs: rotation.categorySlug ? [rotation.categorySlug] : undefined,
+    visualKind: rotation.visualKind,
     take: poolTakeFor(rotation.questionCount),
   });
 
@@ -234,6 +296,7 @@ export async function startDailyChallenge(userId: string) {
       market: "IR",
       locale: "fa",
       template: rotation.template,
+      visualKind: rotation.visualKind,
       take: poolTakeFor(rotation.questionCount),
     });
   }

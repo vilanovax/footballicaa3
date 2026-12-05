@@ -60,10 +60,10 @@ Elo / Rating فقط روی **Classic Ranked**. بقیه مودها: رکورد �
 
 | مود | خلاصه | نکته تولید | اولویت |
 |-----|--------|------------|--------|
-| **Kit Quiz** | حدس باشگاه/فصل از طرح مینیمال پیراهن | SVG وکتور؛ کم‌حجم؛ کم‌ریسک کپی‌رایت عکس | B — اول Visual |
-| **Logo Quiz** | لوگوی باشگاه/ملی؛ سخت = زوم یا بدون نوشته | نیاز دارایی لوگو + بررسی حقوق برند | B |
-| **Who's That Player?** | سایه مشکی + راهنما؛ سخت = بدون راهنما / زمان کمتر | تولید سیلوئت تمیز | C |
-| **Stadium View** | نمای هوایی/سکو؛ سخت = قدیمی‌تر/کمتردیده‌شده | سنگین‌ترین دارایی + حقوق تصویر | C — آخر |
+| **Kit Quiz** | حدس باشگاه/فصل از طرح مینیمال پیراهن | **انجام‌شده** · `mode=kit` · SVG · چرخش Daily | B — اول Visual |
+| **Logo Quiz** | لوگوی باشگاه/ملی؛ سخت = زوم یا بدون نوشته | **انجام‌شده** · `mode=logo` · SVG مینیمال · Daily | B |
+| **Who's That Player?** | سایه مشکی + راهنما؛ سخت = بدون راهنما / زمان کمتر | **انجام‌شده** · `mode=silhouette` · Daily | C |
+| **Stadium View** | نمای هوایی/سکو؛ سخت = قدیمی‌تر/کمتردیده‌شده | **انجام‌شده** · `mode=stadium` · SVG مینیمال · Daily | C — آخر |
 
 ### ۳.۳ Vision timed (از GDD قبلی — جابه‌جا نشود جلوتر از A)
 
@@ -80,7 +80,7 @@ Speed، Survival، Streak (موتور زمان‌بندی)، Marathon، Penalty�
 | **00–06 Ship** | Classic Solo + Duel + Ranked + بانک ≈۱۰۰۰ + ادمین دسته | بدون مود بصری اجباری روی Play |
 | **07 — Content Modes** | فیلتر دسته/سختی در Solo؛ `career_path`؛ `higher_lower`؛ اسکمای چندقالبی | **انجام‌شده** (۵ دسامبر ۲۰۲۶): `/prototype/solo` · آرنا `career`/`higher` · `QuestionTemplate` · میشن content |
 | **08 — Daily / Special** | چالش روزانه (۱ تلاش)؛ چرخش Career / Higher / Missing XI / یک Visual سبک | **انجام‌شده** (۵ دسامبر ۲۰۲۶): `DailyAttempt` · چرخش Career/Higher/Classic تماتیک · کارت Home · `npm run smoke:phase08` |
-| **09 — Visual Pack** | ترتیب: Kit → Logo → Silhouette → Stadium؛ اختیاری به‌عنوان مود Solo یا فقط Daily | Kit قابل‌بازی با SVG؛ بقیه پشت پرچم محتوا |
+| **09 — Visual Pack** | ترتیب: Kit → Logo → Silhouette → Stadium؛ اختیاری به‌عنوان مود Solo یا فقط Daily | **کامل** (۵ دسامبر ۲۰۲۶): هر ۴ مود قابل‌بازی · `smoke:phase07` |
 | **10+ Vision timed** | Speed / Survival / Streak / Marathon / Penalty / Practice | وقتی حداقل یک مود A و یک مسیر Daily پایدار شده |
 
 ### قرارگیری در UI

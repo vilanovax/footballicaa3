@@ -132,7 +132,7 @@ export default function SoloPickerPage() {
         شروع سولو
       </Link>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Link
           href="/prototype/arena?mode=career"
           className="rounded-xl border border-xp/40 bg-xp/10 px-2 py-3 text-center"
@@ -153,6 +153,34 @@ export default function SoloPickerPage() {
         >
           <div className="text-[11px] font-black text-text">ترکیب</div>
           <div className="mt-0.5 text-[9px] font-bold text-secondary">Missing XI</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=kit"
+          className="rounded-xl border border-coin/40 bg-coin/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">کیت</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Kit Quiz</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=logo"
+          className="rounded-xl border border-rating/40 bg-rating/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">لوگو</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Logo Quiz</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=silhouette"
+          className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">سایه</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Who&apos;s That?</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=stadium"
+          className="col-span-2 rounded-xl border border-primary/40 bg-primary/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">استادیوم</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Stadium View</div>
         </Link>
       </div>
 

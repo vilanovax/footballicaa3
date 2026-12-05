@@ -10,7 +10,11 @@ export type MissionMetric =
   | "higher_match"
   | "content_mode_match"
   | "daily_challenge"
-  | "missing_match";
+  | "missing_match"
+  | "kit_match"
+  | "logo_match"
+  | "silhouette_match"
+  | "stadium_match";
 
 export type MissionEvents = {
   classicMatch?: number;
@@ -23,6 +27,10 @@ export type MissionEvents = {
   contentModeMatch?: number;
   dailyChallenge?: number;
   missingMatch?: number;
+  kitMatch?: number;
+  logoMatch?: number;
+  silhouetteMatch?: number;
+  stadiumMatch?: number;
 };
 
 const TEHRAN = "Asia/Tehran";
@@ -83,6 +91,14 @@ function eventDelta(metric: string, events: MissionEvents): number | null {
       return events.dailyChallenge ?? 0;
     case "missing_match":
       return events.missingMatch ?? 0;
+    case "kit_match":
+      return events.kitMatch ?? 0;
+    case "logo_match":
+      return events.logoMatch ?? 0;
+    case "silhouette_match":
+      return events.silhouetteMatch ?? 0;
+    case "stadium_match":
+      return events.stadiumMatch ?? 0;
     case "solo_score_ge":
       return null; // handled separately
     default:

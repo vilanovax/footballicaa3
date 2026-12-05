@@ -394,7 +394,7 @@ function MoreGamesPanel({
         <div className="space-y-2.5 border-t border-border/40 px-3 py-2.5">
           <ModeLinks showRanked={showRanked} freeSlots={freeSlots} />
 
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
             <Link
               href="/prototype/arena?mode=career"
               className="rounded-xl border border-xp/35 bg-xp/10 px-2 py-2 transition active:scale-[0.98]"
@@ -415,6 +415,34 @@ function MoreGamesPanel({
             >
               <div className="text-[10px] font-black text-text">ترکیب</div>
               <div className="text-[9px] font-bold text-secondary">ناقص</div>
+            </Link>
+            <Link
+              href="/prototype/arena?mode=kit"
+              className="rounded-xl border border-coin/35 bg-coin/10 px-2 py-2 transition active:scale-[0.98]"
+            >
+              <div className="text-[10px] font-black text-text">کیت</div>
+              <div className="text-[9px] font-bold text-secondary">پیراهن</div>
+            </Link>
+            <Link
+              href="/prototype/arena?mode=logo"
+              className="rounded-xl border border-rating/35 bg-rating/10 px-2 py-2 transition active:scale-[0.98]"
+            >
+              <div className="text-[10px] font-black text-text">لوگو</div>
+              <div className="text-[9px] font-bold text-secondary">نشان</div>
+            </Link>
+            <Link
+              href="/prototype/arena?mode=silhouette"
+              className="rounded-xl border border-fan/35 bg-fan/10 px-2 py-2 transition active:scale-[0.98]"
+            >
+              <div className="text-[10px] font-black text-text">سایه</div>
+              <div className="text-[9px] font-bold text-secondary">بازیکن</div>
+            </Link>
+            <Link
+              href="/prototype/arena?mode=stadium"
+              className="rounded-xl border border-primary/35 bg-primary/10 px-2 py-2 transition active:scale-[0.98]"
+            >
+              <div className="text-[10px] font-black text-text">استاد</div>
+              <div className="text-[9px] font-bold text-secondary">یوم</div>
             </Link>
           </div>
 

@@ -161,6 +161,80 @@ async function main() {
     await answerAll(json.matchId, json.questions.length);
   });
 
+  await step("kit-full", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "kit", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 5, JSON.stringify(json));
+    assert(json.ruleVersion === "kit-v1", "ruleVersion");
+    const first = json.questions[0];
+    assert(first.template === "VISUAL_ASSET", "template");
+    assert(first.payload?.kind === "kit", "kind");
+    assert(typeof first.payload?.svg === "string" && first.payload.svg.includes("<svg"), "svg");
+    assert(!first.payload.svg.toLowerCase().includes("<script"), "no script");
+    assert(first.options.length === 4, "MCQ options");
+    await answerAll(json.matchId, json.questions.length);
+  });
+
+  await step("logo-full", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "logo", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 5, JSON.stringify(json));
+    assert(json.ruleVersion === "logo-v1", "ruleVersion");
+    const first = json.questions[0];
+    assert(first.template === "VISUAL_ASSET", "template");
+    assert(first.payload?.kind === "logo", "kind");
+    assert(typeof first.payload?.svg === "string" && first.payload.svg.includes("<svg"), "svg");
+    assert(typeof first.payload?.hardZoom === "boolean", "hardZoom flag");
+    assert(first.options.length === 4, "MCQ options");
+    await answerAll(json.matchId, json.questions.length);
+  });
+
+  await step("silhouette-full", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "silhouette", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 5, JSON.stringify(json));
+    assert(json.ruleVersion === "silhouette-v1", "ruleVersion");
+    const first = json.questions[0];
+    assert(first.template === "VISUAL_ASSET", "template");
+    assert(first.payload?.kind === "silhouette", "kind");
+    assert(typeof first.payload?.svg === "string" && first.payload.svg.includes("<svg"), "svg");
+    assert(typeof first.payload?.showHint === "boolean", "showHint");
+    if (first.payload.showHint) {
+      assert(first.payload.hintFa, "hint present when showHint");
+    } else {
+      assert(first.payload.hintFa === undefined, "hard must not leak hint");
+    }
+    assert(first.options.length === 4, "MCQ options");
+    await answerAll(json.matchId, json.questions.length);
+  });
+
+  await step("stadium-full", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "stadium", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 5, JSON.stringify(json));
+    assert(json.ruleVersion === "stadium-v1", "ruleVersion");
+    const first = json.questions[0];
+    assert(first.template === "VISUAL_ASSET", "template");
+    assert(first.payload?.kind === "stadium", "kind");
+    assert(typeof first.payload?.svg === "string" && first.payload.svg.includes("<svg"), "svg");
+    assert(typeof first.payload?.showCity === "boolean", "showCity");
+    if (first.payload.showCity) {
+      assert(first.payload.cityFa, "city when showCity");
+    } else {
+      assert(first.payload.cityFa === undefined, "hard must not leak city");
+    }
+    assert(first.options.length === 4, "MCQ options");
+    await answerAll(json.matchId, json.questions.length);
+  });
+
   console.log(`\nPASS ${steps.length} steps`);
 }
 

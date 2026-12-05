@@ -178,6 +178,10 @@ export async function POST(req: Request) {
       const isCareer = rule.includes("career");
       const isHigher = rule.includes("higher");
       const isMissing = rule.includes("missing");
+      const isKit = rule.includes("kit") && !rule.includes("logo");
+      const isLogo = rule.includes("logo");
+      const isSilhouette = rule.includes("silhouette");
+      const isStadium = rule.includes("stadium");
 
       if (isDaily) {
         await completeDailyAttempt({
@@ -197,7 +201,21 @@ export async function POST(req: Request) {
         careerMatch: isCareer && !isDaily ? 1 : 0,
         higherMatch: isHigher && !isDaily ? 1 : 0,
         missingMatch: isMissing && !isDaily ? 1 : 0,
-        contentModeMatch: (isCareer || isHigher || isMissing) && !isDaily ? 1 : 0,
+        kitMatch: isKit && !isDaily ? 1 : 0,
+        logoMatch: isLogo && !isDaily ? 1 : 0,
+        silhouetteMatch: isSilhouette && !isDaily ? 1 : 0,
+        stadiumMatch: isStadium && !isDaily ? 1 : 0,
+        contentModeMatch:
+          (isCareer ||
+            isHigher ||
+            isMissing ||
+            isKit ||
+            isLogo ||
+            isSilhouette ||
+            isStadium) &&
+          !isDaily
+            ? 1
+            : 0,
         dailyChallenge: isDaily ? 1 : 0,
         correctAnswers: correctCount,
         soloScore: isClassic && !isDaily ? result.score : undefined,

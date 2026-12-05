@@ -82,9 +82,13 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - موج ۰۷: `QuestionTemplate` + payload · فیلتر دسته/سختی Solo (`/prototype/solo`) · Career Path · Higher/Lower · میشن‌های content · `npm run smoke:phase07`
 - موج ۰۸: Daily Challenge (۱ تلاش/روز تهران) · چرخش Career/Higher/Missing/Classic · کارت Home · `DailyAttempt` · `npm run smoke:phase08`
 - Missing XI: ترکیب ناقص · `mode=missing` · seed ۱۲ ترکیب · میشن `missing_match`
+- موج ۰۹ Kit Quiz: پیراهن SVG · `mode=kit` · seed ۱۶ کیت · میشن `kit_match` · چرخش Daily
+- Logo Quiz: نشان SVG · `mode=logo` · seed ۱۶ لوگو · زوم سخت · میشن `logo_match`
+- Silhouette: سایه بازیکن · `mode=silhouette` · seed ۱۶ · میشن `silhouette_match`
+- Stadium: نمای هوایی · `mode=stadium` · seed ۱۶ · میشن `stadium_match` · Visual Pack کامل
 
 ادمین: `/admin` · گزارش‌ها: `/admin/reports` · تنظیم بالانس: `/admin/config`  
-مود محتوا: `/prototype/solo` · `/prototype/arena?mode=career|higher|missing|daily`
+مود محتوا: `/prototype/solo` · `/prototype/arena?mode=career|higher|missing|kit|logo|silhouette|stadium|daily`
 
 ```bash
 cd web
@@ -95,7 +99,8 @@ npm run smoke:phase08
 
 ## قدم پیشنهادی بعدی
 
-1. موج ۰۹ Visual Pack (Kit → Logo → …)  
-2. SMS OTP واقعی وقتی لازم شد
+1. کامیت + پوش موج Visual کامل (Kit/Logo/Silhouette/Stadium)  
+2. Vision timed (Speed / Survival / …)  
+3. SMS OTP واقعی وقتی لازم شد
 
 جزئیات: `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`
