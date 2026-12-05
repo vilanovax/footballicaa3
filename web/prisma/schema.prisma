@@ -60,6 +60,15 @@ model User {
   ratingClassic Int      @default(1000)
   /** Best Classic Solo score (Ship record). */
   soloBestScore Int      @default(0)
+  /** Consecutive Tehran calendar days with a sync (Home / check-in). */
+  loginStreak     Int      @default(0)
+  loginStreakBest Int      @default(0)
+  /** Last Tehran day key (YYYY-MM-DD) counted toward login streak. */
+  lastLoginDayKey String?
+  /** Tehran day key when daily login reward was claimed. */
+  checkInDayKey   String?
+  /** True after a ≥3-day absence until comeback reward is claimed. */
+  comebackAvailable Boolean @default(false)
   /** Admin can disable account — blocks login/session. */
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
@@ -73,6 +82,7 @@ model User {
   @@index([isActive])
   @@index([ratingClassic])
   @@index([xp])
+  @@index([lastLoginDayKey])
 }
 
 model AuthSession {

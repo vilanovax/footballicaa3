@@ -1,5 +1,6 @@
 import { getSessionUser } from "@/lib/auth";
-import type { User } from "@prisma/client";
+
+export type AdminSessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
 
 export function adminPhones() {
   return (process.env.ADMIN_PHONES ?? "")
@@ -18,7 +19,7 @@ export function isAdminPhone(phone: string) {
   return allow.length > 0 && allow.includes(phone);
 }
 
-export async function requireAdmin(): Promise<User> {
+export async function requireAdmin(): Promise<AdminSessionUser> {
   const user = await getSessionUser();
   if (!user) {
     throw Object.assign(new Error("وارد شو"), { status: 401 });

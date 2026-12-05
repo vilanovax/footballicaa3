@@ -100,8 +100,8 @@ npm run smoke:phase08
 
 ## قدم پیشنهادی بعدی
 
-1. پولیش بیشتر Daily / retention  
-2. مودهای اجتماعی / کاستوم  
+1. مودهای اجتماعی / کاستوم  
+2. بزرگ‌کردن بانک Classic (ماراتن)  
 3. SMS OTP واقعی وقتی لازم شد (عمداً فعلاً نه)
 
 جزئیات: `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`

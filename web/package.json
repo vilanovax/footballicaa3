@@ -15,7 +15,8 @@
     "smoke:phase06": "node scripts/smoke-phase06.mjs",
     "smoke:phase07": "node scripts/smoke-phase07.mjs",
     "smoke:phase08": "node scripts/smoke-phase08.mjs",
-    "smoke:phase10": "node scripts/smoke-phase10.mjs"
+    "smoke:phase10": "node scripts/smoke-phase10.mjs",
+    "smoke:retention": "node scripts/smoke-retention.mjs"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

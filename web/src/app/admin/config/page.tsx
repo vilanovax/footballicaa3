@@ -335,8 +335,13 @@ export default function AdminConfigPage() {
         return;
       }
       setError("");
-      setConfig(data.config);
-      setSavedConfig(data.config);
+      const cfg = {
+        ...data.config,
+        xpPerLevel: data.config.xpPerLevel ?? 500,
+        vaultTiers: data.config.vaultTiers ?? [],
+      };
+      setConfig(cfg);
+      setSavedConfig(cfg);
     } catch {
       setError("اتصال برقرار نشد");
     } finally {
@@ -354,6 +359,9 @@ export default function AdminConfigPage() {
     for (const k of [...ALL_SAVE_KEYS, "otpDevCode"] as (keyof Config)[]) {
       if (config[k] !== savedConfig[k]) set.add(k);
     }
+    if (!vaultTiersEqual(config.vaultTiers, savedConfig.vaultTiers)) {
+      set.add("vaultTiers");
+    }
     return set;
   }, [config, savedConfig]);
 
@@ -365,6 +373,7 @@ export default function AdminConfigPage() {
       solo: 0,
       duelReward: 0,
       ranked: 0,
+      economy: 0,
       dev: 0,
     };
     for (const t of TABS) {
@@ -391,6 +400,26 @@ export default function AdminConfigPage() {
     if (config.friendlyBotAfterSeconds < 5 || config.friendlyBotAfterSeconds > 600) {
       return "زمان بات Friendly باید بین ۵ تا ۶۰۰ ثانیه باشد";
     }
+    if (!Number.isFinite(config.xpPerLevel) || config.xpPerLevel < 1 || config.xpPerLevel > 100_000) {
+      return "XP هر سطح باید بین ۱ تا ۱۰۰۰۰۰ باشد";
+    }
+    const tiers = config.vaultTiers ?? [];
+    if (tiers.length !== 5) return "باید دقیقاً ۵ سطح گاوصندوق تعریف شود";
+    for (let i = 0; i < tiers.length; i++) {
+      const t = tiers[i]!;
+      if (!Number.isFinite(t.capacity) || t.capacity < 0 || t.capacity > 10_000_000) {
+        return `ظرفیت سطح ${t.level} نامعتبر است`;
+      }
+      if (!Number.isFinite(t.upgradeCost) || t.upgradeCost < 0 || t.upgradeCost > 10_000_000) {
+        return `هزینه ارتقا سطح ${t.level} نامعتبر است`;
+      }
+      if (t.level === 1 && t.upgradeCost !== 0) {
+        return "هزینه ارتقا سطح ۱ باید ۰ باشد";
+      }
+      if (i > 0 && t.capacity < tiers[i - 1]!.capacity) {
+        return `ظرفیت سطح ${t.level} نباید کمتر از سطح قبلی باشد`;
+      }
+    }
     return "";
   }, [config]);
 
@@ -409,6 +438,29 @@ export default function AdminConfigPage() {
     setConfig({ ...config, [key]: Number.isFinite(n) ? n : config[key] });
   }
 
+  function setVaultTier(level: number, patch: Partial<Pick<VaultTierRow, "capacity" | "upgradeCost">>) {
+    if (!config) return;
+    setConfig({
+      ...config,
+      vaultTiers: config.vaultTiers.map((t) =>
+        t.level === level
+          ? {
+              ...t,
+              ...patch,
+              capacity:
+                patch.capacity !== undefined && Number.isFinite(patch.capacity)
+                  ? Math.max(0, Math.floor(patch.capacity))
+                  : t.capacity,
+              upgradeCost:
+                patch.upgradeCost !== undefined && Number.isFinite(patch.upgradeCost)
+                  ? Math.max(0, Math.floor(patch.upgradeCost))
+                  : t.upgradeCost,
+            }
+          : t,
+      ),
+    });
+  }
+
   async function save() {
     if (!config || validationError) return;
     setBusy(true);
@@ -416,6 +468,11 @@ export default function AdminConfigPage() {
     try {
       const payload: Record<string, unknown> = {
         rankedBotEnabled: config.rankedBotEnabled,
+        vaultTiers: config.vaultTiers.map((t) => ({
+          level: t.level,
+          capacity: t.capacity,
+          upgradeCost: t.upgradeCost,
+        })),
       };
       for (const k of ALL_SAVE_KEYS) {
         payload[k] = config[k];
@@ -497,9 +554,9 @@ export default function AdminConfigPage() {
       <AdminGuide
         summary="تنظیمات بازی را بخش‌به‌بخش عوض کن؛ ذخیره از نوار پایین همه تغییرات را یک‌جا می‌نویسد."
         steps={[
-          "تب‌ها: دوئل و بات، پاداش Solo، پاداش Duel، رنکد و Elo، توسعه (فقط non-production).",
+          "تب‌ها: دوئل و بات، پاداش Solo، پاداش Duel، رنکد و Elo، اقتصاد و پیشرفت، توسعه.",
+          "اقتصاد: XP هر سطح + ظرفیت و هزینه ارتقای ۵ سطح گاوصندوق.",
           "اعداد را با +/− یا تایپ عوض کن؛ نقطه زرد یعنی فیلد نسبت به آخرین ذخیره فرق دارد.",
-          "در تب پاداش، «نمونه با چند درست» مجموع XP/سکه/پول را زنده نشان می‌دهد.",
           "وقتی کار تمام شد «ذخیره» بزن؛ «لغو» تغییرات را برمی‌گرداند و «پیش‌فرض» همه را ریست می‌کند.",
         ]}
       />
@@ -788,6 +845,116 @@ export default function AdminConfigPage() {
                   {faNum(config.eloProvisionalK)}) استفاده می‌شود، بعد K ثابت (
                   {faNum(config.eloK)}).
                 </p>
+              </AdminPanel>
+            </div>
+          ) : null}
+
+          {tab === "economy" ? (
+            <div className="space-y-3">
+              <AdminPanel className="space-y-3 !p-3">
+                <h2 className="text-sm font-black text-text">سطح‌بندی با XP</h2>
+                <p className="text-[10px] font-bold text-secondary">
+                  فرمول: سطح = ۱ + floor(XP ÷ XPهرسطح)
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <NumField
+                    label="XP هر سطح"
+                    value={config.xpPerLevel}
+                    dirty={dirtyKeys.has("xpPerLevel")}
+                    min={1}
+                    max={100_000}
+                    onChange={(n) => setNum("xpPerLevel", n)}
+                  />
+                  <div className="rounded-xl border border-border/40 bg-[#0f1824] px-3 py-2 sm:col-span-1 lg:col-span-2">
+                    <div className="text-[10px] font-bold text-secondary">نمونه</div>
+                    <div className="mt-1 text-xs font-black text-text">
+                      با {faNum(config.xpPerLevel)} XP → سطح {faNum(2)} · با{" "}
+                      {faNum(config.xpPerLevel * 11)} XP → سطح {faNum(12)}
+                    </div>
+                  </div>
+                </div>
+              </AdminPanel>
+
+              <AdminPanel className="space-y-3 !p-3">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-black text-text">گاوصندوق</h2>
+                    <p className="mt-0.5 text-[10px] font-bold text-secondary">
+                      ظرفیت پول ذخیره‌شده و هزینه ارتقا به سطح بعدی (Money)
+                    </p>
+                  </div>
+                  {dirtyKeys.has("vaultTiers") ? (
+                    <AdminBadge tone="warn">تغییر کرده</AdminBadge>
+                  ) : null}
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[32rem] border-collapse text-sm">
+                    <thead>
+                      <tr className="text-[10px] font-black text-secondary">
+                        <th className="px-2 py-2 text-right font-black">سطح</th>
+                        <th className="px-2 py-2 text-center font-black">ظرفیت پول</th>
+                        <th className="px-2 py-2 text-center font-black">هزینه ارتقا</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(config.vaultTiersFull ?? config.vaultTiers).map((meta, idx) => {
+                        const row = config.vaultTiers.find((t) => t.level === meta.level) ?? meta;
+                        const saved = savedConfig?.vaultTiers.find((t) => t.level === row.level);
+                        const capDirty = saved ? saved.capacity !== row.capacity : false;
+                        const costDirty = saved ? saved.upgradeCost !== row.upgradeCost : false;
+                        return (
+                          <tr key={row.level} className="border-t border-border/30">
+                            <td className="px-2 py-2">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="h-2.5 w-2.5 rounded-full"
+                                  style={{ background: meta.accent ?? "#8FA3B8" }}
+                                />
+                                <div>
+                                  <div className="text-xs font-black text-text">
+                                    {faNum(row.level)}. {meta.nameFa ?? `سطح ${row.level}`}
+                                  </div>
+                                  {idx === 0 ? (
+                                    <div className="text-[9px] font-bold text-secondary">
+                                      سطح شروع — هزینه ۰
+                                    </div>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-2 py-2">
+                              <NumField
+                                label=""
+                                compact
+                                value={row.capacity}
+                                dirty={capDirty}
+                                min={0}
+                                max={10_000_000}
+                                onChange={(n) => setVaultTier(row.level, { capacity: n })}
+                              />
+                            </td>
+                            <td className="px-2 py-2">
+                              <NumField
+                                label=""
+                                compact
+                                value={row.upgradeCost}
+                                dirty={costDirty}
+                                min={0}
+                                max={10_000_000}
+                                onChange={(n) =>
+                                  setVaultTier(row.level, {
+                                    upgradeCost: row.level === 1 ? 0 : n,
+                                  })
+                                }
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </AdminPanel>
             </div>
           ) : null}

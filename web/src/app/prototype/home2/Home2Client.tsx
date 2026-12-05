@@ -17,6 +17,7 @@ import {
   type MissionItem,
 } from "@/lib/prototype-data";
 import type { HomeBootstrap, MineBootstrap } from "@/lib/player-bootstrap";
+import type { RetentionStatus } from "@/lib/retention";
 
 const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
 
@@ -34,6 +35,8 @@ type DailyPayload = {
   };
   attempt?: { status: string; score: number } | null;
 };
+
+type RetentionPayload = RetentionStatus & { ok?: boolean };
 
 type LiveTurn = {
   id: string;
@@ -213,6 +216,115 @@ function formatResetClock(resetsAt?: string) {
   return [h, m, s].map((n) => n.toString().padStart(2, "0")).join(":");
 }
 
+function hoursLeftLabel(resetsAt?: string) {
+  if (!resetsAt) return null;
+  const hours = Math.max(0, Math.ceil((new Date(resetsAt).getTime() - Date.now()) / 3_600_000));
+  if (hours <= 0) return "به‌زودی ریست";
+  if (hours <= 6) return `${hours.toLocaleString("fa-IR")} ساعت تا ریست`;
+  return null;
+}
+
+function modeChip(mode?: string) {
+  switch (mode) {
+    case "career":
+      return "مسیر";
+    case "higher":
+      return "بیشتر/کمتر";
+    case "missing":
+      return "ترکیب";
+    case "kit":
+      return "کیت";
+    case "logo":
+      return "لوگو";
+    case "silhouette":
+      return "سایه";
+    case "stadium":
+      return "استادیوم";
+    case "classic":
+      return "کلاسیک";
+    default:
+      return "چالش";
+  }
+}
+
+function RetentionStrip({
+  retention,
+  busy,
+  flash,
+  onCheckIn,
+  onComeback,
+}: {
+  retention: RetentionPayload | null;
+  busy: boolean;
+  flash: string | null;
+  onCheckIn: () => void;
+  onComeback: () => void;
+}) {
+  if (!retention) return null;
+  const streak = retention.streak;
+  const canCheckIn = retention.canCheckIn;
+  const comeback = retention.comeback?.available ? retention.comeback : null;
+
+  return (
+    <section className="space-y-1.5" aria-label="ورود روزانه">
+      {comeback ? (
+        <div className="flex items-center gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-3 py-2.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[12px] font-black text-text">خوش برگشتی</div>
+            <div className="text-[10px] font-bold text-secondary">
+              {comeback.gapDays.toLocaleString("fa-IR")}+ روز نبودی · +
+              {comeback.reward.xp.toLocaleString("fa-IR")} XP · +
+              {comeback.reward.coin.toLocaleString("fa-IR")} سکه
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onComeback}
+            className="shrink-0 rounded-xl border border-danger/45 bg-danger/20 px-2.5 py-1.5 text-[11px] font-black text-danger disabled:opacity-50"
+          >
+            جایزه برگشت
+          </button>
+        </div>
+      ) : null}
+
+      <div className="flex items-center gap-2 rounded-2xl border border-border/55 bg-gradient-to-l from-elevated/80 to-bg/40 px-3 py-2">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-fan/40 bg-fan/10 text-sm font-black text-fan">
+          🔥{streak.toLocaleString("fa-IR")}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[12px] font-black text-text">
+            استریک ورود · {streak.toLocaleString("fa-IR")} روز
+          </div>
+          <div className="truncate text-[10px] font-bold text-secondary">
+            {canCheckIn
+              ? `جایزه امروز · +${retention.checkInReward.xp.toLocaleString("fa-IR")} XP · +${retention.checkInReward.coin.toLocaleString("fa-IR")} سکه`
+              : `رکورد ${retention.streakBest.toLocaleString("fa-IR")} · فردا ادامه بده`}
+          </div>
+        </div>
+        {canCheckIn ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onCheckIn}
+            className="game-btn-gold h-9 shrink-0 px-3 text-[11px] disabled:opacity-50"
+          >
+            چک‌این
+          </button>
+        ) : (
+          <span className="shrink-0 rounded-lg border border-primary/35 bg-primary/10 px-2 py-1 text-[10px] font-black text-primary">
+            ✓ امروز
+          </span>
+        )}
+      </div>
+
+      {flash ? (
+        <p className="px-0.5 text-center text-[11px] font-black text-primary">{flash}</p>
+      ) : null}
+    </section>
+  );
+}
+
 function DailyHero({
   daily,
   pulse,
@@ -221,9 +333,12 @@ function DailyHero({
   pulse?: boolean;
 }) {
   const done = Boolean(daily?.completed);
+  const playing = daily?.attempt?.status === "PLAYING";
   const title = daily?.rotation?.titleFa ?? "چالش امروز";
   const blurb = daily?.rotation?.blurbFa ?? "۱ تلاش در روز · قالب چرخشی";
   const count = daily?.rotation?.questionCount ?? 8;
+  const mode = daily?.rotation?.mode;
+  const urgent = hoursLeftLabel(daily?.resetsAt);
   const [clock, setClock] = useState(() => formatResetClock(daily?.resetsAt));
 
   useEffect(() => {
@@ -238,29 +353,59 @@ function DailyHero({
       <div className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-coin/25 blur-3xl" />
       <div className="pointer-events-none absolute -right-6 bottom-0 h-28 w-28 rounded-full bg-primary/12 blur-3xl" />
       <div className="relative z-10 mb-3 flex items-center justify-between gap-2">
-        <span className="angled-tag rounded-md border border-coin/50 bg-coin/20 px-2.5 py-0.5">
-          <span className="text-[10px] font-black tracking-wide text-coin">DAILY</span>
-        </span>
-        <span className="rounded-lg border border-border/50 bg-bg/50 px-2 py-1 font-mono text-[10px] font-black tabular-nums text-secondary" dir="ltr">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="angled-tag rounded-md border border-coin/50 bg-coin/20 px-2.5 py-0.5">
+            <span className="text-[10px] font-black tracking-wide text-coin">DAILY</span>
+          </span>
+          <span className="rounded-md border border-border/50 bg-bg/40 px-2 py-0.5 text-[10px] font-black text-text">
+            {modeChip(mode)}
+          </span>
+          {!done ? (
+            <span className="rounded-md border border-danger/35 bg-danger/15 px-2 py-0.5 text-[10px] font-black text-danger">
+              {playing ? "نیمه‌کاره" : "۱ تلاش امروز"}
+            </span>
+          ) : (
+            <span className="rounded-md border border-primary/35 bg-primary/15 px-2 py-0.5 text-[10px] font-black text-primary">
+              انجام شد
+            </span>
+          )}
+        </div>
+        <span
+          className="rounded-lg border border-border/50 bg-bg/50 px-2 py-1 font-mono text-[10px] font-black tabular-nums text-secondary"
+          dir="ltr"
+        >
           {clock}
         </span>
       </div>
-      <div className="relative z-10 mb-4 flex items-center gap-3.5">
+      <div className="relative z-10 mb-3 flex items-center gap-3.5">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-coin/55 bg-gradient-to-b from-[#3d3420] to-[#1a2230] text-2xl shadow-[0_0_22px_rgba(232,196,95,0.28)]">
           ★
         </div>
         <div className="min-w-0">
-          <div className="text-lg font-black text-text">{title}</div>
+          <div className="text-lg font-black leading-tight text-text">{title}</div>
           <div className="mt-0.5 text-xs font-bold text-secondary">{blurb}</div>
-          <div className="mt-1 text-[10px] font-bold text-coin">
-            {count.toLocaleString("fa-IR")} سؤال · ۱ تلاش
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-bold text-coin">
+            <span>{count.toLocaleString("fa-IR")} سؤال</span>
+            <span className="text-border">·</span>
+            <span>پاداش روزانه</span>
+            {urgent && !done ? (
+              <>
+                <span className="text-border">·</span>
+                <span className="text-danger">{urgent}</span>
+              </>
+            ) : null}
           </div>
         </div>
       </div>
+      {!done && !playing ? (
+        <p className="relative z-10 mb-2.5 text-center text-[11px] font-bold text-secondary">
+          یادآوری · تا ریست فقط یک شانس داری
+        </p>
+      ) : null}
       {done ? (
         <div className="relative z-10 space-y-2">
           <div className="rounded-xl border border-primary/35 bg-primary/10 px-3 py-2.5 text-center text-xs font-black text-primary">
-            تمام شد
+            چالش امروز ثبت شد
             {typeof daily?.attempt?.score === "number"
               ? ` · امتیاز ${daily.attempt.score.toLocaleString("fa-IR")}`
               : ""}
@@ -269,7 +414,7 @@ function DailyHero({
             href="/prototype/rankings2"
             className="block text-center text-[12px] font-bold text-secondary"
           >
-            جدول رتبه‌ها
+            جدول امروز
           </Link>
         </div>
       ) : (
@@ -277,7 +422,7 @@ function DailyHero({
           href="/prototype/arena?mode=daily"
           className={`relative z-10 ${pulse ? "home-cta-pulse" : ""}`}
         >
-          {daily?.attempt?.status === "PLAYING" ? "ادامه چالش" : "شروع چالش امروز"}
+          {playing ? "ادامه چالش · الان" : "شروع چالش امروز"}
           <span aria-hidden>←</span>
         </GoldButton>
       )}
@@ -447,12 +592,16 @@ function DuelHero({
 function LobbyExtras({
   showDailyCompact,
   dailyDone,
+  dailyMode,
+  dailyUrgent,
   mission,
   claimable,
   onClaim,
 }: {
   showDailyCompact: boolean;
   dailyDone: boolean;
+  dailyMode?: string;
+  dailyUrgent?: string | null;
   mission: MissionItem | null;
   claimable: MissionItem | null;
   onClaim: (id: string) => void;
@@ -485,14 +634,22 @@ function LobbyExtras({
         {showDailyCompact ? (
           <Link
             href="/prototype/arena?mode=daily"
-            className="border-l border-border/35 px-2 py-3 text-center transition active:bg-coin/5"
+            className={`border-l border-border/35 px-2 py-3 text-center transition ${
+              dailyDone ? "active:bg-coin/5" : "bg-coin/[0.04] active:bg-coin/10"
+            }`}
           >
             <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-coin/35 bg-coin/10 text-coin">
               ★
             </div>
-            <div className="text-[11px] font-black text-text">چالش</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">
-              {dailyDone ? "تمام" : "۱ تلاش"}
+            <div className="text-[11px] font-black text-text">
+              {dailyDone ? "چالش" : modeChip(dailyMode)}
+            </div>
+            <div
+              className={`mt-0.5 text-[9px] font-bold ${
+                dailyDone ? "text-secondary" : dailyUrgent ? "text-danger" : "text-coin"
+              }`}
+            >
+              {dailyDone ? "تمام" : dailyUrgent ?? "یادآوری · ۱ تلاش"}
             </div>
           </Link>
         ) : null}
@@ -543,6 +700,11 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   const [daily, setDaily] = useState<DailyPayload | null>(() =>
     dailyFromBootstrap(initial.daily),
   );
+  const [retention, setRetention] = useState<RetentionPayload | null>(() =>
+    initial.retention ? { ...initial.retention } : null,
+  );
+  const [retentionBusy, setRetentionBusy] = useState(false);
+  const [retentionFlash, setRetentionFlash] = useState<string | null>(null);
   const [yourTurn, setYourTurn] = useState<LiveTurn[]>(() =>
     turnsFromMine(initial.mine as MineBootstrap | null),
   );
@@ -588,14 +750,22 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     }
   }, [applyMine, router]);
 
+  const refreshRetention = useCallback(async () => {
+    try {
+      const res = await fetch("/api/retention");
+      if (res.status === 401) return;
+      const data = (await res.json()) as RetentionPayload;
+      if (res.ok && data.ok !== false) setRetention(data);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   useEffect(() => {
-    // Soft refresh in background when SSR already painted; full fetch otherwise.
+    // Soft refresh after SSR paint; immediate fetch when no server data.
     const id = window.setTimeout(() => {
-      if (!hasServerMine) {
-        void refreshMine();
-      } else {
-        void refreshMine();
-      }
+      void refreshMine();
+      if (!initial.retention) void refreshRetention();
       if (!initial.daily) {
         void (async () => {
           try {
@@ -610,7 +780,42 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       }
     }, hasServerMine ? 12_000 : 0);
     return () => window.clearTimeout(id);
-  }, [hasServerMine, initial.daily, refreshMine]);
+  }, [hasServerMine, initial.daily, initial.retention, refreshMine, refreshRetention]);
+
+  async function postRetention(action: "checkin" | "comeback") {
+    if (retentionBusy) return;
+    setRetentionBusy(true);
+    setRetentionFlash(null);
+    try {
+      const res = await fetch("/api/retention", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        reward?: { xp: number; coin: number };
+        streak?: number;
+      };
+      if (!res.ok || !data.ok) {
+        setRetentionFlash(data.error || "ناموفق");
+        return;
+      }
+      const xp = data.reward?.xp ?? 0;
+      const coin = data.reward?.coin ?? 0;
+      setRetentionFlash(
+        action === "comeback"
+          ? `برگشت ثبت شد · +${xp.toLocaleString("fa-IR")} XP`
+          : `چک‌این · روز ${(data.streak ?? 0).toLocaleString("fa-IR")} · +${xp.toLocaleString("fa-IR")} XP · +${coin.toLocaleString("fa-IR")} سکه`,
+      );
+      await refreshRetention();
+    } catch {
+      setRetentionFlash("خطای شبکه");
+    } finally {
+      setRetentionBusy(false);
+    }
+  }
 
   const hasDuels = yourTurn.length > 0;
 
@@ -639,6 +844,14 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
 
   return (
     <div className="space-y-3">
+      <RetentionStrip
+        retention={retention}
+        busy={retentionBusy}
+        flash={retentionFlash}
+        onCheckIn={() => void postRetention("checkin")}
+        onComeback={() => void postRetention("comeback")}
+      />
+
       {!mineReady ? (
         <div className="h-44 animate-pulse rounded-[24px] border border-border/40 bg-elevated/40" aria-hidden />
       ) : hasDuels ? (
@@ -650,6 +863,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       <LobbyExtras
         showDailyCompact={hasDuels}
         dailyDone={Boolean(daily?.completed)}
+        dailyMode={daily?.rotation?.mode}
+        dailyUrgent={daily?.completed ? null : hoursLeftLabel(daily?.resetsAt)}
         mission={activeMission}
         claimable={claimable}
         onClaim={handleClaim}

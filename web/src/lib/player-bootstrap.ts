@@ -3,15 +3,19 @@ import { getDailyStatus } from "@/lib/daily";
 import { listMyDuels } from "@/lib/duel";
 import { getLeaderboard, type LeaderboardBoard } from "@/lib/leaderboard";
 import { listMissionsForUser } from "@/lib/missions";
+import { getRetentionStatus, type RetentionStatus } from "@/lib/retention";
 
 export type MineBootstrap = Awaited<ReturnType<typeof listMyDuels>> & { ok: true };
 
 export type DailyBootstrap = Awaited<ReturnType<typeof getDailyStatus>> & { ok: true };
 
+export type RetentionBootstrap = RetentionStatus & { ok: true };
+
 export type HomeBootstrap = {
   authed: boolean;
   mine: MineBootstrap | null;
   daily: DailyBootstrap | null;
+  retention: RetentionBootstrap | null;
 };
 
 export type PlayBootstrap = {
@@ -35,18 +39,20 @@ export type RankingsBootstrap = {
 export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
   const user = await getSessionUser().catch(() => null);
   if (!user) {
-    return { authed: false, mine: null, daily: null };
+    return { authed: false, mine: null, daily: null, retention: null };
   }
 
-  const [mine, daily] = await Promise.all([
+  const [mine, daily, retention] = await Promise.all([
     listMyDuels(user.id),
     getDailyStatus(user.id),
+    getRetentionStatus(user.id),
   ]);
 
   return {
     authed: true,
     mine: { ok: true, ...mine },
     daily: { ok: true, ...daily },
+    retention: { ok: true, ...retention },
   };
 }
 
