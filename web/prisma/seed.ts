@@ -99,7 +99,10 @@ async function main() {
   });
 
   const categories = loadJson<CatRow[]>("categories.json");
-  const questions = loadJson<QRow[]>("questions.json");
+  const questions = [
+    ...loadJson<QRow[]>("questions.json"),
+    ...loadJson<QRow[]>("questions-extra.json"),
+  ];
   const career = loadJson<QRow[]>("career.json");
   const higher = loadJson<QRow[]>("higher.json");
   const missingXi = loadJson<QRow[]>("missing-xi.json");

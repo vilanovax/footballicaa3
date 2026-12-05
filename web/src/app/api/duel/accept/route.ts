@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { acceptDuelInvite } from "@/lib/duel";
+import { acceptDuelInvite, joinDuelByInviteCode } from "@/lib/duel";
 
-/** Accept after host finished (WAITING). Returns guest deck. */
+/** Accept after host finished (WAITING). Supports matchId or short inviteCode. */
 export async function POST(req: Request) {
   try {
     const user = await getSessionUser();
@@ -10,17 +10,29 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
     }
 
-    const body = (await req.json().catch(() => ({}))) as { matchId?: string };
-    const matchId = body.matchId ?? "";
-    if (!matchId) {
-      return NextResponse.json({ ok: false, error: "matchId لازم است" }, { status: 400 });
+    const body = (await req.json().catch(() => ({}))) as {
+      matchId?: string;
+      inviteCode?: string;
+      code?: string;
+    };
+    const code = (body.inviteCode ?? body.code ?? "").trim();
+    const matchId = (body.matchId ?? "").trim();
+
+    if (!code && !matchId) {
+      return NextResponse.json({ ok: false, error: "کد دعوت یا matchId لازم است" }, { status: 400 });
     }
 
-    const result = await acceptDuelInvite({
-      matchId,
-      guestUserId: user.id,
-      guestLevel: user.level,
-    });
+    const result = code
+      ? await joinDuelByInviteCode({
+          code,
+          guestUserId: user.id,
+          guestLevel: user.level,
+        })
+      : await acceptDuelInvite({
+          matchId,
+          guestUserId: user.id,
+          guestLevel: user.level,
+        });
 
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {

@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   dailyMissions,
   demoPlayer,
   weeklyMissions,
 } from "@/lib/prototype-data";
+import { leagueFromRating } from "@/lib/league";
+import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { WalletPills } from "./ui";
 
 const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
@@ -18,6 +21,18 @@ const sideTabs = [
   { href: "/prototype/rankings2", label: "رتبه", icon: "◆", key: "rankings" },
   { href: "/prototype/profile", label: "پروفایل", icon: "☺", key: "profile" },
 ];
+
+type HeaderUser = {
+  displayName: string;
+  avatarKey: string | null;
+  level: number;
+  xp: number;
+  xpNext: number;
+  league: string;
+  coin: number;
+  money: number;
+  fan: number;
+};
 
 function isTabActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -44,14 +59,77 @@ function hasUnclaimedMissionReward() {
   });
 }
 
+function demoHeaderUser(): HeaderUser {
+  return {
+    displayName: demoPlayer.displayName,
+    avatarKey: null,
+    level: demoPlayer.level,
+    xp: demoPlayer.xp,
+    xpNext: demoPlayer.xpNext,
+    league: demoPlayer.league,
+    coin: demoPlayer.coin,
+    money: demoPlayer.money,
+    fan: demoPlayer.fan,
+  };
+}
+
 export function PhoneShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isLogin = pathname.startsWith("/prototype/login");
   const isArena = pathname.startsWith("/prototype/arena");
   const showChrome = !isLogin && !isArena;
-  const xpPct = Math.min(100, Math.round((demoPlayer.xp / demoPlayer.xpNext) * 100));
-  const initial = demoPlayer.displayName.trim().charAt(0) || "ف";
+  const [headerUser, setHeaderUser] = useState<HeaderUser>(demoHeaderUser);
   const [missionDot, setMissionDot] = useState(false);
+
+  const xpPct = Math.min(
+    100,
+    Math.round((headerUser.xp / Math.max(headerUser.xpNext, 1)) * 100),
+  );
+
+  const loadMe = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me");
+      const data = (await res.json()) as {
+        ok?: boolean;
+        user?: {
+          displayName: string;
+          avatarKey?: string | null;
+          level: number;
+          xp: number;
+          coin: number;
+          money: number;
+          fan: number;
+          ratingClassic: number;
+        };
+      };
+      if (!res.ok || !data.ok || !data.user) return;
+      const u = data.user;
+      setHeaderUser({
+        displayName: u.displayName,
+        avatarKey: u.avatarKey ?? null,
+        level: u.level,
+        xp: u.xp,
+        xpNext: xpToNextLevel(u.xp, DEFAULT_XP_PER_LEVEL),
+        league: leagueFromRating(u.ratingClassic),
+        coin: u.coin,
+        money: u.money,
+        fan: u.fan,
+      });
+    } catch {
+      /* keep demo fallback */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!showChrome) return;
+    void loadMe();
+  }, [showChrome, loadMe, pathname]);
+
+  useEffect(() => {
+    const onProfile = () => void loadMe();
+    window.addEventListener("footballica-profile-updated", onProfile);
+    return () => window.removeEventListener("footballica-profile-updated", onProfile);
+  }, [loadMe]);
 
   useEffect(() => {
     const sync = () => setMissionDot(hasUnclaimedMissionReward());
@@ -91,15 +169,19 @@ export function PhoneShell({ children }: { children: ReactNode }) {
           <div className="flex items-center justify-between gap-2">
             <Link href="/prototype/profile" className="flex min-w-0 items-center gap-2.5">
               <div className="relative shrink-0">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-primary/45 bg-gradient-to-b from-primary/25 to-primary/5 text-base font-black text-primary shadow-[0_0_16px_rgba(105,221,160,0.2)]">
-                  {initial}
-                </div>
+                <PlayerAvatar
+                  name={headerUser.displayName}
+                  avatarKey={headerUser.avatarKey}
+                  size="md"
+                />
                 <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-xp px-1.5 py-0.5 text-[11px] font-black leading-none text-bg shadow">
-                  {demoPlayer.level.toLocaleString("fa-IR")}
+                  {headerUser.level.toLocaleString("fa-IR")}
                 </span>
               </div>
               <div className="min-w-0">
-                <div className="truncate text-sm font-black text-text">{demoPlayer.displayName}</div>
+                <div className="truncate text-sm font-black text-text">
+                  {headerUser.displayName}
+                </div>
                 <div className="mt-1 flex items-center gap-2">
                   <div className="h-1.5 w-16 overflow-hidden rounded-full bg-bg/90">
                     <div
@@ -108,13 +190,17 @@ export function PhoneShell({ children }: { children: ReactNode }) {
                     />
                   </div>
                   <span className="truncate text-xs font-bold text-secondary">
-                    {demoPlayer.league}
+                    {headerUser.league}
                   </span>
                 </div>
               </div>
             </Link>
 
-            <WalletPills coin={demoPlayer.coin} money={demoPlayer.money} fan={demoPlayer.fan} />
+            <WalletPills
+              coin={headerUser.coin}
+              money={headerUser.money}
+              fan={headerUser.fan}
+            />
           </div>
         </header>
       ) : null}

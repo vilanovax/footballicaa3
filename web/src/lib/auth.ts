@@ -55,6 +55,7 @@ const SESSION_USER_SELECT = {
   phone: true,
   displayName: true,
   username: true,
+  avatarKey: true,
   level: true,
   xp: true,
   coin: true,

@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
+import { leagueFromRating } from "@/lib/league";
 
 export type LeaderboardBoard = "rating" | "xp";
+export { leagueFromRating };
 
 const BOARD_CACHE_TTL_MS = 30_000;
 const TOTAL_CACHE_TTL_MS = 60_000;
@@ -22,15 +24,6 @@ type BoardCache = {
 
 const boardCache = new Map<string, BoardCache>();
 let totalCache: { value: number; expiresAt: number } | null = null;
-
-export function leagueFromRating(rating: number) {
-  if (rating >= 1800) return "Diamond";
-  if (rating >= 1600) return "Platinum";
-  if (rating >= 1400) return "Gold";
-  if (rating >= 1200) return "Silver";
-  if (rating >= 1000) return "Bronze";
-  return "Iron";
-}
 
 async function loadBoardRows(board: LeaderboardBoard, limit: number) {
   const key = `${board}:${limit}`;

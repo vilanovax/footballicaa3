@@ -79,6 +79,7 @@ export function ArenaClient() {
   const existingMatchId = params.get("matchId");
   const catParam = params.get("cat");
   const diffParam = params.get("diff");
+  const wantPrivate = params.get("private") === "1" || params.get("custom") === "1";
   const isDuel = mode === "ranked" || mode === "friendly";
   const isDaily = mode === "daily";
   const isCareer = mode === "career";
@@ -151,10 +152,12 @@ export function ArenaClient() {
     }
     if (mode === "friendly") {
       return {
-        titleEn: "FRIENDLY",
-        titleFa: "دوئل دوستانه",
+        titleEn: wantPrivate ? "CUSTOM" : "FRIENDLY",
+        titleFa: wantPrivate ? "دعوت دوست" : "دوئل دوستانه",
         accent: "text-coin border-coin/50 bg-coin/15",
-        badge: "بدون Elo · بات نامحسوس مجاز",
+        badge: wantPrivate
+          ? "کد دعوت · بدون صف عمومی · بدون بات خودکار"
+          : "بدون Elo · بات نامحسوس مجاز",
         kickCta: "سوت شروع · برو سؤال ۱",
         exitNote: "خروج الان = دوئل ثبت نمی‌شود",
       };
@@ -311,6 +314,7 @@ export function ArenaClient() {
     };
   }, [
     mode,
+    wantPrivate,
     isCareer,
     isHigher,
     isMissing,
@@ -543,38 +547,50 @@ export function ArenaClient() {
             startCorrect = (data.myTurns ?? []).filter((t) => t.isCorrect).length;
           }
         } else {
-          // Try matchmaking into an open WAITING seat first; else create as host.
-          const joinRes = await fetch("/api/duel/join", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ kind: duelKind }),
-          });
-          const joined = (await joinRes.json()) as {
-            ok?: boolean;
-            error?: string;
-            matchId?: string;
-            questions?: ArenaQuestion[];
-          };
+          // Private/custom: skip open queue. Else try WAITING seat, then create.
+          let joinedOk = false;
+          if (!(wantPrivate && mode === "friendly")) {
+            const joinRes = await fetch("/api/duel/join", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ kind: duelKind }),
+            });
+            const joined = (await joinRes.json()) as {
+              ok?: boolean;
+              error?: string;
+              matchId?: string;
+              questions?: ArenaQuestion[];
+            };
 
-          if (joinRes.status === 401) {
-            router.push("/prototype/login");
-            return;
+            if (joinRes.status === 401) {
+              router.push("/prototype/login");
+              return;
+            }
+
+            if (joinRes.ok && joined.ok && joined.matchId && joined.questions?.length) {
+              setMatchId(joined.matchId);
+              setDeck(joined.questions);
+              router.replace(`/prototype/arena?mode=${mode}&matchId=${joined.matchId}`);
+              joinedOk = true;
+            }
           }
 
-          if (joinRes.ok && joined.ok && joined.matchId && joined.questions?.length) {
-            setMatchId(joined.matchId);
-            setDeck(joined.questions);
-            router.replace(`/prototype/arena?mode=${mode}&matchId=${joined.matchId}`);
-          } else {
+          if (!joinedOk) {
             const res = await fetch("/api/duel/create", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ kind: duelKind, market: "IR", locale: "fa" }),
+              body: JSON.stringify({
+                kind: duelKind,
+                market: "IR",
+                locale: "fa",
+                isPrivate: wantPrivate && mode === "friendly",
+              }),
             });
             const data = (await res.json()) as {
               ok?: boolean;
               error?: string;
               matchId?: string;
+              inviteCode?: string;
               questions?: ArenaQuestion[];
             };
             if (res.status === 401) {
@@ -587,7 +603,11 @@ export function ArenaClient() {
             }
             setMatchId(data.matchId);
             setDeck(data.questions);
-            router.replace(`/prototype/arena?mode=${mode}&matchId=${data.matchId}`);
+            const priv =
+              wantPrivate && mode === "friendly" ? "&private=1" : "";
+            router.replace(
+              `/prototype/arena?mode=${mode}&matchId=${data.matchId}${priv}`,
+            );
           }
         }
       } else {

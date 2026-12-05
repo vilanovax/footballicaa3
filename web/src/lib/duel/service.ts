@@ -44,6 +44,32 @@ let maintInflight: Promise<void> | null = null;
 
 const Q_COUNT = 10;
 const KEYS = new Set(["A", "B", "C", "D"]);
+const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function normalizeInviteCode(raw: string) {
+  return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+function randomInviteCode(len = 6) {
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    out += INVITE_ALPHABET[Math.floor(Math.random() * INVITE_ALPHABET.length)]!;
+  }
+  return out;
+}
+
+async function allocateInviteCode(tx?: typeof prisma) {
+  const db = tx ?? prisma;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const code = randomInviteCode(6);
+    const hit = await db.match.findUnique({
+      where: { inviteCode: code },
+      select: { id: true },
+    });
+    if (!hit) return code;
+  }
+  throw Object.assign(new Error("ساخت کد دعوت ناموفق"), { status: 500 });
+}
 
 async function countCompletedRanked(userId: string) {
   return prisma.matchPlayer.count({
@@ -163,6 +189,8 @@ export async function createDuelInvite(opts: {
   kind: MatchKind;
   market?: ContentMarket;
   locale?: string;
+  /** Private/custom: short invite code; no open queue / no auto-bot. */
+  isPrivate?: boolean;
 }) {
   if (!isDuelKind(opts.kind)) {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
@@ -176,6 +204,11 @@ export async function createDuelInvite(opts: {
   }
 
   void canUseBot(opts.kind, config.rankedBotEnabled);
+
+  const privateMatch = opts.isPrivate === true;
+  if (privateMatch && opts.kind === "RANKED_DUEL") {
+    throw Object.assign(new Error("رنکد خصوصی نیست — دوستانه را انتخاب کن"), { status: 400 });
+  }
 
   const market = parseMarket(opts.market);
   const locale = parseLocale(opts.locale ?? "fa");
@@ -194,6 +227,7 @@ export async function createDuelInvite(opts: {
   const deadlineHours = config.secondPlayerDeadlineHours;
   const deadlineAt = new Date(Date.now() + deadlineHours * 60 * 60 * 1000);
   const playing = nextStatus("CREATED", { type: "START_PLAYING" });
+  const inviteCode = await allocateInviteCode();
 
   const match = await prisma.match.create({
     data: {
@@ -202,6 +236,8 @@ export async function createDuelInvite(opts: {
       questionCount: Q_COUNT,
       deadlineAt,
       isBotMatch: false,
+      isPrivate: privateMatch,
+      inviteCode,
       players: {
         create: {
           userId: opts.hostUserId,
@@ -226,6 +262,8 @@ export async function createDuelInvite(opts: {
     market,
     locale,
     seat: 0,
+    inviteCode: match.inviteCode,
+    isPrivate: match.isPrivate,
     questions: toClientQuestions(picked),
     secondsPerQuestion: 15,
   };
@@ -774,7 +812,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
   const config = await loadGameConfig();
   const waitedSec = Math.floor((Date.now() - match.updatedAt.getTime()) / 1000);
   const botEtaSeconds =
-    match.kind === "FRIENDLY_DUEL" && status === "WAITING"
+    match.kind === "FRIENDLY_DUEL" && status === "WAITING" && !match.isPrivate
       ? Math.max(0, config.friendlyBotAfterSeconds - waitedSec)
       : null;
 
@@ -799,6 +837,8 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
       questionCount: match.questionCount,
       deadlineAt: match.deadlineAt,
       isBotMatch: match.isBotMatch,
+      isPrivate: match.isPrivate,
+      inviteCode: match.inviteCode,
       createdAt: match.createdAt,
       updatedAt: match.updatedAt,
     },
@@ -872,6 +912,7 @@ export async function processDueFriendlyBots(limit = 20, matchId?: string) {
       kind: "FRIENDLY_DUEL",
       status: "WAITING",
       isBotMatch: false,
+      isPrivate: false,
       updatedAt: { lte: cutoff },
     },
     include: { players: true },
@@ -1000,6 +1041,7 @@ export async function joinOpenDuel(opts: {
     where: {
       kind: opts.kind,
       status: "WAITING",
+      isPrivate: false,
       deadlineAt: { gt: new Date() },
       players: { some: { seat: 0, finished: true } },
     },
@@ -1022,6 +1064,46 @@ export async function joinOpenDuel(opts: {
 
   return acceptDuelInvite({
     matchId: open.id,
+    guestUserId: opts.guestUserId,
+    guestLevel: opts.guestLevel,
+  });
+}
+
+/** Join WAITING duel by short invite code (or full matchId for back-compat). */
+export async function joinDuelByInviteCode(opts: {
+  code: string;
+  guestUserId: string;
+  guestLevel: number;
+}) {
+  const code = normalizeInviteCode(opts.code);
+  if (code.length < 4) {
+    throw Object.assign(new Error("کد دعوت نامعتبر"), { status: 400 });
+  }
+
+  await expireOverdueDuels(20);
+
+  const match =
+    (await prisma.match.findFirst({
+      where: {
+        inviteCode: code,
+        kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
+      },
+      select: { id: true, status: true },
+    })) ??
+    (await prisma.match.findFirst({
+      where: {
+        id: opts.code.trim(),
+        kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
+      },
+      select: { id: true, status: true },
+    }));
+
+  if (!match) {
+    throw Object.assign(new Error("دعوت پیدا نشد"), { status: 404 });
+  }
+
+  return acceptDuelInvite({
+    matchId: match.id,
     guestUserId: opts.guestUserId,
     guestLevel: opts.guestLevel,
   });

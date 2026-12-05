@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * FINAL missions UI — compact claim vault + short active list (less page scroll).
+ * FINAL missions UI — short first screen: claim vault + capped active list.
+ * Mode missions collapse so 16 dailies don't force a long page scroll.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -26,6 +27,9 @@ type MissionItem = {
 
 type MissionState = "claimable" | "active" | "claimed";
 
+const PRIMARY_PREVIEW = 4;
+const MODE_PREVIEW = 0;
+
 function getState(m: MissionItem): MissionState {
   const done = Boolean(m.done || m.progress >= m.target);
   if (done && !m.claimed) return "claimable";
@@ -49,6 +53,14 @@ function missionKind(mission: MissionItem): "ranked" | "classic" | "play" {
   return "play";
 }
 
+/** Core loop missions stay visible; one-off modes go in a collapsible bucket. */
+function isModeMission(mission: MissionItem) {
+  const blob = `${mission.code} ${mission.title} ${mission.hint}`.toLowerCase();
+  return /career|higher|missing|kit|logo|silhouette|stadium|speed|survival|streak|marathon|penalty|vision|باشگاه|بیشتر|ناقص|کیت|لوگو|سایه|استادیوم|سرعت|بقا|استریک|ماراتن|پنالتی|مسیر/.test(
+    blob,
+  );
+}
+
 function playHrefFor(mission: MissionItem) {
   const kind = missionKind(mission);
   if (kind === "ranked") return "/prototype/arena?mode=ranked";
@@ -69,7 +81,6 @@ function rewardLine(m: MissionItem) {
   return parts.join(" · ");
 }
 
-/** Dense one-line claim row — not a full gold CTA card. */
 function ClaimChipRow({
   mission,
   busy,
@@ -154,7 +165,7 @@ function ClaimVault({
         </button>
       </div>
 
-      <div className="max-h-[9.5rem] overflow-y-auto px-3 py-1">
+      <div className="max-h-[7.5rem] overflow-y-auto px-3 py-1">
         {preview.map((m) => (
           <ClaimChipRow key={m.id} mission={m} busy={busy} onClaim={onClaimOne} />
         ))}
@@ -188,7 +199,7 @@ function ActiveRow({
   return (
     <Link
       href={playHrefFor(mission)}
-      className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 transition active:scale-[0.99] ${
+      className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition active:scale-[0.99] ${
         loudPlay ? "border-primary/40 bg-primary/8" : "border-border/45 bg-bg/30"
       }`}
     >
@@ -201,13 +212,12 @@ function ActiveRow({
             {mission.progress.toLocaleString("fa-IR")}/{mission.target.toLocaleString("fa-IR")}
           </span>
         </div>
-        <div className="mt-1 h-1 overflow-hidden rounded-full bg-bg">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-        </div>
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <span className="truncate text-[9px] font-bold text-secondary">
-            {left > 0 ? `${left.toLocaleString("fa-IR")} مانده · ` : ""}
-            <span className="text-xp">+{mission.xp.toLocaleString("fa-IR")} XP</span>
+        <div className="mt-1 flex items-center gap-2">
+          <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-bg">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="shrink-0 text-[9px] font-bold text-xp">
+            +{mission.xp.toLocaleString("fa-IR")} XP
           </span>
           <span
             className={`shrink-0 text-[10px] font-extrabold ${
@@ -217,8 +227,34 @@ function ActiveRow({
             {loudPlay ? `${playLabelFor(mission)} ←` : "برو ←"}
           </span>
         </div>
+        {left > 0 ? (
+          <span className="sr-only">{left.toLocaleString("fa-IR")} مانده</span>
+        ) : null}
       </div>
     </Link>
+  );
+}
+
+function ExpandToggle({
+  open,
+  hidden,
+  openLabel,
+  onToggle,
+}: {
+  open: boolean;
+  hidden: number;
+  openLabel: string;
+  onToggle: () => void;
+}) {
+  if (hidden <= 0 && !open) return null;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="flex w-full items-center justify-center rounded-xl border border-border/40 bg-bg/25 py-2 text-[11px] font-black text-secondary"
+    >
+      {open ? "جمع کردن" : `${openLabel} · +${hidden.toLocaleString("fa-IR")}`}
+    </button>
   );
 }
 
@@ -229,6 +265,8 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
   const [daily, setDaily] = useState<MissionItem[]>(() => initial.daily as MissionItem[]);
   const [weekly, setWeekly] = useState<MissionItem[]>(() => initial.weekly as MissionItem[]);
   const [showClaimed, setShowClaimed] = useState(false);
+  const [showAllPrimary, setShowAllPrimary] = useState(false);
+  const [showModes, setShowModes] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(!seeded);
@@ -285,6 +323,25 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
     () => items.filter((m) => getState(m) === "claimed"),
     [items],
   );
+
+  const { primary, modes } = useMemo(() => {
+    const p: MissionItem[] = [];
+    const m: MissionItem[] = [];
+    for (const item of active) {
+      if (isModeMission(item)) m.push(item);
+      else p.push(item);
+    }
+    // If almost everything is "mode", keep a short primary stack so the page isn't empty.
+    if (p.length === 0 && m.length > 0) {
+      return { primary: m.slice(0, PRIMARY_PREVIEW), modes: m.slice(PRIMARY_PREVIEW) };
+    }
+    return { primary: p, modes: m };
+  }, [active]);
+
+  const visiblePrimary = showAllPrimary ? primary : primary.slice(0, PRIMARY_PREVIEW);
+  const hiddenPrimary = Math.max(0, primary.length - visiblePrimary.length);
+  const visibleModes = showModes ? modes : modes.slice(0, MODE_PREVIEW);
+  const hiddenModes = Math.max(0, modes.length - visibleModes.length);
 
   const hasClaim = claimable.length > 0;
   const nearestId = !hasClaim ? active[0]?.id ?? null : null;
@@ -363,6 +420,8 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
           onClick={() => {
             setTab("daily");
             setShowClaimed(false);
+            setShowAllPrimary(false);
+            setShowModes(false);
           }}
           className={`min-h-9 rounded-lg text-sm font-black ${
             tab === "daily" ? "bg-primary text-bg" : "text-secondary"
@@ -382,6 +441,8 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
           onClick={() => {
             setTab("weekly");
             setShowClaimed(false);
+            setShowAllPrimary(false);
+            setShowModes(false);
           }}
           className={`min-h-9 rounded-lg text-sm font-black ${
             tab === "weekly" ? "bg-coin text-[#1A1405]" : "text-secondary"
@@ -404,15 +465,55 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       />
 
       <section className="space-y-1.5" aria-label="مأموریت‌های فعال">
-        {active.length > 0 ? (
+        {primary.length > 0 ? (
           <h2 className="px-0.5 text-[10px] font-black tracking-wide text-secondary">
-            در حال انجام · {active.length.toLocaleString("fa-IR")}
+            اصلی · {primary.length.toLocaleString("fa-IR")}
           </h2>
         ) : null}
 
-        {active.map((m) => (
+        {visiblePrimary.map((m) => (
           <ActiveRow key={m.id} mission={m} loudPlay={m.id === nearestId} />
         ))}
+
+        <ExpandToggle
+          open={showAllPrimary}
+          hidden={hiddenPrimary}
+          openLabel="بقیه اصلی"
+          onToggle={() => setShowAllPrimary((v) => !v)}
+        />
+
+        {modes.length > 0 ? (
+          <div className="space-y-1.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setShowModes((v) => !v)}
+              className="flex w-full items-center justify-between rounded-xl border border-border/45 bg-bg/30 px-3 py-2"
+            >
+              <span className="text-[11px] font-black text-text">
+                مودها · {modes.length.toLocaleString("fa-IR")}
+              </span>
+              <span className="text-[10px] font-bold text-secondary">
+                {showModes ? "بستن" : "باز کردن"}
+              </span>
+            </button>
+
+            {showModes || visibleModes.length > 0 ? (
+              <div className="space-y-1.5">
+                {(showModes ? modes : visibleModes).map((m) => (
+                  <ActiveRow key={m.id} mission={m} loudPlay={m.id === nearestId} />
+                ))}
+                {!showModes && hiddenModes > 0 ? (
+                  <ExpandToggle
+                    open={false}
+                    hidden={hiddenModes}
+                    openLabel="همه مودها"
+                    onToggle={() => setShowModes(true)}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {!loading && claimable.length === 0 && active.length === 0 ? (
           <div className="rounded-2xl border border-border/45 bg-bg/30 px-4 py-5 text-center text-sm font-bold text-secondary">

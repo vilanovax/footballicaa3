@@ -52,6 +52,8 @@ model User {
   phone         String   @unique
   displayName   String
   username      String?  @unique
+  /** Preset funny avatar id: "01"…"28". Null = letter initial. */
+  avatarKey     String?
   level         Int      @default(1)
   xp            Int      @default(0)
   coin          Int      @default(100)
@@ -247,6 +249,10 @@ model Match {
   questionCount Int         @default(10)
   deadlineAt    DateTime?
   isBotMatch    Boolean     @default(false)
+  /** Private/custom friendly: share code with a friend; excluded from open matchmaking. */
+  isPrivate     Boolean     @default(false)
+  /** Short join code for private duels (e.g. 6 chars). */
+  inviteCode    String?     @unique
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   players       MatchPlayer[]
@@ -255,6 +261,7 @@ model Match {
   @@index([status, kind, deadlineAt])
   @@index([kind, status, updatedAt])
   @@index([isBotMatch, updatedAt])
+  @@index([isPrivate, status, updatedAt])
 }
 
 model MatchPlayer {

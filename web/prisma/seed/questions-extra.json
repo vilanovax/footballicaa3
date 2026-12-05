@@ -1,0 +1,3442 @@
+[
+  {
+    "key": "ir-persepolis-esteghlal-derby",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مشهورترین دربی فوتبال ایران بین کدام دو باشگاه است؟",
+    "options": [
+      "پرسپولیس و استقلال",
+      "سپاهان و ذوب‌آهن",
+      "تراکتور و ملوان",
+      "فولاد و نفت"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-persepolis-red",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ اصلی پیراهن باشگاه پرسپولیس معمولاً کدام است؟",
+    "options": [
+      "آبی",
+      "قرمز",
+      "زرد",
+      "سبز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-esteghlal-blue",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ اصلی پیراهن باشگاه استقلال معمولاً کدام است؟",
+    "options": [
+      "قرمز",
+      "سفید",
+      "آبی",
+      "نارنجی"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-tractor-tabriz",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "باشگاه تراکتور در کدام شهر ایران پایه‌گذاری شده است؟",
+    "options": [
+      "اصفهان",
+      "تبریز",
+      "اهواز",
+      "مشهد"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-sepahan-isfahan",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "باشگاه سپاهان مربوط به کدام شهر است؟",
+    "options": [
+      "شیراز",
+      "تهران",
+      "اصفهان",
+      "رشت"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-foolad-ahvaz",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "باشگاه فولاد خوزستان در کدام شهر بازی می‌کند؟",
+    "options": [
+      "آبادان",
+      "اهواز",
+      "دزفول",
+      "خرمشهر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-malavan-bandar",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "باشگاه ملوان در کدام شهر ساحلی شناخته می‌شود؟",
+    "options": [
+      "بندرعباس",
+      "بوشهر",
+      "بندر انزلی",
+      "چابهار"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-azadi-stadium",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه اصلی میزبان بسیاری از مسابقات بزرگ تهران کدام است؟",
+    "options": [
+      "آزادی",
+      "نقش جهان",
+      "یادگار امام",
+      "امام رضا"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-pgpl-name",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر باشگاه‌های ایران معمولاً با چه نامی شناخته می‌شود؟",
+    "options": [
+      "لیگ یک",
+      "لیگ برتر خلیج فارس",
+      "لیگ آزادگان",
+      "جام حذفی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-hazfi-cup",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقابت حذفی اصلی باشگاه‌های ایران چه نام دارد؟",
+    "options": [
+      "سوپرجام",
+      "جام حذفی",
+      "لیگ قهرمانان",
+      "جام باشگاه‌ها"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-ali-dae-i-goals",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "علی دایی با چه رکوردی در تیم ملی ایران مشهور است؟",
+    "options": [
+      "بیشترین کلین شیت",
+      "آقای گل تاریخ تیم ملی",
+      "بیشترین پاس گل",
+      "جوان‌ترین کاپیتان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-karimi-magician",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب «جادوگر» برای کدام بازیکن ایرانی رایج است؟",
+    "options": [
+      "علی کریمی",
+      "جواد نکونام",
+      "مهدی مهدوی‌کیا",
+      "کریم باقری"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-nekounam-captain",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جواد نکونام بیشتر با کدام پست در تیم ملی شناخته می‌شود؟",
+    "options": [
+      "دروازه‌بان",
+      "هافبک دفاعی",
+      "مهاجم خالص",
+      "بک چپ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-ahmadreza-abedzadeh",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "احمدرضا عابدزاده در تیم ملی بیشتر با کدام نقش شناخته می‌شود؟",
+    "options": [
+      "مهاجم",
+      "مدافع میانی",
+      "دروازه‌بان",
+      "وینگر"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-khodadad-azizi",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خداداد عزیزی بیشتر با کدام نقش در فوتبال ایران شناخته می‌شود؟",
+    "options": [
+      "مهاجم گلزن",
+      "دروازه‌بان",
+      "مدافع کناری",
+      "هافبک دفاعی"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-mehdi-taremi",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مهدی طارمی در سطح باشگاهی اروپا بیشتر به‌عنوان چه بازیکنی شناخته می‌شود؟",
+    "options": [
+      "مدافع",
+      "مهاجم",
+      "دروازه‌بان",
+      "هافبک دفاعی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-sardar-azmoun",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سردار آزمون بیشتر با کدام پست شناخته می‌شود؟",
+    "options": [
+      "مهاجم",
+      "بک راست",
+      "هافبک دفاعی",
+      "دروازه‌بان"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-beiranvand",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "علیرضا بیرانوند در تیم ملی معمولاً چه پستی دارد؟",
+    "options": [
+      "مهاجم",
+      "هافبک",
+      "دروازه‌بان",
+      "مدافع"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-queiroz-coach",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کارلوس کی‌روش بیشتر با مربیگری کدام تیم ملی به هواداران ایرانی شناخته شد؟",
+    "options": [
+      "برزیل",
+      "پرتغال",
+      "ایران",
+      "عراق"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-ghalenoei",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "امیر قلعه‌نویی پیش از مربیگری تیم ملی بیشتر با کدام باشگاه تهرانی گره خورده است؟",
+    "options": [
+      "پرسپولیس",
+      "استقلال",
+      "پیکان",
+      "راه‌آهن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-branko-persepolis",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "برانکو ایوانکوویچ در دوره موفقی مربی کدام باشگاه ایرانی بود؟",
+    "options": [
+      "استقلال",
+      "پرسپولیس",
+      "سپاهان",
+      "تراکتور"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-first-pro-league-year",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "لیگ برتر حرفه‌ای ایران (شکل مدرن) از حدود چه سالی آغاز شد؟",
+    "options": [
+      "۱۳۵۰",
+      "۱۳۷۰",
+      "۱۳۸۰",
+      "۱۳۹۰"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-asian-cup-best",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "بهترین نتیجه تاریخی تیم ملی ایران در جام ملت‌های آسیا معمولاً چه بوده است؟",
+    "options": [
+      "قهرمانی",
+      "نایب‌قهرمانی",
+      "سوم",
+      "حذف گروهی همیشگی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-wc-1978",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ایران برای نخستین بار در کدام جام جهانی حاضر شد؟",
+    "options": [
+      "۱۹۷۴",
+      "۱۹۷۸",
+      "۱۹۹۸",
+      "۲۰۰۶"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-wc-1998-usa",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "در جام جهانی ۱۹۹۸ ایران مقابل کدام تیم به بردی خاطره‌انگیز رسید؟",
+    "options": [
+      "آلمان",
+      "ایالات متحده",
+      "آرژانتین",
+      "ایتالیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-tehran-derby-name",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دیدار پرسپولیس و استقلال بیشتر با چه نامی شناخته می‌شود؟",
+    "options": [
+      "دربی پایتخت",
+      "دربی اصفهان",
+      "دربی اهواز",
+      "سوپرکلاسیکو"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-nassaji-mazandaran",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "باشگاه نساجی مازندران بیشتر با کدام شهر گره خورده است؟",
+    "options": [
+      "ساری",
+      "بابل",
+      "قائمشهر",
+      "آمل"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ir-gol-gohar",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "باشگاه گل‌گهر مربوط به کدام منطقه است؟",
+    "options": [
+      "سیرجان",
+      "یزد",
+      "کرمانشاه",
+      "اراک"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-padideh-shahrkhodro",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "باشگاه شهرخودرو (پدیده سابق) بیشتر با کدام شهر شناخته می‌شود؟",
+    "options": [
+      "مشهد",
+      "تهران",
+      "اصفهان",
+      "تبریز"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ir-women-football-growing",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فوتبال زنان ایران در سال‌های اخیر بیشتر در چه سطحی رشد کرده است؟",
+    "options": [
+      "فقط فوتسال",
+      "لیگ و تیم ملی زنان",
+      "فقط مدارس",
+      "فقط آسیا بدون تیم ملی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-nickname",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "تیم ملی فوتبال مردان ایران بیشتر با چه لقبی شناخته می‌شود؟",
+    "options": [
+      "شیران",
+      "لژیونرها",
+      "شاهین",
+      "عقاب‌ها"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "tm-confederation",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "تیم ملی ایران عضو کدام کنفدراسیون قاره‌ای است؟",
+    "options": [
+      "یوفا",
+      "کونکاکاف",
+      "AFC",
+      "کونمبول"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "tm-home-kit-often",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ غالب پیراهن اول تیم ملی ایران معمولاً کدام است؟",
+    "options": [
+      "آبی",
+      "سفید",
+      "قرمز",
+      "مشکی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-captain-armband",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بازیکن تیم ملی که بازوبند می‌بندد چه نقشی دارد؟",
+    "options": [
+      "کاپیتان",
+      "مربی",
+      "داور چهارم",
+      "پزشک تیم"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "tm-qualifiers",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ایران برای حضور در جام جهانی باید از چه مسیری معمولاً صعود کند؟",
+    "options": [
+      "پلی‌آف اروپا",
+      "مقدماتی آسیا",
+      "دعوت میزبان همیشگی",
+      "قرعه‌کشی تصادفی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-rival-ksa",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "یکی از رقبای سنتی تیم ملی ایران در آسیا کدام است؟",
+    "options": [
+      "ژاپن فقط",
+      "عربستان سعودی",
+      "استرالیا فقط",
+      "چین فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-rival-iraq",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دیدار ایران و عراق در آسیا بیشتر چه ماهیتی دارد؟",
+    "options": [
+      "دوستانه بی‌اهمیت",
+      "رقابت حساس منطقه‌ای",
+      "فقط در المپیک",
+      "فقط فوتسال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-goalkeeper-tradition",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دروازه‌بانان شاخص ایران در ادوار مختلف کدام‌اند؟",
+    "options": [
+      "فقط مهاجمان",
+      "عابدزاده، میرزاپور، بیرانوند و دیگران",
+      "فقط لژینرها",
+      "فقط خارجی‌ها"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-overseas-legion",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بازیکن ایرانی شاغل در لیگ خارجی را معمولاً چه می‌نامند؟",
+    "options": [
+      "لژیونر",
+      "داور",
+      "مربی مهمان",
+      "اسکات"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "tm-afc-asian-cup",
+    "categories": [
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جام ملت‌های آسیا زیر نظر کدام نهاد برگزار می‌شود؟",
+    "options": [
+      "فیفا به‌تنهایی",
+      "AFC",
+      "یوفا",
+      "کونکاکاف"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-afc-ucl",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقابت باشگاهی سطح بالای آسیا چه نام دارد؟",
+    "options": [
+      "لیگ اروپا",
+      "لیگ قهرمانان آسیا",
+      "کوپا لیبرتادورس",
+      "لیگ ملت‌ها"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-japan-jleague",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ حرفه‌ای باشگاهی ژاپن چه نام دارد؟",
+    "options": [
+      "K League",
+      "J League",
+      "CSL",
+      "V.League"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-korea-kleague",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر کره جنوبی معمولاً چه نام دارد؟",
+    "options": [
+      "J League",
+      "K League",
+      "I-League",
+      "SPL"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-saudi-spl",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیگ حرفه‌ای عربستان سعودی بیشتر با چه نامی شناخته می‌شود؟",
+    "options": [
+      "لیگ ستارگان قطر",
+      "لیگ حرفه‌ای سعودی",
+      "لیگ امارات",
+      "لیگ عمان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-al-hilal",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "باشگاه الهلال مربوط به کدام کشور است؟",
+    "options": [
+      "امارات",
+      "قطر",
+      "عربستان سعودی",
+      "عراق"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "as-al-nassr",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "باشگاه النصر (با حضور ستاره‌های جهانی در سال‌های اخیر) در کدام کشور است؟",
+    "options": [
+      "مراکش",
+      "عربستان سعودی",
+      "مصر",
+      "ترکیه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-perspolis-acl",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پرسپولیس در آسیا بیشتر در کدام رقابت شرکت می‌کند؟",
+    "options": [
+      "لیگ قهرمانان اروپا",
+      "لیگ قهرمانان آسیا",
+      "کوپا دل ری",
+      "سری آ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-australia-afc",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استرالیا از نظر فوتبال قاره‌ای عضو کدام کنفدراسیون است؟",
+    "options": [
+      "اوفک فقط",
+      "AFC",
+      "یوفا",
+      "کونمبول"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-qatar-wc-2022",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جام جهانی ۲۰۲۲ در کدام کشور آسیایی برگزار شد؟",
+    "options": [
+      "ژاپن",
+      "چین",
+      "قطر",
+      "کره جنوبی"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "as-china-csl",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیگ برتر چین معمولاً با چه مخففی شناخته می‌شود؟",
+    "options": [
+      "CSL",
+      "CFA Cup only",
+      "C-League",
+      "PLA"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "as-uae-league",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "لیگ برتر امارات متحده عربی بیشتر با چه نامی شناخته می‌شود؟",
+    "options": [
+      "لیگ ستارگان",
+      "لیگ حرفه‌ای امارات",
+      "پریمیر لیگ خلیج",
+      "لیگ آزادگان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-uzbekistan",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "از تیم‌های ملی قوی آسیای میانه در سال‌های اخیر کدام است؟",
+    "options": [
+      "ازبکستان",
+      "مغولستان",
+      "نپال",
+      "لائوس"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "as-iraq-golden",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "عراق در جام ملت‌های آسیا ۲۰۰۷ به چه عنوانی رسید؟",
+    "options": [
+      "حذف یک‌چهارم",
+      "قهرمان",
+      "چهارمین",
+      "میزبان بدون بازی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-japan-wc-regular",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ژاپن در ادوار اخیر جام جهانی معمولاً چه وضعیتی داشته است؟",
+    "options": [
+      "هرگز صعود نکرده",
+      "حضور منظم",
+      "فقط یک‌بار",
+      "فقط میزبان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-south-korea-2002",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کره جنوبی در جام جهانی ۲۰۰۲ به چه مرحله‌ای رسید؟",
+    "options": [
+      "فینال",
+      "نیمه‌نهایی",
+      "یک‌هشتم",
+      "گروه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-india-isl",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "لیگ سوپر هند معمولاً با چه مخففی شناخته می‌شود؟",
+    "options": [
+      "ISL",
+      "I-League only",
+      "BFL",
+      "AFC Cup"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "as-thailand-aff",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "تایلند در فوتبال جنوب‌شرق آسیا بیشتر در کدام رقابت منطقه‌ای فعال است؟",
+    "options": [
+      "یورو",
+      "AFF",
+      "کوپا آمریکا",
+      "گلد کاپ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-iran-vs-japan",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دیدار ایران و ژاپن در آسیا معمولاً چه سطحی دارد؟",
+    "options": [
+      "کم‌اهمیت",
+      "رقابت سطح بالای آسیا",
+      "فقط دوستانه نوجوانان",
+      "فقط فوتسال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-acl-two-legs",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بسیاری از دورهای حذفی لیگ قهرمانان آسیا به چه شکل برگزار می‌شود؟",
+    "options": [
+      "فقط یک بازی",
+      "رفت و برگشت",
+      "تا ۱۰ گل",
+      "بدون وقت اضافه همیشگی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-west-vs-east",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قرعه‌کشی باشگاهی آسیا اغلب تیم‌ها را در چه منطقه‌هایی جدا می‌کند؟",
+    "options": [
+      "شمال/جنوب",
+      "غرب/شرق آسیا",
+      "فقط جزایر",
+      "فقط خاورمیانه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-trophy-name",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جام فعلی قهرمانی جام جهانی مردان چه نامی دارد؟",
+    "options": [
+      "ژول ریمه",
+      "فیفا ورلد کاپ تروفی",
+      "یورو کاپ",
+      "کوپا آمریکا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-held-every",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جام جهانی مردان معمولاً هر چند سال یک‌بار برگزار می‌شود؟",
+    "options": [
+      "هر سال",
+      "هر ۲ سال",
+      "هر ۴ سال",
+      "هر ۶ سال"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "wc-brazil-5",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام کشور رکورددار بیشترین قهرمانی جام جهانی مردان است؟",
+    "options": [
+      "آلمان",
+      "ایتالیا",
+      "برزیل",
+      "آرژانتین"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "wc-argentina-2022",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۲۲ کدام تیم بود؟",
+    "options": [
+      "فرانسه",
+      "آرژانتین",
+      "کرواسی",
+      "مراکش"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-france-2018",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۱۸ کدام تیم بود؟",
+    "options": [
+      "کرواسی",
+      "فرانسه",
+      "بلژیک",
+      "انگلیس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-germany-2014",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۱۴ کدام تیم بود؟",
+    "options": [
+      "آرژانتین",
+      "آلمان",
+      "برزیل",
+      "هلند"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-spain-2010",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۱۰ کدام تیم بود؟",
+    "options": [
+      "هلند",
+      "اسپانیا",
+      "آلمان",
+      "اروگوئه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-italy-2006",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۰۶ کدام تیم بود؟",
+    "options": [
+      "فرانسه",
+      "ایتالیا",
+      "برزیل",
+      "آلمان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-brazil-2002",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۰۲ کدام تیم بود؟",
+    "options": [
+      "آلمان",
+      "برزیل",
+      "ترکیه",
+      "کره جنوبی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-france-1998",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۱۹۹۸ (میزبان) کدام بود؟",
+    "options": [
+      "برزیل",
+      "فرانسه",
+      "هلند",
+      "کرواسی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-maradona-1986",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دیه‌گو مارادونا در قهرمانی ۱۹۸۶ آرژانتین چه نقشی داشت؟",
+    "options": [
+      "دروازه‌بان",
+      "ستاره و رهبر تیم",
+      "مربی",
+      "داور"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-pele-young",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پله در کدام جام جهانی به‌عنوان ستاره جوان درخشید و قهرمان شد؟",
+    "options": [
+      "۱۹۵۴",
+      "۱۹۵۸",
+      "۱۹۶۶",
+      "۱۹۷۴"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-zidane-2006-final",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "زین‌الدین زیدان در فینال ۲۰۰۶ با چه اتفاقی مشهور شد؟",
+    "options": [
+      "هتریک",
+      "اخراج پس از برخورد با ماتراتزی",
+      "پنالتی نجات‌داده‌شده به‌عنوان دروازه‌بان",
+      "گل به خودی اول"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-mbappe-final-2022",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "در فینال ۲۰۲۲ کیلیان امباپه چند گل زد؟",
+    "options": [
+      "۱",
+      "۲",
+      "۳",
+      "۰"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "wc-groups-then-knockout",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ساختار کلاسیک جام جهانی معمولاً با چه مرحله‌ای شروع می‌شود؟",
+    "options": [
+      "فقط حذفی",
+      "مرحله گروهی سپس حذفی",
+      "فقط پلی‌آف",
+      "دور همگانی راندرابین تا آخر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-host-2026",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جام جهانی ۲۰۲۶ به‌صورت مشترک در کدام کشورها برگزار می‌شود؟",
+    "options": [
+      "فقط آمریکا",
+      "آمریکا، کانادا و مکزیک",
+      "فقط مکزیک",
+      "برزیل و آرژانتین"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-first-africa-host",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اولین جام جهانی میزبانی‌شده در آفریقا کدام بود؟",
+    "options": [
+      "۲۰۰۶ آلمان",
+      "۲۰۱۰ آفریقای جنوبی",
+      "۲۰۱۴ برزیل",
+      "۱۹۹۴ آمریکا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-usa-1994",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جام جهانی ۱۹۹۴ در کدام کشور برگزار شد؟",
+    "options": [
+      "ایتالیا",
+      "ایالات متحده",
+      "مکزیک",
+      "فرانسه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-golden-ball",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه بهترین بازیکن یک دوره جام جهانی معمولاً چه نام دارد؟",
+    "options": [
+      "کفش طلا",
+      "توپ طلای جام",
+      "دستکش طلا فقط",
+      "فیفا د بست فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-golden-boot",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جایزه آقای گل جام جهانی چه نام رایجی دارد؟",
+    "options": [
+      "کفش طلا",
+      "دستکش طلا",
+      "توپ نقره",
+      "یاشین"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "wc-morocco-2022",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مراکش در ۲۰۲۲ به چه مرحله‌ای رسید؟",
+    "options": [
+      "فینال",
+      "نیمه‌نهایی",
+      "یک‌هشتم",
+      "گروه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-croatia-final-2018",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کرواسی در ۲۰۱۸ به چه مرحله‌ای رسید؟",
+    "options": [
+      "یک‌چهارم",
+      "فینال",
+      "گروه",
+      "سوم بدون فینال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-england-1966",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "انگلیس تنها قهرمانی جام جهانی خود را در چه سالی گرفت؟",
+    "options": [
+      "۱۹۶۶",
+      "۱۹۹۰",
+      "۲۰۱۸",
+      "۱۹۵۰"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "wc-uruguay-first",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "اولین قهرمان جام جهانی کدام کشور بود؟",
+    "options": [
+      "برزیل",
+      "اروگوئه",
+      "ایتالیا",
+      "آرژانتین"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-italy-1934-38",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "ایتالیا در دهه ۱۹۳۰ چند بار پیاپی قهرمان شد؟",
+    "options": [
+      "یک",
+      "دو",
+      "سه",
+      "هیچ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-var-era",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فناوری کمک‌داور ویدیویی در جام‌های اخیر با چه مخففی شناخته می‌شود؟",
+    "options": [
+      "VAR",
+      "GPS",
+      "ABS",
+      "NFC"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "wc-extra-time",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "اگر در حذفی مساوی باشد معمولاً چه می‌شود؟",
+    "options": [
+      "بلافاصله قرعه",
+      "وقت اضافه و در صورت نیاز پنالتی",
+      "پایان با امتیاز مساوی",
+      "فقط یک کرنر طلایی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-32-to-48",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "تعداد تیم‌های جام جهانی مردان از ۳۲ به سمت چه عددی در ۲۰۲۶ گسترش می‌یابد؟",
+    "options": [
+      "۳۶",
+      "۴۰",
+      "۴۸",
+      "۶۴"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "wc-women-separate",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جام جهانی زنان مسابقه‌ای جدا از جام مردان است؟",
+    "options": [
+      "خیر یکی است",
+      "بله جداگانه برگزار می‌شود",
+      "فقط دوستانه است",
+      "فقط المپیک است"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-name",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقابت باشگاهی برتر اروپا زیر نظر یوفا چه نام دارد؟",
+    "options": [
+      "لیگ اروپا",
+      "لیگ قهرمانان اروپا",
+      "کنفرانس لیگ فقط",
+      "کوپا دل ری"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-anthem",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سرود معروف لیگ قهرمانان اروپا با چه چیزی شناخته می‌شود؟",
+    "options": [
+      "بدون موسیقی",
+      "سرود رسمی UCL",
+      "فقط بوق استادیوم",
+      "سرود فیفا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-group-to-ko",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فرمت کلاسیک UCL شامل مرحله گروهی و سپس چیست؟",
+    "options": [
+      "فقط پلی‌آف داخلی",
+      "حذفی",
+      "راندرابین تا فینال",
+      "حذفی بدون فینال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-real-record",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام باشگاه رکورددار قهرمانی لیگ قهرمانان / جام باشگاه‌های اروپا است؟",
+    "options": [
+      "بارسلونا",
+      "رئال مادرید",
+      "بایرن مونیخ",
+      "لیورپول"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-milan-many",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آث میلان از پرافتخارترین باشگاه‌های UCL ایتالیا است؟",
+    "options": [
+      "خیر هرگز قهرمان نشده",
+      "بله از پرافتخارهاست",
+      "فقط یک‌بار فینال",
+      "فقط کوپا ایتالیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-liverpool-2005",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیورپول در فینال ۲۰۰۵ استانبول مقابل کدام تیم کامبک زد؟",
+    "options": [
+      "یوونتوس",
+      "میلان",
+      "چلسی",
+      "بارسلونا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-barcelona-2009-11",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دوران اوج بارسلونا با گواردیولا چند قهرمانی UCL نزدیک هم داشت؟",
+    "options": [
+      "هیچ",
+      "چند قهرمانی در آن دوران",
+      "فقط لیگ داخلی",
+      "فقط کوپا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-chelsea-2012",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "چلسی اولین قهرمانی UCL خود را حدود چه سالی گرفت؟",
+    "options": [
+      "۲۰۰۸",
+      "۲۰۱۲",
+      "۲۰۱۷",
+      "۲۰۲۱"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-man-city-2023",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "منچسترسیتی اولین قهرمانی UCL خود را در چه دوره‌ای نزدیک گرفت؟",
+    "options": [
+      "۲۰۱۹",
+      "۲۰۲۳",
+      "۲۰۱۲",
+      "۲۰۰۸"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-inter-2010",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اینتر در ۲۰۱۰ سه‌گانه را با کدام مربی گرفت؟",
+    "options": [
+      "مورینیو",
+      "گواردیولا",
+      "آنتونیو کونته",
+      "آلگری"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ucl-away-goals-removed",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قانون گل زده در خانه حریف در UCL در سال‌های اخیر چه شد؟",
+    "options": [
+      "سخت‌گیرانه‌تر شد",
+      "حذف شد",
+      "فقط برای فینال ماند",
+      "فقط برای زنان ماند"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-final-neutral",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فینال لیگ قهرمانان معمولاً در چه نوع میزبانی برگزار می‌شود؟",
+    "options": [
+      "خانه یکی از فینالیست‌ها همیشگی",
+      "ورزشگاه ازپیش‌تعیین‌شده / بی‌طرف",
+      "همیشه برنابئو",
+      "همیشه ومبلی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-eight-best",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مرحله یک‌هشتم نهایی یعنی چند تیم باقی مانده؟",
+    "options": [
+      "۴",
+      "۸",
+      "۱۶",
+      "۳۲"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "ucl-semi",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "نیمه‌نهایی یعنی چند تیم؟",
+    "options": [
+      "۲",
+      "۴",
+      "۸",
+      "۱۶"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-ballon-not-ucl",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "توپ طلا جایزه جدا از قهرمانی UCL است؟",
+    "options": [
+      "خیر همان است",
+      "بله جایزه فردی جداست",
+      "فقط برای مربیان است",
+      "فقط آسیاست"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-psg-never-easy",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پاری‌سن‌ژرمن تا سال‌های طولانی برای قهرمانی UCL چه وضعیتی داشت؟",
+    "options": [
+      "چندین قهرمانی آسان",
+      "سال‌ها بدون قهرمانی UCL",
+      "فقط فینال‌های پیاپی برده",
+      "هرگز به گروهی نرسیده"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-dortmund-final",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "بوروسیا دورتموند در تاریخ UCL فینال هم داشته است؟",
+    "options": [
+      "هرگز",
+      "بله",
+      "فقط لیگ اروپا",
+      "فقط جام حذفی آلمان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-ajax-legacy",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آژاکس آمستردام در دوران کلاسیک جام اروپا چه شهرتی داشت؟",
+    "options": [
+      "فقط سقوط",
+      "قهرمانی‌ها و آکادمی مشهور",
+      "بدون بازیکن پایه",
+      "فقط هلند بدون اروپا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-porto-2004",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "پورتو در ۲۰۰۴ قهرمان UCL شد با کدام مربی؟",
+    "options": [
+      "فرگوسن",
+      "مورینیو",
+      "بنیتز",
+      "آنچلوتی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-nottingham-old",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "ناتینگهام فارست از شگفتی‌های قدیمی جام اروپا بوده است؟",
+    "options": [
+      "خیر",
+      "بله قهرمانی‌های خاطره دارد",
+      "فقط لیگ برتر اخیر",
+      "فقط چمپیونشیپ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-epl-name",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر انگلیس چه نام رایجی دارد؟",
+    "options": [
+      "لا لیگا",
+      "بوندس‌لیگا",
+      "پریمیر لیگ",
+      "سری آ"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "el-laliga",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر اسپانیا چه نام دارد؟",
+    "options": [
+      "سری آ",
+      "لا لیگا",
+      "لیگ ۱",
+      "اره‌دیویزی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-seriea",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر ایتالیا چه نام دارد؟",
+    "options": [
+      "سری آ",
+      "سری ب فقط",
+      "کوپای ایتالیا",
+      "سوپرجام فقط"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-bundesliga",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر آلمان چه نام دارد؟",
+    "options": [
+      "بوندس‌لیگا",
+      "۲. بوندس فقط",
+      "DFB Pokal فقط",
+      "لیگ شرق"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-ligue1",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر فرانسه چه نام دارد؟",
+    "options": [
+      "لیگ ۲",
+      "لیگ ۱",
+      "کوپ دو فرانس فقط",
+      "لیگ قهرمانان فرانسه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-eredivisie",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیگ برتر هلند چه نام دارد؟",
+    "options": [
+      "ژوپیله لیگ",
+      "اره‌دیویزی",
+      "آلزورنسکان",
+      "پریمرا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-primeiraliga",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیگ برتر پرتغال چه نام رایجی دارد؟",
+    "options": [
+      "لیگا پرتغال / پریمرا لیگا",
+      "لا لیگا",
+      "سری آ",
+      "سوپرلیگ فقط ترکیه"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-superlig-tr",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیگ برتر ترکیه چه نام دارد؟",
+    "options": [
+      "سوپر لیگ",
+      "لیگ ۱ ترک",
+      "عثمانی لیگ",
+      "آنادولو کاپ فقط"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-big-six-epl",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اصطلاح Big Six بیشتر به کدام لیگ اشاره دارد؟",
+    "options": [
+      "سری آ",
+      "پریمیر لیگ انگلیس",
+      "بوندس‌لیگا",
+      "لیگ ۱"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-el-clasico",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کلاسیکو معمولاً دیدار کدام دو تیم است؟",
+    "options": [
+      "رئال و بارسا",
+      "میلان و اینتر",
+      "یونایتد و لیورپول",
+      "بایرن و دورتموند"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-north-west-derby",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی شمال غرب انگلیس اغلب بین کدام‌هاست؟",
+    "options": [
+      "آرسنال و تاتنهام",
+      "لیورپول و منچستریونایتد",
+      "چلسی و فولام",
+      "نیوکاسل و ساندرلند فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-milan-derby",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی دلا مدونینا بین کدام تیم‌هاست؟",
+    "options": [
+      "میلان و اینتر",
+      "رم و لاتزیو",
+      "یووه و تورینو",
+      "ناپولی و سالرنیتانا"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-rome-derby",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی رم بین کدام تیم‌هاست؟",
+    "options": [
+      "اینتر و میلان",
+      "رم و لاتزیو",
+      "فیورنتینا و بولونیا",
+      "آtalanta و ناپولی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-manchester-derby",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی منچستر بین کدام تیم‌هاست؟",
+    "options": [
+      "یونایتد و سیتی",
+      "یونایتد و لیورپول",
+      "سیتی و اورتون",
+      "یونایتد و آرسنال"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-3-points-win",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "در سیستم رایج لیگ‌ها برد چند امتیاز دارد؟",
+    "options": [
+      "۲",
+      "۳",
+      "۱",
+      "۴"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-relegation",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سقوط به دسته پایین‌تر را چه می‌نامند؟",
+    "options": [
+      "صعود",
+      "سقوط",
+      "پلی‌آف قهرمانی فقط",
+      "انتقال آزاد"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-transfer-window",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بازه مجاز جابه‌جایی بازیکنان چه نام دارد؟",
+    "options": [
+      "پنجره نقل‌وانتقالات",
+      "هفته داوری",
+      "دور گروهی",
+      "کاپیتانی"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-hattrick",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "زدن سه گل توسط یک بازیکن در یک بازی چه نام دارد؟",
+    "options": [
+      "دابل",
+      "هتریک",
+      "کلین شیت",
+      "پنالتی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-clean-sheet",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل نخوردن در یک بازی برای دروازه‌بان/تیم چه اصطلاحی دارد؟",
+    "options": [
+      "هتریک",
+      "کلین شیت",
+      "آفساید",
+      "کرنر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-offside",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قانون آفساید مربوط به چیست؟",
+    "options": [
+      "زمان‌گیری تعویض",
+      "موقعیت غیرمجاز بازیکن نسبت به مدافعان هنگام ارسال",
+      "فقط کرنر",
+      "فقط اوت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-penalty-spot",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ضربه پنالتی از چه نقطه‌ای زده می‌شود؟",
+    "options": [
+      "وسط زمین",
+      "نقطه پنالتی",
+      "پرچم کرنر",
+      "محوطه فنی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-var-leagues",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بسیاری از لیگ‌های بزرگ اروپا از VAR استفاده می‌کنند؟",
+    "options": [
+      "هیچ‌کدام",
+      "بله رایج است",
+      "فقط آسیا",
+      "فقط فوتسال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-champions-to-ucl",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان لیگ‌های بزرگ معمولاً به کدام رقابت اروپایی می‌رود؟",
+    "options": [
+      "فقط دوستانه",
+      "لیگ قهرمانان",
+      "گلد کاپ",
+      "لیگ ملت‌های کونکاکاف"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-europa-league",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رقابت اروپایی سطح دوم یوفا چه نام دارد؟",
+    "options": [
+      "کنفرانس فقط",
+      "لیگ اروپا",
+      "سوپرجام باشگاه‌ها فقط",
+      "فیفا کلاب ورلد کاپ فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-conference",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رقابت سوم باشگاهی یوفا در سال‌های اخیر چه نام دارد؟",
+    "options": [
+      "لیگ کنفرانس اروپا",
+      "لیگ ۲ اروپا",
+      "کاپ وینرز",
+      "اینترتوتو"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "el-ballon-linked-form",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "فرم بازیکنان در لیگ‌های بزرگ روی رقابت برای توپ طلا اثر دارد؟",
+    "options": [
+      "هرگز",
+      "معمولاً بله",
+      "فقط فوتسال",
+      "فقط مربیان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-winter-break-bundes",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "بوندس‌لیگا معمولاً وقفه زمستانی دارد؟",
+    "options": [
+      "هرگز",
+      "اغلب بله",
+      "فقط تابستان دو ماهه بدون فصل",
+      "فقط در آسیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-boxing-day",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "Boxing Day بیشتر با تقویم کدام لیگ گره خورده است؟",
+    "options": [
+      "سری آ",
+      "پریمیر لیگ انگلیس",
+      "لا لیگا",
+      "لیگ ۱"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-salary-fair",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قوانین مالی باشگاه‌ها در اروپا اغلب زیر عنوان چه چیزی بحث می‌شود؟",
+    "options": [
+      "Fair Play مالی / پایداری مالی",
+      "قانون آفساید",
+      "قانون ۵ تعویض فقط",
+      "قانون کارت طلایی"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "lg-messi-argentina",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیونل مسی بیشتر با کدام تیم ملی شناخته می‌شود؟",
+    "options": [
+      "برزیل",
+      "آرژانتین",
+      "اسپانیا",
+      "پرتغال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-ronaldo-portugal",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کریستیانو رونالدو بیشتر با کدام تیم ملی شناخته می‌شود؟",
+    "options": [
+      "اسپانیا",
+      "پرتغال",
+      "برزیل",
+      "فرانسه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-pele-brazil",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پله اسطوره کدام کشور است؟",
+    "options": [
+      "آرژانتین",
+      "برزیل",
+      "اروگوئه",
+      "پرتغال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-maradona-napoli",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مارادونا در سطح باشگاهی با درخشش در کدام تیم ایتالیایی مشهور شد؟",
+    "options": [
+      "میلان",
+      "ناپولی",
+      "یوونتوس",
+      "اینتر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-zidane-france",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "زیدان ستاره کدام تیم ملی بود؟",
+    "options": [
+      "ایتالیا",
+      "فرانسه",
+      "الجزایر تیم دوم",
+      "اسپانیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-ronaldinho-smile",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رونالدینیو بیشتر با چه سبکی شناخته می‌شود؟",
+    "options": [
+      "دفاع خشک",
+      "فوتبال شاد و مهارتی",
+      "فقط دروازه‌بانی",
+      "فقط مربیگری زود"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-r9-brazil",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رونالدو نازیاریو (R9) اهل کدام کشور است؟",
+    "options": [
+      "پرتغال",
+      "برزیل",
+      "اسپانیا",
+      "ایتالیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-beckham-freekick",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دیوید بکام بیشتر با چه ضرباتی مشهور است؟",
+    "options": [
+      "پنالتی‌های از دست‌رفته فقط",
+      "ضربات آزاد و سانتر",
+      "دفاع آخر",
+      "دروازه‌بانی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-henry-arsenal",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "تیری آنری دوران اوج باشگاهی مهمی در کدام باشگاه انگلیسی داشت؟",
+    "options": [
+      "چلسی",
+      "آرسنال",
+      "لیورپول",
+      "تاتنهام"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-iniesta-worldcup",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آندرس اینیستا گل فینال کدام جام جهانی را زد؟",
+    "options": [
+      "۲۰۰۶",
+      "۲۰۱۰",
+      "۲۰۱۴",
+      "۲۰۱۸"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-xavi-midfield",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ژاوی بیشتر با کدام نقش شناخته می‌شود؟",
+    "options": [
+      "دروازه‌بان",
+      "هافبک بازی‌ساز",
+      "مدافع میانی صرفاً",
+      "مهاجم نوک"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-buffon-gk",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جانلوئیجی بوفون در چه پستی اسطوره است؟",
+    "options": [
+      "مهاجم",
+      "دروازه‌بان",
+      "وینگر",
+      "بک چپ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-cannavaro-2006",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "فابیو کاناوارو پس از قهرمانی ۲۰۰۶ ایتالیا توپ طلا گرفت؟",
+    "options": [
+      "خیر",
+      "بله",
+      "فقط کفش طلا",
+      "فقط دستکش طلا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-neymar-brazil",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "نیمار ستاره کدام تیم ملی است؟",
+    "options": [
+      "آرژانتین",
+      "برزیل",
+      "پرتغال",
+      "فرانسه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-mbappe-france",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "امباپه ستاره کدام تیم ملی است؟",
+    "options": [
+      "بلژیک",
+      "فرانسه",
+      "سنگال",
+      "پرتغال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-haaland-norway",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ارلینگ هالند اهل کدام کشور است؟",
+    "options": [
+      "سوئد",
+      "نروژ",
+      "دانمارک",
+      "آلمان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-salah-egypt",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "محمد صلاح اهل کدام کشور است؟",
+    "options": [
+      "مراکش",
+      "مصر",
+      "الجزایر",
+      "تونس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-modric-croatia",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لوکا مودریچ اهل کدام کشور است؟",
+    "options": [
+      "صربستان",
+      "کرواسی",
+      "اسلوونی",
+      "بوسنی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-kaka-milan",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کاکا دوران درخشانی با کدام باشگاه ایتالیایی داشت؟",
+    "options": [
+      "اینتر",
+      "میلان",
+      "رم",
+      "لاتزیو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-van-basten",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "مارکو فان باستن بیشتر با کدام کشور شناخته می‌شود؟",
+    "options": [
+      "بلژیک",
+      "هلند",
+      "آلمان",
+      "دانمارک"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-cruyff-total",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "یوهان کرایف با کدام فلسفه فوتبال گره خورده است؟",
+    "options": [
+      "کاتنچو صرف",
+      "فوتبال توتال",
+      "دفاع اتوبوسی فقط",
+      "فوتبال فیزیکی صرف"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-beckenbauer",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "فرانتس بکن‌باوئر به چه لقبی معروف است؟",
+    "options": [
+      "کایزر",
+      "جادوگر ایرانی",
+      "پدیده برزیلی",
+      "موشک پرتغالی"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "lg-garrincha",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "گارینشا اسطوره بال کدام کشور بود؟",
+    "options": [
+      "آرژانتین",
+      "برزیل",
+      "اوروگوئه",
+      "پرو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-eusebio",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "اوسه‌بیو بیشتر با کدام کشور/باشگاه اروپایی گره خورده است؟",
+    "options": [
+      "اسپانیا/رئال",
+      "پرتغال/بنفیکا",
+      "ایتالیا/یووه",
+      "انگلیس/آرسنال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-yashin-gk",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "لو یاشین اسطوره دروازه‌بانی کدام کشور بود؟",
+    "options": [
+      "ایتالیا",
+      "اتحاد جماهیر شوروی / روسیه",
+      "برزیل",
+      "انگلیس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-guardiola-style",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پپ گواردیولا بیشتر با چه سبکی شناخته می‌شود؟",
+    "options": [
+      "فقط ضدحمله بلند",
+      "مالکیت و ساختار پوزیشنی",
+      "فقط دفاع ۱۰ نفره",
+      "بدون تاکتیک"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-mourinho-nickname",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ژوزه مورینیو به چه لقبی معروف شد؟",
+    "options": [
+      "Special One",
+      "The Quiet One همیشگی",
+      "Kaiser",
+      "Atomic Flea"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "ch-ferguson-utd",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سر الکس فرگوسن دوران طولانی موفقی با کدام باشگاه داشت؟",
+    "options": [
+      "لیورپول",
+      "منچستریونایتد",
+      "آرسنال",
+      "چلسی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-ancelotti-real",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کارلو آنچلوتی با رئال مادرید قهرمانی‌های UCL گرفته است؟",
+    "options": [
+      "خیر",
+      "بله",
+      "فقط سری آ",
+      "فقط کوپا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-klopp-liverpool",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "یورگن کلوپ دوران موفقی با کدام باشگاه انگلیسی داشت؟",
+    "options": [
+      "چلسی",
+      "لیورپول",
+      "تاتنهام",
+      "منچسترسیتی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-wenger-arsenal",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آرسن ونگر سال‌ها مربی کدام باشگاه بود؟",
+    "options": [
+      "چلسی",
+      "آرسنال",
+      "منچسترسیتی",
+      "اورتون"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-ziege-no",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "کدام یک مربی مشهور دوران گواردیولا در بارسا نیست؟",
+    "options": [
+      "خود گواردیولا",
+      "مورینیو به‌عنوان سرمربی بارسا در همان دوران",
+      "کمک‌های کادر بارسا",
+      "بازیکنان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-lippi-2006",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مارچلو لیپی مربی قهرمان جهان ۲۰۰۶ کدام تیم بود؟",
+    "options": [
+      "فرانسه",
+      "ایتالیا",
+      "آلمان",
+      "برزیل"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-deschamps-france",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دیدیه دشان مربی قهرمانی ۲۰۱۸ کدام تیم بود؟",
+    "options": [
+      "بلژیک",
+      "فرانسه",
+      "کرواسی",
+      "انگلیس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-scaloni-2022",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیونل اسکالونی مربی قهرمان ۲۰۲۲ کدام تیم بود؟",
+    "options": [
+      "فرانسه",
+      "آرژانتین",
+      "کرواسی",
+      "هلند"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-conte-intense",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آنتونیو کونته بیشتر با چه رویکردی شناخته می‌شود؟",
+    "options": [
+      "آرامش مطلق بدون فشار",
+      "شدت تاکتیکی و انگیزشی بالا",
+      "فقط دفاع ۵ نفره بدون حمله",
+      "بدون تمرین"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-tuchel-chelsea-ucl",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "توماس توخل با چلسی به چه عنوان اروپایی مهمی رسید؟",
+    "options": [
+      "فقط سقوط",
+      "قهرمانی UCL",
+      "فقط لیگ اروپا",
+      "هیچ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-zidane-coach-real",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "زیدان به‌عنوان مربی با رئال مادرید چند UCL پیاپی مشهور گرفت؟",
+    "options": [
+      "هیچ",
+      "سه قهرمانی پیاپی در یک دوره",
+      "فقط یک کوپا",
+      "فقط سوپرجام اسپانیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-van-gaal",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "لوئی فان‌خال اهل کدام کشور است؟",
+    "options": [
+      "آلمان",
+      "هلند",
+      "بلژیک",
+      "اتریش"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-hiddink-korea",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "گاس هیدینک با کره جنوبی در ۲۰۰۲ به چه مرحله‌ای رسید؟",
+    "options": [
+      "گروه",
+      "نیمه‌نهایی",
+      "فینال",
+      "یک‌شانزدهم"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-del-bosque",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ویسنته دل‌بوسکه اسپانیا را در کدام جام جهانی قهرمان کرد؟",
+    "options": [
+      "۲۰۰۶",
+      "۲۰۱۰",
+      "۲۰۱۴",
+      "۲۰۱۸"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-lobanovskyi",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "والری لوبانوفسکی بیشتر با کدام باشگاه اوکراینی گره خورده است؟",
+    "options": [
+      "شاختار فقط",
+      "دینامو کیف",
+      "اسپارتاک",
+      "زنیت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-sacchi-milan",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "آریگو ساکی با میلان چه شهرت تاکتیکی داشت؟",
+    "options": [
+      "دفاع مطلق بدون پرس",
+      "پرسینگ و خط دفاعی هماهنگ انقلابی",
+      "فقط ضدحمله بلند توپ‌های هوایی",
+      "بدون تمرین تاکتیکی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-bielek-no",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مربی تیم روی نیمکت معمولاً چه کاری می‌کند؟",
+    "options": [
+      "فقط تماشاگر",
+      "هدایت تاکتیکی و تعویض‌ها",
+      "داوری وسط",
+      "اسپانسرینگ توپ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-formation-441",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "آرایش ۴-۴-۲ به چه معناست؟",
+    "options": [
+      "۴ دروازه‌بان",
+      "۴ مدافع، ۴ هافبک، ۲ مهاجم",
+      "۴ مهاجم خالص",
+      "سیستم فقط کرنر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-ballon-dor",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جایزه فردی معروف سالانه بازیکنان مرد اغلب چه نام دارد؟",
+    "options": [
+      "کفش طلای لیگ فقط",
+      "توپ طلا",
+      "دستکش یاشین فقط",
+      "فیفا پوشکاش فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-the-best-fifa",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه The Best FIFA به چه چیزی مربوط است؟",
+    "options": [
+      "فقط باشگاه‌ها",
+      "جوایز فردی/مربی فیفا",
+      "فقط داوران آسیا",
+      "فقط فوتسال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-golden-boy",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه Golden Boy معمولاً به چه بازیکنی داده می‌شود؟",
+    "options": [
+      "مسن‌ترین بازیکن",
+      "جوان برجسته",
+      "فقط دروازه‌بانان",
+      "فقط مربیان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-yashin-trophy",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه یاشین مربوط به کدام پست است؟",
+    "options": [
+      "مهاجم",
+      "دروازه‌بان",
+      "مدافع کناری",
+      "هافبک"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-puskas",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه پوشکاش برای چیست؟",
+    "options": [
+      "بیشترین پاس گل فصل",
+      "زیباترین گل",
+      "بیشترین کارت قرمز",
+      "بهترین مربی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-uefa-best",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "یوفا نیز جوایز بازیکن/مربی فصل اروپا دارد؟",
+    "options": [
+      "خیر فقط فیفا",
+      "بله",
+      "فقط آسیا",
+      "فقط فوتسال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-team-of-year",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "تیم منتخب سال معمولاً یعنی چه؟",
+    "options": [
+      "۱۱ بازیکن برتر دوره‌ای",
+      "فقط ۳ مهاجم",
+      "فقط یک دروازه‌بان بدون دفاع",
+      "لیست مصدومان"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "aw-boot-league",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "آقای گل یک لیگ داخلی معمولاً بر چه اساسی انتخاب می‌شود؟",
+    "options": [
+      "بیشترین گل زده",
+      "بیشترین کارت زرد",
+      "بیشترین دقیقه",
+      "کمترین سن"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "aw-assist-king",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "صدرنشین پاس گل را گاهی چه می‌نامند؟",
+    "options": [
+      "کفش طلا",
+      "پادشاه پاس گل / آقای پاس گل",
+      "دستکش طلا",
+      "توپ بار"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-fair-play",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جایزه بازی جوانمردانه به چه چیزی مربوط است؟",
+    "options": [
+      "خشونت بیشتر",
+      "رفتار منصفانه و روحیه ورزشی",
+      "فقط گل‌های زیاد",
+      "فقط برد پنالتی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-ballon-messi-many",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مسی از پرافتخارترین برنده‌های توپ طلاست؟",
+    "options": [
+      "خیر هرگز نبرده",
+      "بله",
+      "فقط یک‌بار",
+      "فقط کفش طلا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-ballon-ronaldo-many",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کریستیانو رونالدو نیز چندین توپ طلا برده است؟",
+    "options": [
+      "خیر",
+      "بله",
+      "فقط دستکش",
+      "فقط پوشکاش"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-coach-of-year",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه مربی سال معمولاً بر چه اساسی است؟",
+    "options": [
+      "فقط مصاحبه",
+      "عملکرد و افتخارات فصل",
+      "فقط قد مربی",
+      "فقط سن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-olympics-football",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "فوتبال در المپیک با جام جهانی فیفا یکی است؟",
+    "options": [
+      "بله کاملاً یکی",
+      "خیر رقابت جدا با قوانین سنی/ساختاری متفاوت",
+      "فقط برای زنان یکی است",
+      "فقط فوتسال المپیک است"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-club-world-cup",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جام باشگاه‌های جهان زیر نظر کدام نهاد است؟",
+    "options": [
+      "یوفا فقط",
+      "فیفا",
+      "AFC فقط",
+      "کونمبول فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-takhti-cup-old",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "جام تخت جمشید به دوران قدیمی‌تر فوتبال باشگاهی ایران مربوط است؟",
+    "options": [
+      "خیر نام جعلی است",
+      "بله از ادوار تاریخی لیگ ایران است",
+      "فقط فوتبال ساحلی",
+      "فقط فوتسال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-pass-tehran",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "باشگاه پاس تهران از باشگاه‌های باسابقه پایتخت بوده است؟",
+    "options": [
+      "هرگز وجود نداشته",
+      "بله",
+      "فقط یک فصل",
+      "فقط زنان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-total-football-1974",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "هلند ۱۹۷۴ با چه سبکی مشهور شد هرچند فینال را باخت؟",
+    "options": [
+      "کاتنچو",
+      "فوتبال توتال",
+      "دفاع اتوبوسی",
+      "فقط پنالتی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-miracle-bern",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "معجزه برن به قهرمانی کدام تیم در ۱۹۵۴ اشاره دارد؟",
+    "options": [
+      "مجارستان",
+      "آلمان غربی",
+      "برزیل",
+      "اروگوئه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-invincibles-not",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "آرسنال Invincibles قهرمان UCL همان فصل شد؟",
+    "options": [
+      "بله",
+      "خیر تمرکز آن فصل بیشتر لیگ بود و UCL قهرمان نشدند",
+      "فقط لیگ اروپا بردند",
+      "فقط کوپا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-3-substitutions-old",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قبل از دوران اخیر، تعداد تعویض‌های رایج در بسیاری لیگ‌ها چند بود؟",
+    "options": [
+      "۵ همیشگی",
+      "معمولاً ۳",
+      "۱۰",
+      "بدون تعویض"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "lg-platini-france",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "میشل پلاتینی ستاره کدام تیم ملی بود؟",
+    "options": [
+      "ایتالیا",
+      "فرانسه",
+      "بلژیک",
+      "سوئیس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ch-michels-total",
+    "categories": [
+      "coaches"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "رینوس میخلز با کدام ایده تاکتیکی گره خورده است؟",
+    "options": [
+      "کاتنچو ایتالیایی",
+      "فوتبال توتال",
+      "فقط دفاع منطقه‌ای بدون حرکت",
+      "فوتبال فیزیکی انگلیسی صرف"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "as-qatar-stars-league",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "لیگ ستارگان قطر نام لیگ برتر کدام کشور است؟",
+    "options": [
+      "امارات",
+      "قطر",
+      "بحرین",
+      "کویت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "aw-laureus-not-football-only",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "جوایز ورزشی بین‌المللی فقط مخصوص فوتبال نیستند؟",
+    "options": [
+      "همه فقط فوتبال‌اند",
+      "درست است، چندرشته‌ای‌اند",
+      "فقط شطرنج",
+      "فقط المپیک زمستانی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-esteghlal-title-count-q",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استقلال و پرسپولیس از پرافتخارترین باشگاه‌های ایران‌اند؟",
+    "options": [
+      "خیر تازه‌واردند",
+      "بله",
+      "فقط یک قهرمانی مشترک",
+      "فقط فوتسال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ir-coach-foreign-common",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استخدام مربی خارجی در لیگ ایران سابقه دارد؟",
+    "options": [
+      "هرگز",
+      "بله بارها",
+      "فقط در فوتسال",
+      "فقط زنان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-points-draw",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مساوی در سیستم رایج چند امتیاز دارد؟",
+    "options": [
+      "۰",
+      "۱",
+      "۲",
+      "۳"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-red-card",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کارت قرمز معمولاً یعنی چه؟",
+    "options": [
+      "اخطار ساده",
+      "اخراج",
+      "گل اعلام‌شده",
+      "تعویض اجباری مهاجم"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "el-yellow-card",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کارت زرد یعنی چه؟",
+    "options": [
+      "اخراج فوری",
+      "اخطار",
+      "پایان بازی",
+      "پنالتی خودکار"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "wc-host-auto",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "میزبان جام جهانی معمولاً بدون مقدماتی قاره خود صعود می‌کند؟",
+    "options": [
+      "هرگز",
+      "معمولاً بله",
+      "فقط اگر قهرمان آسیا باشد",
+      "فقط با قرعه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-tues-wed",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بازی‌های UCL معمولاً در کدام شب‌های هفته اروپایی زیاد دیده می‌شود؟",
+    "options": [
+      "فقط جمعه",
+      "اغلب وسط هفته",
+      "فقط صبح یکشنبه",
+      "فقط ماه رمضان"
+    ],
+    "correct": "B"
+  }
+]

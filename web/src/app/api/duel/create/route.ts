@@ -25,6 +25,8 @@ export async function POST(req: Request) {
       kind?: string;
       market?: string;
       locale?: string;
+      private?: boolean;
+      isPrivate?: boolean;
     };
 
     const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
@@ -38,6 +40,7 @@ export async function POST(req: Request) {
       kind,
       market: body.market as "IR" | "GLOBAL" | undefined,
       locale: body.locale,
+      isPrivate: body.isPrivate === true || body.private === true,
     });
 
     return NextResponse.json({
@@ -50,6 +53,8 @@ export async function POST(req: Request) {
       market: created.market,
       locale: created.locale,
       seat: created.seat,
+      inviteCode: created.inviteCode,
+      isPrivate: created.isPrivate,
       secondsPerQuestion: created.secondsPerQuestion,
       questions: created.questions,
     });

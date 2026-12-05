@@ -1,27 +1,37 @@
 "use client";
 
 /**
- * FINAL profile UI (Ship).
- * Wins vs legacy dashboard: compact player card → vault loop → quiet career.
- * Fold priority: identity glance + vault CTA. No twin power blocks. No loud rankings CTA.
- *
- * Note: `/prototype/profile2` redirects here (A/B closed).
+ * FINAL profile UI (Ship) — live user + edit sheet (name / username / avatar).
  */
 
 import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DarkButton } from "@/components/prototype/ui";
 import { VaultPanel } from "@/components/prototype/VaultPanel";
+import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import {
+  ProfileEditSheet,
+  type ProfileEditValues,
+} from "@/components/prototype/ProfileEditSheet";
 import { demoPlayer } from "@/lib/prototype-data";
+import { leagueFromRating } from "@/lib/league";
+import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 
-const xpPct = Math.min(100, Math.round((demoPlayer.xp / demoPlayer.xpNext) * 100));
-const xpLeft = Math.max(0, demoPlayer.xpNext - demoPlayer.xp);
-const nextLevel = demoPlayer.level + 1;
-const winRate = Math.round(
-  (demoPlayer.wins / Math.max(demoPlayer.wins + demoPlayer.losses, 1)) * 100,
-);
-const initial = demoPlayer.displayName.trim().charAt(0) || "ف";
-const duelSlotsLeft = Math.max(0, demoPlayer.maxDuels - demoPlayer.activeDuels);
+type ProfileUser = {
+  displayName: string;
+  username: string | null;
+  avatarKey: string | null;
+  level: number;
+  xp: number;
+  xpNext: number;
+  ratingClassic: number;
+  soloBestScore: number;
+  league: string;
+  coin: number;
+  fan: number;
+  money: number;
+};
 
 const trophies = [
   { id: "classic", icon: "🏅", label: "کلاسیک" },
@@ -29,8 +39,118 @@ const trophies = [
   { id: "streak", icon: "🔥", label: "زنجیره ۹" },
 ];
 
+function fallbackUser(): ProfileUser {
+  return {
+    displayName: demoPlayer.displayName,
+    username: demoPlayer.username.replace(/^@/, ""),
+    avatarKey: null,
+    level: demoPlayer.level,
+    xp: demoPlayer.xp,
+    xpNext: demoPlayer.xpNext,
+    ratingClassic: demoPlayer.rating,
+    soloBestScore: demoPlayer.classicRecord,
+    league: demoPlayer.league,
+    coin: demoPlayer.coin,
+    fan: demoPlayer.fan,
+    money: demoPlayer.money,
+  };
+}
+
 export default function ProfilePage() {
   const router = useRouter();
+  const [user, setUser] = useState<ProfileUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [editOpen, setEditOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
+
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch("/api/profile");
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        user?: {
+          displayName: string;
+          username: string | null;
+          avatarKey: string | null;
+          level: number;
+          xp: number;
+          xpNext?: number;
+          ratingClassic: number;
+          soloBestScore: number;
+          league?: string;
+          coin: number;
+          fan: number;
+          money: number;
+        };
+      };
+      if (res.status === 401) {
+        router.replace("/prototype/login?next=/prototype/profile");
+        return;
+      }
+      if (!res.ok || !data.ok || !data.user) {
+        setError(data.error || "بارگذاری پروفایل ناموفق");
+        setUser(fallbackUser());
+        return;
+      }
+      const u = data.user;
+      setUser({
+        displayName: u.displayName,
+        username: u.username,
+        avatarKey: u.avatarKey,
+        level: u.level,
+        xp: u.xp,
+        xpNext: u.xpNext ?? xpToNextLevel(u.xp, DEFAULT_XP_PER_LEVEL),
+        ratingClassic: u.ratingClassic,
+        soloBestScore: u.soloBestScore,
+        league: u.league ?? leagueFromRating(u.ratingClassic),
+        coin: u.coin,
+        fan: u.fan,
+        money: u.money,
+      });
+      setError("");
+    } catch {
+      setError("اتصال برقرار نشد");
+      setUser(fallbackUser());
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(""), 2200);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  const view = user ?? fallbackUser();
+  const xpPct = Math.min(100, Math.round((view.xp / Math.max(view.xpNext, 1)) * 100));
+  const xpLeft = Math.max(0, view.xpNext - view.xp);
+  const nextLevel = view.level + 1;
+  const winRate = Math.round(
+    (demoPlayer.wins / Math.max(demoPlayer.wins + demoPlayer.losses, 1)) * 100,
+  );
+  const duelSlotsLeft = Math.max(0, demoPlayer.maxDuels - demoPlayer.activeDuels);
+  const usernameLabel = view.username
+    ? view.username.startsWith("@")
+      ? view.username
+      : `@${view.username}`
+    : null;
+
+  const editInitial = useMemo<ProfileEditValues>(
+    () => ({
+      displayName: view.displayName,
+      username: view.username?.replace(/^@/, "") ?? "",
+      avatarKey: view.avatarKey,
+    }),
+    [view.displayName, view.username, view.avatarKey],
+  );
 
   async function logout() {
     try {
@@ -41,9 +161,73 @@ export default function ProfilePage() {
     router.push("/prototype/login");
   }
 
+  async function saveProfile(values: ProfileEditValues) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: values.displayName,
+          username: values.username,
+          avatarKey: values.avatarKey,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        user?: {
+          displayName: string;
+          username: string | null;
+          avatarKey: string | null;
+          level: number;
+          xp: number;
+          ratingClassic: number;
+          soloBestScore: number;
+          league?: string;
+          coin?: number;
+          fan?: number;
+          money?: number;
+        };
+      };
+      if (!res.ok || !data.ok || !data.user) {
+        setError(data.error || "ذخیره ناموفق");
+        return;
+      }
+      setUser((prev) => ({
+        displayName: data.user!.displayName,
+        username: data.user!.username,
+        avatarKey: data.user!.avatarKey,
+        level: data.user!.level,
+        xp: data.user!.xp,
+        xpNext: prev?.xpNext ?? xpToNextLevel(data.user!.xp, DEFAULT_XP_PER_LEVEL),
+        ratingClassic: data.user!.ratingClassic,
+        soloBestScore: data.user!.soloBestScore,
+        league: data.user!.league ?? leagueFromRating(data.user!.ratingClassic),
+        coin: data.user!.coin ?? prev?.coin ?? 0,
+        fan: data.user!.fan ?? prev?.fan ?? 0,
+        money: data.user!.money ?? prev?.money ?? 0,
+      }));
+      setEditOpen(false);
+      setToast("پروفایل ذخیره شد");
+      window.dispatchEvent(new Event("footballica-profile-updated"));
+    } catch {
+      setError("خطای شبکه");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-3 pb-2">
-      {/* ── Beat 1: compact player card ── */}
+      {toast ? (
+        <div className="rounded-xl border border-primary/40 bg-primary/15 px-3 py-2 text-center text-[11px] font-black text-primary">
+          {toast}
+        </div>
+      ) : null}
+
       <section
         className="hero-matchday-card relative overflow-hidden p-3.5"
         aria-labelledby="profile-name"
@@ -53,35 +237,47 @@ export default function ProfilePage() {
 
         <div className="relative z-10 flex items-center gap-3">
           <div className="relative shrink-0">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-primary/60 bg-gradient-to-b from-[#2B435E] to-[#131E2D] text-2xl font-black text-primary shadow-[0_0_22px_rgba(105,221,160,0.28)]">
-              {initial}
-            </div>
+            <PlayerAvatar
+              name={view.displayName}
+              avatarKey={view.avatarKey}
+              size="lg"
+            />
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-xp px-1.5 py-0.5 text-[10px] font-black leading-none text-bg shadow">
-              {demoPlayer.level.toLocaleString("fa-IR")}
+              {view.level.toLocaleString("fa-IR")}
             </span>
           </div>
 
           <div className="min-w-0 flex-1">
             <h1 id="profile-name" className="truncate text-base font-black leading-tight text-text">
-              {demoPlayer.displayName}
+              {loading ? "…" : view.displayName}
             </h1>
             <p className="mt-0.5 truncate text-[11px] font-extrabold text-primary">
               {demoPlayer.title}
             </p>
             <p className="mt-0.5 truncate text-[10px] font-bold text-secondary">
-              {demoPlayer.username}
+              {usernameLabel ?? "بدون یوزرنیم"}
               <span className="mx-1 text-border">·</span>
               محبوب هوادار
             </p>
           </div>
 
-          <div className="shrink-0 rounded-xl border border-rating/45 bg-rating/10 px-2.5 py-1.5 text-center shadow-[0_0_16px_rgba(110,168,254,0.2)]">
-            <div className="text-base font-black tabular-nums leading-none text-rating">
-              {demoPlayer.rating.toLocaleString("fa-IR")}
+          <div className="flex shrink-0 flex-col items-end gap-1.5">
+            <div className="rounded-xl border border-rating/45 bg-rating/10 px-2.5 py-1.5 text-center shadow-[0_0_16px_rgba(110,168,254,0.2)]">
+              <div className="text-base font-black tabular-nums leading-none text-rating">
+                {view.ratingClassic.toLocaleString("fa-IR")}
+              </div>
+              <div className="mt-0.5 text-[10px] font-black text-rating/80">{view.league}</div>
             </div>
-            <div className="mt-0.5 text-[10px] font-black text-rating/80">
-              {demoPlayer.league}
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setEditOpen(true);
+              }}
+              className="rounded-lg border border-primary/40 bg-primary/12 px-2.5 py-1 text-[10px] font-black text-primary"
+            >
+              ویرایش
+            </button>
           </div>
         </div>
 
@@ -127,20 +323,15 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      {/* ── Beat 2: Vault = the interactive loop ── */}
       <VaultPanel />
 
-      {/* ── Beat 3: Quiet career ── */}
       <section
         aria-label="آمار حرفه"
         className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
       >
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-xs font-black text-text">کارنامه</h2>
-          <Link
-            href="/prototype/rankings2"
-            className="text-[11px] font-black text-rating"
-          >
+          <Link href="/prototype/rankings2" className="text-[11px] font-black text-rating">
             جایگاه تو در رتبه
           </Link>
         </div>
@@ -165,7 +356,7 @@ export default function ProfilePage() {
         <div className="mt-2 flex items-center justify-between px-0.5">
           <span className="text-[10px] font-bold text-secondary">رکورد کلاسیک</span>
           <span className="text-xs font-black tabular-nums text-coin">
-            {demoPlayer.classicRecord.toLocaleString("fa-IR")}
+            {view.soloBestScore.toLocaleString("fa-IR")}
           </span>
         </div>
       </section>
@@ -181,6 +372,17 @@ export default function ProfilePage() {
           خروج از حساب
         </DarkButton>
       </div>
+
+      <ProfileEditSheet
+        open={editOpen}
+        initial={editInitial}
+        busy={busy}
+        error={error}
+        onClose={() => {
+          if (!busy) setEditOpen(false);
+        }}
+        onSave={(values) => void saveProfile(values)}
+      />
     </div>
   );
 }

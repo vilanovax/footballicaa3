@@ -13,6 +13,7 @@ export async function GET() {
       phone: user.phone,
       displayName: user.displayName,
       username: user.username,
+      avatarKey: user.avatarKey,
       level: user.level,
       xp: user.xp,
       coin: user.coin,

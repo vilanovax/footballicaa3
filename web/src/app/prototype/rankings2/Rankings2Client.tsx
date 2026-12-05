@@ -2,7 +2,7 @@
 
 /**
  * FINAL rankings UI (Ship).
- * Live board from /api/leaderboard; podium-first chase CTA.
+ * Podium + climb CTA + short "around me" window (no wall of 20 rows).
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -21,6 +21,9 @@ type BoardRow = {
   me?: boolean;
   displayRank: number;
 };
+
+const NEIGHBOR_RADIUS = 2;
+const BOARD_PREVIEW = 5;
 
 function TrendIcon({ delta }: { delta: string }) {
   if (delta === "0") {
@@ -65,13 +68,12 @@ function DeltaChip({ delta }: { delta: string }) {
 
 function Crown() {
   return (
-    <svg className="h-4 w-4 text-coin drop-shadow-[0_0_8px_rgba(232,196,95,0.75)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <svg className="h-3.5 w-3.5 text-coin drop-shadow-[0_0_8px_rgba(232,196,95,0.75)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M3 17h18l-1.5-9-4.5 4L12 5l-3 7-4.5-4L3 17zm0 2h18v2H3v-2z" />
     </svg>
   );
 }
 
-/** One podium column: player chip on top of a solid step */
 function PodiumStep({
   player,
   board,
@@ -92,20 +94,20 @@ function PodiumStep({
 
   return (
     <div className="flex h-full flex-col items-center justify-end">
-      <div className={`mb-2 flex flex-col items-center ${player.me ? "" : ""}`}>
-        {isChamp ? <Crown /> : <div className="h-4" />}
+      <div className="mb-1.5 flex flex-col items-center">
+        {isChamp ? <Crown /> : <div className="h-3.5" />}
         <div
-          className={`mt-1 flex items-center justify-center rounded-full border-2 bg-[#152232] font-black shadow-lg ${
-            isChamp ? "h-11 w-11 text-sm" : "h-9 w-9 text-xs"
+          className={`mt-0.5 flex items-center justify-center rounded-full border-2 bg-[#152232] font-black shadow-lg ${
+            isChamp ? "h-9 w-9 text-xs" : "h-8 w-8 text-[11px]"
           } ${player.me ? "border-primary text-primary ring-2 ring-primary/40" : "border-border text-text"}`}
         >
           {player.name.charAt(0)}
         </div>
-        <div className={`mt-1.5 max-w-[72px] truncate text-center font-black text-text ${isChamp ? "text-xs" : "text-[11px]"}`}>
+        <div className={`mt-1 max-w-[72px] truncate text-center font-black text-text ${isChamp ? "text-[11px]" : "text-[10px]"}`}>
           {player.me ? "تو" : player.name}
         </div>
         <div
-          className={`tabular-nums font-black ${isChamp ? "text-xs" : "text-[10px]"} ${
+          className={`tabular-nums font-black text-[10px] ${
             board === "rating" ? "text-rating" : "text-xp"
           }`}
         >
@@ -114,11 +116,11 @@ function PodiumStep({
       </div>
 
       <div
-        className={`flex w-full flex-col items-center justify-start rounded-t-xl border border-b-0 pt-2 ${stepBg}`}
+        className={`flex w-full flex-col items-center justify-start rounded-t-xl border border-b-0 pt-1.5 ${stepBg}`}
         style={{ height: stepH }}
       >
         <span
-          className={`flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-black tabular-nums ${
+          className={`flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-black tabular-nums ${
             isChamp
               ? "bg-coin text-[#1A1405]"
               : player.displayRank === 2
@@ -131,6 +133,87 @@ function PodiumStep({
       </div>
     </div>
   );
+}
+
+function BoardList({
+  rows,
+  board,
+}: {
+  rows: BoardRow[];
+  board: Board;
+}) {
+  if (rows.length === 0) return null;
+  return (
+    <ul className="overflow-hidden rounded-2xl border border-border/50 bg-bg/35">
+      {rows.map((row, idx) => {
+        const value = board === "rating" ? row.rating : row.xp;
+        return (
+          <li
+            key={`${row.name}-${row.displayRank}`}
+            className={`flex items-center gap-2 px-2.5 py-2 ${
+              idx > 0 ? "border-t border-border/35" : ""
+            } ${row.me ? "bg-primary/10" : ""}`}
+          >
+            <span className="w-4 text-center text-[11px] font-black tabular-nums text-secondary">
+              {row.displayRank.toLocaleString("fa-IR")}
+            </span>
+            <div
+              className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-black ${
+                row.me
+                  ? "border-primary/50 bg-primary/15 text-primary"
+                  : "border-border bg-elevated text-text"
+              }`}
+            >
+              {row.name.charAt(0)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12px] font-black text-text">
+                {row.name}
+                {row.me ? <span className="text-primary"> · تو</span> : null}
+              </p>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <span className="truncate text-[10px] font-bold text-secondary">{row.league}</span>
+                <DeltaChip delta={row.delta} />
+              </div>
+            </div>
+            <p
+              className={`shrink-0 text-[13px] font-black tabular-nums ${
+                board === "rating" ? "text-rating" : "text-xp"
+              }`}
+            >
+              {value.toLocaleString("fa-IR")}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Prefer ranks around the viewer; fall back to the top of the rest table. */
+function pickFocusRows(rest: BoardRow[], meRank: number | null): BoardRow[] {
+  if (rest.length === 0) return [];
+  if (!meRank || meRank <= 3) {
+    return rest.slice(0, BOARD_PREVIEW);
+  }
+
+  const idx = rest.findIndex((r) => r.displayRank === meRank);
+  if (idx < 0) {
+    return rest.slice(0, BOARD_PREVIEW);
+  }
+
+  const start = Math.max(0, idx - NEIGHBOR_RADIUS);
+  const end = Math.min(rest.length, idx + NEIGHBOR_RADIUS + 1);
+  let slice = rest.slice(start, end);
+
+  // Keep a stable ~5-row window when near edges.
+  if (slice.length < BOARD_PREVIEW) {
+    const need = BOARD_PREVIEW - slice.length;
+    const growStart = Math.max(0, start - need);
+    const growEnd = Math.min(rest.length, end + need);
+    slice = rest.slice(growStart, growEnd).slice(0, BOARD_PREVIEW);
+  }
+  return slice;
 }
 
 function rowsFromBootstrap(initial: RankingsBootstrap): BoardRow[] {
@@ -160,6 +243,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   } | null>(() => initial.data?.me ?? null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!seeded);
+  const [showFullBoard, setShowFullBoard] = useState(false);
 
   useEffect(() => {
     if (!initial.authed) {
@@ -208,7 +292,10 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   }, [board, router]);
 
   useEffect(() => {
-    // First paint from SSR for default board; refetch on board switch or soft refresh.
+    setShowFullBoard(false);
+  }, [board]);
+
+  useEffect(() => {
     if (seeded && board === initial.board && rows.length > 0) {
       const id = window.setTimeout(() => {
         void refresh();
@@ -262,16 +349,21 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   const playHref = board === "rating" ? "/prototype/arena?mode=ranked" : "/prototype/arena?mode=solo";
   const playLabel = board === "rating" ? "دوئل رتبه‌ای" : "سولو کلاسیک";
   const restRows = rows.filter((r) => r.displayRank > 3);
-  const meOutsidePodium = Boolean(me && me.displayRank > 3);
   const meOnPodium = Boolean(me && me.displayRank <= 3);
+  const meOutsidePodium = Boolean(me && me.displayRank > 3);
 
-  // Visual 2 · 1 · 3 — step heights in px
+  const focusRows = useMemo(
+    () => pickFocusRows(restRows, me?.displayRank ?? null),
+    [restRows, me?.displayRank],
+  );
+  const listRows = showFullBoard ? restRows : focusRows;
+  const hiddenCount = Math.max(0, restRows.length - focusRows.length);
+
   const podiumVisual = [podium[1], podium[0], podium[2]].filter(Boolean) as BoardRow[];
-  const stepHeights = [72, 108, 56];
+  const stepHeights = [56, 84, 44];
 
   return (
     <div className="space-y-2.5 pb-2">
-      {/* LIVE + tabs */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <span className="relative flex h-2 w-2">
@@ -310,32 +402,30 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
-      {/* Stadium podium */}
       <section
-        className="overflow-hidden rounded-[22px] border border-border/55 bg-gradient-to-b from-[#2a3d55] to-[#101820]"
+        className="overflow-hidden rounded-[20px] border border-border/55 bg-gradient-to-b from-[#2a3d55] to-[#101820]"
         aria-label="سکو برتر"
       >
-        <div className="pointer-events-none h-16 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,196,95,0.22),transparent_70%)]" />
-        <div className="-mt-10 grid grid-cols-3 items-end gap-2 px-3">
+        <div className="pointer-events-none h-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,196,95,0.22),transparent_70%)]" />
+        <div className="-mt-6 grid grid-cols-3 items-end gap-2 px-3">
           {podiumVisual.length > 0 ? (
             podiumVisual.map((player, i) => (
               <PodiumStep
                 key={`${player.name}-${player.displayRank}`}
                 player={player}
                 board={board}
-                stepH={stepHeights[i] ?? 56}
+                stepH={stepHeights[i] ?? 44}
               />
             ))
           ) : (
-            <p className="col-span-3 mb-8 text-center text-xs font-bold text-secondary">
+            <p className="col-span-3 mb-6 text-center text-xs font-bold text-secondary">
               هنوز بازیکنی در جدول نیست
             </p>
           )}
         </div>
-        <div className="h-2 bg-gradient-to-b from-border/40 to-transparent" />
+        <div className="h-1.5 bg-gradient-to-b from-border/40 to-transparent" />
       </section>
 
-      {/* Climb strip — no duplicate rank card when already on podium */}
       <section className="rounded-2xl border border-primary/35 bg-primary/8 p-3">
         {me && meOnPodium && nearAbove && gapToNext > 0 ? (
           <>
@@ -361,6 +451,9 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             <div>
               <div className="text-xs font-black text-primary">
                 جایگاه #{me.displayRank.toLocaleString("fa-IR")}
+                {meOutsidePodium ? (
+                  <span className="ms-1 font-bold text-secondary">· خارج سکو</span>
+                ) : null}
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-secondary">
                 <span>{me.league}</span>
@@ -384,62 +477,26 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         </Link>
       </section>
 
-      {meOutsidePodium && me ? (
-        <div className="flex items-center gap-2 rounded-xl border border-primary/35 bg-primary/10 px-3 py-2 text-xs font-black text-primary">
-          <span>#{me.displayRank.toLocaleString("fa-IR")}</span>
-          <span className="flex-1">تو خارج از سکو هستی</span>
-          <span className="tabular-nums text-rating">{meValue.toLocaleString("fa-IR")}</span>
-        </div>
-      ) : null}
-
-      {/* Board list */}
-      <section>
-        <h2 className="mb-1.5 px-0.5 text-[11px] font-black text-secondary">
-          ادامه جدول · از #{Math.min(4, rows.length).toLocaleString("fa-IR")}
+      <section className="space-y-1.5">
+        <h2 className="px-0.5 text-[11px] font-black text-secondary">
+          {meOutsidePodium
+            ? `دور و بر تو · #${Math.max(4, (me?.displayRank ?? 4) - NEIGHBOR_RADIUS).toLocaleString("fa-IR")}`
+            : `ادامه جدول · از #${Math.min(4, rows.length || 4).toLocaleString("fa-IR")}`}
         </h2>
-        <ul className="overflow-hidden rounded-2xl border border-border/50 bg-bg/35">
-          {restRows.map((row, idx) => {
-            const value = board === "rating" ? row.rating : row.xp;
-            return (
-              <li
-                key={`${row.name}-${row.displayRank}`}
-                className={`flex items-center gap-2.5 px-3 py-2.5 ${
-                  idx > 0 ? "border-t border-border/35" : ""
-                } ${row.me ? "bg-primary/10" : ""}`}
-              >
-                <span className="w-4 text-center text-[11px] font-black tabular-nums text-secondary">
-                  {row.displayRank.toLocaleString("fa-IR")}
-                </span>
-                <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-black ${
-                    row.me
-                      ? "border-primary/50 bg-primary/15 text-primary"
-                      : "border-border bg-elevated text-text"
-                  }`}
-                >
-                  {row.name.charAt(0)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-black text-text">
-                    {row.name}
-                    {row.me ? <span className="text-primary"> · تو</span> : null}
-                  </p>
-                  <div className="mt-0.5 flex items-center gap-1.5">
-                    <span className="truncate text-[10px] font-bold text-secondary">{row.league}</span>
-                    <DeltaChip delta={row.delta} />
-                  </div>
-                </div>
-                <p
-                  className={`shrink-0 text-sm font-black tabular-nums ${
-                    board === "rating" ? "text-rating" : "text-xp"
-                  }`}
-                >
-                  {value.toLocaleString("fa-IR")}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+
+        <BoardList rows={listRows} board={board} />
+
+        {hiddenCount > 0 || showFullBoard ? (
+          <button
+            type="button"
+            onClick={() => setShowFullBoard((v) => !v)}
+            className="flex w-full items-center justify-center rounded-xl border border-border/40 bg-bg/25 py-2 text-[11px] font-black text-secondary"
+          >
+            {showFullBoard
+              ? "فقط دور و بر من"
+              : `کل جدول · +${hiddenCount.toLocaleString("fa-IR")}`}
+          </button>
+        ) : null}
       </section>
     </div>
   );

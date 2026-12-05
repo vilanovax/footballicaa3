@@ -473,9 +473,27 @@ function KickoffLanes({
             <HandshakeIcon className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">دوستانه جدید</div>
+            <div className="text-sm font-black text-text">دوستانه سریع</div>
             <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0 ? "ظرفیت پر" : "بدون Elo · با دوست یا بات"}
+              {freeSlots <= 0 ? "ظرفیت پر" : "صف عمومی · یا بات"}
+            </div>
+          </div>
+          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
+        </Link>
+
+        <Link
+          href="/prototype/arena?mode=friendly&private=1"
+          className={`play-lane play-lane-friendly ${
+            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
+          }`}
+        >
+          <div className="play-lane-orb text-primary">
+            <HandshakeIcon className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-black text-text">دعوت دوست</div>
+            <div className="text-[11px] font-bold text-secondary">
+              {freeSlots <= 0 ? "ظرفیت پر" : "کد ۶رقمی · بدون بات خودکار"}
             </div>
           </div>
           {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}

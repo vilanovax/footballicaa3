@@ -23,6 +23,8 @@ type PlayState = {
     status: string;
     deadlineAt: string | null;
     isBotMatch: boolean;
+    isPrivate?: boolean;
+    inviteCode?: string | null;
   };
   finished?: boolean;
   waitingForOpponent?: boolean;
@@ -144,21 +146,23 @@ export function WaitingClient() {
       ? "border-rating/45 bg-rating/15 text-rating"
       : "border-coin/45 bg-coin/15 text-coin";
 
+  const shareCode = state?.match?.inviteCode || matchId || "";
+
   async function copyId() {
-    if (!matchId) return;
+    if (!shareCode) return;
     try {
-      await navigator.clipboard.writeText(matchId);
+      await navigator.clipboard.writeText(shareCode);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      setError("کپی شناسه نشد");
+      setError("کپی کد نشد");
     }
   }
 
   async function acceptByCode() {
-    const id = (joinId || matchId || "").trim();
+    const id = (joinId || "").trim();
     if (!id) {
-      setError("کد دوئل را وارد کن");
+      setError("کد دعوت را وارد کن");
       return;
     }
     setBusy(true);
@@ -167,7 +171,9 @@ export function WaitingClient() {
       const res = await fetch("/api/duel/accept", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ matchId: id }),
+        body: JSON.stringify(
+          id.length <= 8 ? { inviteCode: id } : { matchId: id, inviteCode: id },
+        ),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -243,17 +249,18 @@ export function WaitingClient() {
           <RadarIcon />
           <h1 className="mt-4 text-xl font-black text-text">پیوستن به دوئل</h1>
           <p className="mt-1.5 text-xs font-bold leading-relaxed text-secondary">
-            کد دعوت نفر اول را وارد کن و تلاشت را شروع کن
+            کد ۶حرفی دعوت را وارد کن (بعد از تمام شدن میزبان)
           </p>
         </section>
         <label className="game-card block space-y-2 p-3.5">
-          <span className="text-[11px] font-black text-secondary">کد دوئل</span>
+          <span className="text-[11px] font-black text-secondary">کد دعوت</span>
           <input
             value={joinId}
-            onChange={(e) => setJoinId(e.target.value.trim())}
-            className="min-h-12 w-full rounded-xl border border-border/70 bg-bg/80 px-3 font-mono text-sm font-bold text-text outline-none focus:border-primary"
+            onChange={(e) => setJoinId(e.target.value.trim().toUpperCase())}
+            className="min-h-12 w-full rounded-xl border border-border/70 bg-bg/80 px-3 font-mono text-sm font-bold tracking-widest text-text outline-none focus:border-primary"
             dir="ltr"
-            placeholder="matchId"
+            placeholder="ABC123"
+            maxLength={24}
           />
         </label>
         {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
@@ -319,11 +326,14 @@ export function WaitingClient() {
             onClick={() => void copyId()}
             className="mt-3 inline-flex items-center gap-2 rounded-full border border-border/50 bg-bg/45 px-3 py-1.5 text-[10px] font-bold text-secondary transition active:scale-[0.98]"
           >
-            <span className="font-mono text-text/80" dir="ltr">
-              {matchId.slice(0, 12)}…
+            <span className="font-mono text-base font-black tracking-widest text-text" dir="ltr">
+              {shareCode}
             </span>
-            <span className="text-primary">{copied ? "کپی شد" : "کپی دعوت"}</span>
+            <span className="text-primary">{copied ? "کپی شد" : "کپی کد"}</span>
           </button>
+          {state?.match?.isPrivate ? (
+            <p className="mt-2 text-[10px] font-bold text-coin">دعوت خصوصی · بات خودکار ندارد</p>
+          ) : null}
         </div>
       </section>
 
@@ -426,10 +436,10 @@ export function WaitingClient() {
           <div className="space-y-2 border-t border-border/40 px-3.5 pb-3.5 pt-2">
             <input
               value={joinId}
-              onChange={(e) => setJoinId(e.target.value.trim())}
-              className="min-h-10 w-full rounded-xl border border-border/70 bg-bg px-3 font-mono text-xs font-bold text-text outline-none focus:border-primary"
+              onChange={(e) => setJoinId(e.target.value.trim().toUpperCase())}
+              className="min-h-10 w-full rounded-xl border border-border/70 bg-bg px-3 font-mono text-xs font-bold tracking-widest text-text outline-none focus:border-primary"
               dir="ltr"
-              placeholder={matchId}
+              placeholder={shareCode || "ABC123"}
             />
             <EmeraldButton onClick={() => void acceptByCode()} disabled={busy} className="h-10 text-sm">
               پذیرش با اکانت فعلی

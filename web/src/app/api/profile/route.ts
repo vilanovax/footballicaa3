@@ -1,0 +1,154 @@
+import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+import { getSessionUser } from "@/lib/auth";
+import { isValidAvatarKey } from "@/lib/avatars";
+import { prisma } from "@/lib/db";
+import { leagueFromRating } from "@/lib/league";
+import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
+import { getGameConfig } from "@/lib/game-config";
+
+function sanitizeDisplayName(raw: string) {
+  return raw.replace(/\s+/g, " ").trim().slice(0, 24);
+}
+
+function sanitizeUsername(raw: string) {
+  const stripped = raw.trim().replace(/^@+/, "").toLowerCase();
+  return stripped.replace(/[^a-z0-9._]/g, "").slice(0, 20);
+}
+
+function isValidDisplayName(name: string) {
+  return name.length >= 2 && name.length <= 24;
+}
+
+function isValidUsername(name: string) {
+  return name.length === 0 || (name.length >= 3 && name.length <= 20 && /^[a-z0-9._]+$/.test(name));
+}
+
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
+  }
+
+  const cfg = await getGameConfig().catch(() => null);
+  const xpPerLevel = Math.max(1, cfg?.xpPerLevel ?? DEFAULT_XP_PER_LEVEL);
+  const xpNext = xpToNextLevel(user.xp, xpPerLevel);
+
+  return NextResponse.json({
+    ok: true,
+    user: {
+      id: user.id,
+      phone: user.phone,
+      displayName: user.displayName,
+      username: user.username,
+      avatarKey: user.avatarKey,
+      level: user.level,
+      xp: user.xp,
+      xpNext,
+      coin: user.coin,
+      fan: user.fan,
+      money: user.money,
+      vaultStored: user.vaultStored,
+      vaultLevel: user.vaultLevel,
+      ratingClassic: user.ratingClassic,
+      soloBestScore: user.soloBestScore,
+      league: leagueFromRating(user.ratingClassic),
+    },
+  });
+}
+
+export async function PATCH(req: Request) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
+  }
+
+  let body: {
+    displayName?: unknown;
+    username?: unknown;
+    avatarKey?: unknown;
+  };
+  try {
+    body = (await req.json()) as typeof body;
+  } catch {
+    return NextResponse.json({ ok: false, error: "بدنه نامعتبر" }, { status: 400 });
+  }
+
+  const data: {
+    displayName?: string;
+    username?: string | null;
+    avatarKey?: string | null;
+  } = {};
+
+  if (typeof body.displayName === "string") {
+    const displayName = sanitizeDisplayName(body.displayName);
+    if (!isValidDisplayName(displayName)) {
+      return NextResponse.json(
+        { ok: false, error: "نام باید بین ۲ تا ۲۴ کاراکتر باشد" },
+        { status: 400 },
+      );
+    }
+    data.displayName = displayName;
+  }
+
+  if (typeof body.username === "string") {
+    const username = sanitizeUsername(body.username);
+    if (!isValidUsername(username)) {
+      return NextResponse.json(
+        { ok: false, error: "نام کاربری ۳–۲۰ حرف انگلیسی، عدد، . یا _" },
+        { status: 400 },
+      );
+    }
+    data.username = username.length ? username : null;
+  }
+
+  if (body.avatarKey === null) {
+    data.avatarKey = null;
+  } else if (typeof body.avatarKey === "string") {
+    if (!isValidAvatarKey(body.avatarKey)) {
+      return NextResponse.json({ ok: false, error: "آواتار نامعتبر" }, { status: 400 });
+    }
+    data.avatarKey = body.avatarKey;
+  }
+
+  if (Object.keys(data).length === 0) {
+    return NextResponse.json({ ok: false, error: "چیزی برای ذخیره نیست" }, { status: 400 });
+  }
+
+  try {
+    const updated = await prisma.user.update({
+      where: { id: user.id },
+      data,
+      select: {
+        id: true,
+        phone: true,
+        displayName: true,
+        username: true,
+        avatarKey: true,
+        level: true,
+        xp: true,
+        coin: true,
+        fan: true,
+        money: true,
+        ratingClassic: true,
+        soloBestScore: true,
+      },
+    });
+
+    return NextResponse.json({
+      ok: true,
+      user: {
+        ...updated,
+        league: leagueFromRating(updated.ratingClassic),
+      },
+    });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      return NextResponse.json(
+        { ok: false, error: "این نام کاربری قبلاً گرفته شده" },
+        { status: 409 },
+      );
+    }
+    return NextResponse.json({ ok: false, error: "ذخیره ناموفق" }, { status: 500 });
+  }
+}

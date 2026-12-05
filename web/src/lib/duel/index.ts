@@ -21,6 +21,7 @@ export {
   expireOverdueDuels,
   fillFriendlyBot,
   getDuelPlayState,
+  joinDuelByInviteCode,
   joinOpenDuel,
   listMyDuels,
   loadGameConfig,
