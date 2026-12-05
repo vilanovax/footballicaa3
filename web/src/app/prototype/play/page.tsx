@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * FINAL play hub (Ship) — matchday lobby, not a mode grid app.
- * Live duel list from /api/duel/mine; fold hook = your-turn OR ranked climb.
+ * FINAL play hub (Ship) — matchday lobby.
+ * One CTA fold: your-turn OR ranked climb. No mode-grid duplication.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -31,24 +31,57 @@ type MinePayload = {
   items: DuelItem[];
 };
 
-type FeaturedMode = {
+type ModeIconId =
+  | "path"
+  | "scale"
+  | "xi"
+  | "kit"
+  | "logo"
+  | "shadow"
+  | "stadium"
+  | "bolt"
+  | "heart";
+
+type SpecialMode = {
   href: string;
   title: string;
   blurb: string;
   tone: string;
-  glyph: string;
+  icon: ModeIconId;
 };
 
-const FEATURED_MODES: FeaturedMode[] = [
-  { href: "/prototype/arena?mode=career", title: "مسیر", blurb: "باشگاهی", tone: "play-gate-xp", glyph: "CR" },
-  { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "آمار", tone: "play-gate-fan", glyph: "H/L" },
-  { href: "/prototype/arena?mode=missing", title: "ترکیب", blurb: "ناقص", tone: "play-gate-money", glyph: "XI" },
-  { href: "/prototype/arena?mode=kit", title: "کیت", blurb: "پیراهن", tone: "play-gate-coin", glyph: "KIT" },
-  { href: "/prototype/arena?mode=logo", title: "لوگو", blurb: "نشان", tone: "play-gate-rating", glyph: "LG" },
-  { href: "/prototype/arena?mode=silhouette", title: "سایه", blurb: "بازیکن", tone: "play-gate-fan", glyph: "SIL" },
-  { href: "/prototype/arena?mode=stadium", title: "استادیوم", blurb: "نمای هوایی", tone: "play-gate-primary", glyph: "STD" },
-  { href: "/prototype/arena?mode=speed", title: "سرعت", blurb: "۶۰ ثانیه", tone: "play-gate-danger", glyph: "60" },
-  { href: "/prototype/arena?mode=survival", title: "بقا", blurb: "۳ جان", tone: "play-gate-fan", glyph: "3L" },
+/** Spotlight: juice modes first. Rest behind «همه مودها». */
+const SPOTLIGHT_MODES: SpecialMode[] = [
+  {
+    href: "/prototype/arena?mode=speed",
+    title: "سرعت",
+    blurb: "۶۰ ثانیه · هرچه بیشتر",
+    tone: "play-spot-danger",
+    icon: "bolt",
+  },
+  {
+    href: "/prototype/arena?mode=survival",
+    title: "بقا",
+    blurb: "۳ جان · تا کجا؟",
+    tone: "play-spot-fan",
+    icon: "heart",
+  },
+  {
+    href: "/prototype/arena?mode=missing",
+    title: "ترکیب ناقص",
+    blurb: "جای خالی را پیدا کن",
+    tone: "play-spot-money",
+    icon: "xi",
+  },
+];
+
+const MORE_MODES: SpecialMode[] = [
+  { href: "/prototype/arena?mode=career", title: "مسیر باشگاهی", blurb: "Career Path", tone: "play-gate-xp", icon: "path" },
+  { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "آمار", tone: "play-gate-fan", icon: "scale" },
+  { href: "/prototype/arena?mode=kit", title: "کیت", blurb: "پیراهن", tone: "play-gate-coin", icon: "kit" },
+  { href: "/prototype/arena?mode=logo", title: "لوگو", blurb: "نشان", tone: "play-gate-rating", icon: "logo" },
+  { href: "/prototype/arena?mode=silhouette", title: "سایه", blurb: "بازیکن", tone: "play-gate-fan", icon: "shadow" },
+  { href: "/prototype/arena?mode=stadium", title: "استادیوم", blurb: "نمای هوایی", tone: "play-gate-primary", icon: "stadium" },
 ];
 
 function PlayIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -108,10 +141,84 @@ function ClockIcon() {
   );
 }
 
-function opponentInitial(name: string) {
+function ModeGlyph({ id, className = "h-5 w-5" }: { id: ModeIconId; className?: string }) {
+  const common = { className, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.1, "aria-hidden": true as const };
+  switch (id) {
+    case "bolt":
+      return (
+        <svg {...common} fill="currentColor" stroke="none">
+          <path d="M13 2L4 14h6l-1 8 10-14h-6l1-6z" />
+        </svg>
+      );
+    case "heart":
+      return (
+        <svg {...common} fill="currentColor" stroke="none">
+          <path d="M12 21s-7-4.4-9.5-8.2C.6 9.6 2.2 6 5.5 6c1.8 0 3.1 1 3.9 2.1C10.2 7 11.5 6 13.3 6c3.3 0 4.9 3.6 3 6.8C19 16.6 12 21 12 21z" />
+        </svg>
+      );
+    case "xi":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M8 9h.01M12 9h.01M16 9h.01M8 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" strokeLinecap="round" />
+          <circle cx="12" cy="13" r="1.6" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "path":
+      return (
+        <svg {...common}>
+          <path d="M4 18c3-1 5-5 5-8s1-5 4-5 4 2 4 4-1 4-3 5" />
+          <circle cx="18" cy="7" r="2" />
+        </svg>
+      );
+    case "scale":
+      return (
+        <svg {...common}>
+          <path d="M12 3v18M5 7h14" />
+          <path d="M7 7l-3 6h6L7 7zM17 7l-3 6h6l-3-6z" />
+        </svg>
+      );
+    case "kit":
+      return (
+        <svg {...common}>
+          <path d="M8 5l-3 3v3l3-1v9h8V10l3 1V8l-3-3h-1.5L12 7l-2.5-2H8z" />
+        </svg>
+      );
+    case "logo":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 6v6l4 2" />
+        </svg>
+      );
+    case "shadow":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="8" r="3.2" />
+          <path d="M6 19c1.5-3.5 3.5-5 6-5s4.5 1.5 6 5" />
+        </svg>
+      );
+    case "stadium":
+      return (
+        <svg {...common}>
+          <ellipse cx="12" cy="12" rx="9" ry="5" />
+          <path d="M3 12c2 3 5 5 9 5s7-2 9-5" />
+          <path d="M12 7v10" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+function isWaitingOpponent(name: string) {
   const trimmed = name.trim();
-  if (!trimmed || trimmed.includes("ناشناس") || trimmed.includes("انتظار")) return "?";
-  return trimmed.charAt(0);
+  return !trimmed || trimmed.includes("ناشناس") || trimmed.includes("انتظار");
+}
+
+function opponentInitial(name: string) {
+  if (isWaitingOpponent(name)) return "?";
+  return name.trim().charAt(0);
 }
 
 function arenaHref(d: DuelItem) {
@@ -124,10 +231,12 @@ function waitingHref(d: DuelItem) {
 }
 
 function ObligationHero({ turns }: { turns: DuelItem[] }) {
+  const [queueOpen, setQueueOpen] = useState(false);
   const primary = turns[0]!;
   const rest = turns.slice(1);
   const ranked = primary.kind === "RANKED_DUEL";
   const urgent = primary.hoursLeft <= 6;
+  const waitingOpp = isWaitingOpponent(primary.opponentName);
   const initial = opponentInitial(primary.opponentName);
 
   return (
@@ -136,11 +245,14 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
       <div className="relative z-10 mb-3 flex items-end justify-between gap-2 px-0.5">
         <div>
           <p className="text-[10px] font-black tracking-wide text-danger">زنده روی زمین</p>
-          <h1 id="play2-hook" className="mt-0.5 flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-black text-text">
+          <h1
+            id="play2-hook"
+            className="mt-0.5 flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-black text-text"
+          >
             نوبت تو
             <span className="play-live-pill">{turns.length.toLocaleString("fa-IR")}</span>
           </h1>
-          <p className="mt-1 text-[11px] font-bold text-secondary">فقط این دوئل · بعد بقیه</p>
+          <p className="mt-1 text-[11px] font-bold text-secondary">اول این دوئل · بعد بقیه</p>
         </div>
         {urgent ? (
           <span className="rounded-xl border border-danger/50 bg-danger/20 px-2.5 py-1.5 text-[10px] font-black text-danger shadow-[0_0_16px_rgba(237,139,145,0.25)]">
@@ -150,7 +262,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
       </div>
 
       <div className="hero-matchday-card play-match-spotlight relative overflow-hidden p-4">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-[radial-gradient(ellipse_at_50%_0%,rgba(105,221,160,0.28),transparent_70%)]" />
+        <div className="play-pitch-wash" aria-hidden />
         <div className="pointer-events-none absolute -left-12 top-8 h-40 w-40 rounded-full bg-danger/15 blur-3xl" />
         <div className="pointer-events-none absolute -right-10 bottom-0 h-32 w-32 rounded-full bg-primary/15 blur-3xl" />
 
@@ -169,7 +281,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
           </span>
         </div>
 
-        <div className="play-vs-board relative z-10 mb-4">
+        <div className="play-vs-board play-vs-pitch relative z-10 mb-4">
           <div className="flex-1 text-center">
             <div className="play-avatar play-avatar-you mx-auto">
               {demoPlayer.displayName.charAt(0)}
@@ -182,13 +294,21 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
           <div className="flex-1 text-center">
             <div
               className={`play-avatar mx-auto ${
-                ranked ? "play-avatar-ranked" : "play-avatar-friendly"
+                waitingOpp
+                  ? "play-avatar-wait"
+                  : ranked
+                    ? "play-avatar-ranked"
+                    : "play-avatar-friendly"
               }`}
             >
-              {initial}
+              {waitingOpp ? (
+                <span className="play-avatar-silhouette" aria-hidden />
+              ) : (
+                initial
+              )}
             </div>
-            <div className="mx-auto mt-1.5 max-w-[88px] truncate text-[11px] font-bold text-secondary">
-              {primary.opponentName}
+            <div className="mx-auto mt-1.5 max-w-[96px] truncate text-[11px] font-bold text-secondary">
+              {waitingOpp ? "در صف حریف" : primary.opponentName}
             </div>
           </div>
         </div>
@@ -207,40 +327,57 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
       </div>
 
       {rest.length > 0 ? (
-        <ul className="mt-2.5 space-y-1.5" aria-label="نوبت‌های بعدی">
-          {rest.map((d) => {
-            const isRanked = d.kind === "RANKED_DUEL";
-            return (
-              <li key={d.matchId}>
-                <Link
-                  href={arenaHref(d)}
-                  className="play-queue-row flex items-center gap-2.5 px-3 py-2.5 transition active:scale-[0.99]"
-                >
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 bg-elevated text-xs font-black ${
-                      isRanked ? "border-rating/55 text-rating" : "border-coin/55 text-coin"
-                    }`}
-                  >
-                    {opponentInitial(d.opponentName)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-black text-text">
-                      نوبت تو · {isRanked ? "رتبه" : "دوستانه"}
-                    </div>
-                    <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
-                      {d.opponentName}
-                      <span className="mx-1 text-border">·</span>
-                      {d.timeLeftLabel}
-                    </div>
-                  </div>
-                  <span className="shrink-0 rounded-lg bg-primary/15 px-2 py-1 text-[11px] font-extrabold text-primary">
-                    ادامه
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-2.5">
+          <button
+            type="button"
+            onClick={() => setQueueOpen((v) => !v)}
+            className="play-queue-toggle"
+            aria-expanded={queueOpen}
+          >
+            <span className="text-[12px] font-black text-text">
+              نوبت‌های باز · {rest.length.toLocaleString("fa-IR")}
+            </span>
+            <span className="text-[10px] font-bold text-primary">
+              {queueOpen ? "بستن" : "مشاهده"}
+            </span>
+          </button>
+          {queueOpen ? (
+            <ul className="mt-1.5 space-y-1.5" aria-label="نوبت‌های بعدی">
+              {rest.map((d) => {
+                const isRanked = d.kind === "RANKED_DUEL";
+                return (
+                  <li key={d.matchId}>
+                    <Link
+                      href={arenaHref(d)}
+                      className="play-queue-row flex items-center gap-2.5 px-3 py-2.5 transition active:scale-[0.99]"
+                    >
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 bg-elevated text-xs font-black ${
+                          isRanked ? "border-rating/55 text-rating" : "border-coin/55 text-coin"
+                        }`}
+                      >
+                        {opponentInitial(d.opponentName)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-black text-text">
+                          {isRanked ? "رتبه" : "دوستانه"}
+                        </div>
+                        <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
+                          {d.opponentName}
+                          <span className="mx-1 text-border">·</span>
+                          {d.timeLeftLabel}
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-lg bg-primary/15 px-2 py-1 text-[11px] font-extrabold text-primary">
+                        ادامه
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
     </section>
   );
@@ -248,12 +385,10 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
 
 function RankedClimbHero() {
   return (
-    <section
-      className="play-stage animate-fade-pop"
-      aria-labelledby="play2-hook"
-    >
+    <section className="play-stage animate-fade-pop" aria-labelledby="play2-hook">
       <div className="play-stage-lights play-stage-lights-ranked" aria-hidden />
       <div className="hero-matchday-card play-match-spotlight relative overflow-hidden border-rating/40 p-4">
+        <div className="play-pitch-wash play-pitch-wash-ranked" aria-hidden />
         <div className="pointer-events-none absolute -left-10 -top-8 h-40 w-40 rounded-full bg-rating/25 blur-3xl" />
         <div className="pointer-events-none absolute -right-8 bottom-0 h-32 w-32 rounded-full bg-primary/12 blur-3xl" />
 
@@ -294,52 +429,24 @@ function RankedClimbHero() {
   );
 }
 
+/** New-match paths only — never duplicates the hero CTA. */
 function KickoffLanes({
-  showRanked,
+  hasObligation,
   freeSlots,
 }: {
-  showRanked: boolean;
+  hasObligation: boolean;
   freeSlots: number;
 }) {
-  const rankedDisabled = freeSlots <= 0;
-
   return (
-    <section aria-label="مسیر اصلی" className="space-y-2">
+    <section aria-label="بازی جدید" className="space-y-2">
       <div className="flex items-baseline justify-between px-0.5">
         <h2 className="font-[family-name:var(--font-display)] text-sm font-black text-text">
-          ورودی زمین
+          بازی جدید
         </h2>
-        <p className="text-[10px] font-bold text-secondary">یک لمس · برو بازی</p>
+        <p className="text-[10px] font-bold text-secondary">سولو یا دوستانه</p>
       </div>
 
       <div className="space-y-2">
-        {showRanked ? (
-          rankedDisabled ? (
-            <div className="play-lane play-lane-muted opacity-55">
-              <div className="play-lane-orb text-secondary">
-                <TrophyIcon className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-black text-secondary">رنکد</div>
-                <div className="text-[11px] font-bold text-fan">ظرفیت دوئل پر است</div>
-              </div>
-            </div>
-          ) : (
-            <Link href="/prototype/arena?mode=ranked" className="play-lane play-lane-ranked">
-              <div className="play-lane-orb text-rating">
-                <TrophyIcon className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-black text-text">رنکد</div>
-                <div className="text-[11px] font-bold tabular-nums text-secondary">
-                  Elo {demoPlayer.rating.toLocaleString("fa-IR")} · تأثیر روی رتبه
-                </div>
-              </div>
-              <span className="play-lane-go">برو</span>
-            </Link>
-          )
-        ) : null}
-
         <Link href="/prototype/solo" className="play-lane play-lane-solo">
           <div className="play-lane-orb text-primary">
             <ClassicEmblem className="h-5 w-5" />
@@ -361,7 +468,7 @@ function KickoffLanes({
             <HandshakeIcon className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">دوستانه</div>
+            <div className="text-sm font-black text-text">دوستانه جدید</div>
             <div className="text-[11px] font-bold text-secondary">
               {freeSlots <= 0 ? "ظرفیت پر" : "بدون Elo · با دوست یا بات"}
             </div>
@@ -369,30 +476,78 @@ function KickoffLanes({
           {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
         </Link>
       </div>
+
+      {hasObligation && freeSlots > 0 ? (
+        <Link href="/prototype/arena?mode=ranked" className="play-ranked-chip">
+          <TrophyIcon className="h-3.5 w-3.5 text-rating" />
+          <span>رنکد جدید</span>
+          <span className="tabular-nums text-secondary">
+            Elo {demoPlayer.rating.toLocaleString("fa-IR")}
+          </span>
+        </Link>
+      ) : null}
     </section>
   );
 }
 
-function FeaturedCarousel() {
+function SpotlightModes() {
+  const [showAll, setShowAll] = useState(false);
+
   return (
-    <section aria-label="مودهای ویژه" className="space-y-2">
+    <section aria-label="زمین‌های ویژه" className="space-y-2.5">
       <div className="flex items-baseline justify-between px-0.5">
         <h2 className="font-[family-name:var(--font-display)] text-sm font-black text-text">
           زمین‌های ویژه
         </h2>
-        <p className="text-[10px] font-bold text-secondary">بکش و انتخاب کن</p>
+        <p className="text-[10px] font-bold text-secondary">۳ مود شاخص</p>
       </div>
-      <div className="play-carousel -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1">
-        {FEATURED_MODES.map((m) => (
-          <Link key={m.href} href={m.href} className={`play-gate ${m.tone}`}>
-            <span className="play-gate-glyph" aria-hidden>
-              {m.glyph}
+
+      <div className="grid grid-cols-1 gap-2">
+        {SPOTLIGHT_MODES.map((m, i) => (
+          <Link
+            key={m.href}
+            href={m.href}
+            className={`play-spotlight ${m.tone} ${i === 0 ? "play-spotlight-lead" : ""}`}
+          >
+            <span className="play-spotlight-orb" aria-hidden>
+              <ModeGlyph id={m.icon} className="h-6 w-6" />
             </span>
-            <span className="mt-2 text-[12px] font-black text-text">{m.title}</span>
-            <span className="text-[10px] font-bold text-secondary">{m.blurb}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-black text-text">{m.title}</span>
+              <span className="block text-[11px] font-bold text-secondary">{m.blurb}</span>
+            </span>
+            <span className="play-lane-go">برو</span>
           </Link>
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={() => setShowAll((v) => !v)}
+        className="play-more-modes"
+        aria-expanded={showAll}
+      >
+        <span className="text-[12px] font-black text-text">
+          {showAll ? "بستن مودها" : "همه مودها"}
+        </span>
+        <span className="text-[10px] font-bold text-secondary">
+          {MORE_MODES.length.toLocaleString("fa-IR")} حالت
+        </span>
+      </button>
+
+      {showAll ? (
+        <div className="play-carousel -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1">
+          {MORE_MODES.map((m) => (
+            <Link key={m.href} href={m.href} className={`play-gate ${m.tone}`}>
+              <span className="play-gate-glyph" aria-hidden>
+                <ModeGlyph id={m.icon} className="h-4 w-4" />
+              </span>
+              <span className="mt-2 text-[12px] font-black text-text">{m.title}</span>
+              <span className="text-[10px] font-bold text-secondary">{m.blurb}</span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -408,9 +563,7 @@ function WaitingStrip({ waiting }: { waiting: DuelItem[] }) {
         {waiting.map((d) => (
           <li key={d.matchId}>
             <Link href={waitingHref(d)} className="play-waiting-row">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border/60 bg-bg/40 text-[11px] font-black text-secondary">
-                {opponentInitial(d.opponentName)}
-              </span>
+              <span className="play-wait-dot shrink-0" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-secondary">
                 {d.opponentName}
               </span>
@@ -438,41 +591,39 @@ function LobbyFooter({
 
   return (
     <section className="play-footer space-y-2" aria-label="بیشتر">
-      <div className="play-capacity">
-        <span className="text-[11px] font-black text-text">ظرفیت دوئل</span>
-        <span className="tabular-nums text-[11px] font-bold text-secondary">
-          {activeDuels.toLocaleString("fa-IR")}/{maxDuels.toLocaleString("fa-IR")}
-          {freeSlots > 0 ? (
-            <span className="text-primary">
-              {" "}
-              · {freeSlots.toLocaleString("fa-IR")} جا آزاد
-            </span>
-          ) : (
-            <span className="text-fan"> · پر</span>
-          )}
-        </span>
-      </div>
-
-      <Link href="/prototype/waiting" className="play-invite-row">
-        <div>
-          <div className="text-[12px] font-black text-text">پیوستن با کد دعوت</div>
-          <div className="text-[10px] font-bold text-secondary">دوستانه از لینک یا کد</div>
+      <div className="play-social-bar">
+        <div className="min-w-0">
+          <div className="text-[12px] font-black text-text">دعوت و ظرفیت</div>
+          <div className="mt-0.5 tabular-nums text-[10px] font-bold text-secondary">
+            {activeDuels.toLocaleString("fa-IR")}/{maxDuels.toLocaleString("fa-IR")} دوئل
+            {freeSlots > 0 ? (
+              <span className="text-primary">
+                {" "}
+                · {freeSlots.toLocaleString("fa-IR")} جا آزاد
+              </span>
+            ) : (
+              <span className="text-fan"> · پر</span>
+            )}
+          </div>
         </div>
-        <span className="rounded-xl bg-primary/15 px-2.5 py-1.5 text-[11px] font-black text-primary">
-          ورود
-        </span>
-      </Link>
+        <Link
+          href="/prototype/waiting"
+          className="shrink-0 rounded-xl bg-primary/15 px-3 py-2 text-[11px] font-black text-primary transition active:scale-[0.98]"
+        >
+          کد دعوت
+        </Link>
+      </div>
 
       <button
         type="button"
         onClick={() => setShowLocked((v) => !v)}
-        className="play-locked-toggle"
+        className="play-soon-link"
       >
-        <span className="flex items-center gap-1.5 text-[11px] font-black text-secondary">
-          مودهای بعدی
+        <span className="flex items-center gap-1.5 text-[11px] font-bold text-secondary/90">
+          به‌زودی
           <FutureBadge />
         </span>
-        <span className="text-[10px] font-bold text-secondary">
+        <span className="text-[10px] font-bold text-secondary/70">
           {showLocked ? "بستن" : `${laterModes.length.toLocaleString("fa-IR")} قفل`}
         </span>
       </button>
@@ -491,10 +642,22 @@ function LobbyFooter({
   );
 }
 
+function LobbySkeleton() {
+  return (
+    <div className="space-y-3" aria-hidden>
+      <div className="play-skel h-48 rounded-[1.35rem]" />
+      <div className="play-skel h-16 rounded-[1.15rem]" />
+      <div className="play-skel h-16 rounded-[1.15rem]" />
+      <div className="play-skel h-28 rounded-[1.15rem]" />
+    </div>
+  );
+}
+
 export default function PlayPage() {
   const router = useRouter();
   const [mine, setMine] = useState<MinePayload | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     try {
@@ -506,12 +669,15 @@ export default function PlayPage() {
       }
       if (!res.ok || !data.ok) {
         setError(data.error || "بارگذاری دوئل‌ها ناموفق");
+        setLoading(false);
         return;
       }
       setError("");
       setMine(data);
+      setLoading(false);
     } catch {
       setError("اتصال برقرار نشد");
+      setLoading(false);
     }
   }, [router]);
 
@@ -532,14 +698,22 @@ export default function PlayPage() {
   const maxDuels = mine?.maxDuels ?? demoPlayer.maxDuels;
   const hasObligation = yourTurns.length > 0;
 
+  if (loading && !mine) {
+    return (
+      <div className="play-lobby space-y-4 pb-3">
+        <LobbySkeleton />
+      </div>
+    );
+  }
+
   return (
     <div className="play-lobby space-y-4 pb-3">
       {hasObligation ? <ObligationHero turns={yourTurns} /> : <RankedClimbHero />}
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
-      <KickoffLanes showRanked={hasObligation} freeSlots={freeSlots} />
-      <FeaturedCarousel />
+      <KickoffLanes hasObligation={hasObligation} freeSlots={freeSlots} />
+      <SpotlightModes />
       <WaitingStrip waiting={waitingTurns} />
       <LobbyFooter activeDuels={activeDuels} maxDuels={maxDuels} freeSlots={freeSlots} />
     </div>

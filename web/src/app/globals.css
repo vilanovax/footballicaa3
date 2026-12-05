@@ -249,6 +249,22 @@ button {
   isolation: isolate;
 }
 
+.play-pitch-wash {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(105, 221, 160, 0.28), transparent 55%),
+    linear-gradient(180deg, rgba(22, 48, 36, 0.35), transparent 55%);
+  opacity: 0.95;
+}
+
+.play-pitch-wash-ranked {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(145, 183, 237, 0.3), transparent 55%),
+    linear-gradient(180deg, rgba(28, 42, 64, 0.4), transparent 55%);
+}
+
 .play-vs-board {
   display: flex;
   align-items: center;
@@ -266,6 +282,27 @@ button {
       rgba(105, 221, 160, 0.04) 12px
     );
   padding: 0.85rem 0.65rem;
+}
+
+.play-vs-pitch {
+  border-color: rgba(105, 221, 160, 0.28);
+  background:
+    linear-gradient(180deg, rgba(18, 42, 32, 0.72), rgba(14, 28, 24, 0.55)),
+    repeating-linear-gradient(
+      0deg,
+      rgba(105, 221, 160, 0.07) 0,
+      rgba(105, 221, 160, 0.07) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 18px,
+      rgba(255, 255, 255, 0.03) 18px,
+      rgba(255, 255, 255, 0.03) 19px
+    );
+  box-shadow: inset 0 0 0 1px rgba(105, 221, 160, 0.08), inset 0 -18px 40px rgba(0, 0, 0, 0.25);
 }
 
 .play-avatar {
@@ -299,6 +336,32 @@ button {
 .play-avatar-friendly {
   border-color: rgba(232, 196, 95, 0.7);
   color: #e8c45f;
+}
+
+.play-avatar-wait {
+  border-style: dashed;
+  border-color: rgba(145, 183, 237, 0.55);
+  color: #91b7ed;
+  animation: playWaitPulse 1.6s ease-in-out infinite;
+}
+
+.play-avatar-silhouette {
+  display: block;
+  width: 1.15rem;
+  height: 1.45rem;
+  border-radius: 999px 999px 0.4rem 0.4rem;
+  background: linear-gradient(180deg, rgba(145, 183, 237, 0.55), rgba(145, 183, 237, 0.15));
+  box-shadow: 0 0 10px rgba(145, 183, 237, 0.35);
+}
+
+@keyframes playWaitPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(145, 183, 237, 0.35), 0 6px 16px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(145, 183, 237, 0), 0 6px 16px rgba(0, 0, 0, 0.35);
+  }
 }
 
 .play-vs-badge {
@@ -355,6 +418,134 @@ button {
   border-radius: 0.9rem;
   border: 1px solid rgba(105, 221, 160, 0.22);
   background: linear-gradient(90deg, rgba(105, 221, 160, 0.08), rgba(17, 27, 40, 0.35));
+}
+
+.play-queue-toggle,
+.play-more-modes,
+.play-ranked-chip,
+.play-social-bar,
+.play-soon-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(61, 82, 107, 0.65);
+  background: linear-gradient(160deg, rgba(34, 50, 71, 0.55), rgba(22, 35, 51, 0.75));
+  padding: 0.65rem 0.85rem;
+  text-align: right;
+}
+
+.play-ranked-chip {
+  justify-content: flex-start;
+  gap: 0.45rem;
+  border-color: rgba(145, 183, 237, 0.35);
+  background: linear-gradient(160deg, rgba(40, 58, 82, 0.7), rgba(22, 35, 51, 0.85));
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #d7e6fa;
+}
+
+.play-ranked-chip:active,
+.play-queue-toggle:active,
+.play-more-modes:active,
+.play-soon-link:active {
+  filter: brightness(0.96);
+}
+
+.play-spotlight {
+  display: flex;
+  min-height: 4.4rem;
+  align-items: center;
+  gap: 0.8rem;
+  border-radius: 1.2rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.85);
+  background: linear-gradient(120deg, rgba(36, 56, 79, 0.98), rgba(22, 35, 51, 1));
+  padding: 0.75rem 0.9rem;
+  box-shadow:
+    0 6px 0 rgba(10, 16, 24, 0.85),
+    0 10px 22px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.08s ease;
+}
+
+.play-spotlight:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 rgba(10, 16, 24, 0.85),
+    0 4px 10px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.play-spotlight-lead {
+  min-height: 4.85rem;
+  border-color: rgba(237, 139, 145, 0.5);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(237, 139, 145, 0.22), transparent 50%),
+    linear-gradient(120deg, rgba(48, 36, 52, 0.98), rgba(22, 35, 51, 1));
+}
+
+.play-spotlight-orb {
+  display: flex;
+  height: 2.85rem;
+  width: 2.85rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.play-spot-danger {
+  border-color: rgba(237, 139, 145, 0.42);
+}
+.play-spot-danger .play-spotlight-orb {
+  color: #ed8b91;
+  box-shadow: 0 0 16px rgba(237, 139, 145, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.play-spot-fan {
+  border-color: rgba(232, 196, 95, 0.4);
+}
+.play-spot-fan .play-spotlight-orb {
+  color: #e8c45f;
+}
+.play-spot-money {
+  border-color: rgba(105, 221, 160, 0.4);
+}
+.play-spot-money .play-spotlight-orb {
+  color: #69dda0;
+}
+
+.play-skel {
+  background: linear-gradient(
+    90deg,
+    rgba(34, 50, 71, 0.55) 0%,
+    rgba(55, 78, 108, 0.45) 45%,
+    rgba(34, 50, 71, 0.55) 100%
+  );
+  background-size: 200% 100%;
+  animation: playSkel 1.2s ease-in-out infinite;
+}
+
+@keyframes playSkel {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.play-wait-dot {
+  height: 0.55rem;
+  width: 0.55rem;
+  border-radius: 999px;
+  background: #91b7ed;
+  box-shadow: 0 0 0 0 rgba(145, 183, 237, 0.45);
+  animation: playWaitPulse 1.6s ease-in-out infinite;
 }
 
 .play-lane {
@@ -537,22 +728,16 @@ button {
   padding: 0.55rem 0.7rem;
 }
 
-.play-capacity,
-.play-invite-row,
-.play-locked-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+.play-social-bar {
   border-radius: 1rem;
-  border: 1px solid rgba(61, 82, 107, 0.65);
-  background: linear-gradient(160deg, rgba(34, 50, 71, 0.7), rgba(22, 35, 51, 0.85));
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.9rem;
 }
 
-.play-invite-row:active,
-.play-locked-toggle:active {
-  filter: brightness(0.96);
+.play-soon-link {
+  border-style: dashed;
+  border-color: rgba(61, 82, 107, 0.5);
+  background: transparent;
+  padding: 0.45rem 0.35rem;
 }
 
 .play-locked-tile {
@@ -563,7 +748,10 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .play-cta-pulse {
+  .play-cta-pulse,
+  .play-avatar-wait,
+  .play-wait-dot,
+  .play-skel {
     animation: none;
   }
 }
