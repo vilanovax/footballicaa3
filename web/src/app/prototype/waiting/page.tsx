@@ -60,7 +60,7 @@ export default function WaitingPage() {
         انقضا بدون تغییر Rating · پاداش بعد از نهایی‌شدن
       </p>
 
-      <EmeraldButton href="/prototype/home" className="min-h-12">
+      <EmeraldButton href="/prototype/home2" className="min-h-12">
         برگرد خانه
       </EmeraldButton>
       <DarkButton href="/prototype/play" className="h-10 text-sm">

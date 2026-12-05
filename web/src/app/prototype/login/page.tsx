@@ -20,7 +20,7 @@ export default function LoginPage() {
       setError("کد تست: ۱۲۳۴۵۶");
       return;
     }
-    router.push("/prototype/home");
+    router.push("/prototype/home2");
   }
 
   return (

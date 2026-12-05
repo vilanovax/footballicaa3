@@ -12,6 +12,7 @@
 |------|------|
 | **Vision (Full Core)** | Master v1.0 — همه مودها، اقتصاد کامل، ۱۲٬۰۰۰ سوال، فصل، دوستان… |
 | **Ship MVP v1.1** | همین سند — آنچه برای لانچ اول ساخته می‌شود |
+| **Modes Roadmap** | `docs/Modes-Roadmap.md` — موج‌های مود بعد از Ship (Content / Daily / Visual) |
 
 هر چیزی خارج از Ship در UI پروتوتایپ با برچسب **«بعداً»** مشخص شده است.
 
@@ -72,9 +73,15 @@
 
 ## ۴. خارج از Ship (Vision / بعداً)
 
-- Clan، چت زنده، تورنمنت، دوئل گروهی
-- Speed / Survival / Streak / Marathon / Penalty
+### مودها (جزئیات و ترتیب در Modes Roadmap)
+- موج ۰۷: فیلتر دسته در Solo + Career Path + Higher or Lower (+ اسکمای چندقالبی)
+- موج ۰۸: Daily / Special (چرخش قالب‌های سبک و Visual سبک)
+- موج ۰۹: Visual Pack — Kit → Logo → Silhouette → Stadium
+- بعداً (Vision timed): Speed / Survival / Streak / Marathon / Penalty
 - Practice کامل + راهنماهای خریدنی
+
+### بقیه Vision
+- Clan، چت زنده، تورنمنت، دوئل گروهی
 - Vault ارتقا، Net Worth عمیق، Battle Pass
 - دوستان کامل، Player Card پیشرفته، فروشگاه بزرگ
 - فصل ۲۸روزه کامل، ۷ لیدربورد
@@ -107,6 +114,7 @@
 | 04 | XP / میشن / رکورد / لیدربورد |
 | 05 | ادمین‌پنل + تنظیمات |
 | 06 | بالانس، امنیت، تست، انتشار داخلی |
+| **07+** | طبق `docs/Modes-Roadmap.md` (Content → Daily → Visual → Vision timed) |
 
 ---
 
@@ -129,6 +137,7 @@
 6. Money نمایشی در UI  
 7. OTP تست = `123456`  
 8. ظرفیت محتوا شروع ≈ ۱۰۰۰ سوال  
+9. مودهای پس از Ship و ترتیب Visual/Daily طبق `docs/Modes-Roadmap.md`  
 
 ---
 

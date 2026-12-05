@@ -17,7 +17,7 @@ export default function RoadmapPage() {
             Ship قفل شده · بقیه بعداً · برای دمو و هم‌ترازی تیم
           </p>
           <Link
-            href="/prototype/home"
+            href="/prototype/home2"
             className="mt-3 inline-flex min-h-10 items-center text-sm font-black text-primary"
           >
             برگشت خانه ←

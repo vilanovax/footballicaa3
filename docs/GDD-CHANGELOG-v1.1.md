@@ -30,6 +30,13 @@
 - پاسخ و امتیاز مرجع سرور
 - RTL فارسی، تم Professional Football
 
+## مکمل مودها (۴ دسامبر ۲۰۲۶)
+
+- سند `docs/Modes-Roadmap.md` اضافه شد: موج‌های پس از Ship (Content Modes → Daily → Visual Pack → Vision timed).
+- `GDD-Ship-MVP-v1.1` به لایه Modes Roadmap، فاز ۰۷+، و تصمیم قفل #۹ ارجاع می‌دهد.
+- محدوده لانچ Classic تغییر نکرد.
+
 ## اقدام بعدی
 
-فاز 00 پروتوتایپ UI → سپس فاز 01 توسعه واقعی Auth + Solo.
+فاز 00 پروتوتایپ UI → سپس فاز 01 توسعه واقعی Auth + Solo.  
+بعد از پایدار شدن Classic: اجرای موج ۰۷ طبق Modes Roadmap.

@@ -433,6 +433,37 @@ button {
   }
 }
 
+.result-ft-card {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(105, 221, 160, 0.2) 0%, transparent 55%),
+    linear-gradient(160deg, #27405a 0%, #162333 100%);
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 28px;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.5),
+    0 0 32px rgba(105, 221, 160, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.result-confetti {
+  animation-name: confettiFall;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1);
+  animation-fill-mode: forwards;
+  opacity: 0;
+}
+
+@keyframes confettiFall {
+  0% {
+    opacity: 1;
+    transform: translateY(-8px) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(140px) rotate(220deg);
+  }
+}
+
 .hex-badge {
   width: 34px;
   height: 34px;
@@ -684,7 +715,8 @@ button {
   .arena-option.opt-locked,
   .vault-pulse,
   .home-cta-pulse,
-  .home-badge-pulse {
+  .home-badge-pulse,
+  .result-confetti {
     animation: none;
   }
 }

@@ -13,9 +13,9 @@ import { WalletPills } from "./ui";
 const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
 
 const sideTabs = [
-  { href: "/prototype/home", label: "خانه", icon: "⌂", key: "home" },
-  { href: "/prototype/missions", label: "مأموریت", icon: "⚑", key: "missions" },
-  { href: "/prototype/rankings", label: "رتبه", icon: "◆", key: "rankings" },
+  { href: "/prototype/home2", label: "خانه", icon: "⌂", key: "home" },
+  { href: "/prototype/missions2", label: "مأموریت", icon: "⚑", key: "missions" },
+  { href: "/prototype/rankings2", label: "رتبه", icon: "◆", key: "rankings" },
   { href: "/prototype/profile", label: "پروفایل", icon: "☺", key: "profile" },
 ];
 
@@ -75,7 +75,7 @@ export function PhoneShell({ children }: { children: ReactNode }) {
         <header className="relative z-20 shrink-0 border-b border-border/50 bg-gradient-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <Link
-              href="/prototype/home"
+              href="/prototype/home2"
               className="font-[family-name:var(--font-display)] text-[15px] tracking-[0.18em] text-primary"
             >
               FOOTBALLICA

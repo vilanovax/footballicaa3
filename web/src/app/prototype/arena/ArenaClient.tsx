@@ -194,11 +194,15 @@ export function ArenaClient() {
       : isDaily
         ? "تلاش آزاد"
         : demoPlayer.classicRecord.toLocaleString("fa-IR");
-    const preview = deck[0];
     const timerBorder = isDaily
       ? "border-coin/50 shadow-[0_0_18px_rgba(232,196,95,0.22)]"
       : "border-primary/45 shadow-[0_0_18px_rgba(105,221,160,0.22)]";
     const timerColor = isDaily ? "text-coin" : "text-primary";
+    const gateAccent = isDaily
+      ? "border-coin/45 text-coin"
+      : isDuel
+        ? "border-rating/45 text-rating"
+        : "border-primary/45 text-primary";
 
     return (
       <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
@@ -213,7 +217,7 @@ export function ArenaClient() {
           }}
         />
         <div
-          className={`pointer-events-none absolute inset-x-0 top-0 h-36 ${
+          className={`pointer-events-none absolute inset-x-0 top-0 h-40 ${
             isDaily
               ? "bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,196,95,0.22),transparent_70%)]"
               : "bg-[radial-gradient(ellipse_at_50%_0%,rgba(105,221,160,0.2),transparent_70%)]"
@@ -221,15 +225,16 @@ export function ArenaClient() {
         />
 
         <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+          {/* Match briefing HUD — no fake quiz yet */}
           <div
-            className={`arena-broadcast-hud mb-2 shrink-0 overflow-hidden px-2.5 py-2 ${
+            className={`arena-broadcast-hud mb-3 shrink-0 overflow-hidden px-2.5 py-2.5 ${
               isDaily ? "border-coin/35" : ""
             }`}
           >
-            <div className="mb-1.5 flex items-center gap-2">
+            <div className="mb-2 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => router.push(isDaily ? "/prototype/home" : "/prototype/play")}
+                onClick={() => router.push(isDaily ? "/prototype/home2" : "/prototype/play")}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-bg/80 text-sm font-black text-secondary active:scale-95"
                 aria-label="بازگشت"
               >
@@ -239,39 +244,39 @@ export function ArenaClient() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="arena-live-dot" aria-hidden />
-                  <span className="text-[10px] font-black tracking-wide text-danger">KICKOFF</span>
+                  <span className="text-[10px] font-black text-danger">سوت شروع</span>
                   <span className={`rounded-md border px-1.5 py-0.5 ${modeMeta.accent}`}>
                     <span className="text-[9px] font-black">{modeMeta.titleEn}</span>
                   </span>
                 </div>
-                <div className="mt-0.5 flex items-center gap-2 text-[11px] font-extrabold">
-                  <span className="truncate text-text">{modeMeta.titleFa}</span>
-                  <span className="shrink-0 text-secondary">·</span>
-                  <span className={`shrink-0 tabular-nums ${isDaily ? "text-coin" : "text-primary"}`}>
-                    ۰/{Q_COUNT.toLocaleString("fa-IR")}
-                  </span>
+                <div className="mt-0.5 truncate text-[12px] font-extrabold text-text">
+                  {modeMeta.titleFa}
+                  <span className="mx-1 text-secondary">·</span>
+                  <span className="text-secondary">{modeMeta.badge}</span>
                 </div>
               </div>
 
               <div
                 className={`arena-timer-ring flex h-[52px] min-w-[58px] shrink-0 flex-col items-center justify-center rounded-2xl border bg-bg ${timerBorder}`}
+                title="زمان هر سؤال"
               >
                 <div
                   className={`font-[family-name:var(--font-display)] text-[30px] leading-none tabular-nums ${timerColor}`}
                 >
                   {String(TIME_PER_Q).padStart(2, "0")}
                 </div>
+                <span className="mt-0.5 text-[8px] font-bold text-secondary">ثانیه</span>
               </div>
             </div>
 
             <div
-              className={`mb-1.5 flex items-center justify-between gap-2 rounded-xl border px-2 py-1.5 ${
+              className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 ${
                 isDaily ? "border-coin/35 bg-coin/5" : "border-border/45 bg-bg/45"
               }`}
             >
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
                 <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-black ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-base font-black ${
                     isDaily
                       ? "border-coin/50 bg-coin/15 text-coin"
                       : "border-primary/50 bg-primary/15 text-primary"
@@ -280,7 +285,7 @@ export function ArenaClient() {
                   {meInitial}
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate text-[11px] font-black text-text">{demoPlayer.displayName}</div>
+                  <div className="truncate text-xs font-black text-text">{demoPlayer.displayName}</div>
                   <div
                     className={`text-[10px] font-bold tabular-nums ${
                       isDaily ? "text-coin" : "text-primary"
@@ -290,12 +295,12 @@ export function ArenaClient() {
                   </div>
                 </div>
               </div>
-              <div className="arena-vs-badge flex h-7 w-7 items-center justify-center rounded-full border border-text/20 bg-bg text-[10px] font-black text-text">
+              <div className="arena-vs-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-text/20 bg-bg text-[10px] font-black text-text">
                 VS
               </div>
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
                 <div className="min-w-0 text-left">
-                  <div className="truncate text-[11px] font-black text-text">{opponentLabel}</div>
+                  <div className="truncate text-xs font-black text-text">{opponentLabel}</div>
                   <div
                     className={`text-[10px] font-bold ${
                       isDuel ? "text-rating" : isDaily ? "text-coin" : "text-secondary"
@@ -305,7 +310,7 @@ export function ArenaClient() {
                   </div>
                 </div>
                 <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-black ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-base font-black ${
                     isDuel
                       ? "border-rating/50 bg-rating/15 text-rating"
                       : "border-coin/50 bg-coin/15 text-coin"
@@ -315,64 +320,47 @@ export function ArenaClient() {
                 </div>
               </div>
             </div>
-
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg/90">
-              <div
-                className={`h-full w-full rounded-full opacity-40 ${
-                  isDaily
-                    ? "bg-gradient-to-l from-coin via-[#E8C45F] to-[#B8942E]"
-                    : "bg-gradient-to-l from-primary/80 via-[#7EF0B5] to-[#3CB878]"
-                }`}
-              />
-            </div>
           </div>
 
-          <div className="arena-jumbotron relative mb-2 shrink-0 px-4 py-3.5 text-center">
-            <div className="mb-1.5 flex items-center justify-center gap-2">
-              <span
-                className={`rounded-full border bg-elevated/90 px-2.5 py-0.5 text-[11px] font-black ${
-                  isDaily
-                    ? "border-coin/45 text-coin"
-                    : "border-primary/40 text-primary"
-                }`}
-              >
-                سؤال ۱ از {Q_COUNT.toLocaleString("fa-IR")}
-              </span>
-              <span className="rounded-full border border-border/50 bg-bg/70 px-2 py-0.5 text-[10px] font-bold text-secondary">
-                {isDaily ? "جام جهانی" : preview.category}
-              </span>
-            </div>
-            <p className="text-[15px] font-black leading-[1.7] text-text">{preview.q}</p>
-            <div className="pointer-events-none absolute inset-0 rounded-[22px] bg-bg/25 backdrop-blur-[1px]" />
-            <div
-              className={`absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border bg-bg/90 px-3 py-1 text-[11px] font-black shadow-lg ${
-                isDaily ? "border-coin/50 text-coin" : "border-primary/50 text-primary"
-              }`}
-            >
-              🔒 قفل تا سوت
-            </div>
-          </div>
+          {/* Locked gate — no spoiler Q/A (was confusing vs real quiz) */}
+          <div className="relative mb-3 flex min-h-0 flex-1 flex-col justify-center">
+            <div className="arena-jumbotron relative overflow-hidden px-4 py-8 text-center">
+              <div className="pointer-events-none absolute -left-8 top-0 h-28 w-28 rounded-full bg-primary/10 blur-3xl" />
+              <div className="pointer-events-none absolute -right-8 bottom-0 h-28 w-28 rounded-full bg-rating/10 blur-3xl" />
 
-          <div className="relative mb-2 flex min-h-0 flex-1 flex-col gap-2">
-            {preview.options.map((opt, idx) => (
               <div
-                key={opt}
-                className={`arena-option arena-option-fill flex w-full flex-1 items-center gap-3 px-3.5 py-3 opacity-55 ${
-                  idx === 0 ? "arena-option-preview-pulse" : ""
-                }`}
+                className={`relative z-10 mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border-2 bg-bg/70 text-2xl shadow-lg ${gateAccent}`}
                 aria-hidden
               >
-                <span
-                  className={`hex-badge hex-badge-lg border ${
-                    isDaily ? "border-coin/40 text-coin" : "border-primary/35"
-                  }`}
-                >
-                  {LETTERS[idx]}
-                </span>
-                <span className="flex-1 text-[15px] font-black leading-snug text-text">{opt}</span>
+                🔒
               </div>
-            ))}
-            <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-[#0E1620]/92 via-[#0E1620]/35 to-transparent" />
+              <p className="relative z-10 text-lg font-black text-text">زمین آماده است</p>
+              <p className="relative z-10 mt-1.5 text-xs font-bold leading-relaxed text-secondary">
+                {Q_COUNT.toLocaleString("fa-IR")} سؤال · هر کدام{" "}
+                {TIME_PER_Q.toLocaleString("fa-IR")} ثانیه
+                {isDuel ? " · جواب حریف مخفی" : ""}
+              </p>
+              <p
+                className={`relative z-10 mt-3 inline-flex rounded-full border bg-bg/80 px-3 py-1 text-[11px] font-black ${gateAccent}`}
+              >
+                سؤال ۱ تا سوت قفل است
+              </p>
+
+              {/* Empty option silhouettes — shape only, no spoilers */}
+              <div className="relative z-10 mt-5 space-y-1.5 opacity-35" aria-hidden>
+                {LETTERS.map((letter) => (
+                  <div
+                    key={letter}
+                    className="flex items-center gap-2 rounded-xl border border-border/40 bg-bg/40 px-3 py-2.5"
+                  >
+                    <span className="hex-badge border border-border/50 text-[10px] text-secondary">
+                      {letter}
+                    </span>
+                    <span className="h-2 flex-1 rounded-full bg-border/50" />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="shrink-0 space-y-2">
@@ -387,7 +375,7 @@ export function ArenaClient() {
                     : "border-primary/30 bg-primary/10 text-primary"
                 }`}
               >
-                {TIME_PER_Q.toLocaleString("fa-IR")}ث
+                {TIME_PER_Q.toLocaleString("fa-IR")}ث / سؤال
               </span>
               {isDuel ? (
                 <span className="rounded-md border border-rating/30 bg-rating/10 px-2 py-0.5 text-[10px] font-black text-rating">
@@ -444,7 +432,7 @@ export function ArenaClient() {
           </EmeraldButton>
           <DarkButton
             className="min-h-12 border-danger/60 text-danger"
-            onClick={() => router.push("/prototype/home")}
+            onClick={() => router.push("/prototype/home2")}
           >
             تأیید خروج
           </DarkButton>
@@ -482,9 +470,9 @@ export function ArenaClient() {
         </div>
       ) : null}
 
-      {/* Full-bleed quiz stage */}
+      {/* Hooks: timer + question + tappable options. HUD stays quiet. */}
       <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-        <div className="arena-broadcast-hud mb-2 shrink-0 overflow-hidden px-2.5 py-2">
+        <div className="arena-broadcast-hud mb-2.5 shrink-0 overflow-hidden px-2.5 py-2">
           <div className="mb-1.5 flex items-center gap-2">
             <button
               type="button"
@@ -496,33 +484,37 @@ export function ArenaClient() {
             </button>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <span className="arena-live-dot" aria-hidden />
-                <span className="text-[10px] font-black tracking-wide text-danger">LIVE</span>
+                <span className="text-[10px] font-black tracking-wide text-danger">زنده</span>
                 <span className={`rounded-md border px-1.5 py-0.5 ${modeMeta.accent}`}>
                   <span className="text-[9px] font-black">{modeMeta.titleEn}</span>
                 </span>
-                {isDuel ? (
-                  <span className="rounded-md border border-rating/35 bg-rating/10 px-1.5 py-0.5 text-[9px] font-black text-rating">
-                    محرمانه
-                  </span>
-                ) : null}
               </div>
-              <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-extrabold">
-                <span className="truncate text-primary">{q.category}</span>
-                <span className="shrink-0 tabular-nums text-secondary">
-                  {(index + 1).toLocaleString("fa-IR")}/{Q_COUNT.toLocaleString("fa-IR")}
+              <div className="mt-0.5 truncate text-[11px] font-extrabold text-secondary">
+                <span className="text-text">
+                  سؤال {(index + 1).toLocaleString("fa-IR")} از {Q_COUNT.toLocaleString("fa-IR")}
                 </span>
+                <span className="mx-1 text-border">·</span>
+                <span className="text-primary">{q.category}</span>
               </div>
             </div>
 
-            {/* Score / streak chip — always on for game juice */}
-            <div className="flex h-[52px] min-w-[54px] shrink-0 flex-col items-center justify-center rounded-2xl border border-coin/35 bg-coin/10 px-1.5">
+            <div
+              className={`flex h-[52px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1.5 ${
+                isDuel
+                  ? "border-rating/35 bg-rating/10"
+                  : "border-coin/35 bg-coin/10"
+              }`}
+            >
               {isDuel ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">ثبت</span>
                   <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-rating">
                     {answers.length.toLocaleString("fa-IR")}
+                    <span className="text-[10px] text-rating/70">
+                      /{Q_COUNT.toLocaleString("fa-IR")}
+                    </span>
                   </span>
                 </>
               ) : (
@@ -537,17 +529,18 @@ export function ArenaClient() {
               )}
             </div>
 
+            {/* Timer = fold hook */}
             <div
-              className={`arena-timer-ring flex h-[52px] min-w-[58px] shrink-0 flex-col items-center justify-center rounded-2xl border ${
+              className={`arena-timer-ring flex h-[56px] min-w-[62px] shrink-0 flex-col items-center justify-center rounded-2xl border ${
                 urgent
                   ? "border-danger/70 bg-danger/10 shadow-[0_0_22px_rgba(237,139,145,0.35)]"
-                  : "border-primary/45 bg-bg shadow-[0_0_18px_rgba(105,221,160,0.22)]"
+                  : "border-primary/50 bg-bg shadow-[0_0_20px_rgba(105,221,160,0.28)]"
               } ${critical ? "animate-timer-critical" : urgent ? "animate-timer-urgent" : ""}`}
               aria-live="polite"
               aria-label={`${timeLeft} ثانیه مانده`}
             >
               <div
-                className={`font-[family-name:var(--font-display)] text-[30px] leading-none tabular-nums ${
+                className={`font-[family-name:var(--font-display)] text-[32px] leading-none tabular-nums ${
                   urgent ? "text-danger" : "text-primary"
                 }`}
               >
@@ -589,25 +582,21 @@ export function ArenaClient() {
           </div>
         </div>
 
-        {/* Question — bigger type, stadium feel */}
         <div
           key={index}
-          className="arena-jumbotron animate-q-in relative mb-2 shrink-0 px-3.5 py-3.5 text-center"
+          className="arena-jumbotron animate-q-in relative mb-2.5 shrink-0 px-3.5 py-4 text-center"
         >
-          <div className="mb-2 flex items-center justify-center gap-2">
-            <span className="rounded-full border border-primary/45 bg-elevated/95 px-2.5 py-0.5 text-[11px] font-black text-primary shadow-[0_0_12px_rgba(105,221,160,0.25)]">
-              سؤال {(index + 1).toLocaleString("fa-IR")} از {Q_COUNT.toLocaleString("fa-IR")}
-            </span>
-          </div>
-          <p className="text-[17px] font-black leading-[1.7] text-text drop-shadow-sm">{q.q}</p>
-          {!locked ? (
-            <p className="mt-2 text-[10px] font-bold text-secondary/90">
-              لمس کن · یک پاسخ · {timeLeft.toLocaleString("fa-IR")}ث مانده
+          <p className="text-[17px] font-black leading-[1.75] text-text drop-shadow-sm">{q.q}</p>
+          {urgent && !locked ? (
+            <p className="mt-2 text-[11px] font-black text-danger">
+              {timeLeft.toLocaleString("fa-IR")}ث · زود باش
             </p>
+          ) : null}
+          {isDuel && !locked ? (
+            <p className="mt-2 text-[10px] font-bold text-rating/80">یک لمس · نتیجه بعداً باز می‌شود</p>
           ) : null}
         </div>
 
-        {/* Answer pad */}
         <div
           key={`opts-${index}`}
           className="animate-q-in flex min-h-0 flex-1 flex-col gap-2"
@@ -634,14 +623,10 @@ export function ArenaClient() {
                 disabled={locked}
                 onClick={() => resolveAnswer(idx)}
                 className={`${cls} flex w-full flex-1 items-center gap-3 px-3.5 py-3 text-right`}
-                style={
-                  !locked
-                    ? { animationDelay: `${idx * 60}ms` }
-                    : undefined
-                }
+                style={!locked ? { animationDelay: `${idx * 60}ms` } : undefined}
               >
                 <span
-                  className={`hex-badge hex-badge-lg border ${
+                  className={`hex-badge hex-badge-lg shrink-0 border ${
                     locked && !isDuel && idx === q.correct
                       ? "border-primary/60 text-primary"
                       : locked && !isDuel && idx === selected
@@ -654,23 +639,18 @@ export function ArenaClient() {
                   {LETTERS[idx]}
                 </span>
                 <span className="flex-1 text-[16px] font-black leading-snug text-text">{opt}</span>
-                {!locked ? (
-                  <span className="rounded-md border border-border/40 bg-bg/40 px-1.5 py-0.5 text-[10px] font-black text-secondary/70">
-                    انتخاب
-                  </span>
-                ) : null}
                 {locked && isDuel && idx === selected ? (
-                  <span className="rounded-lg bg-rating/30 px-2 py-1 text-xs font-black text-rating">
+                  <span className="shrink-0 rounded-lg bg-rating/30 px-2 py-1 text-xs font-black text-rating">
                     ثبت ✓
                   </span>
                 ) : null}
                 {locked && !isDuel && idx === q.correct ? (
-                  <span className="text-lg font-black text-primary" aria-hidden>
+                  <span className="shrink-0 text-lg font-black text-primary" aria-hidden>
                     ✓
                   </span>
                 ) : null}
                 {locked && !isDuel && idx === selected && idx !== q.correct ? (
-                  <span className="text-lg font-black text-danger" aria-hidden>
+                  <span className="shrink-0 text-lg font-black text-danger" aria-hidden>
                     ✕
                   </span>
                 ) : null}
