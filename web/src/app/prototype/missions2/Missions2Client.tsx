@@ -1,8 +1,7 @@
 "use client";
 
 /**
- * FINAL missions UI — short first screen: claim vault + capped active list.
- * Mode missions collapse so 16 dailies don't force a long page scroll.
+ * FINAL missions UI — hard-capped list (3 visible) so the page doesn't scroll forever.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -27,8 +26,8 @@ type MissionItem = {
 
 type MissionState = "claimable" | "active" | "claimed";
 
-const PRIMARY_PREVIEW = 4;
-const MODE_PREVIEW = 0;
+/** First screen shows only this many active rows. */
+const ACTIVE_VISIBLE = 3;
 
 function getState(m: MissionItem): MissionState {
   const done = Boolean(m.done || m.progress >= m.target);
@@ -51,14 +50,6 @@ function missionKind(mission: MissionItem): "ranked" | "classic" | "play" {
   if (/ranked|رتبه/i.test(blob)) return "ranked";
   if (/classic|solo|سولو|کلاسیک/i.test(blob)) return "classic";
   return "play";
-}
-
-/** Core loop missions stay visible; one-off modes go in a collapsible bucket. */
-function isModeMission(mission: MissionItem) {
-  const blob = `${mission.code} ${mission.title} ${mission.hint}`.toLowerCase();
-  return /career|higher|missing|kit|logo|silhouette|stadium|speed|survival|streak|marathon|penalty|vision|باشگاه|بیشتر|ناقص|کیت|لوگو|سایه|استادیوم|سرعت|بقا|استریک|ماراتن|پنالتی|مسیر/.test(
-    blob,
-  );
 }
 
 function playHrefFor(mission: MissionItem) {
@@ -137,7 +128,7 @@ function ClaimVault({
 
   if (items.length === 0) return null;
 
-  const preview = expanded ? items : items.slice(0, 3);
+  const preview = expanded ? items : items.slice(0, 2);
   const hidden = Math.max(0, items.length - preview.length);
 
   return (
@@ -145,7 +136,7 @@ function ClaimVault({
       className="overflow-hidden rounded-2xl border border-coin/45 bg-gradient-to-b from-coin/18 to-coin/[0.04] shadow-[0_0_20px_rgba(232,196,95,0.12)]"
       aria-label="جایزه‌های آماده"
     >
-      <div className="flex items-center gap-2 border-b border-coin/25 px-3 py-2.5">
+      <div className="flex items-center gap-2 border-b border-coin/25 px-3 py-2">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-black tracking-wide text-coin">
             {items.length.toLocaleString("fa-IR")} جایزه آماده
@@ -165,27 +156,26 @@ function ClaimVault({
         </button>
       </div>
 
-      <div className="max-h-[7.5rem] overflow-y-auto px-3 py-1">
+      <div className="max-h-[5.5rem] overflow-y-auto px-3 py-1">
         {preview.map((m) => (
           <ClaimChipRow key={m.id} mission={m} busy={busy} onClaim={onClaimOne} />
         ))}
       </div>
 
-      {items.length > 3 ? (
+      {items.length > 2 ? (
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
           className="flex w-full items-center justify-center border-t border-coin/20 py-1.5 text-[10px] font-black text-coin/90"
         >
-          {expanded
-            ? "بستن لیست"
-            : `+${hidden.toLocaleString("fa-IR")} جایزه دیگر`}
+          {expanded ? "بستن" : `+${hidden.toLocaleString("fa-IR")} جایزه دیگر`}
         </button>
       ) : null}
     </section>
   );
 }
 
+/** One-line dense row — title · progress · CTA */
 function ActiveRow({
   mission,
   loudPlay,
@@ -194,12 +184,11 @@ function ActiveRow({
   loudPlay: boolean;
 }) {
   const pct = Math.min(100, Math.round((mission.progress / Math.max(mission.target, 1)) * 100));
-  const left = Math.max(0, mission.target - mission.progress);
 
   return (
     <Link
       href={playHrefFor(mission)}
-      className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition active:scale-[0.99] ${
+      className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 transition active:scale-[0.99] ${
         loudPlay ? "border-primary/40 bg-primary/8" : "border-border/45 bg-bg/30"
       }`}
     >
@@ -212,12 +201,12 @@ function ActiveRow({
             {mission.progress.toLocaleString("fa-IR")}/{mission.target.toLocaleString("fa-IR")}
           </span>
         </div>
-        <div className="mt-1 flex items-center gap-2">
+        <div className="mt-1.5 flex items-center gap-2">
           <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-bg">
             <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
           </div>
           <span className="shrink-0 text-[9px] font-bold text-xp">
-            +{mission.xp.toLocaleString("fa-IR")} XP
+            +{mission.xp.toLocaleString("fa-IR")}
           </span>
           <span
             className={`shrink-0 text-[10px] font-extrabold ${
@@ -227,34 +216,8 @@ function ActiveRow({
             {loudPlay ? `${playLabelFor(mission)} ←` : "برو ←"}
           </span>
         </div>
-        {left > 0 ? (
-          <span className="sr-only">{left.toLocaleString("fa-IR")} مانده</span>
-        ) : null}
       </div>
     </Link>
-  );
-}
-
-function ExpandToggle({
-  open,
-  hidden,
-  openLabel,
-  onToggle,
-}: {
-  open: boolean;
-  hidden: number;
-  openLabel: string;
-  onToggle: () => void;
-}) {
-  if (hidden <= 0 && !open) return null;
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="flex w-full items-center justify-center rounded-xl border border-border/40 bg-bg/25 py-2 text-[11px] font-black text-secondary"
-    >
-      {open ? "جمع کردن" : `${openLabel} · +${hidden.toLocaleString("fa-IR")}`}
-    </button>
   );
 }
 
@@ -265,8 +228,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
   const [daily, setDaily] = useState<MissionItem[]>(() => initial.daily as MissionItem[]);
   const [weekly, setWeekly] = useState<MissionItem[]>(() => initial.weekly as MissionItem[]);
   const [showClaimed, setShowClaimed] = useState(false);
-  const [showAllPrimary, setShowAllPrimary] = useState(false);
-  const [showModes, setShowModes] = useState(false);
+  const [showAllActive, setShowAllActive] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(!seeded);
@@ -324,24 +286,8 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
     [items],
   );
 
-  const { primary, modes } = useMemo(() => {
-    const p: MissionItem[] = [];
-    const m: MissionItem[] = [];
-    for (const item of active) {
-      if (isModeMission(item)) m.push(item);
-      else p.push(item);
-    }
-    // If almost everything is "mode", keep a short primary stack so the page isn't empty.
-    if (p.length === 0 && m.length > 0) {
-      return { primary: m.slice(0, PRIMARY_PREVIEW), modes: m.slice(PRIMARY_PREVIEW) };
-    }
-    return { primary: p, modes: m };
-  }, [active]);
-
-  const visiblePrimary = showAllPrimary ? primary : primary.slice(0, PRIMARY_PREVIEW);
-  const hiddenPrimary = Math.max(0, primary.length - visiblePrimary.length);
-  const visibleModes = showModes ? modes : modes.slice(0, MODE_PREVIEW);
-  const hiddenModes = Math.max(0, modes.length - visibleModes.length);
+  const visibleActive = showAllActive ? active : active.slice(0, ACTIVE_VISIBLE);
+  const hiddenActive = Math.max(0, active.length - visibleActive.length);
 
   const hasClaim = claimable.length > 0;
   const nearestId = !hasClaim ? active[0]?.id ?? null : null;
@@ -401,7 +347,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
               : hasClaim
                 ? "اول جوایز · بعد بازی"
                 : active.length > 0
-                  ? `${active.length.toLocaleString("fa-IR")} فعال`
+                  ? `${active.length.toLocaleString("fa-IR")} فعال · ${Math.min(ACTIVE_VISIBLE, active.length).toLocaleString("fa-IR")} در دید`
                   : "تمام شد"}
           </p>
         </div>
@@ -420,8 +366,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
           onClick={() => {
             setTab("daily");
             setShowClaimed(false);
-            setShowAllPrimary(false);
-            setShowModes(false);
+            setShowAllActive(false);
           }}
           className={`min-h-9 rounded-lg text-sm font-black ${
             tab === "daily" ? "bg-primary text-bg" : "text-secondary"
@@ -441,8 +386,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
           onClick={() => {
             setTab("weekly");
             setShowClaimed(false);
-            setShowAllPrimary(false);
-            setShowModes(false);
+            setShowAllActive(false);
           }}
           className={`min-h-9 rounded-lg text-sm font-black ${
             tab === "weekly" ? "bg-coin text-[#1A1405]" : "text-secondary"
@@ -465,54 +409,27 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       />
 
       <section className="space-y-1.5" aria-label="مأموریت‌های فعال">
-        {primary.length > 0 ? (
+        {active.length > 0 ? (
           <h2 className="px-0.5 text-[10px] font-black tracking-wide text-secondary">
-            اصلی · {primary.length.toLocaleString("fa-IR")}
+            نزدیک‌ترین‌ها · {visibleActive.length.toLocaleString("fa-IR")} از{" "}
+            {active.length.toLocaleString("fa-IR")}
           </h2>
         ) : null}
 
-        {visiblePrimary.map((m) => (
+        {visibleActive.map((m) => (
           <ActiveRow key={m.id} mission={m} loudPlay={m.id === nearestId} />
         ))}
 
-        <ExpandToggle
-          open={showAllPrimary}
-          hidden={hiddenPrimary}
-          openLabel="بقیه اصلی"
-          onToggle={() => setShowAllPrimary((v) => !v)}
-        />
-
-        {modes.length > 0 ? (
-          <div className="space-y-1.5 pt-1">
-            <button
-              type="button"
-              onClick={() => setShowModes((v) => !v)}
-              className="flex w-full items-center justify-between rounded-xl border border-border/45 bg-bg/30 px-3 py-2"
-            >
-              <span className="text-[11px] font-black text-text">
-                مودها · {modes.length.toLocaleString("fa-IR")}
-              </span>
-              <span className="text-[10px] font-bold text-secondary">
-                {showModes ? "بستن" : "باز کردن"}
-              </span>
-            </button>
-
-            {showModes || visibleModes.length > 0 ? (
-              <div className="space-y-1.5">
-                {(showModes ? modes : visibleModes).map((m) => (
-                  <ActiveRow key={m.id} mission={m} loudPlay={m.id === nearestId} />
-                ))}
-                {!showModes && hiddenModes > 0 ? (
-                  <ExpandToggle
-                    open={false}
-                    hidden={hiddenModes}
-                    openLabel="همه مودها"
-                    onToggle={() => setShowModes(true)}
-                  />
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+        {active.length > ACTIVE_VISIBLE ? (
+          <button
+            type="button"
+            onClick={() => setShowAllActive((v) => !v)}
+            className="flex w-full items-center justify-center rounded-xl border border-border/45 bg-bg/30 py-2.5 text-[12px] font-black text-text"
+          >
+            {showAllActive
+              ? "جمع کردن لیست"
+              : `نمایش بقیه · +${hiddenActive.toLocaleString("fa-IR")}`}
+          </button>
         ) : null}
 
         {!loading && claimable.length === 0 && active.length === 0 ? (
