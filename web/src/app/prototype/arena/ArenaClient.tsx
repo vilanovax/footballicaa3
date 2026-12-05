@@ -75,7 +75,9 @@ export function ArenaClient() {
   const isSpeed = mode === "speed";
   const isSurvival = mode === "survival";
   const isStreak = mode === "streak";
-  const isVision = isSpeed || isSurvival || isStreak;
+  const isMarathon = mode === "marathon";
+  const isPenalty = mode === "penalty";
+  const isVision = isSpeed || isSurvival || isStreak || isMarathon || isPenalty;
   const isLivesMode = isSurvival || isStreak;
   /** Server-graded single-player paths (solo content + vision + daily). */
   const isSolo =
@@ -109,7 +111,11 @@ export function ArenaClient() {
                     ? "survival"
                     : isStreak
                       ? "streak"
-                      : "classic";
+                      : isMarathon
+                        ? "marathon"
+                        : isPenalty
+                          ? "penalty"
+                          : "classic";
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
@@ -243,6 +249,26 @@ export function ArenaClient() {
         exitNote: "خروج الان = بدون پاداش استریک",
       };
     }
+    if (isMarathon) {
+      return {
+        titleEn: "MARATHON",
+        titleFa: "ماراتن",
+        accent: "text-rating border-rating/50 bg-rating/15",
+        badge: "تا ۹۰ سؤال · استقامت کلاسیک",
+        kickCta: "سوت شروع · ماراتن",
+        exitNote: "خروج الان = بدون پاداش ماراتن",
+      };
+    }
+    if (isPenalty) {
+      return {
+        titleEn: "PENALTY",
+        titleFa: "پنالتی",
+        accent: "text-coin border-coin/50 bg-coin/15",
+        badge: "۵ ضربه · ۸ ثانیه هر شوت",
+        kickCta: "سوت شروع · پنالتی ۱",
+        exitNote: "خروج الان = بدون پاداش پنالتی",
+      };
+    }
     const catLabel = catParam ? ` · ${catParam}` : "";
     const diffLabel = diffParam ? ` · ${diffParam}` : "";
     return {
@@ -265,6 +291,8 @@ export function ArenaClient() {
     isSpeed,
     isSurvival,
     isStreak,
+    isMarathon,
+    isPenalty,
     catParam,
     diffParam,
   ]);
@@ -997,6 +1025,10 @@ export function ArenaClient() {
                     ? "۳ جان · تا جایی که بمانی"
                     : isStreak
                       ? "یک اشتباه = پایان · زنجیره آتشین"
+                      : isMarathon
+                        ? "تا ۹۰ سؤال · ۱۵ ثانیه هر کدام"
+                        : isPenalty
+                          ? "۵ ضربه پنالتی · ۸ ثانیه"
                     : `${(
                         isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
                           ? 8
@@ -1196,8 +1228,12 @@ export function ArenaClient() {
               </div>
               <div className="mt-0.5 truncate text-[11px] font-extrabold text-secondary">
                 <span className="text-text">
-                  {isSpeed || isStreak
-                    ? `سؤال ${(index + 1).toLocaleString("fa-IR")}`
+                  {isSpeed || isStreak || isMarathon
+                    ? `سؤال ${(index + 1).toLocaleString("fa-IR")}${
+                        isMarathon ? ` / ${liveTotal.toLocaleString("fa-IR")}` : ""
+                      }`
+                    : isPenalty
+                      ? `ضربه ${(index + 1).toLocaleString("fa-IR")} از ${liveTotal.toLocaleString("fa-IR")}`
                     : `سؤال ${(index + 1).toLocaleString("fa-IR")} از ${liveTotal.toLocaleString("fa-IR")}`}
                 </span>
                 <span className="mx-1 text-border">·</span>
@@ -1209,6 +1245,8 @@ export function ArenaClient() {
               className={`flex h-[52px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1.5 ${
                 isStreak
                   ? "border-danger/40 bg-danger/10"
+                  : isPenalty
+                    ? "border-coin/40 bg-coin/10"
                   : isSurvival
                     ? "border-fan/35 bg-fan/10"
                     : isDuel
@@ -1221,6 +1259,16 @@ export function ArenaClient() {
                   <span className="text-[9px] font-bold text-secondary">زنجیره</span>
                   <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-danger">
                     🔥{streak.toLocaleString("fa-IR")}
+                  </span>
+                </>
+              ) : isPenalty ? (
+                <>
+                  <span className="text-[9px] font-bold text-secondary">گل</span>
+                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-coin">
+                    {correctCount.toLocaleString("fa-IR")}
+                    <span className="text-[10px] text-coin/70">
+                      /{liveTotal.toLocaleString("fa-IR")}
+                    </span>
                   </span>
                 </>
               ) : isSurvival ? (

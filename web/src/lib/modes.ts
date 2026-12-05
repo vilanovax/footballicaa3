@@ -123,6 +123,24 @@ export const SOLO_MODE_META: Record<
     questionCount: VISION_MODE_META.streak.questionCount,
     minPool: VISION_MODE_META.streak.minPool,
   },
+  marathon: {
+    titleFa: VISION_MODE_META.marathon.titleFa,
+    titleEn: VISION_MODE_META.marathon.titleEn,
+    ruleVersion: VISION_MODE_META.marathon.ruleVersion,
+    template: VISION_MODE_META.marathon.template,
+    defaultSeconds: VISION_MODE_META.marathon.defaultSeconds,
+    questionCount: VISION_MODE_META.marathon.questionCount,
+    minPool: VISION_MODE_META.marathon.minPool,
+  },
+  penalty: {
+    titleFa: VISION_MODE_META.penalty.titleFa,
+    titleEn: VISION_MODE_META.penalty.titleEn,
+    ruleVersion: VISION_MODE_META.penalty.ruleVersion,
+    template: VISION_MODE_META.penalty.template,
+    defaultSeconds: VISION_MODE_META.penalty.defaultSeconds,
+    questionCount: VISION_MODE_META.penalty.questionCount,
+    minPool: VISION_MODE_META.penalty.minPool,
+  },
 };
 
 export function parseSoloMode(raw: unknown): SoloContentMode {

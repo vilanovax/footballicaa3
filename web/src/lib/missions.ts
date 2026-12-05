@@ -18,6 +18,8 @@ export type MissionMetric =
   | "speed_match"
   | "survival_match"
   | "streak_match"
+  | "marathon_match"
+  | "penalty_match"
   | "vision_match";
 
 export type MissionEvents = {
@@ -38,6 +40,8 @@ export type MissionEvents = {
   speedMatch?: number;
   survivalMatch?: number;
   streakMatch?: number;
+  marathonMatch?: number;
+  penaltyMatch?: number;
   visionMatch?: number;
 };
 
@@ -113,6 +117,10 @@ function eventDelta(metric: string, events: MissionEvents): number | null {
       return events.survivalMatch ?? 0;
     case "streak_match":
       return events.streakMatch ?? 0;
+    case "marathon_match":
+      return events.marathonMatch ?? 0;
+    case "penalty_match":
+      return events.penaltyMatch ?? 0;
     case "vision_match":
       return events.visionMatch ?? 0;
     case "solo_score_ge":

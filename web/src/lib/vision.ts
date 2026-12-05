@@ -1,7 +1,7 @@
 import type { QuestionTemplate } from "@prisma/client";
 
 /** Phase 10+ Vision timed modes — session/lives engines on Classic bank. */
-export type VisionMode = "speed" | "survival" | "streak";
+export type VisionMode = "speed" | "survival" | "streak" | "marathon" | "penalty";
 
 export type VisionModeMeta = {
   titleFa: string;
@@ -54,16 +54,44 @@ export const VISION_MODE_META: Record<VisionMode, VisionModeMeta> = {
     lives: 1,
     timerMode: "question",
   },
+  marathon: {
+    titleFa: "ماراتن",
+    titleEn: "MARATHON",
+    ruleVersion: "marathon-v1",
+    template: "CLASSIC_MCQ",
+    questionCount: 90,
+    minPool: 10,
+    defaultSeconds: 15,
+    timerMode: "question",
+  },
+  penalty: {
+    titleFa: "پنالتی",
+    titleEn: "PENALTY",
+    ruleVersion: "penalty-v1",
+    template: "CLASSIC_MCQ",
+    questionCount: 5,
+    minPool: 5,
+    defaultSeconds: 8,
+    timerMode: "question",
+  },
 };
 
 export function parseVisionMode(raw: unknown): VisionMode | null {
   if (raw === "speed" || raw === "SPEED" || raw === "speed_run") return "speed";
   if (raw === "survival" || raw === "SURVIVAL" || raw === "survive") return "survival";
   if (raw === "streak" || raw === "STREAK" || raw === "streak_run") return "streak";
+  if (raw === "marathon" || raw === "MARATHON") return "marathon";
+  if (raw === "penalty" || raw === "PENALTY" || raw === "penalties") return "penalty";
   return null;
 }
 
 export function isVisionRule(ruleVersion: string | null | undefined): boolean {
   const r = ruleVersion || "";
-  return r.startsWith("speed") || r.startsWith("survival") || r.startsWith("streak");
+  return (
+    r.startsWith("speed") ||
+    r.startsWith("survival") ||
+    r.startsWith("streak") ||
+    r.startsWith("marathon") ||
+    r.startsWith("penalty")
+  );
 }

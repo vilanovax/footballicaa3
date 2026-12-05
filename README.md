@@ -100,7 +100,7 @@ npm run smoke:phase08
 
 ## قدم پیشنهادی بعدی
 
-1. Marathon / Penalty  
+1. Practice (تمرین بدون جایزه)  
 2. پولیش بیشتر Daily / retention  
 3. SMS OTP واقعی وقتی لازم شد (عمداً فعلاً نه)
 

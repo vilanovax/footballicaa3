@@ -107,4 +107,4 @@
 
 ## اقدام بعدی
 
-Marathon / Penalty · یا پولیش Daily روی Home · SMS وقتی لازم شد.
+Practice · یا پولیش retention / SMS وقتی لازم شد.

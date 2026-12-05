@@ -67,15 +67,17 @@ const SPOTLIGHT_MODES: SpecialMode[] = [
     icon: "bolt",
   },
   {
-    href: "/prototype/arena?mode=survival",
-    title: "بقا",
-    blurb: "۳ جان · تا کجا؟",
+    href: "/prototype/arena?mode=penalty",
+    title: "پنالتی",
+    blurb: "۵ ضربه · ۸ ثانیه",
     tone: "play-spot-fan",
-    icon: "heart",
+    icon: "scale",
   },
 ];
 
 const MORE_MODES: SpecialMode[] = [
+  { href: "/prototype/arena?mode=survival", title: "بقا", blurb: "۳ جان", tone: "play-gate-fan", icon: "heart" },
+  { href: "/prototype/arena?mode=marathon", title: "ماراتن", blurb: "تا ۹۰ سؤال", tone: "play-gate-rating", icon: "path" },
   { href: "/prototype/arena?mode=missing", title: "ترکیب ناقص", blurb: "جای خالی", tone: "play-gate-money", icon: "xi" },
   { href: "/prototype/arena?mode=career", title: "مسیر باشگاهی", blurb: "Career Path", tone: "play-gate-xp", icon: "path" },
   { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "آمار", tone: "play-gate-fan", icon: "scale" },

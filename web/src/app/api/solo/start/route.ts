@@ -26,7 +26,7 @@ import { VISION_MODE_META, type VisionMode } from "@/lib/vision";
 /**
  * Start Solo content / vision mode.
  * Body: {
- *   mode?: classic|career|higher|missing|kit|logo|silhouette|stadium|speed|survival|streak,
+ *   mode?: classic|…|speed|survival|streak|marathon|penalty,
  *   market?, locale?,
  *   categorySlugs?: string[],
  *   difficulty?: EASY|MEDIUM|HARD|...

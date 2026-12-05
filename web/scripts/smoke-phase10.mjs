@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Phase 10 Vision timed smoke (Speed + Survival + Streak).
+ * Phase 10 Vision timed smoke (Speed + Survival + Streak + Marathon + Penalty).
  * OTP stays 123456. No SMS.
  *
  * Usage: node scripts/smoke-phase10.mjs
@@ -175,6 +175,53 @@ async function main() {
       assert(end.res.ok && end.json.ok && end.json.done === true, JSON.stringify(end.json));
       assert(end.json.rewards, "streak rewards after miss");
     }
+  });
+
+  await step("marathon-start", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "marathon", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 10, JSON.stringify(json));
+    assert(json.ruleVersion === "marathon-v1", "ruleVersion");
+    assert(json.timerMode === "question", "timerMode");
+    assert(json.secondsPerQuestion === 15, "per-q");
+    assert(json.lives == null, "no lives");
+
+    for (let i = 0; i < 2; i += 1) {
+      const ans = await api("/api/solo/answer", {
+        method: "POST",
+        body: { matchId: json.matchId, questionIndex: i, selectedKey: "A", timeMs: 500 },
+      });
+      assert(ans.res.ok && ans.json.ok, `marathon ans ${i}`);
+    }
+    const end = await api("/api/solo/complete", {
+      method: "POST",
+      body: { matchId: json.matchId },
+    });
+    assert(end.res.ok && end.json.ok && end.json.done === true, JSON.stringify(end.json));
+    assert(end.json.rewards, "marathon rewards");
+  });
+
+  await step("penalty-full", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "penalty", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length === 5, JSON.stringify(json));
+    assert(json.ruleVersion === "penalty-v1", "ruleVersion");
+    assert(json.secondsPerQuestion === 8, "per-q");
+
+    let last = null;
+    for (let i = 0; i < 5; i += 1) {
+      last = await api("/api/solo/answer", {
+        method: "POST",
+        body: { matchId: json.matchId, questionIndex: i, selectedKey: "B", timeMs: 300 },
+      });
+      assert(last.res.ok && last.json.ok, `penalty ans ${i}`);
+    }
+    assert(last.json.done === true, "penalty should finish on 5th");
+    assert(last.json.rewards, "penalty rewards");
   });
 
   console.log(`\nPASS ${steps.length} steps`);

@@ -144,8 +144,10 @@ export function ResultClient() {
   const speed = mode === "speed";
   const survival = mode === "survival";
   const streak = mode === "streak";
+  const marathon = mode === "marathon";
+  const penalty = mode === "penalty";
   const contentMode = career || higher || missing || kit || logo || silhouette || stadium;
-  const visionMode = speed || survival || streak;
+  const visionMode = speed || survival || streak || marathon || penalty;
   const solo =
     mode === "solo" || contentMode || visionMode || (!ranked && !friendly && !daily);
 
@@ -220,6 +222,10 @@ export function ResultClient() {
                               ? "بقا تمام شد"
                               : streak
                                 ? "استریک تمام شد"
+                                : marathon
+                                  ? "ماراتن تمام شد"
+                                  : penalty
+                                    ? "پنالتی تمام شد"
                               : daily
                                 ? "چالش امروز ثبت شد"
                                 : beatRecord
@@ -252,6 +258,10 @@ export function ResultClient() {
                           ? "SURVIVAL"
                           : streak
                             ? "STREAK"
+                            : marathon
+                              ? "MARATHON"
+                              : penalty
+                                ? "PENALTY"
                           : "SOLO";
 
   const xpGain =
@@ -334,6 +344,10 @@ export function ResultClient() {
                         ? "/prototype/arena?mode=survival"
                         : streak
                           ? "/prototype/arena?mode=streak"
+                          : marathon
+                            ? "/prototype/arena?mode=marathon"
+                            : penalty
+                              ? "/prototype/arena?mode=penalty"
                         : daily
                           ? "/prototype/rankings2"
                           : "/prototype/play";
@@ -365,6 +379,10 @@ export function ResultClient() {
                           ? "بقا دوباره"
                           : streak
                             ? "استریک دوباره"
+                            : marathon
+                              ? "ماراتن دوباره"
+                              : penalty
+                                ? "پنالتی دوباره"
                           : "مرکز بازی";
 
   const toneClass =
