@@ -107,4 +107,4 @@
 
 ## اقدام بعدی
 
-Streak / Marathon / Penalty · یا کامیت+پوش موج ۱۰ · SMS وقتی لازم شد.
+Marathon / Penalty · یا پولیش Daily روی Home · SMS وقتی لازم شد.

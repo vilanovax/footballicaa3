@@ -101,6 +101,7 @@ export async function finishSoloMatch(opts: {
   const isStadium = rule.includes("stadium");
   const isSpeed = rule.startsWith("speed");
   const isSurvival = rule.startsWith("survival");
+  const isStreak = rule.startsWith("streak");
   const isVision = isVisionRule(rule);
 
   if (isDaily) {
@@ -127,6 +128,7 @@ export async function finishSoloMatch(opts: {
     stadiumMatch: isStadium && !isDaily ? 1 : 0,
     speedMatch: isSpeed && !isDaily ? 1 : 0,
     survivalMatch: isSurvival && !isDaily ? 1 : 0,
+    streakMatch: isStreak && !isDaily ? 1 : 0,
     contentModeMatch:
       (isCareer ||
         isHigher ||

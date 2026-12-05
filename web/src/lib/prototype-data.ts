@@ -370,10 +370,17 @@ export const shipModes = [
     ship: true,
     accent: "#E8C45F",
   },
+  {
+    id: "streak",
+    title: "استریک",
+    subtitle: "یک اشتباه = پایان",
+    href: "/prototype/arena?mode=streak",
+    ship: true,
+    accent: "#ED8B91",
+  },
 ];
 
 export const laterModes = [
-  { id: "streak", title: "Streak", subtitle: "زنجیره آتشین" },
   { id: "marathon", title: "Marathon", subtitle: "۹۰ سؤال استقامتی" },
   { id: "penalty", title: "Penalty", subtitle: "ضربات پنالتی" },
 ];
@@ -387,13 +394,13 @@ export const roadmapItems = [
       "Classic Solo / Friendly / Ranked",
       "Content + Visual Pack",
       "Daily + میشن + لیدربورد",
-      "Vision timed: Speed + Survival",
+      "Vision timed: Speed + Survival + Streak",
     ],
   },
   {
     phase: "بعداً — مودها",
     status: "later" as const,
-    items: ["Streak", "Marathon", "Penalty", "Practice"],
+    items: ["Marathon", "Penalty", "Practice"],
   },
   {
     phase: "بعداً — اجتماعی و اقتصاد",

@@ -114,6 +114,15 @@ export const SOLO_MODE_META: Record<
     questionCount: VISION_MODE_META.survival.questionCount,
     minPool: VISION_MODE_META.survival.minPool,
   },
+  streak: {
+    titleFa: VISION_MODE_META.streak.titleFa,
+    titleEn: VISION_MODE_META.streak.titleEn,
+    ruleVersion: VISION_MODE_META.streak.ruleVersion,
+    template: VISION_MODE_META.streak.template,
+    defaultSeconds: VISION_MODE_META.streak.defaultSeconds,
+    questionCount: VISION_MODE_META.streak.questionCount,
+    minPool: VISION_MODE_META.streak.minPool,
+  },
 };
 
 export function parseSoloMode(raw: unknown): SoloContentMode {

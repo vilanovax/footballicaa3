@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Phase 10 Vision timed smoke (Speed + Survival).
+ * Phase 10 Vision timed smoke (Speed + Survival + Streak).
  * OTP stays 123456. No SMS.
  *
  * Usage: node scripts/smoke-phase10.mjs
@@ -134,6 +134,47 @@ async function main() {
       body: { matchId: json.matchId },
     });
     assert(again.res.ok && again.json.ok && again.json.alreadyDone === true, "idempotent");
+  });
+
+  await step("streak-break", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "streak", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 10, JSON.stringify(json));
+    assert(json.ruleVersion === "streak-v1", "ruleVersion");
+    assert(json.timerMode === "question", "timerMode");
+    assert(json.lives === 1, "lives");
+    assert(json.secondsPerQuestion === 12, "per-q");
+
+    // One answer then early-complete (wrong/right both fine for engine smoke).
+    const first = await api("/api/solo/answer", {
+      method: "POST",
+      body: {
+        matchId: json.matchId,
+        questionIndex: 0,
+        selectedKey: "A",
+        timeMs: 400,
+      },
+    });
+    assert(first.res.ok && first.json.ok, `streak ans ${JSON.stringify(first.json)}`);
+    if (first.json.isCorrect === true) {
+      assert(first.json.done !== true, "streak should continue after first hit");
+      const end = await api("/api/solo/complete", {
+        method: "POST",
+        body: { matchId: json.matchId },
+      });
+      assert(end.res.ok && end.json.ok && end.json.done === true, JSON.stringify(end.json));
+      assert(end.json.rewards, "streak rewards");
+    } else {
+      // Client would call complete on lives=0; server still accepts early complete.
+      const end = await api("/api/solo/complete", {
+        method: "POST",
+        body: { matchId: json.matchId },
+      });
+      assert(end.res.ok && end.json.ok && end.json.done === true, JSON.stringify(end.json));
+      assert(end.json.rewards, "streak rewards after miss");
+    }
   });
 
   console.log(`\nPASS ${steps.length} steps`);

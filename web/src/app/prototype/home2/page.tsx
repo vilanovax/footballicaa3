@@ -4,16 +4,16 @@
  * home2 vs home:
  * - home = dense dashboard (many CTAs)
  * - home2 = one next-action lobby; secondary lanes stay quiet
- * Phase 08: Daily Challenge is the Home fold when no duel obligation.
+ * Fold: live your-turn duels OR Daily Challenge. Compact Daily when duels exist.
  */
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { GoldButton } from "@/components/prototype/ui";
 import {
   dailyMissions,
   demoPlayer,
-  homeTurns,
   type MissionItem,
 } from "@/lib/prototype-data";
 
@@ -32,6 +32,31 @@ type DailyPayload = {
     questionCount: number;
   };
   attempt?: { status: string; score: number } | null;
+};
+
+type LiveTurn = {
+  id: string;
+  type: "Ranked" | "Friendly";
+  opponent: string;
+  timeLeft: string;
+  hoursLeft: number;
+  matchStatus: string;
+  arenaHref: string;
+};
+
+type MinePayload = {
+  ok?: boolean;
+  activeDuels?: number;
+  maxDuels?: number;
+  items?: {
+    matchId: string;
+    kind: string;
+    yourTurn: boolean;
+    waiting: boolean;
+    opponentName: string;
+    hoursLeft: number;
+    timeLeftLabel: string;
+  }[];
 };
 
 function ClassicEmblem({ className = "h-6 w-6" }: { className?: string }) {
@@ -221,27 +246,35 @@ function DailyHero({
   );
 }
 
-function CapacityDots() {
-  const slots = Array.from({ length: demoPlayer.maxDuels }, (_, i) => i < demoPlayer.activeDuels);
+function CapacityDots({ filled, max }: { filled: number; max: number }) {
+  const slots = Array.from({ length: Math.max(1, max) }, (_, i) => i < filled);
   return (
     <div className="flex items-center gap-1" aria-hidden>
-      {slots.map((filled, i) => (
+      {slots.map((on, i) => (
         <span
           key={i}
           className={`flex h-5 w-5 items-center justify-center rounded-md border ${
-            filled
+            on
               ? "border-primary/50 bg-primary/20 text-primary"
               : "border-border/70 bg-bg/50 text-secondary/35"
           }`}
         >
-          {filled ? <SwordsIcon className="h-2.5 w-2.5" /> : <span className="h-1 w-1 rounded-full bg-current" />}
+          {on ? <SwordsIcon className="h-2.5 w-2.5" /> : <span className="h-1 w-1 rounded-full bg-current" />}
         </span>
       ))}
     </div>
   );
 }
 
-function DuelHero({ yourTurn }: { yourTurn: typeof homeTurns }) {
+function DuelHero({
+  yourTurn,
+  activeDuels,
+  maxDuels,
+}: {
+  yourTurn: LiveTurn[];
+  activeDuels: number;
+  maxDuels: number;
+}) {
   const sorted = useMemo(
     () => yourTurn.slice().sort((a, b) => a.hoursLeft - b.hoursLeft),
     [yourTurn],
@@ -262,10 +295,9 @@ function DuelHero({ yourTurn }: { yourTurn: typeof homeTurns }) {
               </span>
             </div>
             <div className="mt-1 flex items-center gap-2">
-              <CapacityDots />
+              <CapacityDots filled={activeDuels} max={maxDuels} />
               <span className="text-[10px] font-bold text-secondary">
-                {demoPlayer.activeDuels.toLocaleString("fa-IR")}/
-                {demoPlayer.maxDuels.toLocaleString("fa-IR")}
+                {activeDuels.toLocaleString("fa-IR")}/{maxDuels.toLocaleString("fa-IR")}
               </span>
             </div>
           </div>
@@ -286,7 +318,7 @@ function DuelHero({ yourTurn }: { yourTurn: typeof homeTurns }) {
             return (
               <Link
                 key={d.id}
-                href={`/prototype/arena?mode=${isRanked ? "ranked" : "friendly"}`}
+                href={d.arenaHref}
                 className={`relative shrink-0 overflow-hidden rounded-[24px] border-2 p-4 transition-transform active:scale-[0.98] ${
                   primary ? "w-[90%] max-w-[330px]" : "w-[70%] max-w-[250px] opacity-80"
                 } ${
@@ -465,27 +497,59 @@ function EmptyDuelsChip() {
 }
 
 export default function Home2Page() {
-  const yourTurn = useMemo(
-    () =>
-      homeTurns
-        .filter((d) => d.status === "yourTurn")
-        .slice()
-        .sort((a, b) => a.hoursLeft - b.hoursLeft),
-    [],
-  );
-  const hasDuels = yourTurn.length > 0;
-
+  const router = useRouter();
   const [claimedIds, setClaimedIds] = useState<string[]>([]);
   const [claimReady, setClaimReady] = useState(false);
   const [daily, setDaily] = useState<DailyPayload | null>(null);
+  const [yourTurn, setYourTurn] = useState<LiveTurn[]>([]);
+  const [activeDuels, setActiveDuels] = useState(demoPlayer.activeDuels);
+  const [maxDuels, setMaxDuels] = useState(demoPlayer.maxDuels);
+  const [mineReady, setMineReady] = useState(false);
 
   useEffect(() => {
     setClaimedIds(readClaimedIds());
     setClaimReady(true);
   }, []);
 
+  const refreshMine = useCallback(async () => {
+    try {
+      const res = await fetch("/api/duel/mine");
+      if (res.status === 401) {
+        router.push("/prototype/login?next=/prototype/home2");
+        return;
+      }
+      const data = (await res.json()) as MinePayload;
+      if (!res.ok || !data.ok) {
+        setMineReady(true);
+        return;
+      }
+      setActiveDuels(data.activeDuels ?? 0);
+      setMaxDuels(data.maxDuels ?? demoPlayer.maxDuels);
+      const turns = (data.items ?? [])
+        .filter((d) => d.yourTurn)
+        .map((d) => {
+          const ranked = d.kind === "RANKED_DUEL";
+          return {
+            id: d.matchId,
+            type: (ranked ? "Ranked" : "Friendly") as LiveTurn["type"],
+            opponent: d.opponentName,
+            timeLeft: d.timeLeftLabel,
+            hoursLeft: d.hoursLeft,
+            matchStatus: ranked ? "نوبت شما · رتبه‌ای" : "نوبت شما · دوستانه",
+            arenaHref: `/prototype/arena?mode=${ranked ? "ranked" : "friendly"}&matchId=${d.matchId}`,
+          };
+        })
+        .sort((a, b) => a.hoursLeft - b.hoursLeft);
+      setYourTurn(turns);
+      setMineReady(true);
+    } catch {
+      setMineReady(true);
+    }
+  }, [router]);
+
   useEffect(() => {
     const id = window.setTimeout(() => {
+      void refreshMine();
       void (async () => {
         try {
           const res = await fetch("/api/daily");
@@ -493,12 +557,14 @@ export default function Home2Page() {
           const data = (await res.json()) as DailyPayload;
           if (res.ok && data.ok) setDaily(data);
         } catch {
-          /* offline / guest */
+          /* offline */
         }
       })();
     }, 0);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [refreshMine]);
+
+  const hasDuels = yourTurn.length > 0;
 
   const claimable = useMemo(() => {
     if (!claimReady) {
@@ -525,8 +591,13 @@ export default function Home2Page() {
 
   return (
     <div className="space-y-3">
-      {/* Fold: duel obligation OR Daily Challenge (Phase 08) */}
-      {hasDuels ? <DuelHero yourTurn={yourTurn} /> : <DailyHero daily={daily} pulse />}
+      {!mineReady ? (
+        <div className="h-44 animate-pulse rounded-[24px] border border-border/40 bg-elevated/40" aria-hidden />
+      ) : hasDuels ? (
+        <DuelHero yourTurn={yourTurn} activeDuels={activeDuels} maxDuels={maxDuels} />
+      ) : (
+        <DailyHero daily={daily} pulse />
+      )}
 
       <LobbyExtras
         showDailyCompact={hasDuels}
@@ -536,7 +607,7 @@ export default function Home2Page() {
         onClaim={handleClaim}
       />
 
-      {!hasDuels ? <EmptyDuelsChip /> : null}
+      {!hasDuels && mineReady ? <EmptyDuelsChip /> : null}
     </div>
   );
 }

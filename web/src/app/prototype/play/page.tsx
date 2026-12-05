@@ -60,22 +60,23 @@ const SPOTLIGHT_MODES: SpecialMode[] = [
     icon: "bolt",
   },
   {
+    href: "/prototype/arena?mode=streak",
+    title: "استریک",
+    blurb: "یک اشتباه = پایان",
+    tone: "play-spot-danger",
+    icon: "bolt",
+  },
+  {
     href: "/prototype/arena?mode=survival",
     title: "بقا",
     blurb: "۳ جان · تا کجا؟",
     tone: "play-spot-fan",
     icon: "heart",
   },
-  {
-    href: "/prototype/arena?mode=missing",
-    title: "ترکیب ناقص",
-    blurb: "جای خالی را پیدا کن",
-    tone: "play-spot-money",
-    icon: "xi",
-  },
 ];
 
 const MORE_MODES: SpecialMode[] = [
+  { href: "/prototype/arena?mode=missing", title: "ترکیب ناقص", blurb: "جای خالی", tone: "play-gate-money", icon: "xi" },
   { href: "/prototype/arena?mode=career", title: "مسیر باشگاهی", blurb: "Career Path", tone: "play-gate-xp", icon: "path" },
   { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "آمار", tone: "play-gate-fan", icon: "scale" },
   { href: "/prototype/arena?mode=kit", title: "کیت", blurb: "پیراهن", tone: "play-gate-coin", icon: "kit" },
@@ -499,7 +500,7 @@ function SpotlightModes() {
         <h2 className="font-[family-name:var(--font-display)] text-sm font-black text-text">
           زمین‌های ویژه
         </h2>
-        <p className="text-[10px] font-bold text-secondary">۳ مود شاخص</p>
+        <p className="text-[10px] font-bold text-secondary">Vision · ویژه</p>
       </div>
 
       <div className="grid grid-cols-1 gap-2">

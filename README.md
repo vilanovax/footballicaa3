@@ -100,8 +100,8 @@ npm run smoke:phase08
 
 ## قدم پیشنهادی بعدی
 
-1. کامیت + پوش موج ۱۰ (Speed + Survival)  
-2. Streak / Marathon / Penalty  
+1. Marathon / Penalty  
+2. پولیش بیشتر Daily / retention  
 3. SMS OTP واقعی وقتی لازم شد (عمداً فعلاً نه)
 
 جزئیات: `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`

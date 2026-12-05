@@ -74,7 +74,9 @@ export function ArenaClient() {
   const isStadium = mode === "stadium";
   const isSpeed = mode === "speed";
   const isSurvival = mode === "survival";
-  const isVision = isSpeed || isSurvival;
+  const isStreak = mode === "streak";
+  const isVision = isSpeed || isSurvival || isStreak;
+  const isLivesMode = isSurvival || isStreak;
   /** Server-graded single-player paths (solo content + vision + daily). */
   const isSolo =
     mode === "solo" ||
@@ -105,7 +107,9 @@ export function ArenaClient() {
                   ? "speed"
                   : isSurvival
                     ? "survival"
-                    : "classic";
+                    : isStreak
+                      ? "streak"
+                      : "classic";
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
@@ -229,6 +233,16 @@ export function ArenaClient() {
         exitNote: "خروج الان = بدون پاداش بقا",
       };
     }
+    if (isStreak) {
+      return {
+        titleEn: "STREAK",
+        titleFa: "استریک",
+        accent: "text-danger border-danger/50 bg-danger/15",
+        badge: "یک اشتباه = پایان · زنجیره را نگه دار",
+        kickCta: "سوت شروع · استریک",
+        exitNote: "خروج الان = بدون پاداش استریک",
+      };
+    }
     const catLabel = catParam ? ` · ${catParam}` : "";
     const diffLabel = diffParam ? ` · ${diffParam}` : "";
     return {
@@ -250,6 +264,7 @@ export function ArenaClient() {
     isStadium,
     isSpeed,
     isSurvival,
+    isStreak,
     catParam,
     diffParam,
   ]);
@@ -767,25 +782,37 @@ export function ArenaClient() {
     }
 
     let nextLives = lives;
-    if (isSurvival && !isCorrect) {
+    if (isLivesMode && !isCorrect) {
       nextLives = Math.max(0, lives - 1);
       setLives(nextLives);
-      setFloatText(`جان ${nextLives.toLocaleString("fa-IR")}`);
+      setFloatText(
+        isStreak
+          ? "استریک شکست"
+          : `جان ${nextLives.toLocaleString("fa-IR")}`,
+      );
       window.setTimeout(() => setFloatText(null), 700);
     }
 
     setAnswers(nextAnswers);
 
-    const delayMs = isSpeed ? 280 : isDuel ? 520 : isSurvival ? 560 : 820;
+    const delayMs = isSpeed
+      ? 280
+      : isDuel
+        ? 520
+        : isStreak
+          ? 480
+          : isSurvival
+            ? 560
+            : 820;
     window.setTimeout(() => {
-      const survivalDead = isSurvival && nextLives <= 0;
+      const livesDead = isLivesMode && nextLives <= 0;
       const last =
         soloDone ||
         duelSeatDone ||
-        survivalDead ||
+        livesDead ||
         index + 1 >= deck.length;
       if (last) {
-        if (survivalDead && !soloDone) {
+        if (livesDead && !soloDone) {
           void endMatchEarly();
           return;
         }
@@ -968,6 +995,8 @@ export function ArenaClient() {
                   ? "۶۰ ثانیه · هرچه بیشتر"
                   : isSurvival
                     ? "۳ جان · تا جایی که بمانی"
+                    : isStreak
+                      ? "یک اشتباه = پایان · زنجیره آتشین"
                     : `${(
                         isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
                           ? 8
@@ -1167,7 +1196,7 @@ export function ArenaClient() {
               </div>
               <div className="mt-0.5 truncate text-[11px] font-extrabold text-secondary">
                 <span className="text-text">
-                  {isSpeed
+                  {isSpeed || isStreak
                     ? `سؤال ${(index + 1).toLocaleString("fa-IR")}`
                     : `سؤال ${(index + 1).toLocaleString("fa-IR")} از ${liveTotal.toLocaleString("fa-IR")}`}
                 </span>
@@ -1178,14 +1207,23 @@ export function ArenaClient() {
 
             <div
               className={`flex h-[52px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1.5 ${
-                isSurvival
-                  ? "border-fan/35 bg-fan/10"
-                  : isDuel
-                    ? "border-rating/35 bg-rating/10"
-                    : "border-coin/35 bg-coin/10"
+                isStreak
+                  ? "border-danger/40 bg-danger/10"
+                  : isSurvival
+                    ? "border-fan/35 bg-fan/10"
+                    : isDuel
+                      ? "border-rating/35 bg-rating/10"
+                      : "border-coin/35 bg-coin/10"
               }`}
             >
-              {isSurvival ? (
+              {isStreak ? (
+                <>
+                  <span className="text-[9px] font-bold text-secondary">زنجیره</span>
+                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-danger">
+                    🔥{streak.toLocaleString("fa-IR")}
+                  </span>
+                </>
+              ) : isSurvival ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">جان</span>
                   <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-fan">

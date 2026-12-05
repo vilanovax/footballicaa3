@@ -143,8 +143,9 @@ export function ResultClient() {
   const stadium = mode === "stadium";
   const speed = mode === "speed";
   const survival = mode === "survival";
+  const streak = mode === "streak";
   const contentMode = career || higher || missing || kit || logo || silhouette || stadium;
-  const visionMode = speed || survival;
+  const visionMode = speed || survival || streak;
   const solo =
     mode === "solo" || contentMode || visionMode || (!ranked && !friendly && !daily);
 
@@ -217,6 +218,8 @@ export function ResultClient() {
                             ? "سرعت تمام شد"
                             : survival
                               ? "بقا تمام شد"
+                              : streak
+                                ? "استریک تمام شد"
                               : daily
                                 ? "چالش امروز ثبت شد"
                                 : beatRecord
@@ -247,6 +250,8 @@ export function ResultClient() {
                         ? "SPEED"
                         : survival
                           ? "SURVIVAL"
+                          : streak
+                            ? "STREAK"
                           : "SOLO";
 
   const xpGain =
@@ -327,6 +332,8 @@ export function ResultClient() {
                       ? "/prototype/arena?mode=speed"
                       : survival
                         ? "/prototype/arena?mode=survival"
+                        : streak
+                          ? "/prototype/arena?mode=streak"
                         : daily
                           ? "/prototype/rankings2"
                           : "/prototype/play";
@@ -356,6 +363,8 @@ export function ResultClient() {
                         ? "سرعت دوباره"
                         : survival
                           ? "بقا دوباره"
+                          : streak
+                            ? "استریک دوباره"
                           : "مرکز بازی";
 
   const toneClass =
