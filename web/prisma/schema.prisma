@@ -51,11 +51,15 @@ model User {
   ratingClassic Int      @default(1000)
   /** Best Classic Solo score (Ship record). */
   soloBestScore Int      @default(0)
+  /** Admin can disable account — blocks login/session. */
+  isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   sessions      AuthSession[]
   matches       MatchPlayer[]
   missionProgress UserMission[]
+
+  @@index([isActive])
 }
 
 model AuthSession {

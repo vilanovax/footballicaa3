@@ -67,13 +67,13 @@
 - Friendly auto-bot بعد از `friendlyBotAfterSeconds` · Ranked Elo (K=32) روی `ratingClassic`  
 - Leaderboard: `/api/leaderboard` · rankings2 زنده  
 - Missions: `/api/missions` + claim · bump از Solo/Duel · missions2 زنده · `soloBestScore`  
-- Admin: `/api/admin/questions` (نیاز `ADMIN_PHONES`)  
+- Admin UI: `/admin` · سؤال/دسته/کاربر/میشن/تنظیمات (نیاز `ADMIN_PHONES`)  
 
 ## محدودیت عمدی
 
 - فقط Classic در آرنا؛ مودهای timed فقط قفل «بعداً»  
 - خانه هنوز بخشی mock  
-- بدون SMS / ادمین UI کامل / season reset  
+- بدون SMS / گزارش سؤال بازیکن / season reset  
 
 ---
 

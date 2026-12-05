@@ -58,6 +58,14 @@ export async function POST(req: Request) {
       update: {},
     });
 
+    // Only block when explicitly deactivated (avoid stale client/undefined lockouts).
+    if (user.isActive === false) {
+      return NextResponse.json(
+        { ok: false, error: "حساب غیرفعال است — با پشتیبانی تماس بگیر" },
+        { status: 403 },
+      );
+    }
+
     const { token, expiresAt } = await createSession(user.id);
     await setSessionCookie(token, expiresAt);
 

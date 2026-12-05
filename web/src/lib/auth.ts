@@ -65,6 +65,10 @@ export async function getSessionUser() {
     }
     return null;
   }
+  if (session.user.isActive === false) {
+    await prisma.authSession.deleteMany({ where: { userId: session.userId } }).catch(() => null);
+    return null;
+  }
   return session.user;
 }
 

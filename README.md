@@ -76,13 +76,13 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - بات Friendly خودکار بعد از `friendlyBotAfterSeconds` (پیش‌فرض ۲۰ث)
 - فاز 03: Elo رنکد روی `ratingClassic` (K=32) + نتیجه + `/api/leaderboard` + rankings2 زنده
 - فاز 04: میشن روزانه/هفتگی پایدار · claim · `soloBestScore` · missions2 زنده
-- ادمین حداقلی: `/api/admin/questions` با `ADMIN_PHONES`
+- فاز 05: ادمین UI در `/admin` (سؤال، دسته، کاربر، میشن، GameConfig) با `ADMIN_PHONES`
 
 ## قدم پیشنهادی بعدی
 
-1. فاز 05: ادمین UI + GameConfig  
+1. فاز 06: بالانس، امنیت، تست، انتشار داخلی  
 2. SMS OTP واقعی  
-3. اختیاری: provisional K / season reset
+3. اختیاری: گزارش سؤال بازیکن + provisional K
 
 جزئیات فازها: `docs/GDD-Ship-MVP-v1.1.md`  
 مودهای بعد از Classic: `docs/Modes-Roadmap.md`

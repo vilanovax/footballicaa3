@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+
+const NAV = [
+  { href: "/admin", label: "داشبورد", exact: true },
+  { href: "/admin/questions", label: "سؤالات" },
+  { href: "/admin/categories", label: "دسته‌ها" },
+  { href: "/admin/users", label: "کاربران" },
+  { href: "/admin/missions", label: "مأموریت‌ها" },
+  { href: "/admin/config", label: "تنظیمات" },
+];
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [ready, setReady] = useState(false);
+  const [adminName, setAdminName] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/admin/me");
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          user?: { displayName: string; phone: string };
+        };
+        if (cancelled) return;
+        if (res.status === 401) {
+          router.replace("/prototype/login?next=/admin");
+          return;
+        }
+        if (!res.ok || !data.ok) {
+          setError(data.error || "دسترسی ادمین نداری");
+          setReady(true);
+          return;
+        }
+        setAdminName(data.user?.displayName || data.user?.phone || "ادمین");
+        setReady(true);
+      } catch {
+        if (!cancelled) {
+          setError("اتصال برقرار نشد");
+          setReady(true);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  // Always keep `{children}` in the tree so Instant Navigation can validate
+  // admin page segments (Next.js drops unrendered route segments).
+  if (!ready) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-bg text-sm font-bold text-secondary">
+        بررسی دسترسی…
+        <div hidden>{children}</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-bg px-4 text-center">
+        <p className="text-base font-black text-danger">{error}</p>
+        <p className="max-w-md text-xs font-bold text-secondary">
+          شماره باید در <code className="text-primary">ADMIN_PHONES</code> باشد و با OTP وارد شده باشی.
+        </p>
+        <Link href="/prototype/login?next=/admin" className="text-sm font-black text-primary">
+          ورود دوباره
+        </Link>
+        <Link href="/prototype/home2" className="text-xs font-bold text-secondary">
+          بازگشت به بازی
+        </Link>
+        <div hidden>{children}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-dvh bg-[#0b121c] text-text">
+      <div className="mx-auto flex min-h-dvh max-w-6xl flex-col md:flex-row">
+        <aside className="sticky top-0 z-20 border-b border-border/50 bg-[#101926]/95 backdrop-blur-md md:flex md:h-dvh md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-l md:border-border/50">
+          <div className="px-4 py-4">
+            <div className="font-[family-name:var(--font-display)] text-2xl tracking-wide text-primary">
+              ADMIN
+            </div>
+            <div className="mt-1 text-[11px] font-bold text-secondary">فوتبالیکا · Ship</div>
+            <div className="mt-3 truncate text-xs font-black text-text" title={adminName}>
+              {adminName}
+            </div>
+          </div>
+          <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:flex-1 md:flex-col md:overflow-y-auto md:overflow-x-visible md:px-3 md:pb-4">
+            {NAV.map((item) => {
+              const active = item.exact
+                ? pathname === item.href
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-sm font-black transition ${
+                    active
+                      ? "border-s-[3px] border-s-primary bg-primary/20 text-primary"
+                      : "border-s-[3px] border-s-transparent text-secondary hover:bg-elevated/60 hover:text-text"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="border-t border-border/40 px-4 py-3">
+            <Link
+              href="/prototype/home2"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-secondary transition hover:text-primary"
+            >
+              <span aria-hidden>←</span>
+              بازگشت به اپ
+            </Link>
+          </div>
+        </aside>
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-6 md:py-6">{children}</main>
+      </div>
+    </div>
+  );
+}

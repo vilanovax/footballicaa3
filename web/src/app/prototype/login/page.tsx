@@ -1,15 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
+
+function safeNext(raw: string | null) {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/prototype/home2";
+  return raw;
+}
 
 /**
  * Login — phone → OTP → session cookie (Phase 01).
  * OTP still from GameConfig.otpDevCode until SMS is wired.
  */
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const params = useSearchParams();
+  const nextPath = safeNext(params.get("next"));
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("09123456789");
   const [otp, setOtp] = useState("");
@@ -59,7 +66,7 @@ export default function LoginPage() {
         setError(data.error || "کد نادرست است");
         return;
       }
-      router.push("/prototype/home2");
+      router.push(nextPath);
     } catch {
       setError("اتصال برقرار نشد");
     } finally {
@@ -135,7 +142,7 @@ export default function LoginPage() {
               </p>
             )}
             <EmeraldButton onClick={verify} disabled={busy || otp.length < 6} className="min-h-12">
-              {busy ? "…" : "ورود · برو خانه"}
+              {busy ? "…" : nextPath.startsWith("/admin") ? "ورود · ادمین" : "ورود · برو خانه"}
             </EmeraldButton>
             <DarkButton
               onClick={() => {
@@ -151,5 +158,13 @@ export default function LoginPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-center text-sm font-bold text-secondary">…</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

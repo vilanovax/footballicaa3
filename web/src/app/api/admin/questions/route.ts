@@ -1,93 +1,286 @@
 import { NextResponse } from "next/server";
+import { ContentScope, QuestionDifficulty, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
+import { adminErrorResponse, requireAdmin } from "@/lib/admin";
 
-function adminPhones() {
-  return (process.env.ADMIN_PHONES ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+const DIFFS = new Set(Object.keys(QuestionDifficulty));
+const KEYS = new Set(["A", "B", "C", "D"]);
+
+function mapQuestion(q: {
+  id: string;
+  key: string;
+  promptFa: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctKey: string;
+  isPublished: boolean;
+  locale: string;
+  difficulty: QuestionDifficulty;
+  createdAt: Date;
+  updatedAt: Date;
+  categories: { category: { id: string; slug: string; titleFa: string; scope: ContentScope } }[];
+}) {
+  return {
+    id: q.id,
+    key: q.key,
+    prompt: q.promptFa,
+    optionA: q.optionA,
+    optionB: q.optionB,
+    optionC: q.optionC,
+    optionD: q.optionD,
+    correctKey: q.correctKey,
+    isPublished: q.isPublished,
+    locale: q.locale,
+    difficulty: q.difficulty,
+    createdAt: q.createdAt,
+    updatedAt: q.updatedAt,
+    categories: q.categories.map((c) => ({
+      id: c.category.id,
+      slug: c.category.slug,
+      titleFa: c.category.titleFa,
+      scope: c.category.scope,
+    })),
+  };
 }
 
-async function requireAdmin() {
-  const user = await getSessionUser();
-  if (!user) {
-    throw Object.assign(new Error("وارد شو"), { status: 401 });
-  }
-  const allow = adminPhones();
-  if (allow.length === 0 || !allow.includes(user.phone)) {
-    throw Object.assign(new Error("دسترسی ادمین نداری"), { status: 403 });
-  }
-  return user;
-}
+const includeCats = {
+  categories: {
+    include: { category: true },
+    orderBy: { category: { sortOrder: "asc" as const } },
+  },
+};
 
-/** Minimal admin: list recent questions. Guarded by ADMIN_PHONES. */
+const SORT_FIELDS = new Set([
+  "updatedAt",
+  "createdAt",
+  "key",
+  "difficulty",
+  "isPublished",
+  "prompt",
+]);
+
+/** Admin question list with filters + sort + pagination. */
 export async function GET(req: Request) {
   try {
     await requireAdmin();
     const url = new URL(req.url);
-    const take = Math.min(50, Math.max(1, Number(url.searchParams.get("take") ?? "20")));
-    const rows = await prisma.question.findMany({
-      orderBy: { updatedAt: "desc" },
-      take,
-      select: {
-        id: true,
-        key: true,
-        promptFa: true,
-        isPublished: true,
-        locale: true,
-        difficulty: true,
-        categories: {
-          select: { category: { select: { slug: true, titleFa: true } } },
-        },
-      },
-    });
+    const take = Math.min(100, Math.max(1, Number(url.searchParams.get("take") ?? "40")));
+    const skip = Math.max(0, Number(url.searchParams.get("skip") ?? "0"));
+    const q = (url.searchParams.get("q") ?? "").trim();
+    const published = url.searchParams.get("published");
+    const locale = url.searchParams.get("locale");
+    const difficulty = url.searchParams.get("difficulty");
+    const category = url.searchParams.get("category");
+    const sortRaw = (url.searchParams.get("sort") ?? "updatedAt").trim();
+    const sort = SORT_FIELDS.has(sortRaw) ? sortRaw : "updatedAt";
+    const dir = url.searchParams.get("dir") === "asc" ? "asc" : "desc";
+
+    const where: Prisma.QuestionWhereInput = {};
+    if (published === "true") where.isPublished = true;
+    if (published === "false") where.isPublished = false;
+    if (locale) where.locale = locale;
+    if (difficulty && DIFFS.has(difficulty)) {
+      where.difficulty = difficulty as QuestionDifficulty;
+    }
+    if (category) {
+      where.categories = { some: { category: { slug: category } } };
+    }
+    if (q) {
+      where.OR = [
+        { key: { contains: q, mode: "insensitive" } },
+        { promptFa: { contains: q, mode: "insensitive" } },
+      ];
+    }
+
+    const orderBy: Prisma.QuestionOrderByWithRelationInput =
+      sort === "prompt"
+        ? { promptFa: dir }
+        : sort === "key"
+          ? { key: dir }
+          : sort === "difficulty"
+            ? { difficulty: dir }
+            : sort === "isPublished"
+              ? { isPublished: dir }
+              : sort === "createdAt"
+                ? { createdAt: dir }
+                : { updatedAt: dir };
+
+    const [total, rows] = await Promise.all([
+      prisma.question.count({ where }),
+      prisma.question.findMany({
+        where,
+        orderBy,
+        skip,
+        take,
+        include: includeCats,
+      }),
+    ]);
+
     return NextResponse.json({
       ok: true,
-      questions: rows.map((q) => ({
-        id: q.id,
-        key: q.key,
-        prompt: q.promptFa,
-        isPublished: q.isPublished,
-        locale: q.locale,
-        difficulty: q.difficulty,
-        categories: q.categories.map((c) => c.category.slug),
-      })),
+      total,
+      take,
+      skip,
+      sort,
+      dir,
+      questions: rows.map(mapQuestion),
     });
   } catch (error) {
-    const status =
-      typeof error === "object" && error && "status" in error
-        ? Number((error as { status: number }).status)
-        : 500;
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "unknown" },
-      { status: Number.isFinite(status) ? status : 500 },
-    );
+    const { body, status } = adminErrorResponse(error);
+    return NextResponse.json(body, { status });
   }
 }
 
-/** Toggle publish flag: { id, isPublished } */
+/** Create question. */
+export async function POST(req: Request) {
+  try {
+    await requireAdmin();
+    const body = (await req.json()) as {
+      key?: string;
+      prompt?: string;
+      optionA?: string;
+      optionB?: string;
+      optionC?: string;
+      optionD?: string;
+      correctKey?: string;
+      difficulty?: string;
+      locale?: string;
+      isPublished?: boolean;
+      categorySlugs?: string[];
+    };
+
+    const key = (body.key ?? "").trim();
+    const prompt = (body.prompt ?? "").trim();
+    const optionA = (body.optionA ?? "").trim();
+    const optionB = (body.optionB ?? "").trim();
+    const optionC = (body.optionC ?? "").trim();
+    const optionD = (body.optionD ?? "").trim();
+    const correctKey = (body.correctKey ?? "").toUpperCase();
+    const difficulty = (body.difficulty ?? "MEDIUM").toUpperCase();
+    const locale = (body.locale ?? "fa").trim().toLowerCase() || "fa";
+    const slugs = Array.isArray(body.categorySlugs)
+      ? body.categorySlugs.filter((s) => typeof s === "string")
+      : [];
+
+    if (!key || !prompt || !optionA || !optionB || !optionC || !optionD) {
+      return NextResponse.json({ ok: false, error: "فیلدهای سؤال ناقص است" }, { status: 400 });
+    }
+    if (!KEYS.has(correctKey)) {
+      return NextResponse.json({ ok: false, error: "correctKey نامعتبر" }, { status: 400 });
+    }
+    if (!DIFFS.has(difficulty)) {
+      return NextResponse.json({ ok: false, error: "سختی نامعتبر" }, { status: 400 });
+    }
+
+    const cats = slugs.length
+      ? await prisma.category.findMany({ where: { slug: { in: slugs } } })
+      : [];
+    if (slugs.length && cats.length !== slugs.length) {
+      return NextResponse.json({ ok: false, error: "دسته نامعتبر" }, { status: 400 });
+    }
+
+    const row = await prisma.question.create({
+      data: {
+        key,
+        promptFa: prompt,
+        optionA,
+        optionB,
+        optionC,
+        optionD,
+        correctKey,
+        difficulty: difficulty as QuestionDifficulty,
+        locale,
+        isPublished: Boolean(body.isPublished),
+        categories: {
+          create: cats.map((c) => ({ categoryId: c.id })),
+        },
+      },
+      include: includeCats,
+    });
+
+    return NextResponse.json({ ok: true, question: mapQuestion(row) });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error &&
+      "code" in error &&
+      (error as { code: string }).code === "P2002"
+    ) {
+      return NextResponse.json({ ok: false, error: "key تکراری است" }, { status: 409 });
+    }
+    const { body, status } = adminErrorResponse(error);
+    return NextResponse.json(body, { status });
+  }
+}
+
+/** Patch publish or partial fields by id. */
 export async function PATCH(req: Request) {
   try {
     await requireAdmin();
-    const body = (await req.json()) as { id?: string; isPublished?: boolean };
-    if (!body.id || typeof body.isPublished !== "boolean") {
-      return NextResponse.json({ ok: false, error: "پارامتر ناقص" }, { status: 400 });
+    const body = (await req.json()) as {
+      id?: string;
+      isPublished?: boolean;
+      prompt?: string;
+      optionA?: string;
+      optionB?: string;
+      optionC?: string;
+      optionD?: string;
+      correctKey?: string;
+      difficulty?: string;
+      locale?: string;
+      categorySlugs?: string[];
+    };
+    if (!body.id) {
+      return NextResponse.json({ ok: false, error: "id لازم است" }, { status: 400 });
     }
-    const row = await prisma.question.update({
+
+    const data: Prisma.QuestionUpdateInput = {};
+    if (typeof body.isPublished === "boolean") data.isPublished = body.isPublished;
+    if (typeof body.prompt === "string") data.promptFa = body.prompt.trim();
+    if (typeof body.optionA === "string") data.optionA = body.optionA.trim();
+    if (typeof body.optionB === "string") data.optionB = body.optionB.trim();
+    if (typeof body.optionC === "string") data.optionC = body.optionC.trim();
+    if (typeof body.optionD === "string") data.optionD = body.optionD.trim();
+    if (typeof body.locale === "string") data.locale = body.locale.trim().toLowerCase();
+    if (typeof body.correctKey === "string") {
+      const k = body.correctKey.toUpperCase();
+      if (!KEYS.has(k)) {
+        return NextResponse.json({ ok: false, error: "correctKey نامعتبر" }, { status: 400 });
+      }
+      data.correctKey = k;
+    }
+    if (typeof body.difficulty === "string") {
+      const d = body.difficulty.toUpperCase();
+      if (!DIFFS.has(d)) {
+        return NextResponse.json({ ok: false, error: "سختی نامعتبر" }, { status: 400 });
+      }
+      data.difficulty = d as QuestionDifficulty;
+    }
+
+    if (Array.isArray(body.categorySlugs)) {
+      const cats = await prisma.category.findMany({
+        where: { slug: { in: body.categorySlugs } },
+      });
+      await prisma.$transaction([
+        prisma.questionCategory.deleteMany({ where: { questionId: body.id } }),
+        prisma.questionCategory.createMany({
+          data: cats.map((c) => ({ questionId: body.id!, categoryId: c.id })),
+        }),
+        prisma.question.update({ where: { id: body.id }, data }),
+      ]);
+    } else {
+      await prisma.question.update({ where: { id: body.id }, data });
+    }
+
+    const row = await prisma.question.findUniqueOrThrow({
       where: { id: body.id },
-      data: { isPublished: body.isPublished },
-      select: { id: true, key: true, isPublished: true },
+      include: includeCats,
     });
-    return NextResponse.json({ ok: true, question: row });
+    return NextResponse.json({ ok: true, question: mapQuestion(row) });
   } catch (error) {
-    const status =
-      typeof error === "object" && error && "status" in error
-        ? Number((error as { status: number }).status)
-        : 500;
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "unknown" },
-      { status: Number.isFinite(status) ? status : 500 },
-    );
+    const { body, status } = adminErrorResponse(error);
+    return NextResponse.json(body, { status });
   }
 }

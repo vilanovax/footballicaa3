@@ -47,5 +47,5 @@
 
 ## اقدام بعدی
 
-فاز 01–04: Auth/Solo/Content؛ Duel ۲۴س؛ Ranked Elo؛ میشن/رکورد سولو پایدار + لیدربورد؛ admin questions API.  
+فاز 01–05: Auth/Solo/Content؛ Duel؛ Elo؛ میشن؛ ادمین UI (`/admin`: سؤال، دسته، کاربر، میشن، GameConfig).  
 بعد از پایدار شدن Classic: فاز 02–03 Duel/Elo؛ سپس موج ۰۷ طبق Modes Roadmap.
