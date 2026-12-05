@@ -41,6 +41,56 @@ export function AdminPageHeader({
   );
 }
 
+/** Collapsible how-to guide for admin pages. */
+export function AdminGuide({
+  title = "راهنمای عملیات",
+  summary,
+  steps,
+  defaultOpen = true,
+}: {
+  title?: string;
+  summary: string;
+  steps: string[];
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="overflow-hidden rounded-2xl border border-primary/25 bg-primary/[0.06]">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-right transition hover:bg-primary/10"
+        aria-expanded={open}
+      >
+        <div className="min-w-0">
+          <div className="text-[11px] font-black text-primary">{title}</div>
+          {!open ? (
+            <p className="mt-0.5 truncate text-[11px] font-bold text-secondary">{summary}</p>
+          ) : null}
+        </div>
+        <span className="shrink-0 text-xs font-black text-primary" aria-hidden>
+          {open ? "▲" : "▼"}
+        </span>
+      </button>
+      {open ? (
+        <div className="space-y-2 border-t border-primary/15 px-3.5 pb-3.5 pt-2">
+          <p className="text-[12px] font-bold leading-relaxed text-secondary">{summary}</p>
+          <ol className="space-y-1.5 pr-1">
+            {steps.map((step, i) => (
+              <li key={i} className="flex gap-2 text-[12px] font-bold leading-relaxed text-text">
+                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-[10px] font-black text-primary">
+                  {faNum(i + 1)}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function AdminError({ message }: { message: string }) {
   if (!message) return null;
   return (

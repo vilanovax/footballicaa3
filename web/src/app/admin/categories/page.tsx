@@ -6,6 +6,7 @@ import {
   AdminButton,
   AdminEmpty,
   AdminError,
+  AdminGuide,
   AdminInput,
   AdminLabel,
   AdminList,
@@ -327,6 +328,16 @@ export default function AdminCategoriesPage() {
             </AdminButton>
           </div>
         }
+      />
+
+      <AdminGuide
+        summary="دسته‌های محتوا را بساز، فعال/غیرفعال کن و در صورت نیاز بک‌آپ بگیر یا بازیابی کن."
+        steps={[
+          "با «دسته جدید» slug و عنوان بساز؛ scope مشخص می‌کند دسته جهانی است یا فقط ایران.",
+          "از جستجو، وضعیت و scope برای پیدا کردن دسته استفاده کن؛ ویرایش برای تغییر عنوان و ترتیب است.",
+          "دکمه فعال/غیرفعال دسته را از بانک بازی حذف نمی‌کند؛ فقط نمایش را قطع می‌کند.",
+          "«بک‌آپ» JSON دسته + سؤالاتش را دانلود می‌کند؛ «بازیابی» همان فایل را upsert می‌کند.",
+        ]}
       />
 
       <AdminError message={error} />

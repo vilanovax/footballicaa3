@@ -21,11 +21,12 @@ import {
   userOrIpKey,
 } from "@/lib/security";
 import { getSessionUser } from "@/lib/auth";
+import { VISION_MODE_META, type VisionMode } from "@/lib/vision";
 
 /**
- * Start Solo content mode (Phase 07).
+ * Start Solo content / vision mode.
  * Body: {
- *   mode?: "classic"|"career"|"higher",
+ *   mode?: classic|career|higher|missing|kit|logo|silhouette|stadium|speed|survival,
  *   market?, locale?,
  *   categorySlugs?: string[],
  *   difficulty?: EASY|MEDIUM|HARD|...
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
 
     const mode = parseSoloMode(body.mode);
     const meta = SOLO_MODE_META[mode];
+    const vision = VISION_MODE_META[mode as VisionMode];
     const market = parseMarket(body.market);
     const locale = parseLocale(body.locale ?? "fa");
     const difficulty = parseDifficulty(body.difficulty);
@@ -57,7 +59,7 @@ export async function POST(req: Request) {
       ? body.categorySlugs.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim())
       : undefined;
 
-    // Category filter only for classic (career/higher have smaller banks).
+    // Category filter only for classic (career/higher/visual have smaller banks).
     const slugs = mode === "classic" ? categorySlugs : undefined;
 
     const pool = await findPlayableQuestions({
@@ -101,7 +103,9 @@ export async function POST(req: Request) {
       : meta.questionCount;
     const count = Math.min(targetCount, pool.length);
     const shuffled = pickRandom(pool, count);
-    const secondsPerQuestion = secondsForDifficulty(difficulty, meta.defaultSeconds);
+    const secondsPerQuestion = vision
+      ? vision.defaultSeconds
+      : secondsForDifficulty(difficulty, meta.defaultSeconds);
 
     const match = await prisma.match.create({
       data: {
@@ -137,6 +141,9 @@ export async function POST(req: Request) {
       categorySlugs: slugs ?? [],
       questionCount: count,
       secondsPerQuestion,
+      timerMode: vision?.timerMode ?? "question",
+      sessionSeconds: vision?.sessionSeconds ?? null,
+      lives: vision?.lives ?? null,
       questions: shuffled.map((q, index) => toClientQuestion(q, index)),
     });
   } catch (error) {

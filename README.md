@@ -86,9 +86,10 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - Logo Quiz: نشان SVG · `mode=logo` · seed ۱۶ لوگو · زوم سخت · میشن `logo_match`
 - Silhouette: سایه بازیکن · `mode=silhouette` · seed ۱۶ · میشن `silhouette_match`
 - Stadium: نمای هوایی · `mode=stadium` · seed ۱۶ · میشن `stadium_match` · Visual Pack کامل
+- موج ۱۰ Vision: Speed (۶۰ث) + Survival (۳ جان) · `npm run smoke:phase10` · بدون SMS
 
 ادمین: `/admin` · گزارش‌ها: `/admin/reports` · تنظیم بالانس: `/admin/config`  
-مود محتوا: `/prototype/solo` · `/prototype/arena?mode=career|higher|missing|kit|logo|silhouette|stadium|daily`
+مود محتوا: `/prototype/solo` · `/prototype/arena?mode=career|higher|missing|kit|logo|silhouette|stadium|speed|survival|daily`
 
 ```bash
 cd web
@@ -99,8 +100,8 @@ npm run smoke:phase08
 
 ## قدم پیشنهادی بعدی
 
-1. کامیت + پوش موج Visual کامل (Kit/Logo/Silhouette/Stadium)  
-2. Vision timed (Speed / Survival / …)  
-3. SMS OTP واقعی وقتی لازم شد
+1. کامیت + پوش موج ۱۰ (Speed + Survival)  
+2. Streak / Marathon / Penalty  
+3. SMS OTP واقعی وقتی لازم شد (عمداً فعلاً نه)
 
 جزئیات: `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`

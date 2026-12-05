@@ -98,6 +98,13 @@
 - Daily lane · میشن `stadium_match`
 - Visual Pack موج ۰۹ کامل شد
 
+## موج ۱۰ Vision timed — Speed + Survival (۵ دسامبر ۲۰۲۶)
+
+- Speed: تایمر جلسه ۶۰ث · استخر کلاسیک · `POST /api/solo/complete`
+- Survival: ۳ جان · تایمر ۱۰ث/سؤال · اتمام زودهنگام
+- میشن `speed_match` / `survival_match` / `vision_match`
+- SMS هنوز عمداً دست‌نخورده (OTP=123456)
+
 ## اقدام بعدی
 
-کامیت + پوش موج Visual · Vision timed (Speed/…) · SMS وقتی لازم شد.
+Streak / Marathon / Penalty · یا کامیت+پوش موج ۱۰ · SMS وقتی لازم شد.

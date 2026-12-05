@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AdminError,
+  AdminGuide,
   AdminPageHeader,
   faNum,
 } from "@/components/admin/adminUi";
@@ -112,6 +113,16 @@ export default function AdminDashboardPage() {
       <AdminPageHeader
         title="داشبورد"
         subtitle="نمای کلی بانک محتوا و بازیکنان"
+      />
+
+      <AdminGuide
+        summary="از اینجا وضعیت کلی بازی و بانک محتوا را ببین و با یک کلیک به بخش مربوطه برو."
+        steps={[
+          "کارت‌های «بانک محتوا» تعداد سؤال، پیش‌نویس، دسته و کاربر را نشان می‌دهند.",
+          "کارت‌های «وضعیت زنده» دوئل فعال، صف انتظار، میشن و گزارش باز را نمایش می‌دهند.",
+          "روی هر کارت بزن تا مستقیم به همان صفحه ادمین بروی.",
+          "از میانبرهای پایین برای سؤال جدید، کاربران یا تنظیمات استفاده کن.",
+        ]}
       />
 
       <AdminError message={error} />

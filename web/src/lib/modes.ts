@@ -1,4 +1,5 @@
 import type { QuestionDifficulty, QuestionTemplate } from "@prisma/client";
+import { parseVisionMode, VISION_MODE_META, type VisionMode } from "@/lib/vision";
 
 export type SoloContentMode =
   | "classic"
@@ -8,7 +9,8 @@ export type SoloContentMode =
   | "kit"
   | "logo"
   | "silhouette"
-  | "stadium";
+  | "stadium"
+  | VisionMode;
 
 export const SOLO_MODE_META: Record<
   SoloContentMode,
@@ -94,6 +96,24 @@ export const SOLO_MODE_META: Record<
     questionCount: 8,
     minPool: 5,
   },
+  speed: {
+    titleFa: VISION_MODE_META.speed.titleFa,
+    titleEn: VISION_MODE_META.speed.titleEn,
+    ruleVersion: VISION_MODE_META.speed.ruleVersion,
+    template: VISION_MODE_META.speed.template,
+    defaultSeconds: VISION_MODE_META.speed.defaultSeconds,
+    questionCount: VISION_MODE_META.speed.questionCount,
+    minPool: VISION_MODE_META.speed.minPool,
+  },
+  survival: {
+    titleFa: VISION_MODE_META.survival.titleFa,
+    titleEn: VISION_MODE_META.survival.titleEn,
+    ruleVersion: VISION_MODE_META.survival.ruleVersion,
+    template: VISION_MODE_META.survival.template,
+    defaultSeconds: VISION_MODE_META.survival.defaultSeconds,
+    questionCount: VISION_MODE_META.survival.questionCount,
+    minPool: VISION_MODE_META.survival.minPool,
+  },
 };
 
 export function parseSoloMode(raw: unknown): SoloContentMode {
@@ -125,6 +145,8 @@ export function parseSoloMode(raw: unknown): SoloContentMode {
   if (raw === "stadium" || raw === "stadium_view" || raw === "STADIUM") {
     return "stadium";
   }
+  const vision = parseVisionMode(raw);
+  if (vision) return vision;
   return "classic";
 }
 

@@ -177,10 +177,24 @@ export default function SoloPickerPage() {
         </Link>
         <Link
           href="/prototype/arena?mode=stadium"
-          className="col-span-2 rounded-xl border border-primary/40 bg-primary/10 px-2 py-3 text-center"
+          className="rounded-xl border border-primary/40 bg-primary/10 px-2 py-3 text-center"
         >
           <div className="text-[11px] font-black text-text">استادیوم</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Stadium View</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Stadium</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=speed"
+          className="rounded-xl border border-danger/40 bg-danger/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">سرعت</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Speed 60s</div>
+        </Link>
+        <Link
+          href="/prototype/arena?mode=survival"
+          className="col-span-2 rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
+        >
+          <div className="text-[11px] font-black text-text">بقا</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">Survival · ۳ جان</div>
         </Link>
       </div>
 

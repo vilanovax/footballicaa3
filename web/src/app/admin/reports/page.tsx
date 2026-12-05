@@ -5,6 +5,7 @@ import {
   AdminBadge,
   AdminButton,
   AdminError,
+  AdminGuide,
   AdminPageHeader,
   AdminPanel,
   AdminSkeleton,
@@ -112,6 +113,16 @@ export default function AdminReportsPage() {
             {faNum(openCount)} باز
           </AdminBadge>
         }
+      />
+
+      <AdminGuide
+        summary="گزارش‌های بازیکنان درباره سؤالات را بررسی کن و وضعیت‌شان را ببند یا رد کن."
+        steps={[
+          "فیلتر وضعیت (باز / بررسی‌شده / رد / همه) را انتخاب کن تا لیست محدود شود.",
+          "متن سؤال، دلیل گزارش و بازیکن را بخوان؛ در صورت نیاز سؤال را در صفحه سؤالات ویرایش کن.",
+          "برای بستن گزارش اقدامات «بررسی شد» یا «رد» را بزن — وضعیت فوری ذخیره می‌شود.",
+          "تعداد گزارش‌های باز در هدر و داشبورد نمایش داده می‌شود.",
+        ]}
       />
 
       <div className="flex flex-wrap gap-2">

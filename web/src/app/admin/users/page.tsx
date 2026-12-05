@@ -6,6 +6,7 @@ import {
   AdminButton,
   AdminEmpty,
   AdminError,
+  AdminGuide,
   AdminInput,
   AdminLabel,
   AdminList,
@@ -161,6 +162,16 @@ export default function AdminUsersPage() {
       <AdminPageHeader
         title="کاربران"
         subtitle={`${faNum(total)} بازیکن · ویرایش پروفایل، موجودی و وضعیت`}
+      />
+
+      <AdminGuide
+        summary="پروفایل، موجودی و وضعیت حساب بازیکنان را مدیریت کن. غیرفعال‌سازی ورود را قطع می‌کند."
+        steps={[
+          "با شماره یا نام جستجو کن؛ فیلتر فعال/غیرفعال لیست را محدود می‌کند.",
+          "«ویرایش» برای تغییر نام، username، لول، XP، سکه، پول، Elo و رکورد است — بعد ذخیره بزن.",
+          "دکمه فعال/غیرفعال فوری اعمال می‌شود؛ کاربر غیرفعال نمی‌تواند وارد شود و نشست‌هایش باطل می‌شود.",
+          "نمی‌توانی حساب ادمین خودت را غیرفعال کنی.",
+        ]}
       />
 
       <div className="flex flex-wrap gap-2">

@@ -141,9 +141,12 @@ export function ResultClient() {
   const logo = mode === "logo";
   const silhouette = mode === "silhouette";
   const stadium = mode === "stadium";
+  const speed = mode === "speed";
+  const survival = mode === "survival";
   const contentMode = career || higher || missing || kit || logo || silhouette || stadium;
+  const visionMode = speed || survival;
   const solo =
-    mode === "solo" || contentMode || (!ranked && !friendly && !daily);
+    mode === "solo" || contentMode || visionMode || (!ranked && !friendly && !daily);
 
   const score = typeof duel?.score === "number" ? duel.score : scoreParam;
   const correct =
@@ -210,11 +213,15 @@ export function ResultClient() {
                         ? "سایه تمام شد"
                         : stadium
                           ? "استادیوم تمام شد"
-                          : daily
-                            ? "چالش امروز ثبت شد"
-                            : beatRecord
-                              ? "رکورد جدید"
-                              : "سوت پایان";
+                          : speed
+                            ? "سرعت تمام شد"
+                            : survival
+                              ? "بقا تمام شد"
+                              : daily
+                                ? "چالش امروز ثبت شد"
+                                : beatRecord
+                                  ? "رکورد جدید"
+                                  : "سوت پایان";
 
   const modeChip = daily
     ? "DAILY"
@@ -236,28 +243,36 @@ export function ResultClient() {
                     ? "SHADOW"
                     : stadium
                       ? "STADIUM"
-                      : "SOLO";
+                      : speed
+                        ? "SPEED"
+                        : survival
+                          ? "SURVIVAL"
+                          : "SOLO";
 
   const xpGain =
     daily
       ? 80
       : ranked
         ? 65
-        : contentMode
-          ? 55
-          : friendly && duelCompleted
-            ? 40
-            : 50;
+        : visionMode
+          ? 70
+          : contentMode
+            ? 55
+            : friendly && duelCompleted
+              ? 40
+              : 50;
   const coinGain =
     daily
       ? 12
       : ranked
         ? 12
-        : contentMode
-          ? 10
-          : friendly && duelCompleted
-            ? 8
-            : 7;
+        : visionMode
+          ? 14
+          : contentMode
+            ? 10
+            : friendly && duelCompleted
+              ? 8
+              : 7;
   const fanGain =
     ranked && eloDelta != null
       ? eloDelta > 0
@@ -275,11 +290,13 @@ export function ResultClient() {
       ? 200
       : ranked
         ? 210
-        : contentMode
-          ? 140
-          : friendly && duelCompleted
-            ? 100
-            : 130;
+        : visionMode
+          ? 180
+          : contentMode
+            ? 140
+            : friendly && duelCompleted
+              ? 100
+              : 130;
 
   const shownScore = useCountUp(score, 780);
   const shownXp = useCountUp(xpGain, 650);
@@ -306,9 +323,13 @@ export function ResultClient() {
                   ? "/prototype/arena?mode=silhouette"
                   : stadium
                     ? "/prototype/arena?mode=stadium"
-                    : daily
-                      ? "/prototype/rankings2"
-                      : "/prototype/play";
+                    : speed
+                      ? "/prototype/arena?mode=speed"
+                      : survival
+                        ? "/prototype/arena?mode=survival"
+                        : daily
+                          ? "/prototype/rankings2"
+                          : "/prototype/play";
 
   const primaryLabel =
     daily
@@ -331,7 +352,11 @@ export function ResultClient() {
                     ? "سایه دوباره"
                     : stadium
                       ? "استادیوم دوباره"
-                      : "مرکز بازی";
+                      : speed
+                        ? "سرعت دوباره"
+                        : survival
+                          ? "بقا دوباره"
+                          : "مرکز بازی";
 
   const toneClass =
     outcome === "win" || beatRecord

@@ -11,6 +11,7 @@ import {
   AdminLabel,
   AdminList,
   AdminListItem,
+  AdminGuide,
   AdminPageHeader,
   AdminPagination,
   AdminPanel,
@@ -333,6 +334,16 @@ function AdminQuestionsInner() {
             </AdminButton>
           </div>
         }
+      />
+
+      <AdminGuide
+        summary="بانک سؤالات را جستجو، فیلتر، ویرایش و منتشر کن. تغییرات با ذخیره اعمال می‌شود."
+        steps={[
+          "با جستجو، وضعیت، سختی و دسته لیست را محدود کن؛ سورت و صفحه‌بندی پایین صفحه است.",
+          "«سؤال جدید» بزن، key یکتا و گزینه‌ها را پر کن، دسته را انتخاب کن و ذخیره کن.",
+          "برای ویرایش روی «ویرایش» بزن؛ برای انتشار/برداشتن از دکمه وضعیت استفاده کن.",
+          "حالت «فشرده / راحت» فقط نمایش لیست را عوض می‌کند و روی داده اثر ندارد.",
+        ]}
       />
 
       <AdminPanel className="space-y-3 !p-3">

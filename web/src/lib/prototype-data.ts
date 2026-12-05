@@ -354,33 +354,46 @@ export const shipModes = [
     ship: true,
     accent: "#69DDA0",
   },
+  {
+    id: "speed",
+    title: "سرعت",
+    subtitle: "۶۰ ثانیه رگباری",
+    href: "/prototype/arena?mode=speed",
+    ship: true,
+    accent: "#ED8B91",
+  },
+  {
+    id: "survival",
+    title: "بقا",
+    subtitle: "۳ جان · تا جایی که بمانی",
+    href: "/prototype/arena?mode=survival",
+    ship: true,
+    accent: "#E8C45F",
+  },
 ];
 
 export const laterModes = [
-  { id: "speed", title: "Speed", subtitle: "۶۰ ثانیه رگباری" },
-  { id: "penalty", title: "Penalty", subtitle: "ضربات پنالتی" },
-  { id: "survival", title: "Survival", subtitle: "۳ جان بقا" },
   { id: "streak", title: "Streak", subtitle: "زنجیره آتشین" },
   { id: "marathon", title: "Marathon", subtitle: "۹۰ سؤال استقامتی" },
+  { id: "penalty", title: "Penalty", subtitle: "ضربات پنالتی" },
 ];
 
 export const roadmapItems = [
   {
-    phase: "Ship MVP + موج ۰۷–۰۹",
+    phase: "Ship + موج ۰۷–۱۰",
     status: "now" as const,
     items: [
       "ورود OTP",
       "Classic Solo / Friendly / Ranked",
-      "فیلتر دسته و سختی Solo",
-      "Career / Higher / Missing XI",
-      "Visual Pack کامل (Kit/Logo/Silhouette/Stadium)",
+      "Content + Visual Pack",
       "Daily + میشن + لیدربورد",
+      "Vision timed: Speed + Survival",
     ],
   },
   {
     phase: "بعداً — مودها",
     status: "later" as const,
-    items: ["Speed", "Survival", "Streak", "Marathon", "Penalty"],
+    items: ["Streak", "Marathon", "Penalty", "Practice"],
   },
   {
     phase: "بعداً — اجتماعی و اقتصاد",

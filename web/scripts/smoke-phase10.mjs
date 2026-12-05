@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+/**
+ * Phase 10 Vision timed smoke (Speed + Survival).
+ * OTP stays 123456. No SMS.
+ *
+ * Usage: node scripts/smoke-phase10.mjs
+ */
+
+const BASE = (process.env.BASE || "http://localhost:3000").replace(/\/$/, "");
+const PHONE = process.env.PHONE || "09123456789";
+const OTP = process.env.OTP || "123456";
+
+const jar = new Map();
+
+function storeCookies(res) {
+  const raw = typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
+  const list = raw.length ? raw : [res.headers.get("set-cookie")].filter(Boolean);
+  for (const line of list) {
+    const part = String(line).split(";")[0];
+    const eq = part.indexOf("=");
+    if (eq > 0) jar.set(part.slice(0, eq), part.slice(eq + 1));
+  }
+}
+
+function cookieHeader() {
+  return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
+}
+
+async function api(path, opts = {}) {
+  const headers = {
+    ...(opts.body ? { "Content-Type": "application/json" } : {}),
+    ...(opts.headers || {}),
+  };
+  const cookie = cookieHeader();
+  if (cookie) headers.Cookie = cookie;
+  const res = await fetch(`${BASE}${path}`, {
+    ...opts,
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  storeCookies(res);
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = { raw: text };
+  }
+  return { res, json };
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+const steps = [];
+async function step(name, fn) {
+  process.stdout.write(`· ${name} … `);
+  await fn();
+  steps.push(name);
+  console.log("ok");
+}
+
+async function main() {
+  console.log(`smoke-phase10 → ${BASE}`);
+
+  await step("login", async () => {
+    await api("/api/auth/request-otp", { method: "POST", body: { phone: PHONE } });
+    const { res, json } = await api("/api/auth/verify-otp", {
+      method: "POST",
+      body: { phone: PHONE, otp: OTP },
+    });
+    assert(res.ok && json.ok, `verify ${JSON.stringify(json)}`);
+  });
+
+  await step("speed-start", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "speed", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 10, JSON.stringify(json));
+    assert(json.ruleVersion === "speed-v1", "ruleVersion");
+    assert(json.timerMode === "session", "timerMode");
+    assert(json.sessionSeconds === 60, "sessionSeconds");
+    assert(json.questions.every((q) => q.template === "CLASSIC_MCQ"), "classic bank");
+
+    // Answer 3 then early-complete (simulates timer end).
+    for (let i = 0; i < 3; i += 1) {
+      const ans = await api("/api/solo/answer", {
+        method: "POST",
+        body: { matchId: json.matchId, questionIndex: i, selectedKey: "A", timeMs: 400 },
+      });
+      assert(ans.res.ok && ans.json.ok, `speed ans ${i}`);
+      assert(ans.json.done !== true, "should not finish early on 3/30");
+    }
+
+    const end = await api("/api/solo/complete", {
+      method: "POST",
+      body: { matchId: json.matchId },
+    });
+    assert(end.res.ok && end.json.ok && end.json.done === true, JSON.stringify(end.json));
+    assert(end.json.rewards, "speed rewards");
+  });
+
+  await step("survival-die", async () => {
+    const { res, json } = await api("/api/solo/start", {
+      method: "POST",
+      body: { mode: "survival", market: "IR", locale: "fa" },
+    });
+    assert(res.ok && json.ok && json.questions?.length >= 10, JSON.stringify(json));
+    assert(json.ruleVersion === "survival-v1", "ruleVersion");
+    assert(json.timerMode === "question", "timerMode");
+    assert(json.lives === 3, "lives");
+    assert(json.secondsPerQuestion === 10, "per-q");
+
+    // Answer until 3 wrong-ish or just complete early after a few.
+    for (let i = 0; i < 2; i += 1) {
+      const ans = await api("/api/solo/answer", {
+        method: "POST",
+        body: { matchId: json.matchId, questionIndex: i, selectedKey: "A", timeMs: 500 },
+      });
+      assert(ans.res.ok && ans.json.ok, `survival ans ${i}`);
+    }
+    const end = await api("/api/solo/complete", {
+      method: "POST",
+      body: { matchId: json.matchId },
+    });
+    assert(end.res.ok && end.json.ok && end.json.done === true, JSON.stringify(end.json));
+    assert(end.json.rewards, "survival rewards");
+
+    // Idempotent complete
+    const again = await api("/api/solo/complete", {
+      method: "POST",
+      body: { matchId: json.matchId },
+    });
+    assert(again.res.ok && again.json.ok && again.json.alreadyDone === true, "idempotent");
+  });
+
+  console.log(`\nPASS ${steps.length} steps`);
+}
+
+main().catch((err) => {
+  console.error(`\nFAIL: ${err.message}`);
+  process.exit(1);
+});

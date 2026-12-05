@@ -72,7 +72,10 @@ export function ArenaClient() {
   const isLogo = mode === "logo";
   const isSilhouette = mode === "silhouette";
   const isStadium = mode === "stadium";
-  /** Server-graded single-player paths (solo content + daily). */
+  const isSpeed = mode === "speed";
+  const isSurvival = mode === "survival";
+  const isVision = isSpeed || isSurvival;
+  /** Server-graded single-player paths (solo content + vision + daily). */
   const isSolo =
     mode === "solo" ||
     isCareer ||
@@ -82,6 +85,7 @@ export function ArenaClient() {
     isLogo ||
     isSilhouette ||
     isStadium ||
+    isVision ||
     isDaily;
   const soloApiMode = isCareer
     ? "career"
@@ -97,7 +101,11 @@ export function ArenaClient() {
               ? "silhouette"
               : isStadium
                 ? "stadium"
-                : "classic";
+                : isSpeed
+                  ? "speed"
+                  : isSurvival
+                    ? "survival"
+                    : "classic";
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
@@ -201,6 +209,26 @@ export function ArenaClient() {
         exitNote: "خروج الان = بدون پاداش استادیوم",
       };
     }
+    if (isSpeed) {
+      return {
+        titleEn: "SPEED",
+        titleFa: "سرعت",
+        accent: "text-danger border-danger/50 bg-danger/15",
+        badge: "۶۰ ثانیه رگباری · هرچه بیشتر بهتر",
+        kickCta: "سوت شروع · کرونومتر",
+        exitNote: "خروج الان = بدون پاداش سرعت",
+      };
+    }
+    if (isSurvival) {
+      return {
+        titleEn: "SURVIVAL",
+        titleFa: "بقا",
+        accent: "text-fan border-fan/50 bg-fan/15",
+        badge: "۳ جان · اشتباه = یک جان کمتر",
+        kickCta: "سوت شروع · بقا ۱",
+        exitNote: "خروج الان = بدون پاداش بقا",
+      };
+    }
     const catLabel = catParam ? ` · ${catParam}` : "";
     const diffLabel = diffParam ? ` · ${diffParam}` : "";
     return {
@@ -220,6 +248,8 @@ export function ArenaClient() {
     isLogo,
     isSilhouette,
     isStadium,
+    isSpeed,
+    isSurvival,
     catParam,
     diffParam,
   ]);
@@ -230,6 +260,11 @@ export function ArenaClient() {
   const [deckLoading, setDeckLoading] = useState(false);
   const [secondsPerQ, setSecondsPerQ] = useState(TIME_PER_Q);
   const [totalQ, setTotalQ] = useState(Q_COUNT);
+  const [timerMode, setTimerMode] = useState<"question" | "session">("question");
+  const [sessionSeconds, setSessionSeconds] = useState(60);
+  const [sessionLeft, setSessionLeft] = useState(60);
+  const [lives, setLives] = useState(3);
+  const [ending, setEnding] = useState(false);
 
   const [phase, setPhase] = useState<Phase>("rules");
   const [index, setIndex] = useState(0);
@@ -249,7 +284,9 @@ export function ArenaClient() {
   const [reportMsg, setReportMsg] = useState("");
 
   useEffect(() => {
-    if (phase !== "playing" || locked) return;
+    if (phase !== "playing" || locked || ending) return;
+    if (timerMode === "session") return;
+    if (secondsPerQ <= 0) return;
     if (timeLeft <= 0) {
       void resolveAnswer(-1);
       return;
@@ -257,7 +294,18 @@ export function ArenaClient() {
     const id = window.setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, index, locked, timeLeft]);
+  }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending]);
+
+  useEffect(() => {
+    if (phase !== "playing" || ending || timerMode !== "session") return;
+    if (sessionLeft <= 0) {
+      void endMatchEarly();
+      return;
+    }
+    const id = window.setTimeout(() => setSessionLeft((t) => t - 1), 1000);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, ending, timerMode, sessionLeft]);
 
   async function startMatch() {
     setDeckError("");
@@ -322,6 +370,9 @@ export function ArenaClient() {
           questions?: ArenaQuestion[];
           secondsPerQuestion?: number;
           questionCount?: number;
+          timerMode?: "question" | "session";
+          sessionSeconds?: number | null;
+          lives?: number | null;
         };
         if (res.status === 401) {
           router.push("/prototype/login");
@@ -336,7 +387,15 @@ export function ArenaClient() {
         const secs = data.secondsPerQuestion ?? TIME_PER_Q;
         setSecondsPerQ(secs);
         setTotalQ(data.questionCount ?? data.questions.length);
-        setTimeLeft(secs);
+        setTimerMode(data.timerMode === "session" ? "session" : "question");
+        if (typeof data.sessionSeconds === "number") {
+          setSessionSeconds(data.sessionSeconds);
+          setSessionLeft(data.sessionSeconds);
+        }
+        if (typeof data.lives === "number") {
+          setLives(data.lives);
+        }
+        setTimeLeft(data.timerMode === "session" ? 0 : secs);
       } else if (isDuel) {
         if (existingMatchId) {
           const res = await fetch(`/api/duel/${existingMatchId}`);
@@ -510,13 +569,44 @@ export function ArenaClient() {
       mode,
       score: String(finalScore),
       correct: String(finalCorrect),
-      total: String(deck.length || totalQ || Q_COUNT),
+      total: String(
+        isVision ? Math.max(finalCorrect, answers.length, index + 1) : deck.length || totalQ || Q_COUNT,
+      ),
     });
     if (opts?.matchId) qs.set("matchId", opts.matchId);
     if (typeof opts?.eloBefore === "number") qs.set("eloBefore", String(opts.eloBefore));
     if (typeof opts?.eloDelta === "number") qs.set("eloDelta", String(opts.eloDelta));
     if (typeof opts?.eloAfter === "number") qs.set("eloAfter", String(opts.eloAfter));
     router.push(`/prototype/result?${qs.toString()}`);
+  }
+
+  async function endMatchEarly() {
+    if (ending) return;
+    setEnding(true);
+    setLocked(true);
+    let finalScore = score;
+    let finalCorrect = correctCount;
+    if (matchId) {
+      try {
+        const res = await fetch("/api/solo/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ matchId }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          score?: number;
+          correctCount?: number;
+        };
+        if (res.ok && data.ok) {
+          if (typeof data.score === "number") finalScore = data.score;
+          if (typeof data.correctCount === "number") finalCorrect = data.correctCount;
+        }
+      } catch {
+        /* still navigate to result with local totals */
+      }
+    }
+    finish(finalScore, finalCorrect, { matchId });
   }
 
   async function resolveAnswer(selectedIdx: number) {
@@ -531,6 +621,7 @@ export function ArenaClient() {
     let isCorrect = false;
     let gradedCorrectIdx: number | null = null;
     let runningScore = score;
+    let soloDone = false;
     let duelWaitingForOpponent = false;
     let duelSeatDone = false;
     let duelElo: { before: number; delta: number; after: number } | null = null;
@@ -544,7 +635,10 @@ export function ArenaClient() {
             matchId,
             questionIndex: index,
             selectedKey,
-            timeMs: (secondsPerQ - timeLeft) * 1000,
+            timeMs:
+              timerMode === "session"
+                ? (sessionSeconds - sessionLeft) * 1000
+                : Math.max(0, (secondsPerQ - timeLeft) * 1000),
           }),
         });
         const data = (await res.json()) as {
@@ -553,6 +647,7 @@ export function ArenaClient() {
           correctKey?: string;
           score?: number;
           done?: boolean;
+          timedOutSession?: boolean;
         };
         if (!res.ok || !data.ok) {
           setLocked(false);
@@ -565,6 +660,7 @@ export function ArenaClient() {
           runningScore = data.score;
           setScore(data.score);
         }
+        soloDone = Boolean(data.done || data.timedOutSession);
       } else if (isDuel && matchId) {
         const res = await fetch("/api/duel/answer", {
           method: "POST",
@@ -670,11 +766,29 @@ export function ArenaClient() {
       }
     }
 
+    let nextLives = lives;
+    if (isSurvival && !isCorrect) {
+      nextLives = Math.max(0, lives - 1);
+      setLives(nextLives);
+      setFloatText(`جان ${nextLives.toLocaleString("fa-IR")}`);
+      window.setTimeout(() => setFloatText(null), 700);
+    }
+
     setAnswers(nextAnswers);
 
+    const delayMs = isSpeed ? 280 : isDuel ? 520 : isSurvival ? 560 : 820;
     window.setTimeout(() => {
-      const last = duelSeatDone || index + 1 >= deck.length;
+      const survivalDead = isSurvival && nextLives <= 0;
+      const last =
+        soloDone ||
+        duelSeatDone ||
+        survivalDead ||
+        index + 1 >= deck.length;
       if (last) {
+        if (survivalDead && !soloDone) {
+          void endMatchEarly();
+          return;
+        }
         finish(runningScore, nextCorrect, {
           waitingForOpponent: Boolean(isDuel && duelWaitingForOpponent),
           matchId,
@@ -684,12 +798,12 @@ export function ArenaClient() {
         });
       } else {
         setIndex((i) => i + 1);
-        setTimeLeft(secondsPerQ);
+        if (timerMode !== "session") setTimeLeft(secondsPerQ);
         setSelected(null);
         setCorrectIdx(null);
         setLocked(false);
       }
-    }, isDuel ? 520 : 820);
+    }, delayMs);
   }
 
   if (phase === "rules") {
@@ -850,24 +964,27 @@ export function ArenaClient() {
               </div>
               <p className="relative z-10 text-lg font-black text-text">زمین آماده است</p>
               <p className="relative z-10 mt-1.5 text-xs font-bold leading-relaxed text-secondary">
-                {(isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
-                  ? 8
-                  : isHigher
-                    ? 10
-                    : Q_COUNT
-                ).toLocaleString("fa-IR")}{" "}
-                سؤال · هر کدام{" "}
-                {(isHigher
-                  ? 10
-                  : isLogo
-                    ? 11
-                    : isKit || isCareer || isSilhouette || isStadium
-                      ? 12
-                      : isMissing
-                        ? 14
-                        : TIME_PER_Q
-                ).toLocaleString("fa-IR")}{" "}
-                ثانیه
+                {isSpeed
+                  ? "۶۰ ثانیه · هرچه بیشتر"
+                  : isSurvival
+                    ? "۳ جان · تا جایی که بمانی"
+                    : `${(
+                        isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
+                          ? 8
+                          : isHigher
+                            ? 10
+                            : Q_COUNT
+                      ).toLocaleString("fa-IR")} سؤال · هر کدام ${(
+                        isHigher
+                          ? 10
+                          : isLogo
+                            ? 11
+                            : isKit || isCareer || isSilhouette || isStadium
+                              ? 12
+                              : isMissing
+                                ? 14
+                                : TIME_PER_Q
+                      ).toLocaleString("fa-IR")} ثانیه`}
                 {isDuel ? " · جواب حریف مخفی" : ""}
               </p>
               <p
@@ -978,9 +1095,12 @@ export function ArenaClient() {
 
   const q = deck[index];
   const liveTotal = deck.length || totalQ || Q_COUNT;
-  const timePct = Math.max(0, (timeLeft / secondsPerQ) * 100);
-  const urgent = timeLeft <= 5;
-  const critical = timeLeft <= 3;
+  const displayTime = timerMode === "session" ? sessionLeft : timeLeft;
+  const timeDenom =
+    timerMode === "session" ? Math.max(1, sessionSeconds) : Math.max(1, secondsPerQ);
+  const timePct = Math.max(0, (displayTime / timeDenom) * 100);
+  const urgent = displayTime <= (timerMode === "session" ? 10 : 5);
+  const critical = displayTime <= (timerMode === "session" ? 5 : 3);
   const isHigherQ = q?.template === "HIGHER_LOWER" || isHigher;
   const isCareerQ = q?.template === "CAREER_PATH" || isCareer;
   const isMissingQ = q?.template === "MISSING_XI" || isMissing;
@@ -1047,7 +1167,9 @@ export function ArenaClient() {
               </div>
               <div className="mt-0.5 truncate text-[11px] font-extrabold text-secondary">
                 <span className="text-text">
-                  سؤال {(index + 1).toLocaleString("fa-IR")} از {liveTotal.toLocaleString("fa-IR")}
+                  {isSpeed
+                    ? `سؤال ${(index + 1).toLocaleString("fa-IR")}`
+                    : `سؤال ${(index + 1).toLocaleString("fa-IR")} از ${liveTotal.toLocaleString("fa-IR")}`}
                 </span>
                 <span className="mx-1 text-border">·</span>
                 <span className="text-primary">{q.category}</span>
@@ -1056,12 +1178,22 @@ export function ArenaClient() {
 
             <div
               className={`flex h-[52px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1.5 ${
-                isDuel
-                  ? "border-rating/35 bg-rating/10"
-                  : "border-coin/35 bg-coin/10"
+                isSurvival
+                  ? "border-fan/35 bg-fan/10"
+                  : isDuel
+                    ? "border-rating/35 bg-rating/10"
+                    : "border-coin/35 bg-coin/10"
               }`}
             >
-              {isDuel ? (
+              {isSurvival ? (
+                <>
+                  <span className="text-[9px] font-bold text-secondary">جان</span>
+                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-fan">
+                    {"♥".repeat(Math.max(0, lives))}
+                    <span className="text-border">{"♡".repeat(Math.max(0, 3 - lives))}</span>
+                  </span>
+                </>
+              ) : isDuel ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">ثبت</span>
                   <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-rating">
@@ -1091,14 +1223,14 @@ export function ArenaClient() {
                   : "border-primary/50 bg-bg shadow-[0_0_20px_rgba(105,221,160,0.28)]"
               } ${critical ? "animate-timer-critical" : urgent ? "animate-timer-urgent" : ""}`}
               aria-live="polite"
-              aria-label={`${timeLeft} ثانیه مانده`}
+              aria-label={`${displayTime} ثانیه مانده`}
             >
               <div
                 className={`font-[family-name:var(--font-display)] text-[32px] leading-none tabular-nums ${
                   urgent ? "text-danger" : "text-primary"
                 }`}
               >
-                {String(timeLeft).padStart(2, "0")}
+                {String(displayTime).padStart(2, "0")}
               </div>
             </div>
           </div>
@@ -1283,7 +1415,7 @@ export function ArenaClient() {
           ) : null}
           {urgent && !locked ? (
             <p className="mt-2 text-[11px] font-black text-danger">
-              {timeLeft.toLocaleString("fa-IR")}ث · زود باش
+              {displayTime.toLocaleString("fa-IR")}ث · زود باش
             </p>
           ) : null}
           {isDuel && !locked ? (
