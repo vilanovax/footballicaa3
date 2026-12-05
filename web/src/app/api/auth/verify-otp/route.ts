@@ -77,6 +77,8 @@ export async function POST(req: Request) {
         coin: user.coin,
         fan: user.fan,
         money: user.money,
+        vaultStored: user.vaultStored,
+        vaultLevel: user.vaultLevel,
         ratingClassic: user.ratingClassic,
         soloBestScore: user.soloBestScore,
       },

@@ -30,6 +30,13 @@ type Config = {
   maxActiveDuelsCap: number;
   friendlyBotAfterSeconds: number;
   rankedBotEnabled: boolean;
+  botEasyAccuracyPct: number;
+  botFairAccuracyPct: number;
+  botHardAccuracyPct: number;
+  botFairMinLevel: number;
+  botHardMinLevel: number;
+  botFairMinRating: number;
+  botHardMinRating: number;
   soloXpBase: number;
   soloXpPerCorrect: number;
   soloCoinBase: number;
@@ -72,6 +79,13 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
       "maxActiveDuelsCap",
       "friendlyBotAfterSeconds",
       "rankedBotEnabled",
+      "botEasyAccuracyPct",
+      "botFairAccuracyPct",
+      "botHardAccuracyPct",
+      "botFairMinLevel",
+      "botHardMinLevel",
+      "botFairMinRating",
+      "botHardMinRating",
     ],
   },
   {
@@ -400,6 +414,27 @@ export default function AdminConfigPage() {
     if (config.friendlyBotAfterSeconds < 5 || config.friendlyBotAfterSeconds > 600) {
       return "زمان بات Friendly باید بین ۵ تا ۶۰۰ ثانیه باشد";
     }
+    if (config.botHardMinLevel < config.botFairMinLevel) {
+      return "آستانه سطح HARD نباید کمتر از FAIR باشد";
+    }
+    if (config.botHardMinRating < config.botFairMinRating) {
+      return "آستانه ریتینگ HARD نباید کمتر از FAIR باشد";
+    }
+    if (
+      config.botEasyAccuracyPct > config.botFairAccuracyPct ||
+      config.botFairAccuracyPct > config.botHardAccuracyPct
+    ) {
+      return "دقت بات باید Easy ≤ Fair ≤ Hard باشد";
+    }
+    for (const [label, v] of [
+      ["Easy", config.botEasyAccuracyPct],
+      ["Fair", config.botFairAccuracyPct],
+      ["Hard", config.botHardAccuracyPct],
+    ] as const) {
+      if (!Number.isFinite(v) || v < 20 || v > 95) {
+        return `دقت ${label} باید بین ۲۰ تا ۹۵ باشد`;
+      }
+    }
     if (!Number.isFinite(config.xpPerLevel) || config.xpPerLevel < 1 || config.xpPerLevel > 100_000) {
       return "XP هر سطح باید بین ۱ تا ۱۰۰۰۰۰ باشد";
     }
@@ -688,6 +723,9 @@ export default function AdminConfigPage() {
 
               <AdminPanel className="space-y-3 !p-3">
                 <h2 className="text-sm font-black text-text">بات</h2>
+                <p className="text-[11px] font-bold leading-relaxed text-secondary">
+                  شخصیت بات‌ها در /admin/bots تعریف می‌شوند. اینجا فقط آستانه تیِر و دقت سراسری است.
+                </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <NumField
                     label="Friendly بعد از (ثانیه)"
@@ -718,6 +756,68 @@ export default function AdminConfigPage() {
                       </span>
                     </span>
                   </label>
+                </div>
+                <h3 className="pt-1 text-xs font-black text-text">دقت هدف (%)</h3>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <NumField
+                    label="Easy"
+                    value={config.botEasyAccuracyPct}
+                    dirty={dirtyKeys.has("botEasyAccuracyPct")}
+                    min={20}
+                    max={95}
+                    onChange={(n) => setNum("botEasyAccuracyPct", n)}
+                  />
+                  <NumField
+                    label="Fair"
+                    value={config.botFairAccuracyPct}
+                    dirty={dirtyKeys.has("botFairAccuracyPct")}
+                    min={20}
+                    max={95}
+                    onChange={(n) => setNum("botFairAccuracyPct", n)}
+                  />
+                  <NumField
+                    label="Hard"
+                    value={config.botHardAccuracyPct}
+                    dirty={dirtyKeys.has("botHardAccuracyPct")}
+                    min={20}
+                    max={95}
+                    onChange={(n) => setNum("botHardAccuracyPct", n)}
+                  />
+                </div>
+                <h3 className="pt-1 text-xs font-black text-text">آستانه انتخاب تیِر</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <NumField
+                    label="Fair از سطح ≥"
+                    value={config.botFairMinLevel}
+                    dirty={dirtyKeys.has("botFairMinLevel")}
+                    min={1}
+                    max={100}
+                    onChange={(n) => setNum("botFairMinLevel", n)}
+                  />
+                  <NumField
+                    label="Hard از سطح ≥"
+                    value={config.botHardMinLevel}
+                    dirty={dirtyKeys.has("botHardMinLevel")}
+                    min={1}
+                    max={100}
+                    onChange={(n) => setNum("botHardMinLevel", n)}
+                  />
+                  <NumField
+                    label="Fair از ریتینگ ≥"
+                    value={config.botFairMinRating}
+                    dirty={dirtyKeys.has("botFairMinRating")}
+                    min={0}
+                    max={3000}
+                    onChange={(n) => setNum("botFairMinRating", n)}
+                  />
+                  <NumField
+                    label="Hard از ریتینگ ≥"
+                    value={config.botHardMinRating}
+                    dirty={dirtyKeys.has("botHardMinRating")}
+                    min={0}
+                    max={3000}
+                    onChange={(n) => setNum("botHardMinRating", n)}
+                  />
                 </div>
               </AdminPanel>
             </div>

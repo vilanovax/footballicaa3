@@ -1,11 +1,18 @@
 [
   {
     "key": "kit-persepolis-home",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "این پیراهن مال کدام باشگاه است؟",
-    "options": ["پرسپولیس", "تراکتور", "سپاهان", "فولاد"],
+    "options": [
+      "پرسپولیس",
+      "تراکتور",
+      "سپاهان",
+      "فولاد"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -16,11 +23,18 @@
   },
   {
     "key": "kit-esteghlal-home",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "این کیت آبی متعلق به کیست؟",
-    "options": ["استقلال", "پیکان", "گل‌گهر", "ملوان"],
+    "options": [
+      "استقلال",
+      "پیکان",
+      "گل‌گهر",
+      "ملوان"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -31,11 +45,18 @@
   },
   {
     "key": "kit-tractor-home",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "پیراهن قرمز این تیم تبریزی کدام است؟",
-    "options": ["تراکتور", "پرسپولیس", "نساجی", "مس رفسنجان"],
+    "options": [
+      "تراکتور",
+      "پرسپولیس",
+      "نساجی",
+      "مس رفسنجان"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -46,11 +67,18 @@
   },
   {
     "key": "kit-sepahan-home",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "کیت زرد این باشگاه اصفهانی؟",
-    "options": ["سپاهان", "ذوب‌آهن", "فولاد", "صنعت نفت"],
+    "options": [
+      "سپاهان",
+      "ذوب‌آهن",
+      "فولاد",
+      "صنعت نفت"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -61,11 +89,19 @@
   },
   {
     "key": "kit-barcelona-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "این راه‌راه معروف مال کدام باشگاه است؟",
-    "options": ["بارسلونا", "آتلتیکو مادرید", "آتالانتا", "وستهم"],
+    "options": [
+      "بارسلونا",
+      "آتلتیکو مادرید",
+      "آتالانتا",
+      "وستهم"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -76,11 +112,19 @@
   },
   {
     "key": "kit-realmadrid-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "پیراهن سفید سلطنتی متعلق به؟",
-    "options": ["رئال مادرید", "تاتنهام", "لیز بنفیکا", "لیدز"],
+    "options": [
+      "رئال مادرید",
+      "تاتنهام",
+      "لیز بنفیکا",
+      "لیدز"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -91,11 +135,19 @@
   },
   {
     "key": "kit-juventus-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "راه‌راه سیاه‌وسفید این تیم ایتالیایی؟",
-    "options": ["یوونتوس", "اودينزه", "نیوکاسل", "پاؤک"],
+    "options": [
+      "یوونتوس",
+      "اودينزه",
+      "نیوکاسل",
+      "پاؤک"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -106,11 +158,19 @@
   },
   {
     "key": "kit-milan-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "راه‌راه قرمزوسیاه معروف میلان؟",
-    "options": ["آث میلان", "اینتر میلان", "موناکو", "آینتراخت"],
+    "options": [
+      "آث میلان",
+      "اینتر میلان",
+      "موناکو",
+      "آینتراخت"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -121,11 +181,19 @@
   },
   {
     "key": "kit-liverpool-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "پیراهن قرمز آنفیلد مال کیست؟",
-    "options": ["لیورپول", "آرسنال", "منچستریونایتد", "بایرن"],
+    "options": [
+      "لیورپول",
+      "آرسنال",
+      "منچستریونایتد",
+      "بایرن"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -136,11 +204,19 @@
   },
   {
     "key": "kit-manutd-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "کیت قرمز اولدترافورد؟",
-    "options": ["منچستریونایتد", "لیورپول", "آرسنال", "ساوتهمپتون"],
+    "options": [
+      "منچستریونایتد",
+      "لیورپول",
+      "آرسنال",
+      "ساوتهمپتون"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -151,11 +227,18 @@
   },
   {
     "key": "kit-chelsea-home",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "پیراهن آبی استمفورد بریج؟",
-    "options": ["چلسی", "منچسترسیتی", "ناپولی", "پورتو"],
+    "options": [
+      "چلسی",
+      "منچسترسیتی",
+      "ناپولی",
+      "پورتو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -166,11 +249,19 @@
   },
   {
     "key": "kit-bayern-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "کیت قرمز بایرن مونیخ؟",
-    "options": ["بایرن مونیخ", "لایپزیگ", "اشتوتگارت", "فرایبورگ"],
+    "options": [
+      "بایرن مونیخ",
+      "لایپزیگ",
+      "اشتوتگارت",
+      "فرایبورگ"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -181,11 +272,18 @@
   },
   {
     "key": "kit-psg-home",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "پیراهن سرمه‌ای با نوار قرمز پاریس؟",
-    "options": ["پاری‌سن‌ژرمن", "لیون", "مارسی", "لیل"],
+    "options": [
+      "پاری‌سن‌ژرمن",
+      "لیون",
+      "مارسی",
+      "لیل"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -196,11 +294,18 @@
   },
   {
     "key": "kit-inter-home",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "راه‌راه آبی‌وسیاه اینتر؟",
-    "options": ["اینتر میلان", "آث میلان", "آتالانتا", "لازیو"],
+    "options": [
+      "اینتر میلان",
+      "آث میلان",
+      "آتالانتا",
+      "لازیو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -211,11 +316,19 @@
   },
   {
     "key": "kit-arsenal-home",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "پیراهن قرمز با آستین سفید آرسنال؟",
-    "options": ["آرسنال", "منچستریونایتد", "آتلتیکو", "بنفیکا"],
+    "options": [
+      "آرسنال",
+      "منچستریونایتد",
+      "آتلتیکو",
+      "بنفیکا"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
@@ -226,17 +339,203 @@
   },
   {
     "key": "kit-mancity-home",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "پیراهن آبی روشن سیتی؟",
-    "options": ["منچسترسیتی", "چلسی", "ناپولی", "مارسی"],
+    "options": [
+      "منچسترسیتی",
+      "چلسی",
+      "ناپولی",
+      "مارسی"
+    ],
     "correct": "A",
     "payload": {
       "kind": "kit",
       "season": "۲۰۲۳/۲۴",
       "leagueFa": "پریمیرلیگ",
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#0a1824'/><path d='M28 28h64l8 18v70H20V46z' fill='#6CABDD'/><path d='M28 28h64l-6 14H34z' fill='#1C2C5B'/><path d='M20 68h80v5H20z' fill='#fff' opacity='.35'/><circle cx='60' cy='88' r='13' fill='#1C2C5B'/><text x='60' y='93' text-anchor='middle' font-size='10' font-weight='700' fill='#6CABDD'>MCFC</text></svg>"
+    }
+  },
+  {
+    "key": "kit-dortmund-home",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پیراهن زرد معروف دورتموند؟",
+    "options": [
+      "بروسیا دورتموند",
+      "ویارئال",
+      "النصر",
+      "کادیز"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "بوندس‌لیگا",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#1a1600'/><path d='M28 28h64l8 18v70H20V46z' fill='#FDE100'/><path d='M28 28h64l-6 14H34z' fill='#000'/><circle cx='60' cy='80' r='14' fill='#000'/><text x='60' y='85' text-anchor='middle' font-size='11' font-weight='900' fill='#FDE100'>BVB</text></svg>"
+    }
+  },
+  {
+    "key": "kit-atletico-home",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "راه‌راه قرمزوسفید اتلتیکو؟",
+    "options": [
+      "اتلتیکو مادرید",
+      "بیلبائو",
+      "سویا",
+      "گرانادا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۲/۲۳",
+      "leagueFa": "لالیگا",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#1a0808'/><defs><pattern id='atm' width='14' height='14' patternUnits='userSpaceOnUse'><rect width='7' height='14' fill='#CB3524'/><rect x='7' width='7' height='14' fill='#fff'/></pattern></defs><path d='M28 28h64l8 18v70H20V46z' fill='url(#atm)'/><path d='M28 28h64l-6 14H34z' fill='#272E61'/><text x='60' y='88' text-anchor='middle' font-size='12' font-weight='900' fill='#272E61'>ATM</text></svg>"
+    }
+  },
+  {
+    "key": "kit-alhilal-home",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن آبی الهلال سعودی؟",
+    "options": [
+      "الهلال",
+      "النصر",
+      "الاتحاد",
+      "الاهلی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "لیگ عربستان",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#061428'/><path d='M28 28h64l8 18v70H20V46z' fill='#0055A5'/><path d='M28 28h64l-6 14H34z' fill='#fff'/><circle cx='60' cy='80' r='14' fill='#fff'/><text x='60' y='85' text-anchor='middle' font-size='12' font-weight='900' fill='#0055A5'>H</text></svg>"
+    }
+  },
+  {
+    "key": "kit-nassyaji-home",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "پیراهن قرمز این باشگاه مازنی؟",
+    "options": [
+      "نساجی",
+      "پرسپولیس",
+      "تراکتور",
+      "مس"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۱۴۰۲",
+      "leagueFa": "لیگ برتر ایران",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#1a0a0a'/><path d='M28 28h64l8 18v70H20V46z' fill='#B91C1C'/><path d='M28 28h64l-6 14H34z' fill='#14532D'/><text x='60' y='88' text-anchor='middle' font-size='12' font-weight='900' fill='#fff'>N</text></svg>"
+    }
+  },
+  {
+    "key": "kit-tottenham-home",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن سفید اسپرز؟",
+    "options": [
+      "تاتنهام",
+      "رئال مادرید",
+      "لیدز",
+      "سوانزی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "پریمیرلیگ",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#101018'/><path d='M28 28h64l8 18v70H20V46z' fill='#fff'/><path d='M28 28h64l-6 14H34z' fill='#132257'/><path d='M20 70h80v6H20z' fill='#132257' opacity='.35'/><text x='60' y='90' text-anchor='middle' font-size='12' font-weight='900' fill='#132257'>THFC</text></svg>"
+    }
+  },
+  {
+    "key": "kit-napoli-home",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن آبی آسمانی ناپولی؟",
+    "options": [
+      "ناپولی",
+      "مارسِی",
+      "لازیو",
+      "منچسترسیتی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۲/۲۳",
+      "leagueFa": "سری آ",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#0a1828'/><path d='M28 28h64l8 18v70H20V46z' fill='#12A0D7'/><path d='M28 28h64l-6 14H34z' fill='#fff'/><circle cx='60' cy='80' r='13' fill='#fff'/><text x='60' y='85' text-anchor='middle' font-size='11' font-weight='900' fill='#12A0D7'>SSC</text></svg>"
+    }
+  },
+  {
+    "key": "kit-malavan-home",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "پیراهن سبز این باشگاه بندری؟",
+    "options": [
+      "ملوان",
+      "ذوب‌آهن",
+      "آلومینیوم",
+      "مس"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۱۴۰۲",
+      "leagueFa": "لیگ برتر ایران",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#061410'/><path d='M28 28h64l8 18v70H20V46z' fill='#0B6E4F'/><path d='M28 28h64l-6 14H34z' fill='#fff'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#fff'>م</text></svg>"
+    }
+  },
+  {
+    "key": "kit-ajax-home",
+    "categories": [
+      "ucl",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن سفید با نوار قرمز عمودی آمستردام؟",
+    "options": [
+      "آژاکس",
+      "اشتوتگارت",
+      "ساوتهمپتون",
+      "رایو وایه‌کانو"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۱/۲۲",
+      "leagueFa": "اردیویسه",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#140808'/><path d='M28 28h64l8 18v70H20V46z' fill='#fff'/><path d='M54 46h12v70H54z' fill='#D2122E'/><path d='M28 28h64l-6 14H34z' fill='#D2122E'/><text x='60' y='92' text-anchor='middle' font-size='14' font-weight='900' fill='#D2122E'>A</text></svg>"
     }
   }
 ]

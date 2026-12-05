@@ -585,7 +585,7 @@ export function ResultClient() {
           </div>
           <div className="text-center">
             <div className="truncate text-[10px] font-bold text-secondary">
-              {opponent?.isBot ? "بات" : opponent?.displayName ?? "حریف"}
+              {opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
             </div>
             <div className="mt-0.5 text-2xl font-black tabular-nums text-text">
               {oppScore.toLocaleString("fa-IR")}

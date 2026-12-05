@@ -389,6 +389,9 @@ async function main() {
     });
   }
 
+  const { ensureSeedBotPersonas } = await import("../src/lib/bot-persona");
+  await ensureSeedBotPersonas();
+
   console.log("Seed OK", {
     categories: await prisma.category.count(),
     classic: await prisma.question.count({
@@ -432,6 +435,7 @@ async function main() {
       },
     }),
     links: await prisma.questionCategory.count(),
+    botPersonas: await prisma.botPersona.count(),
   });
 }
 

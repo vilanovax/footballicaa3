@@ -40,6 +40,8 @@ export async function GET(req: Request) {
           coin: true,
           fan: true,
           money: true,
+          vaultStored: true,
+          vaultLevel: true,
           ratingClassic: true,
           soloBestScore: true,
           isActive: true,
@@ -63,6 +65,8 @@ export async function GET(req: Request) {
         coin: u.coin,
         fan: u.fan,
         money: u.money,
+        vaultStored: u.vaultStored,
+        vaultLevel: u.vaultLevel,
         ratingClassic: u.ratingClassic,
         soloBestScore: u.soloBestScore,
         isActive: u.isActive,
@@ -90,6 +94,8 @@ export async function PATCH(req: Request) {
       coin?: number;
       fan?: number;
       money?: number;
+      vaultStored?: number;
+      vaultLevel?: number;
       ratingClassic?: number;
       soloBestScore?: number;
       isActive?: boolean;
@@ -131,6 +137,7 @@ export async function PATCH(req: Request) {
       "coin",
       "fan",
       "money",
+      "vaultStored",
       "ratingClassic",
       "soloBestScore",
     ] as const;
@@ -139,6 +146,10 @@ export async function PATCH(req: Request) {
       if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
         data[key] = Math.floor(v);
       }
+    }
+    if (typeof body.vaultLevel === "number" && Number.isFinite(body.vaultLevel)) {
+      const vl = Math.floor(body.vaultLevel);
+      if (vl >= 1 && vl <= 5) data.vaultLevel = vl;
     }
 
     const user = await prisma.user.update({
@@ -154,6 +165,8 @@ export async function PATCH(req: Request) {
         coin: true,
         fan: true,
         money: true,
+        vaultStored: true,
+        vaultLevel: true,
         ratingClassic: true,
         soloBestScore: true,
         isActive: true,

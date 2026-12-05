@@ -75,6 +75,8 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - قفل امنیتی: health بدون OTP · grade/deck با session · rate limit OTP · solo/answer اتمیک
 - فاز 02: دوئل async — create/join → play → waiting → accept/fill-bot → complete
 - بات Friendly خودکار بعد از `friendlyBotAfterSeconds` (پیش‌فرض ۲۰ث)
+- تیِر سختی بات (EASY/FAIR/HARD) از سطح/ریتینگ میزبان · دقت در GameConfig · seat-bot بدون User · `npm run smoke:bot`
+- `BotPersona` در `/admin/bots` (فعال/آواتار/تیِر) · گزارش مچ در `/admin/matches` · جدا از گزارش سؤال
 - فاز 03: Elo رنکد روی `ratingClassic` (K=32) + نتیجه + `/api/leaderboard` + rankings2 زنده
 - فاز 04: میشن روزانه/هفتگی پایدار · claim · `soloBestScore` · missions2 زنده
 - فاز 05: ادمین UI در `/admin` (سؤال، دسته، کاربر، میشن، GameConfig) با `ADMIN_PHONES`
@@ -82,11 +84,11 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - موج ۰۷: `QuestionTemplate` + payload · فیلتر دسته/سختی Solo (`/prototype/solo`) · Career Path · Higher/Lower · میشن‌های content · `npm run smoke:phase07`
 - موج ۰۸: Daily Challenge (۱ تلاش/روز تهران) · چرخش Career/Higher/Missing/Classic · کارت Home · `DailyAttempt` · `npm run smoke:phase08`
 - Missing XI: ترکیب ناقص · `mode=missing` · seed ۱۲ ترکیب · میشن `missing_match`
-- موج ۰۹ Kit Quiz: پیراهن SVG · `mode=kit` · seed ۱۶ کیت · میشن `kit_match` · چرخش Daily
-- Logo Quiz: نشان SVG · `mode=logo` · seed ۱۶ لوگو · زوم سخت · میشن `logo_match`
-- Silhouette: سایه بازیکن · `mode=silhouette` · seed ۱۶ · میشن `silhouette_match`
-- Stadium: نمای هوایی · `mode=stadium` · seed ۱۶ · میشن `stadium_match` · Visual Pack کامل
-- موج ۱۰ Vision: Speed (۶۰ث) + Survival (۳ جان) · `npm run smoke:phase10` · بدون SMS
+- موج ۰۹ Kit Quiz: پیراهن SVG · `mode=kit` · seed ۲۴ کیت · میشن `kit_match` · چرخش Daily
+- Logo Quiz: نشان SVG · `mode=logo` · seed ۲۴ لوگو · زوم سخت · میشن `logo_match`
+- Silhouette: سایه بازیکن · `mode=silhouette` · seed ۲۳ · میشن `silhouette_match`
+- Stadium: نمای هوایی · `mode=stadium` · seed ۲۲ · میشن `stadium_match` · Visual Pack کامل
+- موج ۱۰ Vision: Speed / Survival / Streak / Marathon / Penalty / Practice · Classic seed ≈۱۵۰ MCQ (کافی برای Marathon ۹۰تایی) · `npm run smoke:phase10`
 
 ادمین: `/admin` · گزارش‌ها: `/admin/reports` · تنظیم بالانس: `/admin/config`  
 مود محتوا: `/prototype/solo` · `/prototype/arena?mode=career|higher|missing|kit|logo|silhouette|stadium|speed|survival|daily`

@@ -8,6 +8,14 @@ import {
   type BalanceConfig,
   type RewardBundle,
 } from "@/lib/balance";
+import {
+  isBotTierId,
+  pickBotTierKnobs,
+  selectBotTier,
+  simulateBotAnswers,
+  type BotTierId,
+} from "@/lib/bot-tiers";
+import { pickActiveBotPersona, resolveBotLabel } from "@/lib/bot-persona";
 import { getGameConfig } from "@/lib/game-config";
 import { applyEloPair } from "@/lib/elo";
 import { bumpMissions, syncUserLevel } from "@/lib/missions";
@@ -36,7 +44,6 @@ let maintInflight: Promise<void> | null = null;
 
 const Q_COUNT = 10;
 const KEYS = new Set(["A", "B", "C", "D"]);
-const OPTION_KEYS = ["A", "B", "C", "D"] as const;
 
 async function countCompletedRanked(userId: string) {
   return prisma.matchPlayer.count({
@@ -681,6 +688,15 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
         orderBy: { seat: "asc" },
         include: {
           user: { select: { id: true, displayName: true, ratingClassic: true } },
+          botPersona: {
+            select: {
+              id: true,
+              displayName: true,
+              avatarKey: true,
+              avatarUrl: true,
+              slug: true,
+            },
+          },
         },
       },
       turns: { orderBy: [{ seat: "asc" }, { questionIndex: "asc" }] },
@@ -705,6 +721,15 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
           orderBy: { seat: "asc" },
           include: {
             user: { select: { id: true, displayName: true, ratingClassic: true } },
+            botPersona: {
+              select: {
+                id: true,
+                displayName: true,
+                avatarKey: true,
+                avatarUrl: true,
+                slug: true,
+              },
+            },
           },
         },
         turns: { orderBy: [{ seat: "asc" }, { questionIndex: "asc" }] },
@@ -721,6 +746,15 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
           orderBy: { seat: "asc" },
           include: {
             user: { select: { id: true, displayName: true, ratingClassic: true } },
+            botPersona: {
+              select: {
+                id: true,
+                displayName: true,
+                avatarKey: true,
+                avatarUrl: true,
+                slug: true,
+              },
+            },
           },
         },
         turns: { orderBy: [{ seat: "asc" }, { questionIndex: "asc" }] },
@@ -790,17 +824,29 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
             after: me.ratingBefore + me.ratingDelta,
           }
         : null,
-    players: match.players.map((p) => ({
-      seat: p.seat,
-      isBot: p.isBot,
-      finished: p.finished,
-      isYou: p.userId === opts.userId,
-      displayName: p.user?.displayName ?? (p.isBot ? "بات" : "حریف"),
-      ratingClassic: p.user?.ratingClassic ?? null,
-      ratingBefore: revealScores ? p.ratingBefore : null,
-      ratingDelta: revealScores ? p.ratingDelta : null,
-      score: revealScores || p.userId === opts.userId ? p.score : null,
-    })),
+    players: match.players.map((p) => {
+      const tier = isBotTierId(p.botTier) ? p.botTier : null;
+      const persona = "botPersona" in p ? p.botPersona : null;
+      return {
+        seat: p.seat,
+        isBot: p.isBot,
+        botTier: tier,
+        botPersonaId: persona?.id ?? p.botPersonaId ?? null,
+        avatarKey: persona?.avatarKey ?? null,
+        avatarUrl: persona?.avatarUrl ?? null,
+        finished: p.finished,
+        isYou: p.userId === opts.userId,
+        displayName:
+          p.user?.displayName ??
+          (p.isBot
+            ? resolveBotLabel({ botTier: tier, personaName: persona?.displayName })
+            : "حریف"),
+        ratingClassic: p.user?.ratingClassic ?? null,
+        ratingBefore: revealScores ? p.ratingBefore : null,
+        ratingDelta: revealScores ? p.ratingDelta : null,
+        score: revealScores || p.userId === opts.userId ? p.score : null,
+      };
+    }),
     myTurns: myTurns.map((t) => ({
       questionIndex: t.questionIndex,
       answeredAt: t.answeredAt,
@@ -866,6 +912,7 @@ export async function listMyDuels(userId: string) {
             orderBy: { seat: "asc" },
             include: {
               user: { select: { displayName: true } },
+              botPersona: { select: { displayName: true, avatarKey: true } },
             },
           },
         },
@@ -908,7 +955,15 @@ export async function listMyDuels(userId: string) {
         finished: row.finished,
         yourTurn,
         waiting,
-        opponentName: opponent?.user?.displayName ?? (opponent?.isBot ? "بات" : "در انتظار حریف"),
+        opponentName:
+          opponent?.user?.displayName ??
+          (opponent?.isBot
+            ? resolveBotLabel({
+                botTier: opponent.botTier,
+                personaName: opponent.botPersona?.displayName,
+              })
+            : "در انتظار حریف"),
+        opponentAvatarKey: opponent?.botPersona?.avatarKey ?? null,
         deadlineAt: row.match.deadlineAt,
         hoursLeft: Math.round(hoursLeft * 10) / 10,
         timeLeftLabel: formatHoursLeft(hoursLeft),
@@ -1011,6 +1066,20 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
     throw Object.assign(new Error("حریف از قبل نشسته"), { status: 409 });
   }
 
+  const hostUser = await prisma.user.findUnique({
+    where: { id: opts.hostUserId },
+    select: { level: true, ratingClassic: true },
+  });
+  const knobs = pickBotTierKnobs(config);
+  const botTier: BotTierId = selectBotTier(
+    {
+      level: hostUser?.level ?? 1,
+      ratingClassic: hostUser?.ratingClassic ?? 1000,
+    },
+    knobs,
+  );
+  const persona = await pickActiveBotPersona(botTier);
+
   const questionIds = match.turns.map((t) => t.questionId);
   const questions = await prisma.question.findMany({
     where: { id: { in: questionIds } },
@@ -1018,26 +1087,28 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
   });
   const correctById = new Map(questions.map((q) => [q.id, q.correctKey]));
 
-  let botScore = 0;
-  const botAnswers = questionIds.map((questionId, index) => {
-    const correct = correctById.get(questionId) ?? "A";
-    // ~70% accuracy — subtle, not perfect
-    const hit = Math.random() < 0.7;
-    const selectedKey = hit
-      ? correct
-      : OPTION_KEYS.filter((k) => k !== correct)[Math.floor(Math.random() * 3)]!;
-    const isCorrect = selectedKey === correct;
-    if (isCorrect) botScore += 100;
-    return {
-      matchId: match.id,
-      seat: 1,
-      questionIndex: index,
-      questionId,
-      selectedKey,
-      isCorrect,
-      answeredAt: new Date(),
-      timeMs: 2000 + Math.floor(Math.random() * 8000),
-    };
+  const sim = simulateBotAnswers({
+    questionIds,
+    correctById,
+    tier: botTier,
+    knobs,
+    accuracyPctOverride: persona?.accuracyPct ?? null,
+  });
+  const botAnswers = sim.answers.map((a) => ({
+    matchId: match.id,
+    seat: 1,
+    questionIndex: a.questionIndex,
+    questionId: a.questionId,
+    selectedKey: a.selectedKey,
+    isCorrect: a.isCorrect,
+    answeredAt: new Date(),
+    timeMs: a.timeMs,
+  }));
+  const botScore = sim.score;
+  const botCorrect = sim.correctCount;
+  const label = resolveBotLabel({
+    botTier,
+    personaName: persona?.displayName,
   });
 
   const hostCorrect = await prisma.matchTurn.count({
@@ -1045,7 +1116,6 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
   });
   const balance = await loadBalanceConfig();
   const hostRewards = duelSeatRewards(hostCorrect, balance, { ranked: false });
-  const botCorrect = botAnswers.filter((a) => a.isCorrect).length;
 
   await prisma.$transaction(async (tx) => {
     await tx.matchPlayer.create({
@@ -1054,6 +1124,8 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
         userId: null,
         seat: 1,
         isBot: true,
+        botTier,
+        botPersonaId: persona?.id ?? null,
         score: botScore,
         finished: true,
       },
@@ -1090,6 +1162,12 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
     matchId: match.id,
     status: "COMPLETED" as MatchStatus,
     isBotMatch: true,
+    botTier,
+    botPersonaId: persona?.id ?? null,
+    botSlug: persona?.slug ?? null,
+    botDisplayName: label,
+    botAvatarKey: persona?.avatarKey ?? null,
+    botAccuracyPct: sim.accuracyPct,
     hostScore: host.score,
     botScore,
     hostCorrect,

@@ -1,11 +1,18 @@
 [
   {
     "key": "logo-persepolis",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "این نشان مینیمال مال کدام باشگاه است؟",
-    "options": ["پرسپولیس", "تراکتور", "نساجی", "فولاد"],
+    "options": [
+      "پرسپولیس",
+      "تراکتور",
+      "نساجی",
+      "فولاد"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -16,11 +23,18 @@
   },
   {
     "key": "logo-esteghlal",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "نشان آبی تاج‌دار متعلق به؟",
-    "options": ["استقلال", "ملوان", "پیکان", "گل‌گهر"],
+    "options": [
+      "استقلال",
+      "ملوان",
+      "پیکان",
+      "گل‌گهر"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -31,11 +45,18 @@
   },
   {
     "key": "logo-sepahan",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "نشان زرد و سیاه این باشگاه اصفهانی؟",
-    "options": ["سپاهان", "ذوب‌آهن", "فولاد", "صنعت نفت"],
+    "options": [
+      "سپاهان",
+      "ذوب‌آهن",
+      "فولاد",
+      "صنعت نفت"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -46,11 +67,18 @@
   },
   {
     "key": "logo-tractor",
-    "categories": ["iran"],
+    "categories": [
+      "iran"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "نشان قرمز و زرد تبریز؟",
-    "options": ["تراکتور", "پرسپولیس", "مس رفسنجان", "نساجی"],
+    "options": [
+      "تراکتور",
+      "پرسپولیس",
+      "مس رفسنجان",
+      "نساجی"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -61,11 +89,19 @@
   },
   {
     "key": "logo-barcelona",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "نشان راه‌راه آبی‌قرمز معروف؟",
-    "options": ["بارسلونا", "آتلتیکو مادرید", "آتالانتا", "کریستال پالاس"],
+    "options": [
+      "بارسلونا",
+      "آتلتیکو مادرید",
+      "آتالانتا",
+      "کریستال پالاس"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -76,11 +112,19 @@
   },
   {
     "key": "logo-realmadrid",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "تاج و دایره طلایی این باشگاه مادریدی؟",
-    "options": ["رئال مادرید", "ویارئال", "بنفیکا", "پورتو"],
+    "options": [
+      "رئال مادرید",
+      "ویارئال",
+      "بنفیکا",
+      "پورتو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -91,11 +135,19 @@
   },
   {
     "key": "logo-juventus",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "نشان سیاه با حرف طلایی؟",
-    "options": ["یوونتوس", "نیوکاسل", "اودينزه", "پارتیزان"],
+    "options": [
+      "یوونتوس",
+      "نیوکاسل",
+      "اودينزه",
+      "پارتیزان"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -106,11 +158,19 @@
   },
   {
     "key": "logo-milan",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "بیضی قرمزوسیاه میلان؟",
-    "options": ["آث میلان", "اینتر میلان", "موناکو", "آینتراخت"],
+    "options": [
+      "آث میلان",
+      "اینتر میلان",
+      "موناکو",
+      "آینتراخت"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -121,11 +181,19 @@
   },
   {
     "key": "logo-liverpool",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "پرنده قرمز روی نشان؟",
-    "options": ["لیورپول", "آرسنال", "آتلتیکو", "بنفیکا"],
+    "options": [
+      "لیورپول",
+      "آرسنال",
+      "آتلتیکو",
+      "بنفیکا"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -136,11 +204,19 @@
   },
   {
     "key": "logo-manutd",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "نشان قرمز شیاطین سرخ؟",
-    "options": ["منچستریونایتد", "لیورپول", "آرسنال", "ساوتهمپتون"],
+    "options": [
+      "منچستریونایتد",
+      "لیورپول",
+      "آرسنال",
+      "ساوتهمپتون"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -151,11 +227,18 @@
   },
   {
     "key": "logo-chelsea",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "نشان آبی با حلقه طلایی؟",
-    "options": ["چلسی", "منچسترسیتی", "پورتو", "ناپولی"],
+    "options": [
+      "چلسی",
+      "منچسترسیتی",
+      "پورتو",
+      "ناپولی"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -166,11 +249,19 @@
   },
   {
     "key": "logo-bayern",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "دایره قرمز آبی بایرن؟",
-    "options": ["بایرن مونیخ", "لایپزیگ", "پاری‌سن‌ژرمن", "اتلتیکو"],
+    "options": [
+      "بایرن مونیخ",
+      "لایپزیگ",
+      "پاری‌سن‌ژرمن",
+      "اتلتیکو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -181,11 +272,18 @@
   },
   {
     "key": "logo-psg-zoom",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "این زوم روی نشان — باشگاه؟",
-    "options": ["پاری‌سن‌ژرمن", "لیون", "مارسی", "لیل"],
+    "options": [
+      "پاری‌سن‌ژرمن",
+      "لیون",
+      "مارسی",
+      "لیل"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -196,11 +294,18 @@
   },
   {
     "key": "logo-inter-zoom",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "زوم بخشی از نشان آبی‌وسیاه؟",
-    "options": ["اینتر میلان", "آث میلان", "آتالانتا", "لازیو"],
+    "options": [
+      "اینتر میلان",
+      "آث میلان",
+      "آتالانتا",
+      "لازیو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -211,11 +316,19 @@
   },
   {
     "key": "logo-arsenal",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "توپخانه قرمز روی نشان؟",
-    "options": ["آرسنال", "منچستریونایتد", "آتلتیکو", "بنفیکا"],
+    "options": [
+      "آرسنال",
+      "منچستریونایتد",
+      "آتلتیکو",
+      "بنفیکا"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
@@ -226,17 +339,203 @@
   },
   {
     "key": "logo-mancity",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "نشان آبی روشن — بدون نوشته کامل؛ باشگاه؟",
-    "options": ["منچسترسیتی", "چلسی", "ناپولی", "مارسی"],
+    "options": [
+      "منچسترسیتی",
+      "چلسی",
+      "ناپولی",
+      "مارسی"
+    ],
     "correct": "A",
     "payload": {
       "kind": "logo",
       "leagueFa": "پریمیرلیگ",
       "hardZoom": true,
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='52' fill='#6CABDD'/><circle cx='60' cy='60' r='36' fill='#1C2C5B'/><path d='M40 70 Q60 40 80 70' fill='none' stroke='#6CABDD' stroke-width='6'/><circle cx='60' cy='58' r='8' fill='#6CABDD'/></svg>"
+    }
+  },
+  {
+    "key": "logo-dortmund",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "حلقه زردوسیاه BVB؟",
+    "options": [
+      "دورتموند",
+      "ایینتراخت",
+      "اشتوتگارت",
+      "گلادباخ"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "بوندس‌لیگا",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#000' stroke='#FDE100' stroke-width='8'/><text x='60' y='70' text-anchor='middle' font-size='22' font-weight='900' fill='#FDE100'>BVB</text></svg>"
+    }
+  },
+  {
+    "key": "logo-psg",
+    "categories": [
+      "ucl",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان آبی‌قرمز پاریس؟",
+    "options": [
+      "پاری‌سن‌ژرمن",
+      "مارسی",
+      "لیون",
+      "موناکو"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لیگ ۱",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#004170'/><rect x='52' y='20' width='16' height='80' fill='#DA291C'/><text x='60' y='72' text-anchor='middle' font-size='18' font-weight='900' fill='#fff'>PSG</text></svg>"
+    }
+  },
+  {
+    "key": "logo-alhilal",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان آبی باشگاه ریاض؟",
+    "options": [
+      "الهلال",
+      "النصر",
+      "الاتحاد",
+      "الشباب"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لیگ عربستان",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#0055A5' stroke='#fff' stroke-width='5'/><text x='60' y='72' text-anchor='middle' font-size='36' font-weight='900' fill='#fff'>H</text></svg>"
+    }
+  },
+  {
+    "key": "logo-ajax-zoom",
+    "categories": [
+      "ucl",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "زوم روی نشان آمستردام؟",
+    "options": [
+      "آژاکس",
+      "فاینورد",
+      "آیندهوون",
+      "آز آلکمار"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "اردیویسه",
+      "hardZoom": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#fff' stroke='#D2122E' stroke-width='8'/><text x='60' y='78' text-anchor='middle' font-size='48' font-weight='900' fill='#D2122E'>A</text></svg>"
+    }
+  },
+  {
+    "key": "logo-nassyaji",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "نشان قرمز-سبز مازندران؟",
+    "options": [
+      "نساجی",
+      "پرسپولیس",
+      "ذوب‌آهن",
+      "ملوان"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لیگ برتر ایران",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#14532D' stroke='#B91C1C' stroke-width='8'/><text x='60' y='74' text-anchor='middle' font-size='28' font-weight='900' fill='#fff'>ن</text></svg>"
+    }
+  },
+  {
+    "key": "logo-tottenham",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خروس ایستاده روی توپ؟",
+    "options": [
+      "تاتنهام",
+      "تورینو",
+      "بنفیکا",
+      "گالاتاسرای"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "پریمیرلیگ",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#132257'/><circle cx='60' cy='78' r='12' fill='#fff'/><path d='M60 28 L68 55 L52 55 Z' fill='#fff'/><path d='M55 55 L60 78 L65 55' fill='#fff'/></svg>"
+    }
+  },
+  {
+    "key": "logo-napoli",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان آبی آسمانی ناپولی؟",
+    "options": [
+      "ناپولی",
+      "لازیو",
+      "مارسِی",
+      "برشا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "سری آ",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#12A0D7' stroke='#fff' stroke-width='5'/><text x='60' y='74' text-anchor='middle' font-size='28' font-weight='900' fill='#fff'>N</text></svg>"
+    }
+  },
+  {
+    "key": "logo-malavan",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "نشان سبز ملوان انزلی؟",
+    "options": [
+      "ملوان",
+      "ذوب‌آهن",
+      "آلومینیوم",
+      "نساجی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لیگ برتر ایران",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#0B6E4F' stroke='#fff' stroke-width='5'/><path d='M30 70 Q60 40 90 70' fill='none' stroke='#fff' stroke-width='5'/><text x='60' y='88' text-anchor='middle' font-size='16' font-weight='900' fill='#fff'>م</text></svg>"
     }
   }
 ]

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
 import { BALANCE_DEFAULTS } from "@/lib/balance";
 import { getGameConfig, invalidateGameConfigCache } from "@/lib/game-config";
+import { BOT_TIER_DEFAULTS } from "@/lib/bot-tiers";
 import {
   DEFAULT_VAULT_TIERS,
   DEFAULT_XP_PER_LEVEL,
@@ -19,6 +20,7 @@ const DEFAULTS = {
   maxActiveDuelsCap: 10,
   friendlyBotAfterSeconds: 20,
   rankedBotEnabled: false,
+  ...BOT_TIER_DEFAULTS,
   otpDevCode: "123456",
   xpPerLevel: DEFAULT_XP_PER_LEVEL,
   vaultTiers: DEFAULT_VAULT_TIERS,
@@ -31,6 +33,13 @@ const INT_RULES: Record<string, { min: number; max: number }> = {
   maxActiveDuelsPer10Levels: { min: 0, max: 20 },
   maxActiveDuelsCap: { min: 1, max: 100 },
   friendlyBotAfterSeconds: { min: 5, max: 600 },
+  botEasyAccuracyPct: { min: 20, max: 95 },
+  botFairAccuracyPct: { min: 20, max: 95 },
+  botHardAccuracyPct: { min: 20, max: 95 },
+  botFairMinLevel: { min: 1, max: 100 },
+  botHardMinLevel: { min: 1, max: 100 },
+  botFairMinRating: { min: 0, max: 3000 },
+  botHardMinRating: { min: 0, max: 3000 },
   soloXpBase: { min: 0, max: 500 },
   soloXpPerCorrect: { min: 0, max: 100 },
   soloCoinBase: { min: 0, max: 200 },
@@ -123,6 +132,13 @@ function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean
       maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
       friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
       rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+      botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
+      botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
+      botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
+      botFairMinLevel: DEFAULTS.botFairMinLevel,
+      botHardMinLevel: DEFAULTS.botHardMinLevel,
+      botFairMinRating: DEFAULTS.botFairMinRating,
+      botHardMinRating: DEFAULTS.botHardMinRating,
       xpPerLevel: DEFAULT_XP_PER_LEVEL,
       vaultTiers: DEFAULT_VAULT_TIERS,
       ...BALANCE_DEFAULTS,
@@ -159,6 +175,13 @@ export async function PATCH(req: Request) {
           maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+          botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
+          botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
+          botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
+          botFairMinLevel: DEFAULTS.botFairMinLevel,
+          botHardMinLevel: DEFAULTS.botHardMinLevel,
+          botFairMinRating: DEFAULTS.botFairMinRating,
+          botHardMinRating: DEFAULTS.botHardMinRating,
           xpPerLevel: DEFAULT_XP_PER_LEVEL,
           vaultTiers: DEFAULT_VAULT_TIERS,
           otpDevCode: DEFAULTS.otpDevCode,
@@ -170,6 +193,13 @@ export async function PATCH(req: Request) {
           maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
+          botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
+          botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
+          botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
+          botFairMinLevel: DEFAULTS.botFairMinLevel,
+          botHardMinLevel: DEFAULTS.botHardMinLevel,
+          botFairMinRating: DEFAULTS.botFairMinRating,
+          botHardMinRating: DEFAULTS.botHardMinRating,
           xpPerLevel: DEFAULT_XP_PER_LEVEL,
           vaultTiers: DEFAULT_VAULT_TIERS,
           ...BALANCE_DEFAULTS,
@@ -235,6 +265,46 @@ export async function PATCH(req: Request) {
     if (nextBase !== undefined && nextCap !== undefined && nextCap < nextBase) {
       return NextResponse.json(
         { ok: false, error: "سقف نهایی نباید کمتر از سقف پایه باشد" },
+        { status: 400 },
+      );
+    }
+
+    const current = await getGameConfig();
+    const fairLvl =
+      typeof data.botFairMinLevel === "number" ? data.botFairMinLevel : current.botFairMinLevel;
+    const hardLvl =
+      typeof data.botHardMinLevel === "number" ? data.botHardMinLevel : current.botHardMinLevel;
+    const fairRat =
+      typeof data.botFairMinRating === "number" ? data.botFairMinRating : current.botFairMinRating;
+    const hardRat =
+      typeof data.botHardMinRating === "number" ? data.botHardMinRating : current.botHardMinRating;
+    const easyAcc =
+      typeof data.botEasyAccuracyPct === "number"
+        ? data.botEasyAccuracyPct
+        : current.botEasyAccuracyPct;
+    const fairAcc =
+      typeof data.botFairAccuracyPct === "number"
+        ? data.botFairAccuracyPct
+        : current.botFairAccuracyPct;
+    const hardAcc =
+      typeof data.botHardAccuracyPct === "number"
+        ? data.botHardAccuracyPct
+        : current.botHardAccuracyPct;
+    if (hardLvl < fairLvl) {
+      return NextResponse.json(
+        { ok: false, error: "آستانه سطح HARD نباید کمتر از FAIR باشد" },
+        { status: 400 },
+      );
+    }
+    if (hardRat < fairRat) {
+      return NextResponse.json(
+        { ok: false, error: "آستانه ریتینگ HARD نباید کمتر از FAIR باشد" },
+        { status: 400 },
+      );
+    }
+    if (easyAcc > fairAcc || fairAcc > hardAcc) {
+      return NextResponse.json(
+        { ok: false, error: "دقت بات باید Easy ≤ Fair ≤ Hard باشد" },
         { status: 400 },
       );
     }

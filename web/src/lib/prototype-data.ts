@@ -389,7 +389,7 @@ export const roadmapItems = [
     items: [
       "Clan",
       "دوستان کامل",
-      "Vault سروری (واریز/برداشت پایدار)",
+      "Vault سروری ✓ (واریز/برداشت/ارتقا روی DB)",
       "فروشگاه بزرگ",
       "Player Card",
     ],

@@ -1,11 +1,19 @@
 [
   {
     "key": "sil-messi",
-    "categories": ["legends", "ucl"],
+    "categories": [
+      "legends",
+      "ucl"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "این سایه کیست؟",
-    "options": ["لیونل مسی", "نیمار", "آگوئرو", "دی‌ماریا"],
+    "options": [
+      "لیونل مسی",
+      "نیمار",
+      "آگوئرو",
+      "دی‌ماریا"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -16,11 +24,19 @@
   },
   {
     "key": "sil-ronaldo",
-    "categories": ["legends", "ucl"],
+    "categories": [
+      "legends",
+      "ucl"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "سایه معروف با دست‌باز جشن گل؟",
-    "options": ["کریستیانو رونالدو", "ابراهیموویچ", "کاوانی", "لوکاکو"],
+    "options": [
+      "کریستیانو رونالدو",
+      "ابراهیموویچ",
+      "کاوانی",
+      "لوکاکو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -31,11 +47,19 @@
   },
   {
     "key": "sil-ali-daeii",
-    "categories": ["team-melli", "legends"],
+    "categories": [
+      "team-melli",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "سایه آقای گل تاریخ تیم ملی؟",
-    "options": ["علی دایی", "کریمی", "نکونام", "مهدوی‌کیا"],
+    "options": [
+      "علی دایی",
+      "کریمی",
+      "نکونام",
+      "مهدوی‌کیا"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -46,11 +70,19 @@
   },
   {
     "key": "sil-ali-karimi",
-    "categories": ["team-melli", "legends"],
+    "categories": [
+      "team-melli",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "سایه جادوگر آسیا؟",
-    "options": ["علی کریمی", "علی دایی", "جواد نکونام", "مهدوی‌کیا"],
+    "options": [
+      "علی کریمی",
+      "علی دایی",
+      "جواد نکونام",
+      "مهدوی‌کیا"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -61,11 +93,19 @@
   },
   {
     "key": "sil-zidane",
-    "categories": ["legends", "world-cup"],
+    "categories": [
+      "legends",
+      "world-cup"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "سایه با کچلی معروف فرانسوی؟",
-    "options": ["زین‌الدین زیدان", "آنری", "ویرا", "پیرلو"],
+    "options": [
+      "زین‌الدین زیدان",
+      "آنری",
+      "ویرا",
+      "پیرلو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -76,11 +116,19 @@
   },
   {
     "key": "sil-maradona",
-    "categories": ["legends", "world-cup"],
+    "categories": [
+      "legends",
+      "world-cup"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "سایه کوتاه‌قد با توپ پای چپ؟",
-    "options": ["دیه‌گو مارادونا", "مسی", "ته‌وِز", "ریکم"],
+    "options": [
+      "دیه‌گو مارادونا",
+      "مسی",
+      "ته‌وِز",
+      "ریکم"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -91,11 +139,19 @@
   },
   {
     "key": "sil-neymar",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "سایه برزیلی با مهارت پای راست؟",
-    "options": ["نیمار", "رونالدینیو", "وینوسیوس", "رودریگو"],
+    "options": [
+      "نیمار",
+      "رونالدینیو",
+      "وینوسیوس",
+      "رودریگو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -106,11 +162,19 @@
   },
   {
     "key": "sil-mbappe",
-    "categories": ["world-cup", "ucl"],
+    "categories": [
+      "world-cup",
+      "ucl"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "سایه سرعتی فرانسوی جام ۲۰۱۸؟",
-    "options": ["کیلیان امباپه", "گریزمان", "دِمبله", "تئو"],
+    "options": [
+      "کیلیان امباپه",
+      "گریزمان",
+      "دِمبله",
+      "تئو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -121,11 +185,18 @@
   },
   {
     "key": "sil-haaland",
-    "categories": ["ucl"],
+    "categories": [
+      "ucl"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "سایه بلندقد نروژی ماشین گل؟",
-    "options": ["ارلینگ هالند", "هری کین", "لوکاکو", "گیرو"],
+    "options": [
+      "ارلینگ هالند",
+      "هری کین",
+      "لوکاکو",
+      "گیرو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -136,11 +207,18 @@
   },
   {
     "key": "sil-beckham-nohint",
-    "categories": ["legends"],
+    "categories": [
+      "legends"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "این سایه بدون راهنما کیست؟",
-    "options": ["دیوید بکهام", "لمپارد", "جرارد", "اسکولز"],
+    "options": [
+      "دیوید بکهام",
+      "لمپارد",
+      "جرارد",
+      "اسکولز"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -151,11 +229,19 @@
   },
   {
     "key": "sil-iniesta-nohint",
-    "categories": ["legends", "ucl"],
+    "categories": [
+      "legends",
+      "ucl"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "سایه کوچک اسپانیایی بدون راهنما؟",
-    "options": ["آندرس اینیستا", "ژاوی", "سیلوا", "فابریگاس"],
+    "options": [
+      "آندرس اینیستا",
+      "ژاوی",
+      "سیلوا",
+      "فابریگاس"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -166,11 +252,19 @@
   },
   {
     "key": "sil-ronaldinho",
-    "categories": ["legends", "ucl"],
+    "categories": [
+      "legends",
+      "ucl"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "سایه خندان برزیلی با مهارت؟",
-    "options": ["رونالدینیو", "کاكا", "نیمار", "رونالدو"],
+    "options": [
+      "رونالدینیو",
+      "کاكا",
+      "نیمار",
+      "رونالدو"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -181,11 +275,18 @@
   },
   {
     "key": "sil-tarami",
-    "categories": ["team-melli"],
+    "categories": [
+      "team-melli"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "سایه مهاجم فعلی تیم ملی ایران؟",
-    "options": ["مهدی طارمی", "سردار آزمون", "جهانبخش", "طاهر"],
+    "options": [
+      "مهدی طارمی",
+      "سردار آزمون",
+      "جهانبخش",
+      "طاهر"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -196,11 +297,18 @@
   },
   {
     "key": "sil-azmoun-nohint",
-    "categories": ["team-melli"],
+    "categories": [
+      "team-melli"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "سایه بدون راهنما — مهاجم ایرانی؟",
-    "options": ["سردار آزمون", "طارمی", "طاهر", "انصاری‌فرد"],
+    "options": [
+      "سردار آزمون",
+      "طارمی",
+      "طاهر",
+      "انصاری‌فرد"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -211,11 +319,19 @@
   },
   {
     "key": "sil-pele",
-    "categories": ["legends", "world-cup"],
+    "categories": [
+      "legends",
+      "world-cup"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "سایه اسطوره برزیلی سه جام — بدون راهنما؟",
-    "options": ["پله", "زیکو", "رونالدو", "سقراط"],
+    "options": [
+      "پله",
+      "زیکو",
+      "رونالدو",
+      "سقراط"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
@@ -226,17 +342,185 @@
   },
   {
     "key": "sil-xavi",
-    "categories": ["legends", "ucl"],
+    "categories": [
+      "legends",
+      "ucl"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "سایه مغز متفکر بارسا — بدون راهنما؟",
-    "options": ["ژاوی", "اینیستا", "بوسکتس", "پپ"],
+    "options": [
+      "ژاوی",
+      "اینیستا",
+      "بوسکتس",
+      "پپ"
+    ],
     "correct": "A",
     "payload": {
       "kind": "silhouette",
       "hintFa": "اسپانیا · هافبک کنترل",
       "showHint": false,
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='32' rx='14' ry='15' fill='#111'/><path d='M48 46c0 16 2 32 6 46l-8 44h14l6-34 6 34h14l-6-46c4-12 6-28 2-44z' fill='#111'/><path d='M42 70c-14 4-24 0-30-8l8 20c10 4 20 2 26-4z' fill='#111'/><path d='M80 70c14 6 24 8 32 2l-6 18c-10 2-20-2-28-8z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-modric",
+    "categories": [
+      "legends",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه هافبک کروات رئال؟",
+    "options": [
+      "مودریچ",
+      "کروس",
+      "بوسکتس",
+      "فرناندز"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "کرواسی · هافبک",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='32' rx='13' ry='14' fill='#111'/><path d='M48 46c0 16 2 32 6 46l-8 44h14l6-34 6 34h14l-6-46c4-12 6-28 2-44z' fill='#111'/><path d='M40 68c-12 8-22 6-30 0l10 18c10 2 20-2 26-8z' fill='#111'/><path d='M82 68c12 8 22 10 30 4l-8 18c-10 0-20-4-28-10z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-son",
+    "categories": [
+      "asia",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه ستاره کره‌ای اسپرز؟",
+    "options": [
+      "سون",
+      "هوانگ",
+      "لی",
+      "کیم"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "کره جنوبی · وینگر",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M84 64 L112 44 L118 54 L90 78z' fill='#111'/><path d='M40 72 L14 86 L20 96 L48 82z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-buffon-nohint",
+    "categories": [
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سایه دروازه‌بان ایتالیایی — بدون راهنما؟",
+    "options": [
+      "بوفون",
+      "دوناروما",
+      "کاسياس",
+      "نوير"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "ایتالیا · دروازه‌بان",
+      "showHint": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='30' rx='16' ry='14' fill='#111'/><path d='M40 40h40v10H40z' fill='#111'/><path d='M48 50c0 16 2 30 4 42l-6 44h14l4-34 4 34h14l-6-46c2-12 4-28 2-40z' fill='#111'/><path d='M36 70 L12 58 L8 70 L40 86z' fill='#111'/><path d='M86 70 L112 58 L116 70 L84 86z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-salah",
+    "categories": [
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سایه فرعون مصری لیورپول؟",
+    "options": [
+      "صلاح",
+      "مَنِه",
+      "فیرمینو",
+      "محرز"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "مصر · وینگر راست",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M84 62 L114 40 L120 50 L90 76z' fill='#111'/><path d='M40 74 L16 90 L24 100 L50 82z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-benzema",
+    "categories": [
+      "legends",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه مهاجم فرانسوی رئال؟",
+    "options": [
+      "بنزما",
+      "ژیرو",
+      "لاکازت",
+      "گریزمان"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "فرانسه · مهاجم نوک",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='26' rx='14' ry='15' fill='#111'/><path d='M48 40c0 20 2 40 6 54l-8 44h14l6-34 6 34h14l-6-46c4-14 6-32 2-52z' fill='#111'/><path d='M42 72 L18 60 L12 70 L44 86z' fill='#111'/><path d='M80 70 L106 84 L98 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-cruyff-nohint",
+    "categories": [
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سایه اسطوره هلندی فوتبال توتال — بدون راهنما؟",
+    "options": [
+      "کرویف",
+      "فان‌باستن",
+      "برکمپ",
+      "اسنایدر"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "هلند · شماره ۱۴",
+      "showHint": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 36 8 50l-10 42h14l8-32 6 32h14l-6-44c6-12 8-30 4-48z' fill='#111'/><path d='M38 70c-16 0-26-8-32-16l12 24c10 4 22 2 28-2z' fill='#111'/><path d='M84 68c14 8 26 10 34 4l-10 20c-10 0-22-6-30-12z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-jahanbakhsh",
+    "categories": [
+      "iran",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سایه وینگر ایرانی فاینورد/برایتون؟",
+    "options": [
+      "جهانبخش",
+      "قایدی",
+      "امیری",
+      "محبی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "ایران · وینگر",
+      "showHint": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='13' ry='14' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M86 60 L116 38 L122 48 L92 74z' fill='#111'/><path d='M40 76 L14 92 L22 102 L48 84z' fill='#111'/></svg>"
     }
   }
 ]

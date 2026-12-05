@@ -57,6 +57,10 @@ model User {
   coin          Int      @default(100)
   fan           Int      @default(0)
   money         Int      @default(1000)
+  /** Money locked in vault (not spendable until withdrawn). */
+  vaultStored   Int      @default(0)
+  /** Vault tier 1–5 (capacity/upgradeCost from GameConfig.vaultTiers). */
+  vaultLevel    Int      @default(1)
   ratingClassic Int      @default(1000)
   /** Best Classic Solo score (Ship record). */
   soloBestScore Int      @default(0)
@@ -174,6 +178,15 @@ model GameConfig {
   maxActiveDuelsCap         Int      @default(10)
   friendlyBotAfterSeconds   Int      @default(20)
   rankedBotEnabled          Boolean  @default(false)
+  /** Friendly bot tier accuracy targets (percent 20–95). */
+  botEasyAccuracyPct        Int      @default(55)
+  botFairAccuracyPct        Int      @default(70)
+  botHardAccuracyPct        Int      @default(85)
+  /** Host gates: HARD if level OR rating clears hard; else FAIR; else EASY. */
+  botFairMinLevel           Int      @default(5)
+  botHardMinLevel           Int      @default(15)
+  botFairMinRating          Int      @default(1050)
+  botHardMinRating          Int      @default(1250)
   otpDevCode                String   @default("123456")
   /** Phase 06 balance knobs (Ship Classic). */
   soloXpBase                Int      @default(20)
@@ -203,6 +216,29 @@ model GameConfig {
   updatedAt                 DateTime @updatedAt
 }
 
+/** Admin-managed duel bot persona (not a User). */
+model BotPersona {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  displayName  String
+  /** UI key: emoji or icon id (e.g. "⚽", "keeper"). */
+  avatarKey    String        @default("bot")
+  avatarUrl    String?
+  /** EASY | FAIR | HARD */
+  tier         String
+  /** Override GameConfig tier accuracy; null = use config default. */
+  accuracyPct  Int?
+  weight       Int           @default(100)
+  isActive     Boolean       @default(true)
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  matchPlayers MatchPlayer[]
+
+  @@index([isActive, tier])
+  @@index([tier, isActive])
+}
+
 model Match {
   id            String      @id @default(cuid())
   kind          MatchKind
@@ -218,24 +254,30 @@ model Match {
 
   @@index([status, kind, deadlineAt])
   @@index([kind, status, updatedAt])
+  @@index([isBotMatch, updatedAt])
 }
 
 model MatchPlayer {
-  id       String  @id @default(cuid())
-  matchId  String
-  match    Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  userId   String?
-  user     User?   @relation(fields: [userId], references: [id])
-  isBot    Boolean @default(false)
-  seat     Int
-  score    Int     @default(0)
-  finished Boolean @default(false)
+  id           String      @id @default(cuid())
+  matchId      String
+  match        Match       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?       @relation(fields: [userId], references: [id])
+  isBot        Boolean     @default(false)
+  /** EASY | FAIR | HARD when isBot — null for humans. */
+  botTier      String?
+  botPersonaId String?
+  botPersona   BotPersona? @relation(fields: [botPersonaId], references: [id], onDelete: SetNull)
+  seat         Int
+  score        Int         @default(0)
+  finished     Boolean     @default(false)
   /** Ranked Elo snapshot at match complete (null for Friendly / unfinished). */
   ratingBefore Int?
   ratingDelta  Int?
 
   @@unique([matchId, seat])
   @@index([userId, finished])
+  @@index([botPersonaId])
 }
 
 model MatchTurn {

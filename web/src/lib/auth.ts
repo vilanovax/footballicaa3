@@ -60,6 +60,8 @@ const SESSION_USER_SELECT = {
   coin: true,
   fan: true,
   money: true,
+  vaultStored: true,
+  vaultLevel: true,
   ratingClassic: true,
   soloBestScore: true,
   isActive: true,

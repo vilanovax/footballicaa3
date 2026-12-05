@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   VAULT_TIERS as DEFAULT_VAULT_TIERS,
-  demoPlayer,
 } from "@/lib/prototype-data";
 import {
   getVaultTierFromList,
@@ -14,6 +14,22 @@ import { EmeraldButton, GoldButton } from "./ui";
 function formatMoney(n: number) {
   return n.toLocaleString("en-US");
 }
+
+type VaultPayload = {
+  ok?: boolean;
+  error?: string;
+  money?: number;
+  vaultStored?: number;
+  vaultLevel?: number;
+  capacity?: number;
+  freeSpace?: number;
+  tier?: VaultTier;
+  tiers?: VaultTier[];
+  nextTier?: VaultTier | null;
+  moved?: number;
+  paid?: number;
+  kind?: string;
+};
 
 /** Compact door — identity stays king of the profile fold */
 function VaultMeter({
@@ -94,32 +110,66 @@ function VaultMeter({
   );
 }
 
+function applySnap(
+  data: VaultPayload,
+  setters: {
+    setWallet: (n: number) => void;
+    setStored: (n: number) => void;
+    setLevel: (n: number) => void;
+    setTiers: (t: VaultTier[]) => void;
+  },
+) {
+  if (typeof data.money === "number") setters.setWallet(data.money);
+  if (typeof data.vaultStored === "number") setters.setStored(data.vaultStored);
+  if (typeof data.vaultLevel === "number") setters.setLevel(data.vaultLevel);
+  if (Array.isArray(data.tiers) && data.tiers.length) setters.setTiers(data.tiers);
+}
+
 export function VaultPanel() {
-  const [wallet, setWallet] = useState(demoPlayer.money);
-  const [stored, setStored] = useState(demoPlayer.vaultStored);
-  const [level, setLevel] = useState(demoPlayer.vaultLevel);
+  const [wallet, setWallet] = useState(0);
+  const [stored, setStored] = useState(0);
+  const [level, setLevel] = useState(1);
   const [toast, setToast] = useState<string | null>(null);
   const [pulse, setPulse] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [tiers, setTiers] = useState<VaultTier[]>(DEFAULT_VAULT_TIERS);
+  const [loading, setLoading] = useState(true);
+  const [authed, setAuthed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState("");
+
+  const apply = useCallback((data: VaultPayload) => {
+    applySnap(data, { setWallet, setStored, setLevel, setTiers });
+  }, []);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const res = await fetch("/api/vault");
+      const data = (await res.json()) as VaultPayload;
+      if (res.status === 401) {
+        setAuthed(false);
+        return;
+      }
+      if (!res.ok || !data.ok) {
+        setLoadError(data.error || "بارگذاری گاوصندوق ناموفق");
+        setAuthed(false);
+        return;
+      }
+      setAuthed(true);
+      apply(data);
+    } catch {
+      setLoadError("اتصال برقرار نشد");
+      setAuthed(false);
+    } finally {
+      setLoading(false);
+    }
+  }, [apply]);
 
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const res = await fetch("/api/economy");
-        const data = (await res.json()) as { ok?: boolean; vaultTiers?: VaultTier[] };
-        if (!cancelled && data.ok && Array.isArray(data.vaultTiers) && data.vaultTiers.length) {
-          setTiers(data.vaultTiers);
-        }
-      } catch {
-        /* keep defaults */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    void load();
+  }, [load]);
 
   const tier = useMemo(() => getVaultTierFromList(tiers, level), [tiers, level]);
   const nextTier = useMemo(
@@ -129,14 +179,13 @@ export function VaultPanel() {
 
   const fillPct = Math.round((stored / Math.max(tier.capacity, 1)) * 100);
   const freeSpace = Math.max(0, tier.capacity - stored);
-  const canDeposit = wallet > 0 && freeSpace > 0;
+  const canDeposit = authed && !busy && wallet > 0 && freeSpace > 0;
   const depositAllAmount = Math.min(wallet, freeSpace);
-  const canUpgrade = Boolean(nextTier) && wallet >= (nextTier?.upgradeCost ?? Infinity);
+  const canWithdraw = authed && !busy && stored > 0;
+  const canUpgrade = Boolean(nextTier) && authed && !busy && wallet >= (nextTier?.upgradeCost ?? Infinity);
   const upgradeNeed = nextTier ? Math.max(0, nextTier.upgradeCost - wallet) : 0;
   const isFull = freeSpace <= 0;
   const nearFull = fillPct >= 85;
-
-  // Full / near-full / ready-to-buy → show upgrade without forcing a second primary
   const showUpgradeExpanded = upgradeOpen || isFull || nearFull || canUpgrade;
 
   function flash(msg: string) {
@@ -149,33 +198,64 @@ export function VaultPanel() {
     window.setTimeout(() => setPulse(false), 420);
   }
 
-  function depositAll() {
-    if (!canDeposit) {
-      flash(isFull ? "پر شد — ارتقا بده" : "پول نقد نداری");
-      if (isFull) setUpgradeOpen(true);
-      return;
+  async function runAction(action: "deposit" | "withdraw" | "upgrade") {
+    if (!authed || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/vault", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, amount: "all" }),
+      });
+      const data = (await res.json()) as VaultPayload;
+      if (!res.ok || !data.ok) {
+        flash(data.error || "عملیات ناموفق");
+        if (isFull && action === "deposit") setUpgradeOpen(true);
+        return;
+      }
+      apply(data);
+      bumpPulse();
+      if (action === "deposit") {
+        flash(`🔒 ${formatMoney(data.moved ?? 0)} ذخیره شد`);
+      } else if (action === "withdraw") {
+        flash(`◆ ${formatMoney(data.moved ?? 0)} به جیب برگشت`);
+      } else {
+        const name = data.tier?.nameFa ?? "ارتقا";
+        flash(`⬆️ ${name} · ظرفیت ${formatMoney(data.capacity ?? 0)}`);
+        setUpgradeOpen(false);
+      }
+    } catch {
+      flash("اتصال برقرار نشد");
+    } finally {
+      setBusy(false);
     }
-    const amount = depositAllAmount;
-    setWallet((w) => w - amount);
-    setStored((s) => s + amount);
-    bumpPulse();
-    flash(`🔒 ${formatMoney(amount)} ذخیره شد`);
   }
 
-  function upgrade() {
-    if (!nextTier) {
-      flash("حداکثر سطح");
-      return;
-    }
-    if (wallet < nextTier.upgradeCost) {
-      flash(`${formatMoney(upgradeNeed)} Money دیگر لازم است`);
-      return;
-    }
-    setWallet((w) => w - nextTier.upgradeCost);
-    setLevel(nextTier.level);
-    bumpPulse();
-    setUpgradeOpen(false);
-    flash(`⬆️ ${nextTier.nameFa} · ظرفیت ${formatMoney(nextTier.capacity)}`);
+  if (loading) {
+    return (
+      <section className="rounded-[20px] border border-border/50 bg-[#121c28] p-4">
+        <div className="h-4 w-24 animate-pulse rounded bg-elevated/60" />
+        <div className="mt-3 h-16 animate-pulse rounded-2xl bg-elevated/40" />
+        <div className="mt-3 h-11 animate-pulse rounded-xl bg-elevated/40" />
+      </section>
+    );
+  }
+
+  if (!authed) {
+    return (
+      <section className="rounded-[20px] border border-border/50 bg-[#121c28] p-4 text-center">
+        <h2 className="text-sm font-black text-text">گاوصندوق</h2>
+        <p className="mt-1 text-[11px] font-bold text-secondary">
+          {loadError || "برای واریز و ارتقا وارد شو"}
+        </p>
+        <Link
+          href="/prototype/login"
+          className="mt-3 inline-flex h-10 items-center justify-center rounded-xl border border-primary/40 bg-primary/15 px-4 text-xs font-black text-primary"
+        >
+          ورود
+        </Link>
+      </section>
+    );
   }
 
   return (
@@ -220,7 +300,6 @@ export function VaultPanel() {
         accent={tier.accent}
       />
 
-      {/* Pocket + free space — one slim row */}
       <div className="mt-2.5 flex items-center justify-between rounded-xl border border-border/50 bg-bg/50 px-3 py-2">
         <div className="flex items-center gap-1.5">
           <span className="text-[10px] font-bold text-secondary">جیب</span>
@@ -241,20 +320,31 @@ export function VaultPanel() {
         </div>
       </div>
 
-      {/* Single primary — deposit */}
       <EmeraldButton
-        onClick={depositAll}
+        onClick={() => void runAction("deposit")}
         disabled={!canDeposit}
         className="mt-2.5 h-11 text-sm"
       >
-        {isFull
-          ? "ظرفیت پر · ارتقا لازم"
-          : canDeposit
-            ? `ذخیره ${formatMoney(depositAllAmount)}`
-            : "پول نقدی برای ذخیره نیست"}
+        {busy
+          ? "…"
+          : isFull
+            ? "ظرفیت پر · ارتقا لازم"
+            : canDeposit
+              ? `ذخیره ${formatMoney(depositAllAmount)}`
+              : "پول نقدی برای ذخیره نیست"}
       </EmeraldButton>
 
-      {/* Ladder — tiny */}
+      {stored > 0 ? (
+        <button
+          type="button"
+          disabled={!canWithdraw}
+          onClick={() => void runAction("withdraw")}
+          className="mt-1.5 flex h-9 w-full items-center justify-center rounded-xl border border-border/50 bg-bg/40 text-[11px] font-black text-secondary transition hover:border-money/40 hover:text-money disabled:opacity-50"
+        >
+          برداشت همه ({formatMoney(stored)}) به جیب
+        </button>
+      ) : null}
+
       <div className="mt-2.5 flex items-center justify-between gap-2">
         <span className="text-[10px] font-bold text-secondary">نردبان</span>
         <div className="flex items-center gap-1">
@@ -282,7 +372,6 @@ export function VaultPanel() {
         </div>
       </div>
 
-      {/* Upgrade — secondary / progressive disclosure */}
       {nextTier ? (
         <div className="mt-2.5">
           {!showUpgradeExpanded ? (
@@ -324,13 +413,12 @@ export function VaultPanel() {
                 <div
                   className="h-full rounded-full bg-gradient-to-l from-coin to-[#B8942E] transition-all"
                   style={{
-                    width: `${Math.min(100, Math.round((wallet / nextTier.upgradeCost) * 100))}%`,
+                    width: `${Math.min(100, Math.round((wallet / Math.max(nextTier.upgradeCost, 1)) * 100))}%`,
                   }}
                 />
               </div>
-              {/* Secondary CTA — shorter, only loud when full/ready */}
               <GoldButton
-                onClick={upgrade}
+                onClick={() => void runAction("upgrade")}
                 disabled={!canUpgrade}
                 className={`text-xs ${isFull || canUpgrade ? "h-11" : "h-9 opacity-90"}`}
               >

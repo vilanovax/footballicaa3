@@ -1,0 +1,3 @@
+-- User vault: locked money + tier level
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "vaultStored" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "vaultLevel" INTEGER NOT NULL DEFAULT 1;

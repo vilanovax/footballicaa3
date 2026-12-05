@@ -108,6 +108,13 @@ export default function AdminDashboardPage() {
           href: "/admin/reports",
           tone: "text-danger",
         },
+        {
+          label: "گزارش بازی",
+          value: stats.activeDuels,
+          href: "/admin/matches",
+          tone: "text-primary",
+          hint: "مچ‌ها",
+        },
       ]
     : [];
 
@@ -166,11 +173,13 @@ export default function AdminDashboardPage() {
             <h2 className="text-[11px] font-black uppercase tracking-wide text-secondary">
               میانبرها
             </h2>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 { href: "/admin/questions", label: "سؤال جدید", desc: "افزودن به بانک" },
+                { href: "/admin/bots", label: "مدیریت بات‌ها", desc: "آواتار و تیِر" },
+                { href: "/admin/matches", label: "گزارش بازی", desc: "تاریخچه مچ" },
                 { href: "/admin/users", label: "مدیریت کاربران", desc: "موجودی و Elo" },
-                { href: "/admin/config", label: "تنظیمات بازی", desc: "دوئل و بات" },
+                { href: "/admin/config", label: "تنظیمات بازی", desc: "دوئل و آستانه بات" },
               ].map((s) => (
                 <Link
                   key={s.href}
