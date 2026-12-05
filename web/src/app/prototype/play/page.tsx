@@ -2,17 +2,34 @@
 
 /**
  * FINAL play hub (Ship).
- * Wins vs legacy tabs/filters: one fold hook (urgent your-turn OR ranked climb);
- * "new game + waiting + history" collapsed while obligation owns the CTA.
- * `/prototype/play2` redirects here (A/B closed).
+ * Live duel list from /api/duel/mine; fold hook = your-turn OR ranked climb.
  */
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FutureBadge } from "@/components/prototype/ui";
-import { demoPlayer, homeTurns, laterModes } from "@/lib/prototype-data";
+import { demoPlayer, laterModes } from "@/lib/prototype-data";
 
-type Turn = (typeof homeTurns)[number];
+type DuelItem = {
+  matchId: string;
+  kind: string;
+  status: string;
+  yourTurn: boolean;
+  waiting: boolean;
+  opponentName: string;
+  hoursLeft: number;
+  timeLeftLabel: string;
+};
+
+type MinePayload = {
+  ok?: boolean;
+  error?: string;
+  activeDuels: number;
+  maxDuels: number;
+  freeSlots: number;
+  items: DuelItem[];
+};
 
 function PlayIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -73,21 +90,25 @@ function ClockIcon() {
 
 function opponentInitial(name: string) {
   const trimmed = name.trim();
-  if (!trimmed || trimmed.includes("ناشناس")) return "?";
+  if (!trimmed || trimmed.includes("ناشناس") || trimmed.includes("انتظار")) return "?";
   return trimmed.charAt(0);
 }
 
-function arenaHref(d: Turn) {
-  return `/prototype/arena?mode=${d.type === "Ranked" ? "ranked" : "friendly"}`;
+function arenaHref(d: DuelItem) {
+  const mode = d.kind === "RANKED_DUEL" ? "ranked" : "friendly";
+  return `/prototype/arena?mode=${mode}&matchId=${d.matchId}`;
 }
 
-/** Fold hero when you owe a turn — one loud CTA only */
-function ObligationHero({ turns }: { turns: Turn[] }) {
-  const primary = turns[0];
+function waitingHref(d: DuelItem) {
+  return `/prototype/waiting?matchId=${d.matchId}`;
+}
+
+function ObligationHero({ turns }: { turns: DuelItem[] }) {
+  const primary = turns[0]!;
   const rest = turns.slice(1);
-  const ranked = primary.type === "Ranked";
+  const ranked = primary.kind === "RANKED_DUEL";
   const urgent = primary.hoursLeft <= 6;
-  const initial = opponentInitial(primary.opponent);
+  const initial = opponentInitial(primary.opponentName);
 
   return (
     <section aria-labelledby="play2-hook">
@@ -127,7 +148,7 @@ function ObligationHero({ turns }: { turns: Turn[] }) {
             }`}
           >
             <ClockIcon />
-            {primary.timeLeft}
+            {primary.timeLeftLabel}
           </span>
         </div>
 
@@ -150,13 +171,13 @@ function ObligationHero({ turns }: { turns: Turn[] }) {
               {initial}
             </div>
             <div className="mx-auto mt-1 max-w-[80px] truncate text-[10px] font-bold text-secondary">
-              {primary.opponent}
+              {primary.opponentName}
             </div>
           </div>
         </div>
 
         <p className="relative z-10 mb-3 text-center text-[11px] font-bold text-secondary">
-          {primary.matchStatus}
+          ادامه تلاش · امتیاز تا پایان مخفی
         </p>
 
         <Link
@@ -171,9 +192,9 @@ function ObligationHero({ turns }: { turns: Turn[] }) {
       {rest.length > 0 ? (
         <ul className="mt-2 space-y-1.5" aria-label="نوبت‌های بعدی">
           {rest.map((d) => {
-            const isRanked = d.type === "Ranked";
+            const isRanked = d.kind === "RANKED_DUEL";
             return (
-              <li key={d.id}>
+              <li key={d.matchId}>
                 <Link
                   href={arenaHref(d)}
                   className="flex items-center gap-2.5 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 transition active:scale-[0.99]"
@@ -183,16 +204,16 @@ function ObligationHero({ turns }: { turns: Turn[] }) {
                       isRanked ? "border-rating/50 text-rating" : "border-coin/45 text-coin"
                     }`}
                   >
-                    {opponentInitial(d.opponent)}
+                    {opponentInitial(d.opponentName)}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs font-black text-text">
                       نوبت تو · {isRanked ? "رتبه" : "دوستانه"}
                     </div>
                     <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
-                      {d.opponent}
+                      {d.opponentName}
                       <span className="mx-1 text-border">·</span>
-                      {d.timeLeft}
+                      {d.timeLeftLabel}
                     </div>
                   </div>
                   <span className="shrink-0 text-[11px] font-extrabold text-primary">ادامه</span>
@@ -206,7 +227,6 @@ function ObligationHero({ turns }: { turns: Turn[] }) {
   );
 }
 
-/** Fold hero when free — ranked climb is the Ship hook */
 function RankedClimbHero() {
   return (
     <section
@@ -315,20 +335,20 @@ function ModeLinks({
   );
 }
 
-/**
- * When obligation owns the fold: new games stay behind one disclosure.
- * Capacity lives in the same row — no extra strip fighting the CTA.
- */
 function MoreGamesPanel({
   collapsedByDefault,
   showRanked,
   freeSlots,
   waiting,
+  activeDuels,
+  maxDuels,
 }: {
   collapsedByDefault: boolean;
   showRanked: boolean;
   freeSlots: number;
-  waiting: Turn[];
+  waiting: DuelItem[];
+  activeDuels: number;
+  maxDuels: number;
 }) {
   const [open, setOpen] = useState(!collapsedByDefault);
   const [showLocked, setShowLocked] = useState(false);
@@ -348,8 +368,7 @@ function MoreGamesPanel({
             {collapsedByDefault ? "بازی جدید و وضعیت" : "مسیرهای دیگر"}
           </div>
           <div className="mt-0.5 text-[10px] font-bold tabular-nums text-secondary">
-            ظرفیت {demoPlayer.activeDuels.toLocaleString("fa-IR")}/
-            {demoPlayer.maxDuels.toLocaleString("fa-IR")}
+            ظرفیت {activeDuels.toLocaleString("fa-IR")}/{maxDuels.toLocaleString("fa-IR")}
             {freeSlots > 0 ? (
               <span className="text-primary">
                 {" "}
@@ -380,19 +399,19 @@ function MoreGamesPanel({
               <p className="mb-1.5 text-[10px] font-black text-secondary">منتظر جواب حریف</p>
               <ul className="space-y-1">
                 {waiting.map((d) => (
-                  <li key={d.id}>
+                  <li key={d.matchId}>
                     <Link
-                      href="/prototype/waiting"
+                      href={waitingHref(d)}
                       className="flex items-center gap-2 rounded-lg border border-dashed border-border/40 bg-bg/20 px-2.5 py-1.5"
                     >
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-elevated text-[10px] font-black text-secondary">
-                        {opponentInitial(d.opponent)}
+                        {opponentInitial(d.opponentName)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-secondary">
-                        {d.opponent}
+                        {d.opponentName}
                       </span>
                       <span className="shrink-0 text-[10px] font-bold text-secondary/80">
-                        {d.timeLeft}
+                        {d.timeLeftLabel}
                       </span>
                     </Link>
                   </li>
@@ -402,13 +421,11 @@ function MoreGamesPanel({
           ) : null}
 
           <Link
-            href="/prototype/result?mode=ranked&score=800&correct=8&total=10"
+            href="/prototype/waiting"
             className="flex items-center justify-between rounded-lg px-0.5 py-1"
           >
-            <span className="text-[10px] font-bold text-secondary">
-              آخرین · برد مقابل مهرداد
-            </span>
-            <span className="text-[11px] font-black text-rating">+۱۶</span>
+            <span className="text-[10px] font-bold text-secondary">پیوستن با کد دعوت</span>
+            <span className="text-[11px] font-black text-primary">ورود</span>
           </Link>
 
           <button
@@ -445,30 +462,59 @@ function MoreGamesPanel({
 }
 
 export default function PlayPage() {
-  const yourTurns = useMemo(
-    () =>
-      homeTurns
-        .filter((d) => d.status === "yourTurn")
-        .slice()
-        .sort((a, b) => a.hoursLeft - b.hoursLeft),
-    [],
-  );
-  const waitingTurns = useMemo(
-    () => homeTurns.filter((d) => d.status === "waiting"),
-    [],
-  );
-  const freeSlots = Math.max(0, demoPlayer.maxDuels - demoPlayer.activeDuels);
+  const router = useRouter();
+  const [mine, setMine] = useState<MinePayload | null>(null);
+  const [error, setError] = useState("");
+
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch("/api/duel/mine");
+      const data = (await res.json()) as MinePayload;
+      if (res.status === 401) {
+        router.push("/prototype/login");
+        return;
+      }
+      if (!res.ok || !data.ok) {
+        setError(data.error || "بارگذاری دوئل‌ها ناموفق");
+        return;
+      }
+      setError("");
+      setMine(data);
+    } catch {
+      setError("اتصال برقرار نشد");
+    }
+  }, [router]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void refresh();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [refresh]);
+
+  const yourTurns = (mine?.items ?? [])
+    .filter((d) => d.yourTurn)
+    .slice()
+    .sort((a, b) => a.hoursLeft - b.hoursLeft);
+  const waitingTurns = (mine?.items ?? []).filter((d) => d.waiting);
+  const freeSlots = mine?.freeSlots ?? Math.max(0, demoPlayer.maxDuels - demoPlayer.activeDuels);
+  const activeDuels = mine?.activeDuels ?? demoPlayer.activeDuels;
+  const maxDuels = mine?.maxDuels ?? demoPlayer.maxDuels;
   const hasObligation = yourTurns.length > 0;
 
   return (
     <div className="space-y-3 pb-2">
       {hasObligation ? <ObligationHero turns={yourTurns} /> : <RankedClimbHero />}
 
+      {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
+
       <MoreGamesPanel
         collapsedByDefault={hasObligation}
         showRanked={hasObligation}
         freeSlots={freeSlots}
         waiting={waitingTurns}
+        activeDuels={activeDuels}
+        maxDuels={maxDuels}
       />
     </div>
   );

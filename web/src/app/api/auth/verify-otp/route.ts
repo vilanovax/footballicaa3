@@ -1,0 +1,85 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import {
+  createSession,
+  defaultDisplayName,
+  isValidIranMobile,
+  normalizePhone,
+  setSessionCookie,
+} from "@/lib/auth";
+import { clientIp, takeRateLimit } from "@/lib/rate-limit";
+
+export async function POST(req: Request) {
+  try {
+    const ip = clientIp(req);
+    const limited = takeRateLimit(`otp-verify:${ip}`, 20, 60_000);
+    if (!limited.ok) {
+      return NextResponse.json(
+        { ok: false, error: "تلاش زیاد — کمی صبر کن" },
+        { status: 429 },
+      );
+    }
+
+    const body = (await req.json()) as { phone?: string; otp?: string };
+    const phone = normalizePhone(body.phone ?? "");
+    const otp = (body.otp ?? "").trim();
+
+    if (!isValidIranMobile(phone)) {
+      return NextResponse.json({ ok: false, error: "شماره نامعتبر" }, { status: 400 });
+    }
+    if (!/^\d{6}$/.test(otp)) {
+      return NextResponse.json({ ok: false, error: "کد ۶ رقمی لازم است" }, { status: 400 });
+    }
+
+    const phoneLimited = takeRateLimit(`otp-verify-phone:${phone}`, 10, 60_000);
+    if (!phoneLimited.ok) {
+      return NextResponse.json(
+        { ok: false, error: "برای این شماره تلاش زیاد شده" },
+        { status: 429 },
+      );
+    }
+
+    const config = await prisma.gameConfig.upsert({
+      where: { id: "default" },
+      create: { id: "default", otpDevCode: "123456" },
+      update: {},
+    });
+
+    if (otp !== config.otpDevCode) {
+      return NextResponse.json({ ok: false, error: "کد نادرست است" }, { status: 401 });
+    }
+
+    const user = await prisma.user.upsert({
+      where: { phone },
+      create: {
+        phone,
+        displayName: defaultDisplayName(phone),
+      },
+      update: {},
+    });
+
+    const { token, expiresAt } = await createSession(user.id);
+    await setSessionCookie(token, expiresAt);
+
+    return NextResponse.json({
+      ok: true,
+      user: {
+        id: user.id,
+        phone: user.phone,
+        displayName: user.displayName,
+        level: user.level,
+        xp: user.xp,
+        coin: user.coin,
+        fan: user.fan,
+        money: user.money,
+        ratingClassic: user.ratingClassic,
+        soloBestScore: user.soloBestScore,
+      },
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { ok: false, error: error instanceof Error ? error.message : "unknown" },
+      { status: 500 },
+    );
+  }
+}

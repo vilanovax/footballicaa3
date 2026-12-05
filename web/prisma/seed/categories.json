@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "iran",
+    "titleFa": "فوتبال ایران",
+    "titleEn": "Iran Football",
+    "scope": "IRAN_ONLY",
+    "allowedLocales": ["fa"],
+    "sortOrder": 10
+  },
+  {
+    "slug": "team-melli",
+    "titleFa": "تیم ملی",
+    "titleEn": "Team Melli",
+    "scope": "IRAN_ONLY",
+    "allowedLocales": ["fa"],
+    "sortOrder": 20
+  },
+  {
+    "slug": "asia",
+    "titleFa": "فوتبال آسیا",
+    "titleEn": "Asian Football",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 30
+  },
+  {
+    "slug": "world-cup",
+    "titleFa": "جام جهانی",
+    "titleEn": "World Cup",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 40
+  },
+  {
+    "slug": "ucl",
+    "titleFa": "لیگ قهرمانان اروپا",
+    "titleEn": "UEFA Champions League",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 50
+  },
+  {
+    "slug": "euro-leagues",
+    "titleFa": "لیگ‌های اروپایی",
+    "titleEn": "European Leagues",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 60
+  },
+  {
+    "slug": "legends",
+    "titleFa": "اسطوره‌ها",
+    "titleEn": "Legends",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 70
+  },
+  {
+    "slug": "coaches",
+    "titleFa": "مربیان",
+    "titleEn": "Coaches",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 80
+  },
+  {
+    "slug": "awards",
+    "titleFa": "جوایز",
+    "titleEn": "Awards",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 90
+  }
+]

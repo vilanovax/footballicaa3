@@ -2,16 +2,24 @@
 
 /**
  * FINAL rankings UI (Ship).
- * Wins vs `/prototype/rankings` (legacy): podium-first, no duplicate "your rank" hero card,
- * chase = rival gap + one climb CTA, denser board list.
+ * Live board from /api/leaderboard; podium-first chase CTA.
  */
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { demoPlayer, leaderboard } from "@/lib/prototype-data";
+import { useRouter } from "next/navigation";
 
 type Board = "rating" | "xp";
-type BoardRow = (typeof leaderboard)[number] & { displayRank: number };
+type BoardRow = {
+  rank: number;
+  name: string;
+  rating: number;
+  xp: number;
+  league: string;
+  delta: string;
+  me?: boolean;
+  displayRank: number;
+};
 
 function TrendIcon({ delta }: { delta: string }) {
   if (delta === "0") {
@@ -125,36 +133,108 @@ function PodiumStep({
 }
 
 export default function Rankings2Page() {
+  const router = useRouter();
   const [board, setBoard] = useState<Board>("rating");
+  const [rows, setRows] = useState<BoardRow[]>([]);
+  const [meMeta, setMeMeta] = useState<{
+    rank: number;
+    rating: number;
+    xp: number;
+    league: string;
+    name: string;
+  } | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const rows = useMemo(() => {
-    const sorted = [...leaderboard].sort((a, b) =>
-      board === "rating" ? b.rating - a.rating : b.xp - a.xp,
-    );
-    return sorted.map((row, index) => ({ ...row, displayRank: index + 1 }));
-  }, [board]);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/leaderboard?board=${board}&limit=20`);
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        rows?: Omit<BoardRow, "displayRank">[];
+        me?: {
+          rank: number;
+          rating: number;
+          xp: number;
+          league: string;
+          name: string;
+        } | null;
+      };
+      if (res.status === 401) {
+        router.push("/prototype/login");
+        return;
+      }
+      if (!res.ok || !data.ok) {
+        setError(data.error || "بارگذاری جدول ناموفق");
+        return;
+      }
+      setError("");
+      setRows(
+        (data.rows ?? []).map((row) => ({
+          ...row,
+          displayRank: row.rank,
+          delta: row.delta ?? "0",
+        })),
+      );
+      setMeMeta(data.me ?? null);
+    } catch {
+      setError("اتصال برقرار نشد");
+    } finally {
+      setLoading(false);
+    }
+  }, [board, router]);
 
-  const me = rows.find((r) => r.me) ?? rows[2];
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const me = useMemo(() => {
+    const onBoard = rows.find((r) => r.me);
+    if (onBoard) return onBoard;
+    if (meMeta) {
+      return {
+        rank: meMeta.rank,
+        displayRank: meMeta.rank,
+        name: meMeta.name,
+        rating: meMeta.rating,
+        xp: meMeta.xp,
+        league: meMeta.league,
+        delta: "0",
+        me: true,
+      } satisfies BoardRow;
+    }
+    return rows[0] ?? null;
+  }, [rows, meMeta]);
+
   const podium = rows.slice(0, 3);
-  const meValue = board === "rating" ? me.rating : me.xp;
-  const nearAbove = rows.find((r) => r.displayRank === me.displayRank - 1);
+  const meValue = me ? (board === "rating" ? me.rating : me.xp) : 0;
+  const nearAbove = me
+    ? rows.find((r) => r.displayRank === me.displayRank - 1)
+    : undefined;
   const gapToNext =
-    nearAbove && board === "rating"
+    me && nearAbove && board === "rating"
       ? nearAbove.rating - me.rating
-      : nearAbove
+      : me && nearAbove
         ? nearAbove.xp - me.xp
         : 0;
 
   const gapPct =
-    nearAbove && gapToNext > 0
-      ? Math.min(96, Math.round((meValue / (board === "rating" ? nearAbove.rating : nearAbove.xp)) * 100))
+    me && nearAbove && gapToNext > 0
+      ? Math.min(
+          96,
+          Math.round(
+            (meValue / (board === "rating" ? nearAbove.rating : nearAbove.xp)) * 100,
+          ),
+        )
       : 100;
 
   const playHref = board === "rating" ? "/prototype/arena?mode=ranked" : "/prototype/arena?mode=solo";
   const playLabel = board === "rating" ? "دوئل رتبه‌ای" : "سولو کلاسیک";
   const restRows = rows.filter((r) => r.displayRank > 3);
-  const meOutsidePodium = me.displayRank > 3;
-  const meOnPodium = me.displayRank <= 3;
+  const meOutsidePodium = Boolean(me && me.displayRank > 3);
+  const meOnPodium = Boolean(me && me.displayRank <= 3);
 
   // Visual 2 · 1 · 3 — step heights in px
   const podiumVisual = [podium[1], podium[0], podium[2]].filter(Boolean) as BoardRow[];
@@ -169,7 +249,9 @@ export default function Rankings2Page() {
             <span className="absolute inset-0 animate-ping rounded-full bg-danger/70" />
             <span className="relative h-2 w-2 rounded-full bg-danger" />
           </span>
-          <span className="text-[11px] font-black text-secondary">LIVE · فصل جاری</span>
+          <span className="text-[11px] font-black text-secondary">
+            {loading ? "بارگذاری…" : "LIVE · فصل جاری"}
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-0.5 rounded-lg border border-border/50 bg-bg/50 p-0.5" role="tablist">
           <button
@@ -197,6 +279,8 @@ export default function Rankings2Page() {
         </div>
       </div>
 
+      {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
+
       {/* Stadium podium */}
       <section
         className="overflow-hidden rounded-[22px] border border-border/55 bg-gradient-to-b from-[#2a3d55] to-[#101820]"
@@ -204,21 +288,27 @@ export default function Rankings2Page() {
       >
         <div className="pointer-events-none h-16 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,196,95,0.22),transparent_70%)]" />
         <div className="-mt-10 grid grid-cols-3 items-end gap-2 px-3">
-          {podiumVisual.map((player, i) => (
-            <PodiumStep
-              key={player.name}
-              player={player}
-              board={board}
-              stepH={stepHeights[i] ?? 56}
-            />
-          ))}
+          {podiumVisual.length > 0 ? (
+            podiumVisual.map((player, i) => (
+              <PodiumStep
+                key={`${player.name}-${player.displayRank}`}
+                player={player}
+                board={board}
+                stepH={stepHeights[i] ?? 56}
+              />
+            ))
+          ) : (
+            <p className="col-span-3 mb-8 text-center text-xs font-bold text-secondary">
+              هنوز بازیکنی در جدول نیست
+            </p>
+          )}
         </div>
         <div className="h-2 bg-gradient-to-b from-border/40 to-transparent" />
       </section>
 
       {/* Climb strip — no duplicate rank card when already on podium */}
       <section className="rounded-2xl border border-primary/35 bg-primary/8 p-3">
-        {meOnPodium && nearAbove && gapToNext > 0 ? (
+        {me && meOnPodium && nearAbove && gapToNext > 0 ? (
           <>
             <div className="mb-1.5 flex items-center justify-between gap-2 text-[12px] font-black">
               <span className="text-text">
@@ -235,21 +325,25 @@ export default function Rankings2Page() {
               />
             </div>
           </>
-        ) : me.displayRank === 1 ? (
+        ) : me && me.displayRank === 1 ? (
           <p className="mb-3 text-center text-xs font-black text-coin">تاج مال توست — نگهش دار</p>
-        ) : (
+        ) : me ? (
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <div className="text-xs font-black text-primary">
                 جایگاه #{me.displayRank.toLocaleString("fa-IR")}
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-secondary">
-                <span>{demoPlayer.league}</span>
+                <span>{me.league}</span>
                 <span className="tabular-nums text-rating">{meValue.toLocaleString("fa-IR")}</span>
                 <DeltaChip delta={me.delta} />
               </div>
             </div>
           </div>
+        ) : (
+          <p className="mb-3 text-center text-[11px] font-bold text-secondary">
+            وارد شو تا جایگاهت را ببینی
+          </p>
         )}
 
         <Link
@@ -261,7 +355,7 @@ export default function Rankings2Page() {
         </Link>
       </section>
 
-      {meOutsidePodium ? (
+      {meOutsidePodium && me ? (
         <div className="flex items-center gap-2 rounded-xl border border-primary/35 bg-primary/10 px-3 py-2 text-xs font-black text-primary">
           <span>#{me.displayRank.toLocaleString("fa-IR")}</span>
           <span className="flex-1">تو خارج از سکو هستی</span>

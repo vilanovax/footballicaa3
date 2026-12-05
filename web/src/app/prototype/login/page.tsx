@@ -5,22 +5,66 @@ import { useRouter } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 
 /**
- * Login — brand-first gate, one path: phone → OTP → home.
- * Demo code stays visible for Ship walkthrough.
+ * Login — phone → OTP → session cookie (Phase 01).
+ * OTP still from GameConfig.otpDevCode until SMS is wired.
  */
 export default function LoginPage() {
   const router = useRouter();
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("09123456789");
   const [otp, setOtp] = useState("");
+  /** Only set when server returns otpHint (dev / ALLOW_OTP_HINT). */
+  const [otpHint, setOtpHint] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function verify() {
-    if (otp.trim() !== "123456") {
-      setError("کد تست: ۱۲۳۴۵۶");
-      return;
+  async function requestOtp() {
+    setError("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/request-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        otpHint?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "ارسال کد ناموفق");
+        return;
+      }
+      setOtpHint(typeof data.otpHint === "string" && data.otpHint ? data.otpHint : null);
+      setStep("otp");
+    } catch {
+      setError("اتصال برقرار نشد");
+    } finally {
+      setBusy(false);
     }
-    router.push("/prototype/home2");
+  }
+
+  async function verify() {
+    setError("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, otp }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "کد نادرست است");
+        return;
+      }
+      router.push("/prototype/home2");
+    } catch {
+      setError("اتصال برقرار نشد");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -54,11 +98,12 @@ export default function LoginPage() {
                 dir="ltr"
               />
             </label>
-            <EmeraldButton onClick={() => setStep("otp")} className="min-h-12">
-              دریافت کد
+            {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
+            <EmeraldButton onClick={requestOtp} disabled={busy} className="min-h-12">
+              {busy ? "…" : "دریافت کد"}
             </EmeraldButton>
             <p className="text-center text-[11px] font-bold text-secondary">
-              بدون مهمان · فقط OTP
+              بدون مهمان · فقط OTP · سشن روی سرور
             </p>
           </>
         ) : (
@@ -74,19 +119,32 @@ export default function LoginPage() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
-                placeholder="123456"
+                placeholder={otpHint ?? "------"}
                 className="mt-2 min-h-12 w-full rounded-xl border border-border bg-bg px-3.5 text-center text-2xl font-black tracking-[0.35em] text-text outline-none focus:border-primary"
                 dir="ltr"
               />
             </label>
             {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
-            <p className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary">
-              کد دمو: ۱۲۳۴۵۶
-            </p>
-            <EmeraldButton onClick={verify} className="min-h-12">
-              ورود · برو خانه
+            {otpHint ? (
+              <p className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary">
+                کد تست Dev: {otpHint.split("").join(" ")}
+              </p>
+            ) : (
+              <p className="text-center text-[11px] font-bold text-secondary">
+                کد به شمارهٔ شما ارسال شد
+              </p>
+            )}
+            <EmeraldButton onClick={verify} disabled={busy || otp.length < 6} className="min-h-12">
+              {busy ? "…" : "ورود · برو خانه"}
             </EmeraldButton>
-            <DarkButton onClick={() => setStep("phone")} className="h-10 text-sm">
+            <DarkButton
+              onClick={() => {
+                setStep("phone");
+                setOtp("");
+                setError("");
+              }}
+              className="h-10 text-sm"
+            >
               تغییر شماره
             </DarkButton>
           </>

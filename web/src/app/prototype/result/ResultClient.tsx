@@ -81,24 +81,97 @@ function ConfettiBurst() {
   );
 }
 
+type DuelResultState = {
+  ok?: boolean;
+  match?: { status: string; kind: string; isBotMatch: boolean };
+  score?: number;
+  correctCount?: number;
+  finished?: boolean;
+  waitingForOpponent?: boolean;
+  elo?: { before: number; delta: number; after: number } | null;
+  players?: {
+    isYou: boolean;
+    isBot: boolean;
+    score: number | null;
+    displayName: string;
+  }[];
+};
+
 /**
  * Result — FULL TIME board: score first, loot clear, one next action.
  */
 export function ResultClient() {
   const params = useSearchParams();
   const mode = params.get("mode") ?? "solo";
-  const score = Number(params.get("score") ?? "800");
-  const correct = Number(params.get("correct") ?? "8");
+  const matchId = params.get("matchId");
+  const scoreParam = Number(params.get("score") ?? "800");
+  const correctParam = Number(params.get("correct") ?? "8");
   const total = Number(params.get("total") ?? "10");
+  const eloBeforeParam = params.get("eloBefore");
+  const eloDeltaParam = params.get("eloDelta");
+  const eloAfterParam = params.get("eloAfter");
+
+  const [duel, setDuel] = useState<DuelResultState | null>(null);
+
+  useEffect(() => {
+    if (!matchId) return;
+    const id = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const res = await fetch(`/api/duel/${matchId}`);
+          if (!res.ok) return;
+          const data = (await res.json()) as DuelResultState;
+          if (data.ok) setDuel(data);
+        } catch {
+          /* keep query params */
+        }
+      })();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [matchId]);
+
   const ranked = mode === "ranked";
   const friendly = mode === "friendly";
   const daily = mode === "daily";
   const solo = mode === "solo" || (!ranked && !friendly && !daily);
 
+  const score = typeof duel?.score === "number" ? duel.score : scoreParam;
+  const correct =
+    typeof duel?.correctCount === "number" ? duel.correctCount : correctParam;
+  const duelCompleted = duel?.match?.status === "COMPLETED";
+  const waitingFriendly =
+    friendly && (duel?.waitingForOpponent || (!duelCompleted && !matchId));
+
+  const opponent = duel?.players?.find((p) => !p.isYou);
+  const myScore = score;
+  const oppScore = opponent?.score;
+  const rankedOutcome =
+    ranked && typeof oppScore === "number"
+      ? myScore > oppScore
+        ? "win"
+        : myScore < oppScore
+          ? "loss"
+          : "draw"
+      : null;
+
+  const eloBefore = duel?.elo?.before ?? (eloBeforeParam ? Number(eloBeforeParam) : null);
+  const eloDelta = duel?.elo?.delta ?? (eloDeltaParam ? Number(eloDeltaParam) : null);
+  const eloAfter = duel?.elo?.after ?? (eloAfterParam ? Number(eloAfterParam) : null);
+
   const statusLabel = ranked
-    ? "برد رنکد"
+    ? rankedOutcome === "win"
+      ? "برد رنکد"
+      : rankedOutcome === "loss"
+        ? "باخت رنکد"
+        : rankedOutcome === "draw"
+          ? "مساوی رنکد"
+          : "رنکد ثبت شد"
     : friendly
-      ? "دوئل ثبت شد"
+      ? duelCompleted
+        ? duel?.match?.isBotMatch
+          ? "دوئل با بات تمام شد"
+          : "دوئل تمام شد"
+        : "دوئل ثبت شد"
       : daily
         ? "چالش امروز ثبت شد"
         : "سوت پایان";
@@ -116,12 +189,23 @@ export function ResultClient() {
   const nearMiss = solo && !beatRecord && score >= record - 100;
   const delta = score - record;
   const boardPlace = Math.max(1, 12 - Math.floor(score / 100));
-  const celebrate = correct > 0 || beatRecord;
+  const celebrate = correct > 0 || beatRecord || rankedOutcome === "win";
 
-  const xpGain = daily ? 80 : ranked ? 65 : 50;
-  const coinGain = daily ? 12 : ranked ? 12 : 7;
-  const fanGain = ranked ? 30 : daily ? 10 : 0;
-  const moneyGain = daily ? 200 : ranked ? 210 : 130;
+  const xpGain = daily ? 80 : ranked ? 65 : friendly && duelCompleted ? 40 : 50;
+  const coinGain = daily ? 12 : ranked ? 12 : friendly && duelCompleted ? 8 : 7;
+  const fanGain =
+    ranked && eloDelta != null
+      ? eloDelta > 0
+        ? 30
+        : eloDelta === 0
+          ? 12
+          : 5
+      : ranked
+        ? 30
+        : daily
+          ? 10
+          : 0;
+  const moneyGain = daily ? 200 : ranked ? 210 : friendly && duelCompleted ? 100 : 130;
 
   const shownScore = useCountUp(score, 780);
   const shownXp = useCountUp(xpGain, 650);
@@ -262,18 +346,33 @@ export function ResultClient() {
         </div>
       </section>
 
-      {friendly ? (
+      {waitingFriendly ? (
         <section className="game-card border-rating/40 p-4 text-center">
           <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-rating/50 bg-rating/15 text-2xl shadow-[0_0_24px_rgba(145,183,237,0.25)]">
             🔒
           </div>
           <p className="text-sm font-black text-rating">در انتظار نفر دوم</p>
           <p className="mt-1 text-xs font-bold leading-relaxed text-secondary">
-            ۲۴ ساعت مهلت · پاداش بعد از نهایی‌شدن
+            ۲۴ ساعت مهلت · یا بات خودکار اگر حریف پیدا نشود
           </p>
-          <DarkButton href="/prototype/waiting" className="mt-3 h-10 text-xs">
+          <DarkButton
+            href={matchId ? `/prototype/waiting?matchId=${matchId}` : "/prototype/waiting"}
+            className="mt-3 h-10 text-xs"
+          >
             وضعیت دوئل
           </DarkButton>
+        </section>
+      ) : null}
+
+      {duelCompleted && typeof oppScore === "number" ? (
+        <section className="game-card p-3">
+          <div className="flex items-center justify-between gap-2 text-xs font-black">
+            <span className="text-primary">تو · {myScore.toLocaleString("fa-IR")}</span>
+            <span className="text-secondary">VS</span>
+            <span className="text-rating">
+              {opponent?.displayName ?? "حریف"} · {oppScore.toLocaleString("fa-IR")}
+            </span>
+          </div>
         </section>
       ) : null}
 
@@ -363,9 +462,15 @@ export function ResultClient() {
           })}
         </div>
 
-        {ranked ? (
+        {ranked && eloBefore != null && eloDelta != null && eloAfter != null ? (
           <p className="mt-2.5 rounded-xl border border-rating/35 bg-rating/10 px-3 py-2 text-center text-xs font-black text-rating">
-            Rating ۱۴۸۰ → ۱۴۹۶ (+۱۶)
+            Rating {eloBefore.toLocaleString("fa-IR")} → {eloAfter.toLocaleString("fa-IR")}{" "}
+            ({eloDelta >= 0 ? "+" : ""}
+            {eloDelta.toLocaleString("fa-IR")})
+          </p>
+        ) : ranked ? (
+          <p className="mt-2.5 rounded-xl border border-rating/35 bg-rating/10 px-3 py-2 text-center text-xs font-black text-rating">
+            Elo بعد از اتمام هر دو طرف اعمال می‌شود
           </p>
         ) : daily ? (
           <p className="mt-2.5 text-center text-[11px] font-bold text-coin">
@@ -374,6 +479,11 @@ export function ResultClient() {
         ) : solo ? (
           <p className="mt-2.5 text-center text-[11px] font-bold text-secondary">
             بدون تغییر Elo · پول قابل ذخیره در گاوصندوق
+          </p>
+        ) : friendly && duelCompleted ? (
+          <p className="mt-2.5 text-center text-[11px] font-bold text-secondary">
+            دوستانه · بدون Elo
+            {duel?.match?.isBotMatch ? " · حریف بات" : ""}
           </p>
         ) : null}
       </section>

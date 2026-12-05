@@ -36,7 +36,16 @@
 - `GDD-Ship-MVP-v1.1` به لایه Modes Roadmap، فاز ۰۷+، و تصمیم قفل #۹ ارجاع می‌دهد.
 - محدوده لانچ Classic تغییر نکرد.
 
+## فاینال بصری فاز 00 (۵ دسامبر ۲۰۲۶)
+
+- اصل UI: یک قلاب فولد · نوبت‌اول · مسیرهای فرعی ساکت (`docs/PROTOTYPE.md`).
+- Ship routes: `home2` · `play` · `missions2` · `rankings2` · `profile`؛ A/B بسته (play2/profile2 ریدایرکت).
+- آرنا: kickoff بدون اسپویلر سؤال؛ LIVE خلوت (تایمر + سؤال + گزینه لمسی).
+- پروفایل: گاوصندوق نمایشی (mock) روی Ship surface؛ اقتصاد سروری Vault همچنان Vision.
+- Money در نتیجه → لینک پروفایل/گاوصندوق.
+- معیار پذیرش بصری فاز 00 در GDD تیک خورد؛ قدم بعدی = فاز 01 Auth + Solo.
+
 ## اقدام بعدی
 
-فاز 00 پروتوتایپ UI → سپس فاز 01 توسعه واقعی Auth + Solo.  
-بعد از پایدار شدن Classic: اجرای موج ۰۷ طبق Modes Roadmap.
+فاز 01–04: Auth/Solo/Content؛ Duel ۲۴س؛ Ranked Elo؛ میشن/رکورد سولو پایدار + لیدربورد؛ admin questions API.  
+بعد از پایدار شدن Classic: فاز 02–03 Duel/Elo؛ سپس موج ۰۷ طبق Modes Roadmap.

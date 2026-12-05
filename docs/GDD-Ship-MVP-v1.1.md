@@ -1,8 +1,9 @@
 # فوتبالیکا | Footballica — Ship MVP GDD v1.1
 
-**تاریخ:** ۴ دسامبر ۲۰۲۶  
-**وضعیت:** مبنای ساخت پروتوتایپ و فاز توسعه  
-**مرجع قبلی:** Master GDD v1.0 + Executive GDD v1.0 (Full Core Vision)
+**تاریخ:** ۵ دسامبر ۲۰۲۶ (بازبینی UI فاز 00)  
+**وضعیت:** مبنای ساخت — پروتوتایپ UI فاینال بصری؛ فاز توسعه بعدی Auth/Solo  
+**مرجع قبلی:** Master GDD v1.0 + Executive GDD v1.0 (Full Core Vision)  
+**قرارداد UI:** `docs/PROTOTYPE.md`
 
 ---
 
@@ -55,7 +56,8 @@
 ### پیشرفت و دارایی
 - XP / Level
 - Coin / Fan / Money (**Money در UI نمایش داده می‌شود**)
-- Vault مصرفی و فروشگاه بزرگ خارج از Ship
+- **گاوصندوق در پروفایل:** نمایشی و قابل‌تعامل در پروتوتایپ (واریز/نردبان ارتقا mock)؛ اقتصاد پایدار و سروری Vault خارج از Ship
+- فروشگاه بزرگ خارج از Ship
 - میشن روزانه و هفتگی ساده
 - رکورد شخصی Classic Solo
 - لیدربورد: Rating Classic + XP (+ اختیاری Fan)
@@ -105,16 +107,16 @@
 
 ## ۶. مسیر ساخت
 
-| فاز | خروجی |
-|-----|--------|
-| **00 — پروتوتایپ UI** | صفحات کلیک‌پذیر، IA، بخش‌های «بعداً» |
-| 01 | Auth OTP + Classic Solo + بانک سوال |
-| 02 | Classic Duel + Matchmaking + مهلت ۲۴س |
-| 03 | Ranked + Elo |
-| 04 | XP / میشن / رکورد / لیدربورد |
-| 05 | ادمین‌پنل + تنظیمات |
-| 06 | بالانس، امنیت، تست، انتشار داخلی |
-| **07+** | طبق `docs/Modes-Roadmap.md` (Content → Daily → Visual → Vision timed) |
+| فاز | خروجی | وضعیت |
+|-----|--------|--------|
+| **00 — پروتوتایپ UI** | صفحات کلیک‌پذیر، IA یک‌قلاب، بخش‌های «بعداً» | **فاینال بصری** (۵ دسامبر ۲۰۲۶) |
+| 01 | Auth OTP + Classic Solo + بانک سوال | انجام‌شده |
+| 02 | Classic Duel + Matchmaking + مهلت ۲۴س | انجام‌شده |
+| 03 | Ranked + Elo | انجام‌شده (K=32 · لیدربورد زنده) |
+| 04 | XP / میشن / رکورد / لیدربورد پایدار | انجام‌شده |
+| 05 | ادمین‌پنل + تنظیمات | شروع (admin questions API) |
+| 06 | بالانس، امنیت، تست، انتشار داخلی | — |
+| **07+** | طبق `docs/Modes-Roadmap.md` | پس از Classic پایدار |
 
 ---
 
@@ -123,7 +125,7 @@
 - **Frontend/Backend:** Next.js (App Router)
 - **DB:** PostgreSQL واقعی داخل **Docker** (قابل انتقال به محیط آنلاین)
 - **ORM:** Prisma
-- **اتصال لوکال:** `postgresql://footballica:footballica@localhost:5432/footballica`
+- **اتصال لوکال نمونه:** `postgresql://footballica:footballica@localhost:15432/footballica_v3` (یا پورت `15433` با `docker-compose` این ریپو)
 
 ---
 
@@ -143,9 +145,13 @@
 
 ## ۹. معیار پذیرش پروتوتایپ (فاز 00)
 
-- [ ] فریم موبایل RTL با تم Professional Football
-- [ ] فلوی OTP → خانه → بازی → آرنا → نتیجه
-- [ ] تب‌های Home / Play / Missions / Rankings / Profile
-- [ ] صفحه نقشه راه بخش‌های Vision با برچسب «بعداً»
-- [ ] Docker Postgres بالا می‌آید و Prisma به آن وصل است
-- [ ] سند v1.1 با Master هم‌خوان است
+- [x] فریم موبایل RTL با تم Professional Football
+- [x] فلوی OTP → خانه → بازی → آرنا → نتیجه
+- [x] تب‌های Home / Play / Missions / Rankings / Profile (مسیرهای *2 / profile / play فاینال)
+- [x] اصل یک‌قلاب روی خانه، بازی، مأموریت، رتبه، پروفایل
+- [x] آرنا: سوت شروع بدون اسپویلر + LIVE ۱۰×۱۵ث
+- [x] صفحه نقشه راه بخش‌های Vision با برچسب «بعداً»
+- [x] سند v1.1 با Master و Modes Roadmap هم‌خوان است
+- [ ] Docker Postgres + Prisma در محیط استاندارد CI/تیم سبز پایدار (عملیاتی)
+
+جزئیات مسیر و قرارداد UI: `docs/PROTOTYPE.md`

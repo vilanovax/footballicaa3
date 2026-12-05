@@ -1,0 +1,58 @@
+import { NextResponse } from "next/server";
+import { MatchKind } from "@prisma/client";
+import { getSessionUser } from "@/lib/auth";
+import { createDuelInvite } from "@/lib/duel";
+
+const KINDS = new Set<string>(["FRIENDLY_DUEL", "RANKED_DUEL"]);
+
+/** Start Classic Friendly/Ranked as first player (full attempt → then waiting). */
+export async function POST(req: Request) {
+  try {
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
+    }
+
+    const body = (await req.json().catch(() => ({}))) as {
+      kind?: string;
+      market?: string;
+      locale?: string;
+    };
+
+    const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
+    if (!KINDS.has(kind)) {
+      return NextResponse.json({ ok: false, error: "نوع دوئل نامعتبر" }, { status: 400 });
+    }
+
+    const created = await createDuelInvite({
+      hostUserId: user.id,
+      hostLevel: user.level,
+      kind,
+      market: body.market as "IR" | "GLOBAL" | undefined,
+      locale: body.locale,
+    });
+
+    return NextResponse.json({
+      ok: true,
+      matchId: created.match.id,
+      kind: created.match.kind,
+      status: created.match.status,
+      deadlineAt: created.match.deadlineAt,
+      deadlineHours: created.deadlineHours,
+      market: created.market,
+      locale: created.locale,
+      seat: created.seat,
+      secondsPerQuestion: created.secondsPerQuestion,
+      questions: created.questions,
+    });
+  } catch (error) {
+    const status =
+      typeof error === "object" && error && "status" in error
+        ? Number((error as { status: number }).status)
+        : 500;
+    return NextResponse.json(
+      { ok: false, error: error instanceof Error ? error.message : "unknown" },
+      { status: Number.isFinite(status) ? status : 500 },
+    );
+  }
+}

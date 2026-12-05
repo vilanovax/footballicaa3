@@ -9,6 +9,7 @@
  */
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DarkButton } from "@/components/prototype/ui";
 import { VaultPanel } from "@/components/prototype/VaultPanel";
 import { demoPlayer } from "@/lib/prototype-data";
@@ -29,6 +30,17 @@ const trophies = [
 ];
 
 export default function ProfilePage() {
+  const router = useRouter();
+
+  async function logout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      /* ignore */
+    }
+    router.push("/prototype/login");
+  }
+
   return (
     <div className="space-y-3 pb-2">
       {/* ── Beat 1: compact player card ── */}
@@ -163,7 +175,7 @@ export default function ProfilePage() {
           {demoPlayer.maxDuels.toLocaleString("fa-IR")} دوئل · ۲۴س
         </span>
         <DarkButton
-          href="/prototype/login"
+          onClick={logout}
           className="h-9 flex-1 border-danger/25 text-xs text-danger/80"
         >
           خروج از حساب

@@ -1,20 +1,27 @@
 "use client";
 
 /**
- * FINAL missions UI (Ship).
- * Wins vs `/prototype/missions` (legacy): one loud CTA, denser rows, collapsed claimed.
- * Claim ready → only claim is loud. Else nearest quest gets play emphasis.
+ * FINAL missions UI (Ship) — live /api/missions + claim.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  dailyMissions,
-  weeklyMissions,
-  type MissionItem,
-} from "@/lib/prototype-data";
+import { useRouter } from "next/navigation";
 
-const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
+type MissionItem = {
+  id: string;
+  code: string;
+  title: string;
+  hint: string;
+  period: "daily" | "weekly";
+  progress: number;
+  target: number;
+  xp: number;
+  coin: number;
+  money: number;
+  done: boolean;
+  claimed: boolean;
+};
 
 type MissionState = "claimable" | "active" | "claimed";
 
@@ -30,37 +37,14 @@ function sortMissions(list: MissionItem[]) {
   return [...list].sort((a, b) => {
     const diff = rank[getState(a)] - rank[getState(b)];
     if (diff !== 0) return diff;
-    return (
-      b.progress / Math.max(b.target, 1) - a.progress / Math.max(a.target, 1)
-    );
+    return b.progress / Math.max(b.target, 1) - a.progress / Math.max(a.target, 1);
   });
 }
 
-function readClaimedIds(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.sessionStorage.getItem(CLAIM_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeClaimedIds(ids: string[]) {
-  try {
-    window.sessionStorage.setItem(CLAIM_STORAGE_KEY, JSON.stringify(ids));
-    window.dispatchEvent(new Event("footballica-missions-claimed"));
-  } catch {
-    /* ignore */
-  }
-}
-
 function missionKind(mission: MissionItem): "ranked" | "classic" | "play" {
-  const blob = mission.title + mission.hint;
+  const blob = `${mission.code} ${mission.title} ${mission.hint}`;
   if (/ranked|رتبه/i.test(blob)) return "ranked";
-  if (/classic|کلاسیک/i.test(blob)) return "classic";
+  if (/classic|solo|سولو|کلاسیک/i.test(blob)) return "classic";
   return "play";
 }
 
@@ -81,10 +65,12 @@ function playLabelFor(mission: MissionItem) {
 function MissionRow({
   mission,
   loudPlay,
+  busy,
   onClaim,
 }: {
   mission: MissionItem;
   loudPlay: boolean;
+  busy: boolean;
   onClaim: (id: string) => void;
 }) {
   const state = getState(mission);
@@ -114,8 +100,9 @@ function MissionRow({
         </div>
         <button
           type="button"
+          disabled={busy}
           onClick={() => onClaim(mission.id)}
-          className="game-btn-gold h-10 shrink-0 px-3.5 text-xs"
+          className="game-btn-gold h-10 shrink-0 px-3.5 text-xs disabled:opacity-60"
         >
           ثبت جایزه
         </button>
@@ -127,9 +114,7 @@ function MissionRow({
     <Link
       href={playHrefFor(mission)}
       className={`block rounded-2xl border px-3 py-2.5 transition active:scale-[0.99] ${
-        loudPlay
-          ? "border-primary/40 bg-primary/8"
-          : "border-border/50 bg-bg/35"
+        loudPlay ? "border-primary/40 bg-primary/8" : "border-border/50 bg-bg/35"
       }`}
     >
       <div className="flex items-center gap-2">
@@ -141,10 +126,7 @@ function MissionRow({
             </span>
           </div>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-bg">
-            <div
-              className="h-full rounded-full bg-primary"
-              style={{ width: `${pct}%` }}
-            />
+            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <span className="text-[10px] font-bold text-secondary">
@@ -168,31 +150,53 @@ function MissionRow({
 }
 
 export default function Missions2Page() {
+  const router = useRouter();
   const [tab, setTab] = useState<"daily" | "weekly">("daily");
-  const [claimedIds, setClaimedIds] = useState<string[]>([]);
+  const [daily, setDaily] = useState<MissionItem[]>([]);
+  const [weekly, setWeekly] = useState<MissionItem[]>([]);
   const [showClaimed, setShowClaimed] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch("/api/missions");
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        daily?: MissionItem[];
+        weekly?: MissionItem[];
+      };
+      if (res.status === 401) {
+        router.push("/prototype/login");
+        return;
+      }
+      if (!res.ok || !data.ok) {
+        setError(data.error || "بارگذاری مأموریت ناموفق");
+        return;
+      }
+      setError("");
+      setDaily(data.daily ?? []);
+      setWeekly(data.weekly ?? []);
+    } catch {
+      setError("اتصال برقرار نشد");
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
 
   useEffect(() => {
-    setClaimedIds(readClaimedIds());
-  }, []);
+    void refresh();
+  }, [refresh]);
 
-  const source = tab === "daily" ? dailyMissions : weeklyMissions;
-
-  const items = useMemo(() => {
-    const patched = source.map((m) =>
-      claimedIds.includes(m.id) || m.claimed ? { ...m, claimed: true, done: true } : m,
-    );
-    return sortMissions(patched);
-  }, [source, claimedIds]);
-
+  const source = tab === "daily" ? daily : weekly;
+  const items = useMemo(() => sortMissions(source), [source]);
   const claimable = useMemo(
     () => items.filter((m) => getState(m) === "claimable"),
     [items],
   );
-  const active = useMemo(
-    () => items.filter((m) => getState(m) === "active"),
-    [items],
-  );
+  const active = useMemo(() => items.filter((m) => getState(m) === "active"), [items]);
   const claimed = useMemo(
     () => items.filter((m) => getState(m) === "claimed"),
     [items],
@@ -201,43 +205,78 @@ export default function Missions2Page() {
   const hasClaim = claimable.length > 0;
   const nearestId = !hasClaim ? active[0]?.id ?? null : null;
 
-  function persist(next: string[]) {
-    setClaimedIds(next);
-    writeClaimedIds(next);
+  async function claimOne(id: string) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/missions/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ missionId: id }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "دریافت جایزه ناموفق");
+        return;
+      }
+      await refresh();
+    } catch {
+      setError("خطای شبکه");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function claimOne(id: string) {
-    persist(claimedIds.includes(id) ? claimedIds : [...claimedIds, id]);
-  }
-
-  function claimAll() {
-    persist(Array.from(new Set([...claimedIds, ...claimable.map((m) => m.id)])));
+  async function claimAll() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/missions/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ all: true }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "دریافت همه ناموفق");
+        return;
+      }
+      await refresh();
+    } catch {
+      setError("خطای شبکه");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <div className="space-y-2.5 pb-2">
-      {/* Slim title + segment */}
       <div className="flex items-end justify-between gap-2 px-0.5">
         <div>
           <h1 className="text-base font-black text-text">مأموریت‌ها</h1>
           <p className="text-[11px] font-bold text-secondary">
-            {hasClaim
-              ? `${claimable.length.toLocaleString("fa-IR")} جایزه آماده`
-              : active.length > 0
-                ? `${active.length.toLocaleString("fa-IR")} فعال`
-                : "تمام شد"}
+            {loading
+              ? "بارگذاری…"
+              : hasClaim
+                ? `${claimable.length.toLocaleString("fa-IR")} جایزه آماده`
+                : active.length > 0
+                  ? `${active.length.toLocaleString("fa-IR")} فعال`
+                  : "تمام شد"}
           </p>
         </div>
         {claimable.length > 1 ? (
           <button
             type="button"
-            onClick={claimAll}
-            className="text-[11px] font-extrabold text-coin"
+            disabled={busy}
+            onClick={() => void claimAll()}
+            className="text-[11px] font-extrabold text-coin disabled:opacity-50"
           >
             دریافت همه
           </button>
         ) : null}
       </div>
+
+      {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
       <div
         className="grid grid-cols-2 gap-1 rounded-xl border border-border/50 bg-bg/40 p-1"
@@ -275,7 +314,13 @@ export default function Missions2Page() {
 
       <section className="space-y-2" aria-label="مأموریت‌ها">
         {claimable.map((m) => (
-          <MissionRow key={m.id} mission={m} loudPlay={false} onClaim={claimOne} />
+          <MissionRow
+            key={m.id}
+            mission={m}
+            loudPlay={false}
+            busy={busy}
+            onClaim={(id) => void claimOne(id)}
+          />
         ))}
 
         {active.map((m) => (
@@ -283,11 +328,12 @@ export default function Missions2Page() {
             key={m.id}
             mission={m}
             loudPlay={m.id === nearestId}
-            onClaim={claimOne}
+            busy={busy}
+            onClaim={(id) => void claimOne(id)}
           />
         ))}
 
-        {claimable.length === 0 && active.length === 0 ? (
+        {!loading && claimable.length === 0 && active.length === 0 ? (
           <div className="rounded-2xl border border-border/45 bg-bg/30 px-4 py-5 text-center text-sm font-bold text-secondary">
             مأموریت بازی‌ای نمانده
           </div>
@@ -307,7 +353,13 @@ export default function Missions2Page() {
           {showClaimed ? (
             <div className="rounded-xl border border-border/40 bg-bg/25 px-3 py-1">
               {claimed.map((m) => (
-                <MissionRow key={m.id} mission={m} loudPlay={false} onClaim={claimOne} />
+                <MissionRow
+                  key={m.id}
+                  mission={m}
+                  loudPlay={false}
+                  busy={busy}
+                  onClaim={(id) => void claimOne(id)}
+                />
               ))}
             </div>
           ) : null}

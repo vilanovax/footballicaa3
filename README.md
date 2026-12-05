@@ -1,34 +1,39 @@
 # فوتبالیکا (Footballica) — Ship MVP v1.1
 
-کوییز فوتبال موبایل‌وب با دوئل نوبتی. فاز فعلی: **پروتوتایپ UI** (بهینه‌سازی فلو و صفحات اصلی) — قبل از منطق واقعی بازی.
+کوییز فوتبال موبایل‌وب با دوئل نوبتی.  
+**فاز فعلی:** پروتوتایپ UI فاینال‌شده (اصل یک‌قلاب) — قبل از منطق واقعی بازی.
+
+اسناد: `docs/GDD-Ship-MVP-v1.1.md` · `docs/PROTOTYPE.md` · `docs/Modes-Roadmap.md`
 
 ## ساختار
 
 ```
-├── docker-compose.yml          # Postgres جدا برای این پروژه (پورت 15433)
+├── docker-compose.yml          # Postgres جدا (پورت میزبان 15433)
 ├── docs/
-│   ├── GDD-Ship-MVP-v1.1.md    # سند برش لانچ
-│   └── GDD-CHANGELOG-v1.1.md
+│   ├── GDD-Ship-MVP-v1.1.md
+│   ├── GDD-CHANGELOG-v1.1.md
+│   ├── PROTOTYPE.md            # قرارداد UI فاز 00
+│   └── Modes-Roadmap.md        # مودهای پس از Ship
 └── web/                        # Next.js + Prisma
 ```
 
 ## پیش‌نیاز
 
 - Node 20+
-- Docker Desktop
+- Docker Desktop (برای DB؛ پروتوتایپ UI بدون DB هم بالا می‌آید)
 
 ## دیتابیس
 
-الان پروتوتایپ به Postgres موجود روی `localhost:15432` و دیتابیس **`footballica_v3`** وصل است (جدا از دیتابیس قدیمی `footballica`).
-
-برای استک کاملاً جدا:
+**Ship فاز 01:** Postgres آنلاین `footballica3` روی `pgsql.feedban.ir` (جزئیات فقط در `web/.env` — commit نشود).
 
 ```bash
-docker compose up -d
-# سپس در web/.env:
-# DATABASE_URL="postgresql://footballica:footballica@localhost:15433/footballica_v3?schema=public"
-cd web && npx prisma migrate deploy
+cd web
+# .env را با DATABASE_URL واقعی پر کن
+npx prisma migrate deploy
+npm run db:seed
 ```
+
+اختیاری — Docker لوکال: `docker compose up -d` + URL روی پورت compose.
 
 ## اجرای پروتوتایپ
 
@@ -39,45 +44,45 @@ npm install
 npm run dev
 ```
 
-باز کن: [http://localhost:3000](http://localhost:3000) → ریدایرکت به `/prototype/login`
+باز کن: [http://localhost:3000](http://localhost:3000) → `/prototype/login`  
+OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمولاً **`123456`**  
+سلامت: [http://localhost:3000/api/health](http://localhost:3000/api/health) — **بدون** افشای OTP
 
-کد OTP تست: **`123456`**
+## صفحات Ship (تولبار)
 
-سلامت DB: [http://localhost:3000/api/health](http://localhost:3000/api/health)
-
-## صفحات پروتوتایپ
-
-| مسیر | محتوا |
-|------|--------|
+| مسیر | نقش |
+|------|------|
 | `/prototype/login` | OTP |
-| `/prototype/home` | خانه + کیف دارایی + نوبت‌ها |
-| `/prototype/play` | Solo / Friendly / Ranked |
-| `/prototype/arena` | صفحه سؤال |
+| `/prototype/home2` | خانه — نوبت‌اول یا لابی |
+| `/prototype/play` | مرکز بازی — یک قلاب |
+| `/prototype/arena` | سوت شروع → LIVE ۱۰×۱۵ث |
 | `/prototype/result` | نتیجه و پاداش |
 | `/prototype/waiting` | انتظار دوئل |
-| `/prototype/missions` | مأموریت |
-| `/prototype/rankings` | لیدربورد |
-| `/prototype/profile` | پروفایل |
-| `/prototype/roadmap` | Ship vs بعداً |
+| `/prototype/missions2` | مأموریت |
+| `/prototype/rankings2` | رتبه — سکو + chase |
+| `/prototype/profile` | پروفایل + گاوصندوق نمایشی |
+| `/prototype/roadmap` | Ship vs Vision |
 
-برچسب **Ship** = داخل لانچ · برچسب **بعداً** = Vision / خارج از MVP
+آرشیو: `/home` · `/missions` · `/rankings`  
+ریدایرکت: `/play2` → play · `/profile2` → profile
 
-## وضعیت پروتوتایپ
+## وضعیت
 
-- خانه و پروفایل: نسخه اصلی (`/prototype/home`, `/prototype/profile`)
-- بازی / مأموریت / رتبه / آرنا / انتظار / نتیجه / ورود: پولیش UX پروتوتایپ
-- آرنا هم‌راستا با کپی محصول: **۱۰ سؤال · ۱۵ ثانیه**
-- نوار LAB حذف شده؛ فقط نوار اصلی
-- فلو چک‌شده: OTP → خانه → بازی → آرنا → نتیجه
+- UI Ship با اصل **یک قلاب فولد** قفل بصری شده (۵ دسامبر ۲۰۲۶)
+- آرنا: ۱۰ سؤال · ۱۵ ثانیه؛ kickoff بدون اسپویلر سؤال
+- فاز 01: Auth OTP + Solo/content API + seed M2M/`ContentScope` + آرنا آنلاین
+- قفل امنیتی: health بدون OTP · grade/deck با session · rate limit OTP · solo/answer اتمیک
+- فاز 02: دوئل async — create/join → play → waiting → accept/fill-bot → complete
+- بات Friendly خودکار بعد از `friendlyBotAfterSeconds` (پیش‌فرض ۲۰ث)
+- فاز 03: Elo رنکد روی `ratingClassic` (K=32) + نتیجه + `/api/leaderboard` + rankings2 زنده
+- فاز 04: میشن روزانه/هفتگی پایدار · claim · `soloBestScore` · missions2 زنده
+- ادمین حداقلی: `/api/admin/questions` با `ADMIN_PHONES`
 
-## فاز بعدی توسعه
+## قدم پیشنهادی بعدی
 
-1. قفل نهایی UI پروتوتایپ + پاکسازی  
-2. Auth واقعی OTP + سشن  
-3. Classic Solo با بانک سوال  
-4. Duel state machine + مهلت ۲۴س  
-5. Ranked + Elo  
-6. میشن / XP / لیدربورد  
-7. ادمین‌پنل  
+1. فاز 05: ادمین UI + GameConfig  
+2. SMS OTP واقعی  
+3. اختیاری: provisional K / season reset
 
-جزئیات: `docs/GDD-Ship-MVP-v1.1.md`
+جزئیات فازها: `docs/GDD-Ship-MVP-v1.1.md`  
+مودهای بعد از Classic: `docs/Modes-Roadmap.md`

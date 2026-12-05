@@ -32,21 +32,29 @@ enum QuestionDifficulty {
   LEGENDARY
 }
 
+/** Content visibility: IRAN_ONLY never enters global/EN pools. */
+enum ContentScope {
+  GLOBAL
+  IRAN_ONLY
+}
+
 model User {
-  id           String   @id @default(cuid())
-  phone        String   @unique
-  displayName  String
-  username     String?  @unique
-  level        Int      @default(1)
-  xp           Int      @default(0)
-  coin         Int      @default(100)
-  fan          Int      @default(0)
-  money        Int      @default(1000)
-  ratingClassic Int     @default(1000)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  sessions     AuthSession[]
-  matches      MatchPlayer[]
+  id            String   @id @default(cuid())
+  phone         String   @unique
+  displayName   String
+  username      String?  @unique
+  level         Int      @default(1)
+  xp            Int      @default(0)
+  coin          Int      @default(100)
+  fan           Int      @default(0)
+  money         Int      @default(1000)
+  ratingClassic Int      @default(1000)
+  /** Best Classic Solo score (Ship record). */
+  soloBestScore Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  sessions      AuthSession[]
+  matches       MatchPlayer[]
   missionProgress UserMission[]
 }
 
@@ -60,19 +68,24 @@ model AuthSession {
 }
 
 model Category {
-  id          String     @id @default(cuid())
-  slug        String     @unique
-  titleFa     String
-  titleEn     String?
-  isActive    Boolean    @default(true)
-  questions   Question[]
-  createdAt   DateTime   @default(now())
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  titleFa        String
+  titleEn        String?
+  /** GLOBAL = all markets; IRAN_ONLY = FA/IR product only */
+  scope          ContentScope     @default(GLOBAL)
+  /** Locales that may surface this category, e.g. ["fa"] for Iran packs */
+  allowedLocales String[]         @default(["fa", "en", "ar"])
+  isActive       Boolean          @default(true)
+  sortOrder      Int              @default(0)
+  questions      QuestionCategory[]
+  createdAt      DateTime         @default(now())
 }
 
 model Question {
   id           String             @id @default(cuid())
-  categoryId   String
-  category     Category           @relation(fields: [categoryId], references: [id])
+  /** Stable editorial key for seed upserts */
+  key          String             @unique
   promptFa     String
   optionA      String
   optionB      String
@@ -81,65 +94,80 @@ model Question {
   correctKey   String
   difficulty   QuestionDifficulty @default(MEDIUM)
   isPublished  Boolean            @default(false)
+  /** Primary content locale for this row (Ship FA texts live here) */
   locale       String             @default("fa")
+  categories   QuestionCategory[]
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 
-  @@index([isPublished, difficulty])
+  @@index([isPublished, difficulty, locale])
+}
+
+model QuestionCategory {
+  questionId String
+  categoryId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, categoryId])
+  @@index([categoryId])
 }
 
 model GameConfig {
-  id                        String @id @default("default")
-  secondPlayerDeadlineHours Int    @default(24)
-  maxActiveDuelsBase        Int    @default(3)
-  maxActiveDuelsPer10Levels Int    @default(1)
-  maxActiveDuelsCap         Int    @default(10)
-  friendlyBotAfterSeconds   Int    @default(20)
-  rankedBotEnabled          Boolean @default(false)
-  otpDevCode                String @default("123456")
+  id                        String   @id @default("default")
+  secondPlayerDeadlineHours Int      @default(24)
+  maxActiveDuelsBase        Int      @default(3)
+  maxActiveDuelsPer10Levels Int      @default(1)
+  maxActiveDuelsCap         Int      @default(10)
+  friendlyBotAfterSeconds   Int      @default(20)
+  rankedBotEnabled          Boolean  @default(false)
+  otpDevCode                String   @default("123456")
   updatedAt                 DateTime @updatedAt
 }
 
 model Match {
-  id           String      @id @default(cuid())
-  kind         MatchKind
-  status       MatchStatus @default(CREATED)
-  ruleVersion  String      @default("classic-v1")
-  questionCount Int        @default(10)
-  deadlineAt   DateTime?
-  isBotMatch   Boolean     @default(false)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  players      MatchPlayer[]
-  turns        MatchTurn[]
+  id            String      @id @default(cuid())
+  kind          MatchKind
+  status        MatchStatus @default(CREATED)
+  ruleVersion   String      @default("classic-v1")
+  questionCount Int         @default(10)
+  deadlineAt    DateTime?
+  isBotMatch    Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  players       MatchPlayer[]
+  turns         MatchTurn[]
 }
 
 model MatchPlayer {
-  id        String  @id @default(cuid())
-  matchId   String
-  match     Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  userId    String?
-  user      User?   @relation(fields: [userId], references: [id])
-  isBot     Boolean @default(false)
-  seat      Int
-  score     Int     @default(0)
-  finished  Boolean @default(false)
+  id       String  @id @default(cuid())
+  matchId  String
+  match    Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId   String?
+  user     User?   @relation(fields: [userId], references: [id])
+  isBot    Boolean @default(false)
+  seat     Int
+  score    Int     @default(0)
+  finished Boolean @default(false)
+  /** Ranked Elo snapshot at match complete (null for Friendly / unfinished). */
+  ratingBefore Int?
+  ratingDelta  Int?
 
   @@unique([matchId, seat])
   @@index([userId, finished])
 }
 
 model MatchTurn {
-  id           String   @id @default(cuid())
-  matchId      String
-  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  seat         Int
+  id            String    @id @default(cuid())
+  matchId       String
+  match         Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  seat          Int
   questionIndex Int
-  questionId   String
-  selectedKey  String?
-  isCorrect    Boolean?
-  answeredAt   DateTime?
-  timeMs       Int?
+  questionId    String
+  selectedKey   String?
+  isCorrect     Boolean?
+  answeredAt    DateTime?
+  timeMs        Int?
 
   @@unique([matchId, seat, questionIndex])
 }
@@ -149,6 +177,10 @@ model MissionDefinition {
   code        String   @unique
   titleFa     String
   period      String
+  /** classic_match | ranked_match | ranked_win | correct_answers | solo_score_ge */
+  metric      String   @default("classic_match")
+  /** For solo_score_ge: threshold score. Unused for counters. */
+  metricValue Int      @default(0)
   target      Int
   xpReward    Int
   coinReward  Int
@@ -158,15 +190,17 @@ model MissionDefinition {
 }
 
 model UserMission {
-  id         String   @id @default(cuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  missionId  String
-  mission    MissionDefinition @relation(fields: [missionId], references: [id])
-  progress   Int      @default(0)
-  completed  Boolean  @default(false)
-  periodKey  String
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  missionId String
+  mission   MissionDefinition @relation(fields: [missionId], references: [id])
+  progress  Int      @default(0)
+  completed Boolean  @default(false)
+  claimed   Boolean  @default(false)
+  periodKey String
+  updatedAt DateTime @updatedAt
 
   @@unique([userId, missionId, periodKey])
+  @@index([userId, periodKey])
 }

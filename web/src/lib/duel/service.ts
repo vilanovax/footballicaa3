@@ -1,0 +1,1051 @@
+import { MatchKind, MatchStatus } from "@prisma/client";
+import { prisma } from "@/lib/db";
+import { applyEloPair } from "@/lib/elo";
+import { bumpMissions, syncUserLevel } from "@/lib/missions";
+import {
+  findPlayableQuestions,
+  parseLocale,
+  parseMarket,
+  pickRandom,
+  poolTakeFor,
+  primaryCategoryTitle,
+  type ContentMarket,
+  type PlayableQuestion,
+} from "@/lib/content";
+import {
+  ACTIVE_DUEL_STATUSES,
+  assertTransition,
+  canUseBot,
+  isDuelKind,
+  maxActiveDuelsForLevel,
+  nextStatus,
+} from "./transitions";
+
+const Q_COUNT = 10;
+const KEYS = new Set(["A", "B", "C", "D"]);
+const OPTION_KEYS = ["A", "B", "C", "D"] as const;
+
+function duelSeatRewards(correctCount: number) {
+  return {
+    xp: 30 + correctCount * 5,
+    coin: 8 + correctCount,
+    money: 80 + correctCount * 10,
+  };
+}
+
+export type ClientQuestion = {
+  index: number;
+  id: string;
+  key: string;
+  prompt: string;
+  category: string;
+  options: { key: string; text: string }[];
+};
+
+function toClientQuestions(rows: PlayableQuestion[]): ClientQuestion[] {
+  return rows.map((q, index) => ({
+    index,
+    id: q.id,
+    key: q.key,
+    prompt: q.promptFa,
+    category: primaryCategoryTitle(q),
+    options: [
+      { key: "A", text: q.optionA },
+      { key: "B", text: q.optionB },
+      { key: "C", text: q.optionC },
+      { key: "D", text: q.optionD },
+    ],
+  }));
+}
+
+async function loadQuestionsByIds(ids: string[]): Promise<PlayableQuestion[]> {
+  const unique = [...new Set(ids)];
+  const rows = await prisma.question.findMany({
+    where: { id: { in: unique } },
+    select: {
+      id: true,
+      key: true,
+      promptFa: true,
+      optionA: true,
+      optionB: true,
+      optionC: true,
+      optionD: true,
+      categories: {
+        select: {
+          category: {
+            select: { slug: true, titleFa: true, scope: true, sortOrder: true },
+          },
+        },
+        orderBy: { category: { sortOrder: "asc" } },
+      },
+    },
+  });
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids.map((id) => {
+    const row = byId.get(id);
+    if (!row) throw Object.assign(new Error("بانک سؤال ناقص"), { status: 500 });
+    return row;
+  });
+}
+
+export async function countActiveDuels(userId: string) {
+  // Include WAITING hosts (finished seat but match still open under 24h).
+  return prisma.matchPlayer.count({
+    where: {
+      userId,
+      match: {
+        kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
+        status: { in: [...ACTIVE_DUEL_STATUSES] },
+      },
+    },
+  });
+}
+
+export async function loadGameConfig() {
+  return prisma.gameConfig.upsert({
+    where: { id: "default" },
+    create: { id: "default" },
+    update: {},
+  });
+}
+
+/**
+ * GDD: first player starts and plays the full attempt.
+ * Creates PLAYING match + seat-0 turns with a shared question deck.
+ */
+export async function createDuelInvite(opts: {
+  hostUserId: string;
+  hostLevel: number;
+  kind: MatchKind;
+  market?: ContentMarket;
+  locale?: string;
+}) {
+  if (!isDuelKind(opts.kind)) {
+    throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
+  }
+
+  const config = await loadGameConfig();
+  const cap = maxActiveDuelsForLevel(opts.hostLevel, config);
+  const active = await countActiveDuels(opts.hostUserId);
+  if (active >= cap) {
+    throw Object.assign(new Error(`سقف دوئل فعال (${cap}) پر است`), { status: 400 });
+  }
+
+  void canUseBot(opts.kind, config.rankedBotEnabled);
+
+  const market = parseMarket(opts.market);
+  const locale = parseLocale(opts.locale ?? "fa");
+  const pool = await findPlayableQuestions({
+    market,
+    locale,
+    take: poolTakeFor(Q_COUNT),
+  });
+  if (pool.length < Q_COUNT) {
+    throw Object.assign(new Error(`استخر سؤال کافی نیست (${pool.length}/${Q_COUNT})`), {
+      status: 400,
+    });
+  }
+  const picked = pickRandom(pool, Q_COUNT);
+
+  const deadlineHours = config.secondPlayerDeadlineHours;
+  const deadlineAt = new Date(Date.now() + deadlineHours * 60 * 60 * 1000);
+  const playing = nextStatus("CREATED", { type: "START_PLAYING" });
+
+  const match = await prisma.match.create({
+    data: {
+      kind: opts.kind,
+      status: playing,
+      questionCount: Q_COUNT,
+      deadlineAt,
+      isBotMatch: false,
+      players: {
+        create: {
+          userId: opts.hostUserId,
+          seat: 0,
+          isBot: false,
+        },
+      },
+      turns: {
+        create: picked.map((q, index) => ({
+          seat: 0,
+          questionIndex: index,
+          questionId: q.id,
+        })),
+      },
+    },
+    include: { players: true },
+  });
+
+  return {
+    match,
+    deadlineHours,
+    market,
+    locale,
+    seat: 0,
+    questions: toClientQuestions(picked),
+    secondsPerQuestion: 15,
+  };
+}
+
+/**
+ * Guest joins only after host finished (status WAITING).
+ * Clones host questionIds onto seat 1.
+ */
+export async function acceptDuelInvite(opts: {
+  matchId: string;
+  guestUserId: string;
+  guestLevel: number;
+}) {
+  const config = await loadGameConfig();
+  const cap = maxActiveDuelsForLevel(opts.guestLevel, config);
+  const active = await countActiveDuels(opts.guestUserId);
+  if (active >= cap) {
+    throw Object.assign(new Error(`سقف دوئل فعال (${cap}) پر است`), { status: 400 });
+  }
+
+  const match = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    include: {
+      players: true,
+      turns: { where: { seat: 0 }, orderBy: { questionIndex: "asc" } },
+    },
+  });
+
+  if (!match || !isDuelKind(match.kind)) {
+    throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
+  }
+  if (match.status !== "WAITING") {
+    throw Object.assign(
+      new Error(
+        match.status === "PLAYING" || match.status === "YOUR_TURN"
+          ? "اول باید نفر اول تمام کند"
+          : "این دعوت قابل پذیرش نیست",
+      ),
+      { status: 400 },
+    );
+  }
+  if (match.deadlineAt && match.deadlineAt.getTime() < Date.now()) {
+    await expireMatch(match.id, match.status);
+    throw Object.assign(new Error("مهلت دعوت تمام شده"), { status: 410 });
+  }
+  if (match.players.some((p) => p.userId === opts.guestUserId)) {
+    throw Object.assign(new Error("خودت عضو این دوئل هستی"), { status: 400 });
+  }
+  if (match.players.length >= 2) {
+    throw Object.assign(new Error("جای خالی نیست"), { status: 409 });
+  }
+
+  const host = match.players.find((p) => p.seat === 0);
+  if (!host?.finished) {
+    throw Object.assign(new Error("نفر اول هنوز تمام نکرده"), { status: 400 });
+  }
+  if (match.turns.length < match.questionCount) {
+    throw Object.assign(new Error("دک سؤال میزبان ناقص است"), { status: 500 });
+  }
+
+  const questionIds = match.turns.map((t) => t.questionId);
+  const playable = await loadQuestionsByIds(questionIds);
+  const playing = nextStatus(match.status, { type: "ACCEPT" });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.matchPlayer.create({
+      data: {
+        matchId: match.id,
+        userId: opts.guestUserId,
+        seat: 1,
+        isBot: false,
+      },
+    });
+
+    await tx.matchTurn.createMany({
+      data: questionIds.map((questionId, index) => ({
+        matchId: match.id,
+        seat: 1,
+        questionIndex: index,
+        questionId,
+      })),
+    });
+
+    const statusUpdate = await tx.match.updateMany({
+      where: { id: match.id, status: "WAITING" },
+      data: { status: playing },
+    });
+    if (statusUpdate.count === 0) {
+      throw Object.assign(new Error("وضعیت دوئل عوض شد"), { status: 409 });
+    }
+  });
+
+  return {
+    matchId: match.id,
+    kind: match.kind,
+    status: playing as MatchStatus,
+    seat: 1,
+    questionCount: Q_COUNT,
+    questions: toClientQuestions(playable),
+    secondsPerQuestion: 15,
+  };
+}
+
+export async function declineOrCancelDuel(opts: {
+  matchId: string;
+  userId: string;
+  action: "DECLINE" | "CANCEL";
+}) {
+  const match = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    include: { players: true },
+  });
+  if (!match || !isDuelKind(match.kind)) {
+    throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
+  }
+
+  const membership = match.players.find((p) => p.userId === opts.userId);
+  if (!membership) {
+    throw Object.assign(new Error("دسترسی نداری"), { status: 403 });
+  }
+
+  const event = opts.action === "DECLINE" ? ({ type: "DECLINE" } as const) : ({ type: "CANCEL" } as const);
+  const target = nextStatus(match.status, event);
+  assertTransition(match.status, target);
+
+  const updated = await prisma.match.updateMany({
+    where: {
+      id: match.id,
+      status: { in: [...ACTIVE_DUEL_STATUSES] },
+    },
+    data: { status: target },
+  });
+  if (updated.count === 0) {
+    throw Object.assign(new Error("دوئل دیگر فعال نیست"), { status: 409 });
+  }
+
+  return { matchId: match.id, status: target };
+}
+
+export async function expireMatch(matchId: string, from: MatchStatus) {
+  const target = nextStatus(from, { type: "EXPIRE" });
+  await prisma.match.updateMany({
+    where: { id: matchId, status: from },
+    data: { status: target },
+  });
+  return target;
+}
+
+export async function expireOverdueDuels(limit = 50) {
+  const overdue = await prisma.match.findMany({
+    where: {
+      kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
+      status: { in: ["CREATED", "WAITING"] },
+      deadlineAt: { lt: new Date() },
+    },
+    take: limit,
+    select: { id: true, status: true },
+  });
+
+  let n = 0;
+  for (const row of overdue) {
+    await expireMatch(row.id, row.status);
+    n += 1;
+  }
+  return n;
+}
+
+/** Race-safe answer for the caller's seat. Host finish → WAITING; both finish → COMPLETED. */
+export async function submitDuelAnswer(opts: {
+  matchId: string;
+  userId: string;
+  questionIndex: number;
+  selectedKey: string;
+  timeMs: number | null;
+}) {
+  const selectedKey = opts.selectedKey.toUpperCase();
+  if (!KEYS.has(selectedKey) && selectedKey !== "TIMEOUT") {
+    throw Object.assign(new Error("گزینه نامعتبر"), { status: 400 });
+  }
+
+  const match = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    include: { players: true },
+  });
+  if (!match || !isDuelKind(match.kind)) {
+    throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
+  }
+  if (match.status !== "PLAYING" && match.status !== "YOUR_TURN") {
+    throw Object.assign(new Error("الان نوبت پاسخ این دوئل نیست"), { status: 400 });
+  }
+
+  const me = match.players.find((p) => p.userId === opts.userId);
+  if (!me) {
+    throw Object.assign(new Error("دسترسی نداری"), { status: 403 });
+  }
+  if (me.finished) {
+    throw Object.assign(new Error("تلاش تو تمام شده"), { status: 400 });
+  }
+
+  const turn = await prisma.matchTurn.findUnique({
+    where: {
+      matchId_seat_questionIndex: {
+        matchId: opts.matchId,
+        seat: me.seat,
+        questionIndex: opts.questionIndex,
+      },
+    },
+  });
+  if (!turn) {
+    throw Object.assign(new Error("سؤال پیدا نشد"), { status: 404 });
+  }
+  if (turn.answeredAt) {
+    throw Object.assign(new Error("قبلاً پاسخ داده شده"), { status: 409 });
+  }
+
+  const question = await prisma.question.findUnique({
+    where: { id: turn.questionId },
+    select: { correctKey: true },
+  });
+  if (!question) {
+    throw Object.assign(new Error("بانک سؤال ناقص"), { status: 500 });
+  }
+
+  const timedOut = selectedKey === "TIMEOUT";
+  const isCorrect = !timedOut && selectedKey === question.correctKey;
+  const scoreDelta = isCorrect ? 100 : 0;
+
+  const result = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.matchTurn.updateMany({
+      where: { id: turn.id, answeredAt: null },
+      data: {
+        selectedKey: timedOut ? null : selectedKey,
+        isCorrect,
+        answeredAt: new Date(),
+        timeMs: opts.timeMs,
+      },
+    });
+    if (claimed.count === 0) {
+      return { conflict: true as const };
+    }
+
+    const updatedPlayer = await tx.matchPlayer.update({
+      where: { id: me.id },
+      data: { score: { increment: scoreDelta } },
+    });
+
+    const answeredCount = await tx.matchTurn.count({
+      where: { matchId: opts.matchId, seat: me.seat, answeredAt: { not: null } },
+    });
+    const seatDone = answeredCount >= match.questionCount;
+
+    let matchStatus = match.status;
+    let rewards: { xp: number; coin: number; money: number } | null = null;
+    let waitingForOpponent = false;
+    let completed = false;
+    let elo: {
+      before: number;
+      delta: number;
+      after: number;
+      opponentBefore: number;
+      opponentDelta: number;
+    } | null = null;
+
+    if (seatDone) {
+      await tx.matchPlayer.update({
+        where: { id: me.id },
+        data: { finished: true },
+      });
+
+      const players = await tx.matchPlayer.findMany({ where: { matchId: opts.matchId } });
+      const bothDone = players.length >= 2 && players.every((p) => p.finished);
+
+      if (bothDone) {
+        const completedUpdate = await tx.match.updateMany({
+          where: { id: match.id, status: { in: ["PLAYING", "YOUR_TURN", "WAITING"] } },
+          data: { status: "COMPLETED" },
+        });
+        if (completedUpdate.count === 1) {
+          matchStatus = "COMPLETED";
+          completed = true;
+          const correctCount = await tx.matchTurn.count({
+            where: { matchId: opts.matchId, seat: me.seat, isCorrect: true },
+          });
+          rewards = duelSeatRewards(correctCount);
+
+          for (const p of players) {
+            if (!p.userId || p.isBot) continue;
+            const seatCorrect = await tx.matchTurn.count({
+              where: { matchId: opts.matchId, seat: p.seat, isCorrect: true },
+            });
+            const seatRewards = duelSeatRewards(seatCorrect);
+            await tx.user.update({
+              where: { id: p.userId },
+              data: {
+                xp: { increment: seatRewards.xp },
+                coin: { increment: seatRewards.coin },
+                money: { increment: seatRewards.money },
+              },
+            });
+          }
+
+          if (match.kind === "RANKED_DUEL") {
+            const humans = players.filter((p) => p.userId && !p.isBot);
+            if (humans.length === 2) {
+              const a = humans[0]!;
+              const b = humans[1]!;
+              const users = await tx.user.findMany({
+                where: { id: { in: [a.userId!, b.userId!] } },
+                select: { id: true, ratingClassic: true },
+              });
+              const ratingA = users.find((u) => u.id === a.userId)?.ratingClassic ?? 1000;
+              const ratingB = users.find((u) => u.id === b.userId)?.ratingClassic ?? 1000;
+              const pair = applyEloPair({
+                ratingA,
+                ratingB,
+                scoreA: a.score,
+                scoreB: b.score,
+              });
+
+              await tx.user.update({
+                where: { id: a.userId! },
+                data: {
+                  ratingClassic: pair.afterA,
+                  fan: {
+                    increment: pair.outcomeA === 1 ? 30 : pair.outcomeA === 0.5 ? 12 : 5,
+                  },
+                },
+              });
+              await tx.user.update({
+                where: { id: b.userId! },
+                data: {
+                  ratingClassic: pair.afterB,
+                  fan: {
+                    increment: pair.outcomeA === 0 ? 30 : pair.outcomeA === 0.5 ? 12 : 5,
+                  },
+                },
+              });
+              await tx.matchPlayer.update({
+                where: { id: a.id },
+                data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
+              });
+              await tx.matchPlayer.update({
+                where: { id: b.id },
+                data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
+              });
+
+              if (a.userId === opts.userId) {
+                elo = {
+                  before: ratingA,
+                  delta: pair.deltaA,
+                  after: pair.afterA,
+                  opponentBefore: ratingB,
+                  opponentDelta: pair.deltaB,
+                };
+              } else {
+                elo = {
+                  before: ratingB,
+                  delta: pair.deltaB,
+                  after: pair.afterB,
+                  opponentBefore: ratingA,
+                  opponentDelta: pair.deltaA,
+                };
+              }
+            }
+          }
+        }
+      } else {
+        // Host (or one seat) done → WAITING for opponent (GDD)
+        const toWaiting = nextStatus(match.status, { type: "WAIT_OPPONENT" });
+        await tx.match.updateMany({
+          where: { id: match.id, status: { in: ["PLAYING", "YOUR_TURN"] } },
+          data: { status: toWaiting },
+        });
+        matchStatus = toWaiting;
+        waitingForOpponent = true;
+      }
+    }
+
+    return {
+      conflict: false as const,
+      score: updatedPlayer.score,
+      seatDone,
+      matchStatus,
+      waitingForOpponent,
+      completed,
+      rewards,
+      elo,
+    };
+  });
+
+  if (result.conflict) {
+    throw Object.assign(new Error("قبلاً پاسخ داده شده"), { status: 409 });
+  }
+
+  let missionsTouched: string[] = [];
+  if (result.completed) {
+    const players = await prisma.matchPlayer.findMany({
+      where: { matchId: opts.matchId },
+    });
+    const seatCorrect = new Map<number, number>();
+    for (const p of players) {
+      const n = await prisma.matchTurn.count({
+        where: { matchId: opts.matchId, seat: p.seat, isCorrect: true },
+      });
+      seatCorrect.set(p.seat, n);
+    }
+
+    const ranked = match.kind === "RANKED_DUEL";
+    const humans = players.filter((p) => p.userId && !p.isBot);
+    const topScore = Math.max(...humans.map((p) => p.score), 0);
+
+    for (const p of humans) {
+      if (!p.userId) continue;
+      const correct = seatCorrect.get(p.seat) ?? 0;
+      const won = ranked && p.score === topScore && humans.some((o) => o.score < topScore);
+      const bumped = await bumpMissions(p.userId, {
+        classicMatch: ranked ? 0 : 1,
+        rankedMatch: ranked ? 1 : 0,
+        rankedWin: won ? 1 : 0,
+        correctAnswers: correct,
+      });
+      if (p.userId === opts.userId) missionsTouched = bumped.touched;
+      await syncUserLevel(p.userId);
+    }
+  }
+
+  return {
+    isCorrect,
+    correctKey: question.correctKey,
+    score: result.score,
+    seatDone: result.seatDone,
+    matchStatus: result.matchStatus,
+    waitingForOpponent: result.waitingForOpponent,
+    completed: result.completed,
+    rewards: result.rewards,
+    elo: result.elo,
+    missionsTouched,
+  };
+}
+
+export async function getDuelPlayState(opts: { matchId: string; userId: string }) {
+  // Friendly: auto-bot if matchmaking window elapsed
+  await processDueFriendlyBots(5, opts.matchId);
+
+  let match = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    include: {
+      players: {
+        orderBy: { seat: "asc" },
+        include: {
+          user: { select: { id: true, displayName: true, ratingClassic: true } },
+        },
+      },
+      turns: { orderBy: [{ seat: "asc" }, { questionIndex: "asc" }] },
+    },
+  });
+
+  if (!match || !isDuelKind(match.kind)) {
+    throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
+  }
+
+  let status = match.status;
+  if (
+    (status === "CREATED" || status === "WAITING") &&
+    match.deadlineAt &&
+    match.deadlineAt.getTime() < Date.now()
+  ) {
+    status = await expireMatch(match.id, match.status);
+    match = (await prisma.match.findUnique({
+      where: { id: opts.matchId },
+      include: {
+        players: {
+          orderBy: { seat: "asc" },
+          include: {
+            user: { select: { id: true, displayName: true, ratingClassic: true } },
+          },
+        },
+        turns: { orderBy: [{ seat: "asc" }, { questionIndex: "asc" }] },
+      },
+    }))!;
+  }
+
+  // Reload if bot fill completed this match
+  if (status === "WAITING" && match.kind === "FRIENDLY_DUEL") {
+    const fresh = await prisma.match.findUnique({
+      where: { id: opts.matchId },
+      include: {
+        players: {
+          orderBy: { seat: "asc" },
+          include: {
+            user: { select: { id: true, displayName: true, ratingClassic: true } },
+          },
+        },
+        turns: { orderBy: [{ seat: "asc" }, { questionIndex: "asc" }] },
+      },
+    });
+    if (fresh) {
+      match = fresh;
+      status = fresh.status;
+    }
+  }
+
+  const me = match.players.find((p) => p.userId === opts.userId);
+  if (!me) {
+    throw Object.assign(new Error("دسترسی نداری"), { status: 403 });
+  }
+
+  const config = await loadGameConfig();
+  const waitedSec = Math.floor((Date.now() - match.updatedAt.getTime()) / 1000);
+  const botEtaSeconds =
+    match.kind === "FRIENDLY_DUEL" && status === "WAITING"
+      ? Math.max(0, config.friendlyBotAfterSeconds - waitedSec)
+      : null;
+
+  const myTurns = match.turns.filter((t) => t.seat === me.seat);
+  const revealScores = status === "COMPLETED";
+
+  let questions: ClientQuestion[] = [];
+  if (!me.finished && myTurns.length > 0) {
+    const ids = myTurns.map((t) => t.questionId);
+    const playable = await loadQuestionsByIds(ids);
+    questions = toClientQuestions(playable);
+  }
+
+  const nextIndex = myTurns.find((t) => !t.answeredAt)?.questionIndex ?? null;
+  const correctCount = myTurns.filter((t) => t.isCorrect).length;
+
+  return {
+    match: {
+      id: match.id,
+      kind: match.kind,
+      status,
+      questionCount: match.questionCount,
+      deadlineAt: match.deadlineAt,
+      isBotMatch: match.isBotMatch,
+      createdAt: match.createdAt,
+      updatedAt: match.updatedAt,
+    },
+    seat: me.seat,
+    finished: me.finished,
+    score: me.score,
+    correctCount,
+    nextIndex,
+    canPlay:
+      !me.finished &&
+      (status === "PLAYING" || status === "YOUR_TURN") &&
+      nextIndex !== null,
+    waitingForOpponent: me.finished && status === "WAITING",
+    friendlyBotAfterSeconds: config.friendlyBotAfterSeconds,
+    botEtaSeconds,
+    secondsPerQuestion: 15,
+    questions,
+    elo:
+      revealScores && me.ratingBefore != null && me.ratingDelta != null
+        ? {
+            before: me.ratingBefore,
+            delta: me.ratingDelta,
+            after: me.ratingBefore + me.ratingDelta,
+          }
+        : null,
+    players: match.players.map((p) => ({
+      seat: p.seat,
+      isBot: p.isBot,
+      finished: p.finished,
+      isYou: p.userId === opts.userId,
+      displayName: p.user?.displayName ?? (p.isBot ? "بات" : "حریف"),
+      ratingClassic: p.user?.ratingClassic ?? null,
+      ratingBefore: revealScores ? p.ratingBefore : null,
+      ratingDelta: revealScores ? p.ratingDelta : null,
+      score: revealScores || p.userId === opts.userId ? p.score : null,
+    })),
+    myTurns: myTurns.map((t) => ({
+      questionIndex: t.questionIndex,
+      answeredAt: t.answeredAt,
+      isCorrect: revealScores || Boolean(t.answeredAt) ? t.isCorrect : null,
+      selectedKey: t.selectedKey,
+    })),
+  };
+}
+
+/**
+ * Friendly open seats past friendlyBotAfterSeconds → invisible bot fill.
+ * Optionally scope to one matchId (waiting poll).
+ */
+export async function processDueFriendlyBots(limit = 20, matchId?: string) {
+  const config = await loadGameConfig();
+  if (!canUseBot("FRIENDLY_DUEL", config.rankedBotEnabled)) {
+    // canUseBot for friendly is always true; keep guard for future flags
+  }
+  const cutoff = new Date(Date.now() - config.friendlyBotAfterSeconds * 1000);
+  const due = await prisma.match.findMany({
+    where: {
+      ...(matchId ? { id: matchId } : {}),
+      kind: "FRIENDLY_DUEL",
+      status: "WAITING",
+      isBotMatch: false,
+      updatedAt: { lte: cutoff },
+    },
+    include: { players: true },
+    take: limit,
+  });
+
+  let n = 0;
+  for (const m of due) {
+    const host = m.players.find((p) => p.seat === 0);
+    if (!host?.userId || !host.finished) continue;
+    if (m.players.some((p) => p.seat === 1)) continue;
+    try {
+      await fillFriendlyBot({ matchId: m.id, hostUserId: host.userId });
+      n += 1;
+    } catch {
+      /* concurrent accept/fill */
+    }
+  }
+  return n;
+}
+
+export async function listMyDuels(userId: string) {
+  await expireOverdueDuels(20);
+  await processDueFriendlyBots(10);
+
+  const rows = await prisma.matchPlayer.findMany({
+    where: {
+      userId,
+      match: {
+        kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
+        status: { in: [...ACTIVE_DUEL_STATUSES] },
+      },
+    },
+    include: {
+      match: {
+        include: {
+          players: {
+            orderBy: { seat: "asc" },
+            include: {
+              user: { select: { displayName: true } },
+            },
+          },
+        },
+      },
+    },
+    orderBy: { match: { updatedAt: "desc" } },
+    take: 20,
+  });
+
+  const config = await loadGameConfig();
+  const meUser = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { level: true },
+  });
+  const level = meUser?.level ?? 1;
+  const maxDuels = maxActiveDuelsForLevel(level, config);
+  const activeDuels = await countActiveDuels(userId);
+
+  return {
+    activeDuels,
+    maxDuels,
+    freeSlots: Math.max(0, maxDuels - activeDuels),
+    items: rows.map((row) => {
+      const opponent = row.match.players.find((p) => p.userId !== userId);
+      const hoursLeft = row.match.deadlineAt
+        ? Math.max(0, (row.match.deadlineAt.getTime() - Date.now()) / 3_600_000)
+        : 24;
+      const yourTurn =
+        !row.finished &&
+        (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN");
+      // Finished seat still watches until match terminals (WAITING or opponent playing)
+      const waiting =
+        row.finished && ACTIVE_DUEL_STATUSES.includes(row.match.status);
+
+      return {
+        matchId: row.match.id,
+        kind: row.match.kind,
+        status: row.match.status,
+        seat: row.seat,
+        finished: row.finished,
+        yourTurn,
+        waiting,
+        opponentName: opponent?.user?.displayName ?? (opponent?.isBot ? "بات" : "در انتظار حریف"),
+        deadlineAt: row.match.deadlineAt,
+        hoursLeft: Math.round(hoursLeft * 10) / 10,
+        timeLeftLabel: formatHoursLeft(hoursLeft),
+      };
+    }),
+  };
+}
+
+function formatHoursLeft(hours: number) {
+  if (hours <= 0) return "منقضی";
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}د`;
+  if (hours < 24) return `${Math.floor(hours)}س`;
+  const d = Math.floor(hours / 24);
+  const h = Math.floor(hours % 24);
+  return h > 0 ? `${d}ر ${h}س` : `${d}ر`;
+}
+
+/**
+ * Simple matchmaking: accept oldest open WAITING duel of the requested kind
+ * that the caller is not already in.
+ */
+export async function joinOpenDuel(opts: {
+  guestUserId: string;
+  guestLevel: number;
+  kind: MatchKind;
+}) {
+  if (!isDuelKind(opts.kind)) {
+    throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
+  }
+
+  await expireOverdueDuels(20);
+
+  const candidates = await prisma.match.findMany({
+    where: {
+      kind: opts.kind,
+      status: "WAITING",
+      deadlineAt: { gt: new Date() },
+      players: { some: { seat: 0, finished: true } },
+    },
+    include: { players: true },
+    orderBy: { createdAt: "asc" },
+    take: 30,
+  });
+
+  const open = candidates.find(
+    (m) =>
+      m.players.length === 1 &&
+      !m.players.some((p) => p.userId === opts.guestUserId),
+  );
+
+  if (!open) {
+    throw Object.assign(new Error("حریف در انتظار پیدا نشد — خودت شروع کن"), {
+      status: 404,
+    });
+  }
+
+  return acceptDuelInvite({
+    matchId: open.id,
+    guestUserId: opts.guestUserId,
+    guestLevel: opts.guestLevel,
+  });
+}
+
+/**
+ * Friendly-only: fill seat 1 with a bot that auto-answers, then COMPLETE.
+ * GDD: ranked never uses bots.
+ */
+export async function fillFriendlyBot(opts: { matchId: string; hostUserId: string }) {
+  const config = await loadGameConfig();
+  const match = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    include: {
+      players: true,
+      turns: { where: { seat: 0 }, orderBy: { questionIndex: "asc" } },
+    },
+  });
+
+  if (!match || !isDuelKind(match.kind)) {
+    throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
+  }
+  if (!canUseBot(match.kind, config.rankedBotEnabled)) {
+    throw Object.assign(new Error("این مود بات ندارد"), { status: 400 });
+  }
+  if (match.status !== "WAITING") {
+    throw Object.assign(new Error("فقط در انتظار حریف می‌توان بات زد"), { status: 400 });
+  }
+  if (match.deadlineAt && match.deadlineAt.getTime() < Date.now()) {
+    await expireMatch(match.id, match.status);
+    throw Object.assign(new Error("مهلت دعوت تمام شده"), { status: 410 });
+  }
+
+  const host = match.players.find((p) => p.seat === 0);
+  if (!host || host.userId !== opts.hostUserId) {
+    throw Object.assign(new Error("فقط میزبان می‌تواند بات بزند"), { status: 403 });
+  }
+  if (!host.finished) {
+    throw Object.assign(new Error("اول باید تلاشت تمام شود"), { status: 400 });
+  }
+  if (match.players.some((p) => p.seat === 1)) {
+    throw Object.assign(new Error("حریف از قبل نشسته"), { status: 409 });
+  }
+
+  const questionIds = match.turns.map((t) => t.questionId);
+  const questions = await prisma.question.findMany({
+    where: { id: { in: questionIds } },
+    select: { id: true, correctKey: true },
+  });
+  const correctById = new Map(questions.map((q) => [q.id, q.correctKey]));
+
+  let botScore = 0;
+  const botAnswers = questionIds.map((questionId, index) => {
+    const correct = correctById.get(questionId) ?? "A";
+    // ~70% accuracy — subtle, not perfect
+    const hit = Math.random() < 0.7;
+    const selectedKey = hit
+      ? correct
+      : OPTION_KEYS.filter((k) => k !== correct)[Math.floor(Math.random() * 3)]!;
+    const isCorrect = selectedKey === correct;
+    if (isCorrect) botScore += 100;
+    return {
+      matchId: match.id,
+      seat: 1,
+      questionIndex: index,
+      questionId,
+      selectedKey,
+      isCorrect,
+      answeredAt: new Date(),
+      timeMs: 2000 + Math.floor(Math.random() * 8000),
+    };
+  });
+
+  const hostCorrect = await prisma.matchTurn.count({
+    where: { matchId: match.id, seat: 0, isCorrect: true },
+  });
+  const hostRewards = duelSeatRewards(hostCorrect);
+  const botCorrect = botAnswers.filter((a) => a.isCorrect).length;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.matchPlayer.create({
+      data: {
+        matchId: match.id,
+        userId: null,
+        seat: 1,
+        isBot: true,
+        score: botScore,
+        finished: true,
+      },
+    });
+    await tx.matchTurn.createMany({ data: botAnswers });
+    const done = await tx.match.updateMany({
+      where: { id: match.id, status: "WAITING" },
+      data: { status: "COMPLETED", isBotMatch: true },
+    });
+    if (done.count === 0) {
+      throw Object.assign(new Error("وضعیت دوئل عوض شد"), { status: 409 });
+    }
+    if (host.userId) {
+      await tx.user.update({
+        where: { id: host.userId },
+        data: {
+          xp: { increment: hostRewards.xp },
+          coin: { increment: hostRewards.coin },
+          money: { increment: hostRewards.money },
+        },
+      });
+    }
+  });
+
+  if (host.userId) {
+    await bumpMissions(host.userId, {
+      classicMatch: 1,
+      correctAnswers: hostCorrect,
+    });
+    await syncUserLevel(host.userId);
+  }
+
+  return {
+    matchId: match.id,
+    status: "COMPLETED" as MatchStatus,
+    isBotMatch: true,
+    hostScore: host.score,
+    botScore,
+    hostCorrect,
+    botCorrect,
+    rewards: hostRewards,
+  };
+}

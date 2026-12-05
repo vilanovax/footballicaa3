@@ -1,0 +1,302 @@
+import { prisma } from "@/lib/db";
+
+export type MissionMetric =
+  | "classic_match"
+  | "ranked_match"
+  | "ranked_win"
+  | "correct_answers"
+  | "solo_score_ge";
+
+export type MissionEvents = {
+  classicMatch?: number;
+  rankedMatch?: number;
+  rankedWin?: number;
+  correctAnswers?: number;
+  soloScore?: number;
+};
+
+const TEHRAN = "Asia/Tehran";
+
+function tehranParts(now = new Date()) {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TEHRAN,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const parts = Object.fromEntries(
+    fmt.formatToParts(now).filter((p) => p.type !== "literal").map((p) => [p.type, p.value]),
+  ) as { year: string; month: string; day: string };
+  return {
+    y: Number(parts.year),
+    m: Number(parts.month),
+    d: Number(parts.day),
+  };
+}
+
+/** ISO-like week key in Tehran calendar day. */
+export function periodKeyFor(period: string, now = new Date()) {
+  const { y, m, d } = tehranParts(now);
+  if (period === "weekly") {
+    const utc = Date.UTC(y, m - 1, d);
+    const day = new Date(utc);
+    const dow = day.getUTCDay() || 7; // Mon=1 … Sun=7
+    day.setUTCDate(day.getUTCDate() + 4 - dow);
+    const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
+    const week = Math.ceil(((day.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+    return `${day.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+  }
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+export function levelFromXp(xp: number) {
+  return Math.max(1, 1 + Math.floor(Math.max(0, xp) / 500));
+}
+
+function eventDelta(metric: string, events: MissionEvents): number | null {
+  switch (metric as MissionMetric) {
+    case "classic_match":
+      return events.classicMatch ?? 0;
+    case "ranked_match":
+      return events.rankedMatch ?? 0;
+    case "ranked_win":
+      return events.rankedWin ?? 0;
+    case "correct_answers":
+      return events.correctAnswers ?? 0;
+    case "solo_score_ge":
+      return null; // handled separately
+    default:
+      return 0;
+  }
+}
+
+async function ensureProgressRows(userId: string) {
+  const defs = await prisma.missionDefinition.findMany({ where: { isActive: true } });
+  for (const def of defs) {
+    const periodKey = periodKeyFor(def.period);
+    await prisma.userMission.upsert({
+      where: {
+        userId_missionId_periodKey: {
+          userId,
+          missionId: def.id,
+          periodKey,
+        },
+      },
+      create: {
+        userId,
+        missionId: def.id,
+        periodKey,
+        progress: 0,
+        completed: false,
+        claimed: false,
+      },
+      update: {},
+    });
+  }
+  return defs;
+}
+
+export async function listMissionsForUser(userId: string) {
+  const defs = await ensureProgressRows(userId);
+  const periodKeys = [...new Set(defs.map((d) => periodKeyFor(d.period)))];
+  const rows = await prisma.userMission.findMany({
+    where: {
+      userId,
+      periodKey: { in: periodKeys },
+      missionId: { in: defs.map((d) => d.id) },
+    },
+    include: { mission: true },
+  });
+  const byMission = new Map(rows.map((r) => [r.missionId, r]));
+
+  const items = defs.map((def) => {
+    const row = byMission.get(def.id);
+    const progress = row?.progress ?? 0;
+    const completed = Boolean(row?.completed) || progress >= def.target;
+    const claimed = Boolean(row?.claimed);
+    return {
+      id: def.id,
+      code: def.code,
+      title: def.titleFa,
+      hint: metricHint(def.metric, def.metricValue),
+      period: def.period as "daily" | "weekly",
+      metric: def.metric,
+      progress: Math.min(progress, def.target),
+      target: def.target,
+      xp: def.xpReward,
+      coin: def.coinReward,
+      money: def.moneyReward,
+      done: completed,
+      claimed,
+      periodKey: row?.periodKey ?? periodKeyFor(def.period),
+    };
+  });
+
+  return {
+    daily: items.filter((i) => i.period === "daily"),
+    weekly: items.filter((i) => i.period === "weekly"),
+  };
+}
+
+function metricHint(metric: string, metricValue: number) {
+  switch (metric) {
+    case "ranked_match":
+      return "دوئل رتبه‌ای معتبر";
+    case "ranked_win":
+      return "برد رنکد این دوره";
+    case "correct_answers":
+      return "پاسخ صحیح در مود رسمی";
+    case "solo_score_ge":
+      return `سولو رسمی ≥ ${metricValue}`;
+    default:
+      return "سولو یا دوئل دوستانه";
+  }
+}
+
+/** Apply match outcomes to active mission counters for the current period. */
+export async function bumpMissions(userId: string, events: MissionEvents) {
+  const defs = await ensureProgressRows(userId);
+  const touched: string[] = [];
+
+  for (const def of defs) {
+    const periodKey = periodKeyFor(def.period);
+    const row = await prisma.userMission.findUnique({
+      where: {
+        userId_missionId_periodKey: {
+          userId,
+          missionId: def.id,
+          periodKey,
+        },
+      },
+    });
+    if (!row || row.claimed) continue;
+
+    let next = row.progress;
+
+    if (def.metric === "solo_score_ge") {
+      const score = events.soloScore ?? 0;
+      if (score >= def.metricValue) next = def.target;
+    } else {
+      const delta = eventDelta(def.metric, events) ?? 0;
+      if (delta <= 0) continue;
+      next = Math.min(def.target, row.progress + delta);
+    }
+
+    if (next === row.progress) continue;
+
+    await prisma.userMission.update({
+      where: { id: row.id },
+      data: {
+        progress: next,
+        completed: next >= def.target,
+      },
+    });
+    touched.push(def.code);
+  }
+
+  return { touched };
+}
+
+export async function claimMission(opts: { userId: string; missionId: string }) {
+  const def = await prisma.missionDefinition.findFirst({
+    where: { id: opts.missionId, isActive: true },
+  });
+  if (!def) throw Object.assign(new Error("مأموریت پیدا نشد"), { status: 404 });
+
+  const periodKey = periodKeyFor(def.period);
+  const row = await prisma.userMission.findUnique({
+    where: {
+      userId_missionId_periodKey: {
+        userId: opts.userId,
+        missionId: def.id,
+        periodKey,
+      },
+    },
+  });
+  if (!row) throw Object.assign(new Error("پیشرفت پیدا نشد"), { status: 404 });
+  if (row.claimed) throw Object.assign(new Error("قبلاً دریافت شده"), { status: 409 });
+  if (!row.completed && row.progress < def.target) {
+    throw Object.assign(new Error("هنوز کامل نشده"), { status: 400 });
+  }
+
+  const rewards = {
+    xp: def.xpReward,
+    coin: def.coinReward,
+    money: def.moneyReward,
+  };
+
+  const user = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.userMission.updateMany({
+      where: { id: row.id, claimed: false },
+      data: { claimed: true, completed: true, progress: def.target },
+    });
+    if (claimed.count === 0) {
+      throw Object.assign(new Error("قبلاً دریافت شده"), { status: 409 });
+    }
+    return tx.user.update({
+      where: { id: opts.userId },
+      data: {
+        xp: { increment: rewards.xp },
+        coin: { increment: rewards.coin },
+        money: { increment: rewards.money },
+      },
+      select: { id: true, xp: true, coin: true, money: true, level: true },
+    });
+  });
+
+  const level = levelFromXp(user.xp);
+  if (level !== user.level) {
+    await prisma.user.update({ where: { id: user.id }, data: { level } });
+  }
+
+  return {
+    missionId: def.id,
+    code: def.code,
+    rewards,
+    user: { ...user, level },
+  };
+}
+
+export async function claimAllReady(userId: string) {
+  const { daily, weekly } = await listMissionsForUser(userId);
+  const ready = [...daily, ...weekly].filter((m) => m.done && !m.claimed);
+  const claimed = [];
+  for (const m of ready) {
+    claimed.push(await claimMission({ userId, missionId: m.id }));
+  }
+  return { claimed };
+}
+
+export async function updateSoloBestScore(userId: string, score: number) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { soloBestScore: true },
+  });
+  if (!user) return { updated: false, soloBestScore: 0 };
+  if (score <= user.soloBestScore) {
+    return { updated: false, soloBestScore: user.soloBestScore };
+  }
+  const next = await prisma.user.update({
+    where: { id: userId },
+    data: { soloBestScore: score },
+    select: { soloBestScore: true },
+  });
+  return { updated: true, soloBestScore: next.soloBestScore };
+}
+
+export async function syncUserLevel(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { xp: true, level: true },
+  });
+  if (!user) return null;
+  const level = levelFromXp(user.xp);
+  if (level !== user.level) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: { level },
+      select: { level: true, xp: true },
+    });
+  }
+  return { level: user.level, xp: user.xp };
+}

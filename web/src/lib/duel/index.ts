@@ -1,0 +1,30 @@
+export {
+  ACTIVE_DUEL_STATUSES,
+  TERMINAL_DUEL_STATUSES,
+  assertTransition,
+  canTransition,
+  canUseBot,
+  isActiveDuel,
+  isDuelKind,
+  isTerminal,
+  maxActiveDuelsForLevel,
+  nextStatus,
+  type DuelEvent,
+} from "./transitions";
+
+export {
+  acceptDuelInvite,
+  countActiveDuels,
+  createDuelInvite,
+  declineOrCancelDuel,
+  expireMatch,
+  expireOverdueDuels,
+  fillFriendlyBot,
+  getDuelPlayState,
+  joinOpenDuel,
+  listMyDuels,
+  loadGameConfig,
+  processDueFriendlyBots,
+  submitDuelAnswer,
+  type ClientQuestion,
+} from "./service";

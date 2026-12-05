@@ -1,0 +1,227 @@
+[
+  {
+    "key": "ucl-knockout-top-scorer",
+    "categories": ["ucl", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام بازیکن بیشترین تعداد گل را در تاریخ مرحله حذفی لیگ قهرمانان اروپا به ثمر رسانده است؟",
+    "options": ["لیونل مسی", "کریستیانو رونالدو", "کریم بنزما", "روبرت لواندوفسکی"],
+    "correct": "B"
+  },
+  {
+    "key": "iran-wc-first-win",
+    "categories": ["iran", "team-melli", "world-cup"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "تیم ملی ایران اولین برد تاریخ خود در جام جهانی فوتبال را برابر کدام تیم به دست آورد؟",
+    "options": ["اسکاتلند", "مراکش", "ایالات متحده آمریکا", "ولز"],
+    "correct": "C"
+  },
+  {
+    "key": "wc-1930-host-champion",
+    "categories": ["world-cup"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام کشور میزبان و قهرمان نخستین دوره جام جهانی فوتبال در سال ۱۹۳۰ بود؟",
+    "options": ["برزیل", "ایتالیا", "آرژانتین", "اروگوئه"],
+    "correct": "D"
+  },
+  {
+    "key": "legend-maldini-gentleman",
+    "categories": ["legends", "euro-leagues"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب «جنتلمن فوتبال» و اسطوره خط دفاعی باشگاه آث میلان کیست؟",
+    "options": ["پائولو مالدینی", "فابیو کاناوارو", "آلساندرو نستا", "فرانکو بارزی"],
+    "correct": "A"
+  },
+  {
+    "key": "epl-invincibles-0405",
+    "categories": ["euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام باشگاه انگلیسی در فصل ۲۰۰۳-۲۰۰۴ بدون شکست قهرمان لیگ برتر شد؟",
+    "options": ["منچستریونایتد", "چلسی", "آرسنال", "لیورپول"],
+    "correct": "C"
+  },
+  {
+    "key": "wc-fastest-goal",
+    "categories": ["world-cup", "legends"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سریع‌ترین گل تاریخ جام جهانی (ثانیه ۱۱) توسط کدام بازیکن زده شد؟",
+    "options": ["هاکان شوکور", "کلینت دمپسی", "رونالدو نازاریو", "کیلیان امباپه"],
+    "correct": "A"
+  },
+  {
+    "key": "iran-karimi-bayern-ucl",
+    "categories": ["iran", "ucl", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام بازیکن ایرانی با بایرن مونیخ در لیگ قهرمانان گل زده است؟",
+    "options": ["مهدی مهدوی‌کیا", "علی دایی", "علی کریمی", "وحید هاشمیان"],
+    "correct": "C"
+  },
+  {
+    "key": "ucl-most-titles-coach",
+    "categories": ["ucl", "coaches"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام سرمربی بیشترین قهرمانی لیگ قهرمانان اروپا را دارد؟",
+    "options": ["پپ گواردیولا", "زین‌الدین زیدان", "کارلو آنچلوتی", "الکس فرگوسن"],
+    "correct": "C"
+  },
+  {
+    "key": "ballondor-1956",
+    "categories": ["awards", "legends"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "برنده اولین توپ طلای تاریخ فوتبال در سال ۱۹۵۶ کیست؟",
+    "options": ["آلفردو دی‌استفانو", "استنلی متیوز", "فرانس پوشکاش", "پله"],
+    "correct": "B"
+  },
+  {
+    "key": "iran-afc-1976-final",
+    "categories": ["iran", "team-melli", "asia"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "ایران در جام ملت‌های آسیا ۱۹۷۶ با شکست کدام تیم قهرمان شد؟",
+    "options": ["کویت", "کره جنوبی", "عراق", "ژاپن"],
+    "correct": "A"
+  },
+  {
+    "key": "iran-daeai-world-goals",
+    "categories": ["iran", "team-melli", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "چه کسی رکورددار گل ملی در تاریخ فوتبال ایران محسوب می‌شود؟",
+    "options": ["کریم باقری", "علی دایی", "جواد نکونام", "سردار آزمون"],
+    "correct": "B"
+  },
+  {
+    "key": "iran-persepolis-acl",
+    "categories": ["iran", "asia"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام باشگاه ایرانی تاکنون به فینال لیگ قهرمانان آسیا رسیده است؟",
+    "options": ["استقلال", "سپاهان", "پرسپولیس", "تراکتور"],
+    "correct": "C"
+  },
+  {
+    "key": "ucl-madrid-titles",
+    "categories": ["ucl", "euro-leagues"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام باشگاه بیشترین قهرمانی لیگ قهرمانان / جام باشگاه‌های اروپا را دارد؟",
+    "options": ["بارسلونا", "میلان", "بایرن مونیخ", "رئال مادرید"],
+    "correct": "D"
+  },
+  {
+    "key": "wc-brazil-5-titles",
+    "categories": ["world-cup"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام کشور بیشترین عنوان قهرمانی جام جهانی را دارد؟",
+    "options": ["آلمان", "ایتالیا", "برزیل", "آرژانتین"],
+    "correct": "C"
+  },
+  {
+    "key": "asia-afc-hosts-2019",
+    "categories": ["asia", "world-cup"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "میزبان جام ملت‌های آسیا ۲۰۱۹ کدام کشور بود؟",
+    "options": ["قطر", "امارات", "عربستان", "چین"],
+    "correct": "B"
+  },
+  {
+    "key": "coach-ferguson-treble",
+    "categories": ["coaches", "euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام سرمربی در فصل ۱۹۹۸-۹۹ با منچستریونایتد سه‌گانه گرفت؟",
+    "options": ["آرسن ونگر", "الکس فرگوسن", "جوزه مورینیو", "کارلو آنچلوتی"],
+    "correct": "B"
+  },
+  {
+    "key": "ucl-barca-messi-goals",
+    "categories": ["ucl", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام بازیکن رکورد بیشترین گل در یک فصل لیگ قهرمانان اروپا را دارد؟",
+    "options": ["کریستیانو رونالدو", "لیونل مسی", "روبرت لواندوفسکی", "کریم بنزما"],
+    "correct": "B"
+  },
+  {
+    "key": "wc-maradona-hand-of-god",
+    "categories": ["world-cup", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل معروف «دست خدا» در جام جهانی ۱۹۸۶ توسط چه کسی زده شد؟",
+    "options": ["پل گاسکوین", "دیه‌گو مارادونا", "گاری لینکر", "میشل پلاتینی"],
+    "correct": "B"
+  },
+  {
+    "key": "euro-league-serie-a-juve",
+    "categories": ["euro-leagues"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "باشگاه یوونتوس در کدام لیگ ملی بازی می‌کند؟",
+    "options": ["لا لیگا", "بوندس‌لیگا", "سری آ", "لیگ ۱"],
+    "correct": "C"
+  },
+  {
+    "key": "asia-acl-format",
+    "categories": ["asia"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقابت باشگاهی اصلی کنفدراسیون فوتبال آسیا که قبلاً ACL نام داشت چه نامیده می‌شود؟",
+    "options": ["لیگ قهرمانان اروپا", "لیگ قهرمانان آسیا", "کوپا لیبرتادورس", "لیگ کنفرانس"],
+    "correct": "B"
+  },
+  {
+    "key": "coach-pep-tiki-taka",
+    "categories": ["coaches", "euro-leagues"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام سرمربی با بارسلونا دوران اوج سبک تیکی‌تاکا را رقم زد؟",
+    "options": ["لوئیس انریکه", "پپ گواردیولا", "فرانک رایکارد", "رونالد کومان"],
+    "correct": "B"
+  },
+  {
+    "key": "wc-final-2022-winner",
+    "categories": ["world-cup"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۲۲ قطر کدام تیم بود؟",
+    "options": ["فرانسه", "برزیل", "آرژانتین", "کرواسی"],
+    "correct": "C"
+  },
+  {
+    "key": "legend-zidane-volleys",
+    "categories": ["legends", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گل والی معروف فینال لیگ قهرمانان ۲۰۰۲ توسط چه کسی زده شد؟",
+    "options": ["رائول", "زین‌الدین زیدان", "لوئیس فیگو", "روبرتو کارلوس"],
+    "correct": "B"
+  },
+  {
+    "key": "iran-azadi-derby",
+    "categories": ["iran", "team-melli"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی بزرگ تهران معمولاً بین کدام دو باشگاه برگزار می‌شود؟",
+    "options": ["سپاهان و ذوب‌آهن", "پرسپولیس و استقلال", "تراکتور و ملوان", "فولاد و صنعت نفت"],
+    "correct": "B"
+  },
+  {
+    "key": "iran-team-melli-nickname",
+    "categories": ["team-melli", "asia"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب رایج تیم ملی فوتبال ایران چیست؟",
+    "options": ["شیرهای پارسی", "عقاب‌های صحرا", "ببرهای آسیا", "شیران زرد"],
+    "correct": "A"
+  }
+]

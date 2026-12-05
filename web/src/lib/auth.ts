@@ -1,0 +1,73 @@
+import { cookies } from "next/headers";
+import { createHash, randomBytes } from "crypto";
+import { prisma } from "@/lib/db";
+
+export const SESSION_COOKIE = "footballica_session";
+const SESSION_DAYS = 30;
+
+export function normalizePhone(raw: string) {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("98") && digits.length === 12) return `0${digits.slice(2)}`;
+  if (digits.startsWith("9") && digits.length === 10) return `0${digits}`;
+  return digits;
+}
+
+export function isValidIranMobile(phone: string) {
+  return /^09\d{9}$/.test(phone);
+}
+
+export function newSessionToken() {
+  return randomBytes(32).toString("hex");
+}
+
+export function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export async function createSession(userId: string) {
+  const token = newSessionToken();
+  const tokenHash = hashToken(token);
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  await prisma.authSession.create({
+    data: { userId, token: tokenHash, expiresAt },
+  });
+  return { token, expiresAt };
+}
+
+export async function setSessionCookie(token: string, expiresAt: Date) {
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: expiresAt,
+  });
+}
+
+export async function clearSessionCookie() {
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+}
+
+export async function getSessionUser() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const tokenHash = hashToken(token);
+  const session = await prisma.authSession.findUnique({
+    where: { token: tokenHash },
+    include: { user: true },
+  });
+  if (!session || session.expiresAt.getTime() < Date.now()) {
+    if (session) {
+      await prisma.authSession.delete({ where: { id: session.id } }).catch(() => null);
+    }
+    return null;
+  }
+  return session.user;
+}
+
+export function defaultDisplayName(phone: string) {
+  return `بازیکن ${phone.slice(-4)}`;
+}
