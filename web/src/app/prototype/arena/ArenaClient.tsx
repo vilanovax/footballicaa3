@@ -72,10 +72,48 @@ type ArenaQuestion = {
   } | null;
 };
 
-function PlayIcon() {
+function PlayIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M8 5.14v13.72L19 12 8 5.14z" />
+    </svg>
+  );
+}
+
+function TacticCatGlyph({ slug }: { slug: string }) {
+  const s = slug.toLowerCase();
+  if (s.includes("iran") || s.includes("persian")) {
+    return (
+      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M3 10h18M3 14h18M8 5v14" stroke="currentColor" strokeWidth="1.4" opacity="0.7" />
+      </svg>
+    );
+  }
+  if (s.includes("award") || s.includes("prize") || s.includes("trophy") || s.includes("jayeze")) {
+    return (
+      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M8 3h8v2h3v3a5 5 0 0 1-4.1 4.9A5.5 5.5 0 0 1 12 17a5.5 5.5 0 0 1-2.9-4.1A5 5 0 0 1 5 8V5h3V3zm2 16h4v2H10v-2z" />
+      </svg>
+    );
+  }
+  if (s.includes("final") || s.includes("cup") || s.includes("ucl")) {
+    return (
+      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M7 3h10v2h2a3 3 0 0 1 3 3v1a6 6 0 0 1-5.2 5.95A5.01 5.01 0 0 1 13 18.9V20h3v2H8v-2h3v-1.1a5.01 5.01 0 0 1-3.8-3.95A6 6 0 0 1 2 9V8a3 3 0 0 1 3-3h2V3z" />
+      </svg>
+    );
+  }
   return (
     <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M8 5.14v13.72L19 12 8 5.14z" />
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 3c2.2 2.4 3.4 5.1 3.4 9S14.2 18.6 12 21c-2.2-2.4-3.4-5.1-3.4-9S9.8 5.4 12 3z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path d="M3.5 9.5h17M3.5 14.5h17" fill="none" stroke="currentColor" strokeWidth="1.3" />
     </svg>
   );
 }
@@ -1241,44 +1279,133 @@ export function ArenaClient() {
   }
 
   if (phase === "pick") {
+    const hotSlug = offers.reduce<{ slug: string; rate: number } | null>((best, offer) => {
+      if (offer.attemptCount < 3) return best;
+      const rate = offer.correctCount / offer.attemptCount;
+      if (!best || rate > best.rate) return { slug: offer.slug, rate };
+      return best;
+    }, null)?.slug;
+
     return (
-      <div className="space-y-3 pb-4">
-        <div className="px-1 pt-2">
-          <p className="text-[10px] font-black tracking-wide text-primary">TACTIC</p>
-          <h1 className="mt-1 text-xl font-black text-text">دسته‌ات را انتخاب کن</h1>
-          <p className="mt-1 text-[11px] font-bold leading-relaxed text-secondary">
-            {roundLabel}. یکی از سه دسته. راند را که ببری یک گل است؛ مساوی گل ندارد.
-          </p>
-        </div>
-        {roundBanner ? (
-          <p className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary">
-            {roundBanner}
-          </p>
-        ) : null}
-        <div className="space-y-2">
-          {offers.map((offer) => (
-            <button
-              key={offer.id}
-              type="button"
-              disabled={pickBusy}
-              onClick={() => void chooseCategory(offer.id)}
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-coin/40 bg-[#142232] px-3 py-3 text-right disabled:opacity-60"
-            >
-              <span>
-                <span className="block text-sm font-black text-text">{offer.titleFa}</span>
-                <span className="mt-0.5 block text-[10px] font-bold text-secondary">
-                  {offer.attemptCount > 0
-                    ? `${offer.correctCount.toLocaleString("fa-IR")} درست از ${offer.attemptCount.toLocaleString("fa-IR")} · ${offer.roundsWon.toLocaleString("fa-IR")} گل دسته`
-                    : "هنوز سابقه‌ای در این دسته نداری"}
+      <div className="tactic-pick-stage">
+        <div className="tactic-pick-grid" aria-hidden />
+
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3">
+          <div className="arena-broadcast-hud shrink-0 overflow-hidden px-3 py-2.5">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="arena-live-dot" aria-hidden />
+                <span className="text-[10px] font-black tracking-[0.14em] text-primary">
+                  TACTIC LIVE
                 </span>
+              </div>
+              <span className="angled-tag rounded-md border border-coin/40 bg-coin/15 px-2 py-0.5">
+                <span className="text-[10px] font-black text-coin">{roundLabel}</span>
               </span>
-              <span className="rounded-full bg-primary px-3 py-1 text-[11px] font-black text-bg">
-                {pickBusy ? "…" : "انتخاب"}
-              </span>
-            </button>
-          ))}
+            </div>
+            <h1 className="text-center font-[family-name:var(--font-display)] text-[28px] leading-none tracking-wide text-text">
+              انتخاب زمین
+            </h1>
+            <p className="mt-1.5 text-center text-[11px] font-bold leading-relaxed text-secondary">
+              یکی از سه دسته · برد راند = ۱ گل · مساوی گل ندارد
+            </p>
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 gap-1.5">
+            {[
+              { k: "pick", t: "انتخاب تو", c: "border-primary/40 bg-primary/10 text-primary" },
+              { k: "win", t: "برد = گل", c: "border-coin/40 bg-coin/10 text-coin" },
+              { k: "draw", t: "مساوی = ۰", c: "border-border/50 bg-bg/40 text-secondary" },
+            ].map((chip) => (
+              <div
+                key={chip.k}
+                className={`rounded-xl border px-1.5 py-2 text-center text-[10px] font-black ${chip.c}`}
+              >
+                {chip.t}
+              </div>
+            ))}
+          </div>
+
+          {roundBanner ? (
+            <p className="mt-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary animate-fade-pop">
+              {roundBanner}
+            </p>
+          ) : null}
+
+          <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2.5">
+            {offers.map((offer, i) => {
+              const mastered =
+                offer.attemptCount > 0
+                  ? Math.round((offer.correctCount / offer.attemptCount) * 100)
+                  : 0;
+              const isHot = hotSlug === offer.slug;
+              return (
+                <button
+                  key={offer.id}
+                  type="button"
+                  disabled={pickBusy}
+                  onClick={() => void chooseCategory(offer.id)}
+                  className={`tactic-pick-card ${isHot ? "is-hot" : ""}`}
+                >
+                  <span className="tactic-pick-num num-fa">{faNum(i + 1)}</span>
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        className={`flex h-7 w-7 items-center justify-center rounded-lg border ${
+                          isHot
+                            ? "border-primary/45 bg-primary/15 text-primary"
+                            : "border-border/50 bg-bg/40 text-coin"
+                        }`}
+                      >
+                        <TacticCatGlyph slug={offer.slug} />
+                      </span>
+                      <span className="truncate text-[15px] font-black text-text">
+                        {offer.titleFa}
+                      </span>
+                      {isHot ? (
+                        <span className="shrink-0 rounded-md bg-primary/20 px-1.5 py-0.5 text-[9px] font-black text-primary">
+                          قوی‌ترین
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="mt-1 block text-[10px] font-bold text-secondary">
+                      {offer.attemptCount > 0
+                        ? `${faNum(offer.correctCount)} درست از ${faNum(offer.attemptCount)} · ${faNum(offer.roundsWon)} گل`
+                        : "زمین تازه · هنوز سابقه‌ای نیست"}
+                    </span>
+                    {offer.attemptCount > 0 ? (
+                      <span className="tactic-pick-meter" aria-hidden>
+                        <span style={{ width: `${Math.min(100, mastered)}%` }} />
+                      </span>
+                    ) : (
+                      <span className="tactic-pick-meter" aria-hidden>
+                        <span style={{ width: "8%", opacity: 0.35 }} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="tactic-pick-cta">
+                    {pickBusy ? (
+                      "…"
+                    ) : (
+                      <>
+                        برو
+                        <PlayIcon className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {deckError ? (
+            <p className="mt-2 text-center text-[11px] font-bold text-danger">{deckError}</p>
+          ) : (
+            <p className="mt-2 text-center text-[10px] font-bold text-secondary/80">
+              لمس کارت = شروع راند روی همان دسته
+            </p>
+          )}
         </div>
-        {deckError ? <p className="text-center text-[11px] font-bold text-danger">{deckError}</p> : null}
       </div>
     );
   }

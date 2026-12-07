@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
+import { faNum } from "@/lib/fa-num";
 
 type PlayerRow = {
   seat: number;
@@ -36,9 +37,9 @@ type PlayState = {
   players?: PlayerRow[];
 };
 
-function hoursLeftParts(deadlineAt: string | null | undefined) {
+function hoursLeftParts(deadlineAt: string | null | undefined, nowMs: number) {
   if (!deadlineAt) return { label: "۲۴:۰۰", urgent: false, expired: false };
-  const ms = new Date(deadlineAt).getTime() - Date.now();
+  const ms = new Date(deadlineAt).getTime() - nowMs;
   if (ms <= 0) return { label: "۰۰:۰۰", urgent: true, expired: true };
   const totalMin = Math.floor(ms / 60_000);
   const hours = Math.floor(totalMin / 60);
@@ -48,7 +49,7 @@ function hoursLeftParts(deadlineAt: string | null | undefined) {
     const d = Math.floor(hours / 24);
     const h = hours % 24;
     return {
-      label: h > 0 ? `${d}ر ${h}س` : `${d}ر`,
+      label: h > 0 ? `${faNum(d)}ر ${faNum(h)}س` : `${faNum(d)}ر`,
       urgent,
       expired: false,
     };
@@ -60,16 +61,14 @@ function hoursLeftParts(deadlineAt: string | null | undefined) {
   };
 }
 
-function RadarIcon() {
+function SeatRadar({ compact = false }: { compact?: boolean }) {
+  const size = compact ? "h-12 w-12" : "h-16 w-16";
   return (
-    <div className="waiting-radar relative mx-auto h-20 w-20" aria-hidden>
+    <div className={`waiting-radar relative mx-auto ${size}`} aria-hidden>
       <span className="waiting-radar-ring absolute inset-0 rounded-full border border-rating/30" />
-      <span className="waiting-radar-ring waiting-radar-ring-2 absolute inset-2 rounded-full border border-rating/25" />
-      <span className="waiting-radar-core absolute inset-5 flex items-center justify-center rounded-full border-2 border-rating/55 bg-rating/20 text-rating shadow-[0_0_24px_rgba(145,183,237,0.35)]">
-        <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4l1.4-1.4M17 7l1.4-1.4" />
-        </svg>
+      <span className="waiting-radar-ring waiting-radar-ring-2 absolute inset-1.5 rounded-full border border-rating/25" />
+      <span className="waiting-radar-core absolute inset-3 flex items-center justify-center rounded-full border-2 border-rating/55 bg-rating/20 text-rating shadow-[0_0_18px_rgba(145,183,237,0.35)]">
+        <span className="text-sm font-black">?</span>
       </span>
     </div>
   );
@@ -86,6 +85,8 @@ export function WaitingClient() {
   const [copied, setCopied] = useState(false);
   const [joinId, setJoinId] = useState("");
   const [showJoin, setShowJoin] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [etaLocal, setEtaLocal] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     if (!matchId) return;
@@ -101,6 +102,9 @@ export function WaitingClient() {
     }
     setState(data);
     setError("");
+    if (typeof data.botEtaSeconds === "number") {
+      setEtaLocal(data.botEtaSeconds);
+    }
 
     const tactical = data.match?.ruleVersion?.startsWith("tactical");
     const playMode = tactical
@@ -131,20 +135,37 @@ export function WaitingClient() {
     };
   }, [load, matchId]);
 
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setEtaLocal((t) => {
+        if (t == null || t <= 0) return t;
+        return t - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const tacticalMatch = state?.match?.ruleVersion?.startsWith("tactical") ?? false;
   const isFriendly = state?.match?.kind === "FRIENDLY_DUEL";
   const canFillBot =
     isFriendly &&
     Boolean(state?.waitingForOpponent) &&
     state?.match?.status === "WAITING";
-  const botEta = state?.botEtaSeconds;
-  const botPending = canFillBot && typeof botEta === "number" && botEta > 0;
+  const botPending = canFillBot && typeof etaLocal === "number" && etaLocal > 0;
 
   const me = state?.players?.find((p) => p.isYou);
   const opponent = state?.players?.find((p) => !p.isYou);
+  const opponentReady = Boolean(
+    opponent && opponent.displayName && !opponent.displayName.includes("ناشناس"),
+  );
   const clock = useMemo(
-    () => hoursLeftParts(state?.match?.deadlineAt),
-    [state?.match?.deadlineAt],
+    () => hoursLeftParts(state?.match?.deadlineAt, nowMs),
+    [state?.match?.deadlineAt, nowMs],
   );
 
   const modeLabel = tacticalMatch
@@ -157,7 +178,7 @@ export function WaitingClient() {
       ? "border-rating/45 bg-rating/15 text-rating"
       : "border-coin/45 bg-coin/15 text-coin";
 
-  const shareCode = state?.match?.inviteCode || matchId || "";
+  const shareCode = state?.match?.inviteCode || (state ? matchId : "") || "";
 
   async function copyId() {
     if (!shareCode) return;
@@ -236,7 +257,9 @@ export function WaitingClient() {
         setError(data.error || "پر کردن با بات ناموفق");
         return;
       }
-      const tactical = data.ruleVersion?.startsWith("tactical") || state?.match?.ruleVersion?.startsWith("tactical");
+      const tactical =
+        data.ruleVersion?.startsWith("tactical") ||
+        state?.match?.ruleVersion?.startsWith("tactical");
       if (tactical && data.status && data.status !== "COMPLETED") {
         router.replace(`/prototype/arena?mode=tactical&matchId=${matchId}`);
         return;
@@ -268,13 +291,16 @@ export function WaitingClient() {
 
   if (!matchId) {
     return (
-      <div className="space-y-4 pb-2">
-        <section className="waiting-stage relative overflow-hidden px-4 pb-5 pt-6 text-center">
-          <RadarIcon />
-          <h1 className="mt-4 text-xl font-black text-text">پیوستن به دوئل</h1>
-          <p className="mt-1.5 text-xs font-bold leading-relaxed text-secondary">
-            کد ۶حرفی دعوت را وارد کن (بعد از تمام شدن میزبان)
-          </p>
+      <div className="space-y-3 pb-2">
+        <section className="waiting-lobby">
+          <div className="waiting-lobby-grid" aria-hidden />
+          <div className="relative z-10 text-center">
+            <SeatRadar />
+            <h1 className="mt-3 text-xl font-black text-text">پیوستن به دوئل</h1>
+            <p className="mt-1 text-[11px] font-bold text-secondary">
+              کد دعوت ۶حرفی را بزن و وارد زمین شو
+            </p>
+          </div>
         </section>
         <label className="game-card block space-y-2 p-3.5">
           <span className="text-[11px] font-black text-secondary">کد دعوت</span>
@@ -298,104 +324,112 @@ export function WaitingClient() {
     );
   }
 
-  return (
-    <div className="space-y-3 pb-3">
-      {/* Hero: one job — waiting state */}
-      <section className="waiting-stage relative overflow-hidden px-4 pb-5 pt-5 text-center" aria-labelledby="waiting-title">
-        <div className="pointer-events-none absolute -left-16 top-0 h-40 w-40 rounded-full bg-rating/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-10 bottom-0 h-32 w-32 rounded-full bg-primary/10 blur-3xl" />
+  const meStatus =
+    state?.waitingForOpponent || me?.finished ? "آماده" : "در حال بازی";
+  const meScoreLabel =
+    tacticalMatch && typeof me?.score === "number"
+      ? `${faNum(me.score)} گل`
+      : "امتیاز مخفی";
 
-        <div className="relative z-10">
-          <div className="mb-3 flex items-center justify-center gap-2">
-            <span className={`angled-tag rounded-md border px-2.5 py-0.5 ${modeTone}`}>
+  return (
+    <div className="space-y-2.5 pb-3">
+      <section className="waiting-lobby" aria-labelledby="waiting-title">
+        <div className="waiting-lobby-grid" aria-hidden />
+
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="arena-live-dot" aria-hidden />
+            <span className="text-[10px] font-black tracking-[0.12em] text-rating">
+              LOBBY LIVE
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className={`angled-tag rounded-md border px-2 py-0.5 ${modeTone}`}>
               <span className="text-[10px] font-black">{modeLabel}</span>
             </span>
-            <span className="angled-tag rounded-md border border-border/60 bg-bg/60 px-2.5 py-0.5">
-              <span className="text-[10px] font-black text-secondary">WAITING</span>
-            </span>
-          </div>
-
-          <RadarIcon />
-
-          <h1 id="waiting-title" className="mt-4 text-[22px] font-black leading-tight text-text">
-            {state?.waitingForOpponent ? "منتظر حریف" : "وضعیت دوئل"}
-          </h1>
-          <p className="mx-auto mt-1.5 max-w-[18rem] text-[11px] font-bold leading-relaxed text-secondary">
-            {tacticalMatch
-              ? "هر راندی که ببری یک گل است. مساوی راند گل ندارد."
-              : "نتیجه تا پایان هر دو طرف مخفی می‌ماند"}
-          </p>
-
-          {/* Digital clock — dominant game signal */}
-          <div
-            className={`mx-auto mt-4 max-w-55 rounded-2xl border px-4 py-3 ${
-              clock.expired
-                ? "border-danger/50 bg-danger/10"
-                : clock.urgent
-                  ? "border-fan/45 bg-fan/10"
-                  : "border-primary/35 bg-bg/55"
-            }`}
-          >
-            <div className="text-[10px] font-black tracking-wide text-secondary">مهلت</div>
-            <div
-              className={`mt-0.5 font-display text-[34px] leading-none tabular-nums ${
-                clock.expired ? "text-danger" : clock.urgent ? "text-fan" : "text-primary"
+            <span
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-black tabular-nums ${
+                clock.expired
+                  ? "border-danger/45 bg-danger/15 text-danger"
+                  : clock.urgent
+                    ? "border-fan/45 bg-fan/15 text-fan"
+                    : "border-border/55 bg-bg/55 text-secondary"
               }`}
               dir="ltr"
+              title="مهلت دوئل"
             >
               {clock.label}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void copyId()}
-            className="mt-3 inline-flex items-center gap-2 rounded-full border border-border/50 bg-bg/45 px-3 py-1.5 text-[10px] font-bold text-secondary transition active:scale-[0.98]"
-          >
-            <span className="font-mono text-base font-black tracking-widest text-text" dir="ltr">
-              {shareCode}
             </span>
-            <span className="text-primary">{copied ? "کپی شد" : "کپی کد"}</span>
-          </button>
-          {state?.match?.isPrivate ? (
-            <p className="mt-2 text-[10px] font-bold text-coin">دعوت خصوصی · بات خودکار ندارد</p>
-          ) : null}
-        </div>
-      </section>
-
-      {/* VS seats */}
-      <section className="waiting-vs grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-1" aria-label="وضعیت طرفین">
-        <div className="rounded-2xl border border-primary/35 bg-primary/10 px-3 py-3 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-primary/20 text-sm font-black text-primary">
-            تو
           </div>
-          <p className="mt-2 text-[11px] font-black text-text">
-            {state?.waitingForOpponent || me?.finished ? "آماده" : "در حال بازی"}
-          </p>
-          <p className="mt-0.5 text-[9px] font-bold text-secondary">
-            {tacticalMatch && typeof me?.score === "number"
-              ? `${me.score.toLocaleString("fa-IR")} گل`
-              : "امتیاز مخفی"}
+        </div>
+
+        <div className="relative z-10 text-center">
+          <h1 id="waiting-title" className="font-[family-name:var(--font-display)] text-[26px] leading-none tracking-wide text-text">
+            {state?.waitingForOpponent ? "منتظر حریف" : "وضعیت دوئل"}
+          </h1>
+          <p className="mt-1.5 text-[11px] font-bold text-secondary">
+            {tacticalMatch
+              ? "برد راند = ۱ گل · مساوی = ۰"
+              : "نتیجه تا پایان هر دو طرف مخفی است"}
           </p>
         </div>
 
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-fan to-danger text-[10px] font-black text-bg shadow-lg">
-          VS
-        </div>
-
-        <div className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-3 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-rating/50 bg-elevated text-sm font-black text-rating">
-            ?
+        {/* VS — hero of the lobby */}
+        <div
+          className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
+          aria-label="وضعیت طرفین"
+        >
+          <div className="waiting-seat waiting-seat-you">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-primary/20 text-sm font-black text-primary shadow-[0_0_18px_rgba(105,221,160,0.28)]">
+              تو
+            </div>
+            <p className="text-[12px] font-black text-text">{meStatus}</p>
+            <p className="num-fa text-[10px] font-bold text-primary">{meScoreLabel}</p>
           </div>
-          <p className="mt-2 text-[11px] font-black text-text">
-            {opponent?.displayName && !opponent.displayName.includes("ناشناس")
-              ? opponent.displayName
-              : "خالی"}
-          </p>
-          <p className="mt-0.5 text-[9px] font-bold text-fan">
-            {opponent?.finished ? "تمام" : "منتظر ورود"}
-          </p>
+
+          <div className="waiting-vs-badge">VS</div>
+
+          <div
+            className={`waiting-seat ${opponentReady ? "waiting-seat-filled" : "waiting-seat-empty"}`}
+          >
+            {opponentReady ? (
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-coin bg-coin/15 text-sm font-black text-coin">
+                {(opponent?.displayName?.charAt(0) || "ح").slice(0, 1)}
+              </div>
+            ) : (
+              <SeatRadar compact />
+            )}
+            <p className="max-w-full truncate px-1 text-[12px] font-black text-text">
+              {opponentReady ? opponent!.displayName : "صندلی خالی"}
+            </p>
+            <p className="text-[10px] font-bold text-fan">
+              {opponent?.finished ? "تمام کرد" : opponentReady ? "متصل شد" : "جستجو…"}
+            </p>
+          </div>
         </div>
+
+        {/* Invite ticket */}
+        <button
+          type="button"
+          onClick={() => void copyId()}
+          className="waiting-ticket relative z-10 w-full text-start transition active:scale-[0.99]"
+        >
+          <div className="min-w-0">
+            <div className="text-[9px] font-black tracking-wide text-coin">بلیت ورود حریف</div>
+            <div
+              className="mt-0.5 font-mono text-[22px] font-black tracking-[0.22em] text-text"
+              dir="ltr"
+            >
+              {shareCode}
+            </div>
+            {state?.match?.isPrivate ? (
+              <div className="mt-0.5 text-[9px] font-bold text-secondary">خصوصی · بدون بات خودکار</div>
+            ) : null}
+          </div>
+          <span className="shrink-0 rounded-lg border border-primary/40 bg-primary/15 px-2.5 py-1.5 text-[11px] font-black text-primary">
+            {copied ? "کپی شد ✓" : "کپی کد"}
+          </span>
+        </button>
       </section>
 
       {error ? (
@@ -405,28 +439,22 @@ export function WaitingClient() {
       ) : null}
 
       {botPending ? (
-        <p className="rounded-xl border border-coin/40 bg-coin/10 px-3 py-2 text-center text-[11px] font-black text-coin">
-          بات خودکار تا{" "}
-          <span className="tabular-nums" dir="ltr">
-            {botEta}
+        <div className="waiting-bot-bar">
+          <span className="text-[11px] font-black text-coin">بات خودکار نزدیک است</span>
+          <span className="num-fa text-base font-black text-coin" dir="ltr">
+            {faNum(etaLocal ?? 0)}ث
           </span>
-          ثانیه
-        </p>
-      ) : (
-        <p className="px-1 text-center text-[10px] font-bold text-secondary/90">
-          انقضا بدون تغییر Elo · پاداش بعد از نهایی‌شدن
-        </p>
-      )}
+        </div>
+      ) : null}
 
-      {/* CTA hierarchy: 1 primary · 1 secondary · quiet exits */}
-      <div className="space-y-2 pt-1">
+      <div className="space-y-2">
         {canFillBot ? (
           <EmeraldButton
             onClick={() => void fillBot()}
             disabled={busy}
             className="min-h-12 disabled:opacity-60"
           >
-            {busy ? "…" : botPending ? "زودتر با بات تمام کن" : "ادامه با بات"}
+            {busy ? "…" : botPending ? "همین حالا با بات شروع کن" : "ادامه با بات"}
           </EmeraldButton>
         ) : null}
 
@@ -434,7 +462,7 @@ export function WaitingClient() {
           مرکز بازی
         </DarkButton>
 
-        <div className="flex items-center justify-center gap-4 pt-1">
+        <div className="flex items-center justify-center gap-4 pt-0.5">
           <Link href="/prototype/home2" className="text-[12px] font-bold text-secondary">
             خانه
           </Link>
@@ -452,12 +480,11 @@ export function WaitingClient() {
         </div>
       </div>
 
-      {/* Collapsed secondary: alt-account accept */}
       <div className="rounded-2xl border border-dashed border-border/45 bg-bg/25">
         <button
           type="button"
           onClick={() => setShowJoin((v) => !v)}
-          className="flex w-full items-center justify-between px-3.5 py-2.5 text-right"
+          className="flex min-h-11 w-full items-center justify-between px-3.5 py-2 text-right"
         >
           <span className="text-[11px] font-black text-secondary">اکانت دوم · پذیرش دعوت</span>
           <span className="text-[10px] font-bold text-primary">{showJoin ? "بستن" : "باز"}</span>

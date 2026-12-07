@@ -960,6 +960,159 @@ button {
   background: linear-gradient(180deg, rgba(105, 221, 160, 0.16) 0%, rgba(36, 54, 72, 0.7) 100%);
 }
 
+/* Tactic category pick — match briefing, not a settings form */
+.tactic-pick-stage {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(105, 221, 160, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 40% at 80% 90%, rgba(232, 196, 95, 0.1) 0%, transparent 55%),
+    linear-gradient(180deg, #1a2c40 0%, #101820 55%, #0c1218 100%);
+}
+
+.tactic-pick-grid {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image:
+    linear-gradient(#69dda0 1px, transparent 1px),
+    linear-gradient(90deg, #69dda0 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+}
+
+.tactic-pick-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.75rem;
+  padding: 0.85rem 0.9rem;
+  text-align: start;
+  border-radius: 1.15rem;
+  border: 1.5px solid rgba(232, 196, 95, 0.38);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, transparent 42%),
+    linear-gradient(165deg, #24384f 0%, #152434 100%);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    transform 0.1s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+  animation: tacticPickCardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tactic-pick-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.tactic-pick-card:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.tactic-pick-card:nth-child(3) {
+  animation-delay: 0.19s;
+}
+
+.tactic-pick-card:hover:not(:disabled) {
+  border-color: rgba(105, 221, 160, 0.55);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.48),
+    0 0 22px rgba(105, 221, 160, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.tactic-pick-card:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+  filter: brightness(0.97);
+}
+
+.tactic-pick-card:disabled {
+  opacity: 0.55;
+}
+
+.tactic-pick-card.is-hot {
+  border-color: rgba(105, 221, 160, 0.55);
+  background:
+    linear-gradient(135deg, rgba(105, 221, 160, 0.14) 0%, transparent 45%),
+    linear-gradient(165deg, #244456 0%, #152c38 100%);
+}
+
+.tactic-pick-num {
+  display: flex;
+  height: 2.65rem;
+  width: 2.65rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, #31465e 0%, #1c2c3e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  font-family: var(--font-vazir), Tahoma, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #e8c45f;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.tactic-pick-meter {
+  margin-top: 0.4rem;
+  height: 0.28rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tactic-pick-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #52ce8e, #7ef0b5);
+  box-shadow: 0 0 8px rgba(105, 221, 160, 0.45);
+}
+
+.tactic-pick-cta {
+  display: inline-flex;
+  min-height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 0.85rem;
+  padding: 0 0.85rem;
+  background: linear-gradient(180deg, #7ef0b5 0%, #52ce8e 100%);
+  color: #0d1821;
+  font-size: 0.7rem;
+  font-weight: 900;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 3px 0 #2d8e5d,
+    0 6px 14px rgba(105, 221, 160, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+@keyframes tacticPickCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes kickoffStageIn {
   from {
     opacity: 0;
@@ -1069,6 +1222,36 @@ button {
     linear-gradient(160deg, #3a3420 0%, #1a2230 100%);
 }
 
+.waiting-lobby {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  overflow: hidden;
+  border-radius: 1.35rem;
+  border: 1.5px solid rgba(145, 183, 237, 0.3);
+  background:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(145, 183, 237, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 35% at 90% 100%, rgba(105, 221, 160, 0.1) 0%, transparent 55%),
+    linear-gradient(180deg, #1e334a 0%, #121c2a 55%, #0e151e 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 0.85rem 0.85rem 1rem;
+}
+
+.waiting-lobby-grid {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.065;
+  background-image:
+    linear-gradient(#91b7ed 1px, transparent 1px),
+    linear-gradient(90deg, #91b7ed 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 15%, transparent 75%);
+}
+
 .waiting-stage {
   background:
     radial-gradient(ellipse 70% 50% at 50% 20%, rgba(145, 183, 237, 0.18) 0%, transparent 60%),
@@ -1078,6 +1261,94 @@ button {
   box-shadow:
     0 14px 36px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.waiting-seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 7.2rem;
+  padding: 0.85rem 0.55rem;
+  border-radius: 1.1rem;
+  text-align: center;
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.waiting-seat-you {
+  border: 1.5px solid rgba(105, 221, 160, 0.5);
+  background:
+    linear-gradient(160deg, rgba(105, 221, 160, 0.18) 0%, transparent 55%),
+    linear-gradient(180deg, #1f3a3a 0%, #15262e 100%);
+}
+
+.waiting-seat-empty {
+  border: 1.5px dashed rgba(145, 183, 237, 0.45);
+  background:
+    linear-gradient(160deg, rgba(145, 183, 237, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, #1a2c40 0%, #121c28 100%);
+}
+
+.waiting-seat-filled {
+  border: 1.5px solid rgba(232, 196, 95, 0.45);
+  background:
+    linear-gradient(160deg, rgba(232, 196, 95, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, #2a3340 0%, #161e28 100%);
+}
+
+.waiting-vs-badge {
+  display: flex;
+  height: 2.35rem;
+  width: 2.35rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #f0a06a 0%, #d45a4a 100%);
+  color: #140a08;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 4px 0 #8a3228,
+    0 8px 16px rgba(212, 90, 74, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: waitingVsPulse 1.8s ease-in-out infinite;
+}
+
+.waiting-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(232, 196, 95, 0.4);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 6px,
+      rgba(232, 196, 95, 0.04) 6px,
+      rgba(232, 196, 95, 0.04) 12px
+    ),
+    linear-gradient(180deg, #2a3344 0%, #171f2c 100%);
+  padding: 0.7rem 0.85rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.waiting-bot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 0.9rem;
+  border: 1.5px solid rgba(232, 196, 95, 0.45);
+  background: linear-gradient(90deg, rgba(232, 196, 95, 0.16), rgba(232, 196, 95, 0.05));
+  padding: 0.55rem 0.75rem;
+  animation: waitingBotPulse 1.4s ease-in-out infinite;
 }
 
 .waiting-radar-ring {
@@ -1113,10 +1384,32 @@ button {
   }
 }
 
+@keyframes waitingVsPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes waitingBotPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(232, 196, 95, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(232, 196, 95, 0.22);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .waiting-radar-ring,
   .waiting-radar-ring-2,
-  .waiting-radar-core {
+  .waiting-radar-core,
+  .waiting-vs-badge,
+  .waiting-bot-bar {
     animation: none;
   }
 }
@@ -1409,7 +1702,8 @@ button {
   .vault-pulse,
   .home-cta-pulse,
   .home-badge-pulse,
-  .result-confetti {
+  .result-confetti,
+  .tactic-pick-card {
     animation: none;
   }
 }
