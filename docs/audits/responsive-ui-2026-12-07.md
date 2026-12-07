@@ -6,11 +6,12 @@ URL: http://localhost:3000
 Routes: `/prototype/home2`, `/play`, `/profile`, `/login`, `/missions2`, `/rankings2`  
 Viewports: Mobile 390×844 · Desktop 1440×900  
 
-VERDICT: **Conditional Pass**  
-  Mobile:  Conditional Pass  
+VERDICT: **Conditional Pass** → **Pass** after tap-target fix (2026-12-07)  
+  Mobile:  Pass (H-1 fixed; re-probed ≥44px)  
   Desktop: Pass (phone-shell centering intentional)  
 
-Findings: Critical 0 · High 1 · Medium 2 · Low 2  
+Findings remaining: Critical 0 · High 0 · Medium 2 · Low 2  
+H-1: ✓ fixed (`min-h-11` / `min-height: 2.75rem` on listed controls)  
 ═══════════════════════════════════════
 
 ## Progress

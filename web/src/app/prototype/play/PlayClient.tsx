@@ -631,7 +631,7 @@ function LobbyFooter({
         </div>
         <Link
           href="/prototype/waiting"
-          className="shrink-0 rounded-xl bg-primary/15 px-3 py-2 text-[11px] font-black text-primary transition active:scale-[0.98]"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-primary/15 px-3 text-[11px] font-black text-primary transition active:scale-[0.98]"
         >
           کد دعوت
         </Link>

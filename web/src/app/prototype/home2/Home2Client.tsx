@@ -488,7 +488,10 @@ function DuelHero({
             </div>
           </div>
         </div>
-        <Link href="/prototype/play" className="text-[11px] font-extrabold text-primary">
+        <Link
+          href="/prototype/play"
+          className="inline-flex min-h-11 items-center rounded-lg px-2 text-[11px] font-extrabold text-primary"
+        >
           مرکز دوئل ←
         </Link>
       </div>
@@ -620,7 +623,10 @@ function LobbyExtras({
     <section className="overflow-hidden rounded-[20px] border border-border/55 bg-gradient-to-b from-[#1c2a3c]/90 to-[#121c28]/95 shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
       <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
         <span className="text-[10px] font-black tracking-wide text-secondary">لابی</span>
-        <Link href="/prototype/rankings2" className="text-[10px] font-extrabold text-rating">
+        <Link
+          href="/prototype/rankings2"
+          className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-[10px] font-extrabold text-rating"
+        >
           رتبه {faNum(rating)} · {league}
         </Link>
       </div>

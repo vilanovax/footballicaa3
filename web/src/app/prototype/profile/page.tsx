@@ -286,7 +286,7 @@ export default function ProfilePage() {
                 setError("");
                 setEditOpen(true);
               }}
-              className="rounded-lg border border-primary/40 bg-primary/12 px-2.5 py-1 text-[10px] font-black text-primary"
+              className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/12 px-3 text-[10px] font-black text-primary"
             >
               ویرایش
             </button>
@@ -343,7 +343,10 @@ export default function ProfilePage() {
       >
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-xs font-black text-text">کارنامه</h2>
-          <Link href="/prototype/rankings2" className="text-[11px] font-black text-rating">
+          <Link
+            href="/prototype/rankings2"
+            className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-[11px] font-black text-rating"
+          >
             جایگاه تو در رتبه
           </Link>
         </div>

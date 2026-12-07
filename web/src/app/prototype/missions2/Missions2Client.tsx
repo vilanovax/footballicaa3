@@ -368,7 +368,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
             setShowClaimed(false);
             setShowAllActive(false);
           }}
-          className={`min-h-9 rounded-lg text-sm font-black ${
+          className={`min-h-11 rounded-lg text-sm font-black ${
             tab === "daily" ? "bg-primary text-bg" : "text-secondary"
           }`}
         >
@@ -388,7 +388,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
             setShowClaimed(false);
             setShowAllActive(false);
           }}
-          className={`min-h-9 rounded-lg text-sm font-black ${
+          className={`min-h-11 rounded-lg text-sm font-black ${
             tab === "weekly" ? "bg-coin text-[#1A1405]" : "text-secondary"
           }`}
         >

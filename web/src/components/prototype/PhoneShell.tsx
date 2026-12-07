@@ -85,7 +85,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
           <div className="mb-2 flex items-center justify-between gap-2">
             <Link
               href="/prototype/home2"
-              className="font-[family-name:var(--font-display)] text-[15px] tracking-[0.18em] text-primary"
+              className="inline-flex min-h-11 items-center font-[family-name:var(--font-display)] text-[15px] tracking-[0.18em] text-primary"
             >
               FOOTBALLICA
             </Link>
@@ -98,7 +98,10 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <Link href="/prototype/profile" className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/prototype/profile"
+              className="flex min-h-11 min-w-0 items-center gap-2.5"
+            >
               <div className="relative shrink-0">
                 {showIdentity ? (
                   <>
