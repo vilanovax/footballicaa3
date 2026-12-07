@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { MatchKind } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
-import { createDuelInvite } from "@/lib/duel";
+import { createDuelInvite, createTacticalDuel } from "@/lib/duel";
 import {
   assertSameOrigin,
   rateLimitOrThrow,
@@ -27,9 +27,25 @@ export async function POST(req: Request) {
       locale?: string;
       private?: boolean;
       isPrivate?: boolean;
+      rule?: string;
+      mode?: string;
     };
 
+    const tactical = body.rule === "tactical" || body.mode === "tactical";
     const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
+    if (tactical) {
+      if (kind !== "FRIENDLY_DUEL") {
+        return NextResponse.json({ ok: false, error: "تاکتیک فقط دوستانه است" }, { status: 400 });
+      }
+      const created = await createTacticalDuel({
+        hostUserId: user.id,
+        hostLevel: user.level,
+        market: body.market as "IR" | "GLOBAL" | undefined,
+        locale: body.locale,
+        isPrivate: body.isPrivate === true || body.private === true,
+      });
+      return NextResponse.json({ ok: true, ...created });
+    }
     if (!KINDS.has(kind)) {
       return NextResponse.json({ ok: false, error: "نوع دوئل نامعتبر" }, { status: 400 });
     }

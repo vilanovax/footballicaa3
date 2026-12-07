@@ -1,0 +1,25 @@
+{
+  "description": "Classic MCQ sample floors per category. Multi-tag OK; one question counts toward each linked category once. Do not mix IRAN_ONLY + GLOBAL if the question must appear in market=GLOBAL.",
+  "template": "CLASSIC_MCQ",
+  "minPerCategory": 25,
+  "difficultyMixHint": { "EASY": 0.4, "MEDIUM": 0.4, "HARD": 0.2 },
+  "maxTagsPerQuestion": 3,
+  "iranOnlySlugs": ["iran", "team-melli"],
+  "categories": [
+    "iran",
+    "team-melli",
+    "asia",
+    "world-cup",
+    "ucl",
+    "euro-leagues",
+    "premier-league",
+    "la-liga",
+    "serie-a",
+    "bundesliga",
+    "legends",
+    "coaches",
+    "awards",
+    "goalkeepers",
+    "derbies"
+  ]
+}

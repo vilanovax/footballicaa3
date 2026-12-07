@@ -25,6 +25,7 @@ type PlayState = {
     isBotMatch: boolean;
     isPrivate?: boolean;
     inviteCode?: string | null;
+    ruleVersion?: string;
   };
   finished?: boolean;
   waitingForOpponent?: boolean;
@@ -101,15 +102,20 @@ export function WaitingClient() {
     setState(data);
     setError("");
 
+    const tactical = data.match?.ruleVersion?.startsWith("tactical");
+    const playMode = tactical
+      ? "tactical"
+      : data.match?.kind === "RANKED_DUEL"
+        ? "ranked"
+        : "friendly";
     if (data.match?.status === "COMPLETED") {
       router.replace(
-        `/prototype/result?mode=${data.match.kind === "RANKED_DUEL" ? "ranked" : "friendly"}&matchId=${matchId}&score=${data.score ?? 0}`,
+        `/prototype/result?mode=${playMode}&matchId=${matchId}&score=${data.score ?? 0}&total=${tactical ? 30 : 10}`,
       );
       return;
     }
     if (data.canPlay) {
-      const mode = data.match?.kind === "RANKED_DUEL" ? "ranked" : "friendly";
-      router.replace(`/prototype/arena?mode=${mode}&matchId=${matchId}`);
+      router.replace(`/prototype/arena?mode=${playMode}&matchId=${matchId}`);
     }
   }, [matchId, router]);
 
@@ -125,6 +131,7 @@ export function WaitingClient() {
     };
   }, [load, matchId]);
 
+  const tacticalMatch = state?.match?.ruleVersion?.startsWith("tactical") ?? false;
   const isFriendly = state?.match?.kind === "FRIENDLY_DUEL";
   const canFillBot =
     isFriendly &&
@@ -140,7 +147,11 @@ export function WaitingClient() {
     [state?.match?.deadlineAt],
   );
 
-  const modeLabel = state?.match?.kind === "RANKED_DUEL" ? "رنکد" : "دوستانه";
+  const modeLabel = tacticalMatch
+    ? "تاکتیک"
+    : state?.match?.kind === "RANKED_DUEL"
+      ? "رنکد"
+      : "دوستانه";
   const modeTone =
     state?.match?.kind === "RANKED_DUEL"
       ? "border-rating/45 bg-rating/15 text-rating"
@@ -180,6 +191,8 @@ export function WaitingClient() {
         error?: string;
         matchId?: string;
         kind?: string;
+        ruleVersion?: string;
+        status?: string;
       };
       if (res.status === 401) {
         router.push("/prototype/login");
@@ -189,7 +202,11 @@ export function WaitingClient() {
         setError(data.error || "پذیرش ناموفق");
         return;
       }
-      const mode = data.kind === "RANKED_DUEL" ? "ranked" : "friendly";
+      const mode = data.ruleVersion?.startsWith("tactical")
+        ? "tactical"
+        : data.kind === "RANKED_DUEL"
+          ? "ranked"
+          : "friendly";
       router.push(`/prototype/arena?mode=${mode}&matchId=${data.matchId}`);
     } catch {
       setError("خطای شبکه");
@@ -212,13 +229,20 @@ export function WaitingClient() {
         ok?: boolean;
         error?: string;
         hostScore?: number;
+        status?: string;
+        ruleVersion?: string;
       };
       if (!res.ok || !data.ok) {
         setError(data.error || "پر کردن با بات ناموفق");
         return;
       }
+      const tactical = data.ruleVersion?.startsWith("tactical") || state?.match?.ruleVersion?.startsWith("tactical");
+      if (tactical && data.status && data.status !== "COMPLETED") {
+        router.replace(`/prototype/arena?mode=tactical&matchId=${matchId}`);
+        return;
+      }
       router.push(
-        `/prototype/result?mode=friendly&matchId=${matchId}&score=${data.hostScore ?? state?.score ?? 0}`,
+        `/prototype/result?mode=${tactical ? "tactical" : "friendly"}&matchId=${matchId}&score=${data.hostScore ?? state?.score ?? 0}&total=${tactical ? 30 : 10}`,
       );
     } catch {
       setError("خطای شبکه");
@@ -297,12 +321,14 @@ export function WaitingClient() {
             {state?.waitingForOpponent ? "منتظر حریف" : "وضعیت دوئل"}
           </h1>
           <p className="mx-auto mt-1.5 max-w-[18rem] text-[11px] font-bold leading-relaxed text-secondary">
-            نتیجه تا پایان هر دو طرف مخفی می‌ماند
+            {tacticalMatch
+              ? "هر راندی که ببری یک گل است. مساوی راند گل ندارد."
+              : "نتیجه تا پایان هر دو طرف مخفی می‌ماند"}
           </p>
 
           {/* Digital clock — dominant game signal */}
           <div
-            className={`mx-auto mt-4 max-w-[220px] rounded-2xl border px-4 py-3 ${
+            className={`mx-auto mt-4 max-w-55 rounded-2xl border px-4 py-3 ${
               clock.expired
                 ? "border-danger/50 bg-danger/10"
                 : clock.urgent
@@ -312,7 +338,7 @@ export function WaitingClient() {
           >
             <div className="text-[10px] font-black tracking-wide text-secondary">مهلت</div>
             <div
-              className={`mt-0.5 font-[family-name:var(--font-display)] text-[34px] leading-none tabular-nums ${
+              className={`mt-0.5 font-display text-[34px] leading-none tabular-nums ${
                 clock.expired ? "text-danger" : clock.urgent ? "text-fan" : "text-primary"
               }`}
               dir="ltr"
@@ -344,12 +370,16 @@ export function WaitingClient() {
             تو
           </div>
           <p className="mt-2 text-[11px] font-black text-text">
-            {me?.finished ? "آماده" : "در حال بازی"}
+            {state?.waitingForOpponent || me?.finished ? "آماده" : "در حال بازی"}
           </p>
-          <p className="mt-0.5 text-[9px] font-bold text-secondary">امتیاز مخفی</p>
+          <p className="mt-0.5 text-[9px] font-bold text-secondary">
+            {tacticalMatch && typeof me?.score === "number"
+              ? `${me.score.toLocaleString("fa-IR")} گل`
+              : "امتیاز مخفی"}
+          </p>
         </div>
 
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-fan to-danger text-[10px] font-black text-bg shadow-lg">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-fan to-danger text-[10px] font-black text-bg shadow-lg">
           VS
         </div>
 

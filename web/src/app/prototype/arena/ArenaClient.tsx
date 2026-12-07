@@ -26,13 +26,25 @@ const TIME_PER_Q = 15;
 const LETTERS = ["الف", "ب", "ج", "د"];
 const KEY_BY_INDEX = ["A", "B", "C", "D"] as const;
 
-type Phase = "rules" | "playing" | "exit";
+type Phase = "rules" | "pick" | "playing" | "exit";
 
 type ArenaOption = { key: string; text: string };
+type TacticalOffer = {
+  id: string;
+  slug: string;
+  titleFa: string;
+  correctCount: number;
+  attemptCount: number;
+  roundsWon: number;
+};
+
 type ArenaQuestion = {
   id: string;
   prompt: string;
   category: string;
+  /** Global duel question index. Tactical rounds are not 0..n in the deck array. */
+  index?: number;
+  serverIndex?: number;
   options: ArenaOption[];
   template?: string;
   difficulty?: string;
@@ -86,7 +98,8 @@ export function ArenaClient() {
   const meRating = livePlayer?.ratingClassic ?? 1000;
   const meBest = livePlayer?.soloBestScore ?? 0;
   const answerInFlightRef = useRef(false);
-  const isDuel = mode === "ranked" || mode === "friendly";
+  const isTactical = mode === "tactical";
+  const isDuel = mode === "ranked" || mode === "friendly" || isTactical;
   const isDaily = mode === "daily";
   const isCareer = mode === "career";
   const isHigher = mode === "higher";
@@ -146,6 +159,16 @@ export function ArenaClient() {
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
+    if (mode === "tactical") {
+      return {
+        titleEn: "TACTIC",
+        titleFa: "تاکتیک",
+        accent: "text-primary border-primary/50 bg-primary/15",
+        badge: "۳ انتخاب دسته · هر برد یک گل",
+        kickCta: "سوت شروع · انتخاب دسته",
+        exitNote: "خروج الان = این نوبت نیمه‌کاره می‌ماند",
+      };
+    }
     if (mode === "ranked") {
       return {
         titleEn: "RANKED",
@@ -366,6 +389,17 @@ export function ArenaClient() {
   const [reportOpen, setReportOpen] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
   const [reportMsg, setReportMsg] = useState("");
+  const [offers, setOffers] = useState<TacticalOffer[]>([]);
+  const [roundLabel, setRoundLabel] = useState("انتخاب دسته");
+  const [roundBanner, setRoundBanner] = useState("");
+  const [pickBusy, setPickBusy] = useState(false);
+
+  function stampDeck(rows: ArenaQuestion[]) {
+    return rows.map((q, i) => ({
+      ...q,
+      serverIndex: typeof q.index === "number" ? q.index : (q.serverIndex ?? i),
+    }));
+  }
 
   useEffect(() => {
     if (phase !== "playing" || locked || ending) return;
@@ -405,6 +439,8 @@ export function ArenaClient() {
     setDeckError("");
     setDeckLoading(true);
     try {
+      let openPick = false;
+      let tacticalReady = false;
       let startIndex = 0;
       let startScore = 0;
       let startCorrect = 0;
@@ -490,6 +526,127 @@ export function ArenaClient() {
           setLives(data.lives);
         }
         setTimeLeft(data.timerMode === "session" ? 0 : secs);
+      } else if (isTactical) {
+        type TacticPayload = {
+          ok?: boolean;
+          error?: string;
+          matchId?: string;
+          step?: string;
+          offers?: TacticalOffer[];
+          questions?: ArenaQuestion[];
+          secondsPerQuestion?: number;
+          nextIndex?: number | null;
+          roundLabel?: string;
+          waitingForOpponent?: boolean;
+          canPlay?: boolean;
+          match?: { status?: string };
+          score?: number;
+        };
+
+        const land = (payload: TacticPayload) => {
+          const id = payload.matchId || existingMatchId;
+          if (id) setMatchId(id);
+          if (payload.roundLabel) setRoundLabel(payload.roundLabel);
+          if (payload.step === "pick" || (payload.offers?.length && !payload.questions?.length)) {
+            setOffers(payload.offers ?? []);
+            openPick = true;
+            return;
+          }
+          const qs = payload.questions ?? [];
+          if (!qs.length) {
+            setDeckError(payload.error || "سؤال این راند پیدا نشد");
+            return;
+          }
+          setDeck(stampDeck(qs));
+          tacticalReady = true;
+          setTotalQ(qs.length);
+          const secs = payload.secondsPerQuestion ?? TIME_PER_Q;
+          setSecondsPerQ(secs);
+          setTimeLeft(secs);
+          startIndex = payload.nextIndex ?? 0;
+          startScore = 0;
+          startCorrect = 0;
+        };
+
+        if (existingMatchId) {
+          const res = await fetch(`/api/duel/${existingMatchId}`);
+          const data = (await res.json()) as TacticPayload;
+          if (res.status === 401) {
+            router.push("/prototype/login");
+            return;
+          }
+          if (res.status === 403) {
+            const acceptRes = await fetch("/api/duel/accept", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ matchId: existingMatchId }),
+            });
+            const accepted = (await acceptRes.json()) as TacticPayload;
+            if (!acceptRes.ok || !accepted.ok) {
+              setDeckError(accepted.error || "پذیرش دوئل ناموفق");
+              return;
+            }
+            land(accepted);
+          } else if (!res.ok || !data.ok) {
+            setDeckError(data.error || "بارگذاری تاکتیک ناموفق");
+            return;
+          } else if (data.match?.status === "COMPLETED" || data.step === "done") {
+            router.replace(
+              `/prototype/result?mode=tactical&matchId=${existingMatchId}&score=${data.score ?? 0}&total=30`,
+            );
+            return;
+          } else if (data.step === "wait" || data.waitingForOpponent || !data.canPlay) {
+            router.replace(`/prototype/waiting?matchId=${existingMatchId}`);
+            return;
+          } else {
+            land(data);
+          }
+        } else {
+          let joinedOk = false;
+          if (!wantPrivate) {
+            const joinRes = await fetch("/api/duel/join", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ kind: "FRIENDLY_DUEL", rule: "tactical" }),
+            });
+            const joined = (await joinRes.json()) as TacticPayload;
+            if (joinRes.status === 401) {
+              router.push("/prototype/login");
+              return;
+            }
+            if (joinRes.ok && joined.ok && joined.matchId) {
+              land(joined);
+              router.replace(`/prototype/arena?mode=tactical&matchId=${joined.matchId}`);
+              joinedOk = true;
+            }
+          }
+          if (!joinedOk) {
+            const res = await fetch("/api/duel/create", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                kind: "FRIENDLY_DUEL",
+                rule: "tactical",
+                market: "IR",
+                locale: "fa",
+                isPrivate: wantPrivate,
+              }),
+            });
+            const data = (await res.json()) as TacticPayload;
+            if (res.status === 401) {
+              router.push("/prototype/login");
+              return;
+            }
+            if (!res.ok || !data.ok || !data.matchId) {
+              setDeckError(data.error || "ساخت بازی تاکتیک ناموفق");
+              return;
+            }
+            land(data);
+            router.replace(
+              `/prototype/arena?mode=tactical&matchId=${data.matchId}${wantPrivate ? "&private=1" : ""}`,
+            );
+          }
+        }
       } else if (isDuel) {
         if (existingMatchId) {
           const res = await fetch(`/api/duel/${existingMatchId}`);
@@ -639,6 +796,12 @@ export function ArenaClient() {
         setDeck(data.questions);
       }
 
+      if (isTactical && !openPick && !tacticalReady) return;
+      if (openPick) {
+        setPhase("pick");
+        return;
+      }
+
       setKickFlash(true);
       window.setTimeout(() => {
         setKickFlash(false);
@@ -680,7 +843,11 @@ export function ArenaClient() {
       score: String(finalScore),
       correct: String(finalCorrect),
       total: String(
-        isVision ? Math.max(finalCorrect, answers.length, index + 1) : deck.length || totalQ || Q_COUNT,
+        isTactical
+          ? 30
+          : isVision
+            ? Math.max(finalCorrect, answers.length, index + 1)
+            : deck.length || totalQ || Q_COUNT,
       ),
     });
     if (opts?.matchId) qs.set("matchId", opts.matchId);
@@ -739,7 +906,7 @@ export function ArenaClient() {
     setDeckError("");
 
     const selectedKey = selectedIdx < 0 ? "TIMEOUT" : KEY_BY_INDEX[selectedIdx];
-    const questionIndex = index;
+    const questionIndex = isTactical ? (q.serverIndex ?? q.index ?? index) : index;
     let isCorrect = false;
     let gradedCorrectIdx: number | null = null;
     let runningScore = score;
@@ -747,6 +914,11 @@ export function ArenaClient() {
     let duelWaitingForOpponent = false;
     let duelSeatDone = false;
     let duelElo: { before: number; delta: number; after: number } | null = null;
+    let tacticalNext: string | null = null;
+    let tacticalOffers: TacticalOffer[] = [];
+    let tacticalCall = "";
+    let tacticalGoals = 0;
+    let tacticalCorrect: number | null = null;
 
     try {
       if (isSolo && matchId) {
@@ -790,6 +962,56 @@ export function ArenaClient() {
           }
           soloDone = Boolean(data.done || data.timedOutSession);
         }
+      } else if (isTactical && matchId) {
+        const res = await fetch("/api/duel/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            matchId,
+            questionIndex,
+            selectedKey,
+            timeMs: (secondsPerQ - timeLeft) * 1000,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          isCorrect?: boolean;
+          correctKey?: string;
+          score?: number;
+          myGoals?: number;
+          nextStep?: string;
+          roundCall?: string | null;
+          offers?: TacticalOffer[];
+          waitingForOpponent?: boolean;
+          completed?: boolean;
+          correctCount?: number;
+        };
+        if (res.status === 401) {
+          answerInFlightRef.current = false;
+          router.push("/prototype/login");
+          return;
+        }
+        if (!res.ok || !data.ok) {
+          setDeckError(data.error || "ثبت پاسخ تاکتیک ناموفق");
+          unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
+          return;
+        }
+        isCorrect = Boolean(data.isCorrect);
+        gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
+        if (typeof data.score === "number") {
+          runningScore = data.score;
+          setScore(data.score);
+        }
+        tacticalNext = data.nextStep ?? null;
+        tacticalOffers = data.offers ?? [];
+        tacticalCall = data.roundCall ?? "";
+        tacticalGoals = data.myGoals ?? 0;
+        tacticalCorrect = typeof data.correctCount === "number" ? data.correctCount : null;
+        duelWaitingForOpponent = data.nextStep === "wait" || Boolean(data.waitingForOpponent);
+        duelSeatDone = Boolean(
+          data.completed || data.nextStep === "wait" || data.nextStep === "pick" || data.nextStep === "done",
+        );
       } else if (isDuel && matchId) {
         const res = await fetch("/api/duel/answer", {
           method: "POST",
@@ -931,15 +1153,27 @@ export function ArenaClient() {
         soloDone ||
         duelSeatDone ||
         livesDead ||
-        questionIndex + 1 >= deck.length;
+        index + 1 >= deck.length;
       if (last) {
         if (livesDead && !soloDone) {
           answerInFlightRef.current = false;
           void endMatchEarly();
           return;
         }
+        if (isTactical && tacticalNext === "pick") {
+          setOffers(tacticalOffers);
+          setRoundBanner(tacticalCall);
+          setRoundLabel(`راند بعد · انتخاب تو`);
+          setPhase("pick");
+          setIndex(0);
+          setSelected(null);
+          setCorrectIdx(null);
+          setLocked(false);
+          answerInFlightRef.current = false;
+          return;
+        }
         answerInFlightRef.current = false;
-        finish(runningScore, nextCorrect, {
+        finish(isTactical ? tacticalGoals : runningScore, tacticalCorrect ?? nextCorrect, {
           waitingForOpponent: Boolean(isDuel && duelWaitingForOpponent),
           matchId,
           eloBefore: duelElo?.before,
@@ -955,6 +1189,98 @@ export function ArenaClient() {
         setLocked(false);
       }
     }, delayMs);
+  }
+
+  async function chooseCategory(categoryId: string) {
+    if (!matchId || pickBusy) return;
+    setPickBusy(true);
+    setDeckError("");
+    try {
+      const res = await fetch("/api/duel/tactical/pick", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ matchId, categoryId }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        questions?: ArenaQuestion[];
+        roundLabel?: string;
+        categoryTitle?: string;
+        secondsPerQuestion?: number;
+      };
+      if (res.status === 401) {
+        router.push("/prototype/login");
+        return;
+      }
+      if (!res.ok || !data.ok || !data.questions?.length) {
+        setDeckError(data.error || "انتخاب دسته ناموفق");
+        return;
+      }
+      setDeck(stampDeck(data.questions));
+      setRoundLabel(data.roundLabel || data.categoryTitle || "راند");
+      setTotalQ(data.questions.length);
+      setIndex(0);
+      setScore(0);
+      setCorrectCount(0);
+      setStreak(0);
+      setAnswers([]);
+      setSelected(null);
+      setCorrectIdx(null);
+      setLocked(false);
+      answerInFlightRef.current = false;
+      const secs = data.secondsPerQuestion ?? TIME_PER_Q;
+      setSecondsPerQ(secs);
+      setTimeLeft(secs);
+      setPhase("playing");
+    } catch {
+      setDeckError("خطای شبکه");
+    } finally {
+      setPickBusy(false);
+    }
+  }
+
+  if (phase === "pick") {
+    return (
+      <div className="space-y-3 pb-4">
+        <div className="px-1 pt-2">
+          <p className="text-[10px] font-black tracking-wide text-primary">TACTIC</p>
+          <h1 className="mt-1 text-xl font-black text-text">دسته‌ات را انتخاب کن</h1>
+          <p className="mt-1 text-[11px] font-bold leading-relaxed text-secondary">
+            {roundLabel}. یکی از سه دسته. راند را که ببری یک گل است؛ مساوی گل ندارد.
+          </p>
+        </div>
+        {roundBanner ? (
+          <p className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary">
+            {roundBanner}
+          </p>
+        ) : null}
+        <div className="space-y-2">
+          {offers.map((offer) => (
+            <button
+              key={offer.id}
+              type="button"
+              disabled={pickBusy}
+              onClick={() => void chooseCategory(offer.id)}
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-coin/40 bg-[#142232] px-3 py-3 text-right disabled:opacity-60"
+            >
+              <span>
+                <span className="block text-sm font-black text-text">{offer.titleFa}</span>
+                <span className="mt-0.5 block text-[10px] font-bold text-secondary">
+                  {offer.attemptCount > 0
+                    ? `${offer.correctCount.toLocaleString("fa-IR")} درست از ${offer.attemptCount.toLocaleString("fa-IR")} · ${offer.roundsWon.toLocaleString("fa-IR")} گل دسته`
+                    : "هنوز سابقه‌ای در این دسته نداری"}
+                </span>
+              </span>
+              <span className="rounded-full bg-primary px-3 py-1 text-[11px] font-black text-bg">
+                {pickBusy ? "…" : "انتخاب"}
+              </span>
+            </button>
+          ))}
+        </div>
+        {deckError ? <p className="text-center text-[11px] font-bold text-danger">{deckError}</p> : null}
+      </div>
+    );
   }
 
   if (phase === "rules") {
@@ -1115,7 +1441,9 @@ export function ArenaClient() {
               </div>
               <p className="relative z-10 text-lg font-black text-text">زمین آماده است</p>
               <p className="relative z-10 mt-1.5 text-xs font-bold leading-relaxed text-secondary">
-                {isSpeed
+                {isTactical
+                  ? "۶ راند · هر راند ۵ سؤال · برد راند = ۱ گل · مساوی راند گل ندارد"
+                  : isSpeed
                   ? "۶۰ ثانیه · هرچه بیشتر"
                   : isSurvival
                     ? "۳ جان · تا جایی که بمانی"

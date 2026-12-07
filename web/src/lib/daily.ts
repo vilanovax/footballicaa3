@@ -37,6 +37,13 @@ const CLASSIC_THEMES = [
   { slug: "team-melli", titleFa: "تیم ملی" },
   { slug: "ucl", titleFa: "لیگ قهرمانان" },
   { slug: "iran", titleFa: "فوتبال ایران" },
+  { slug: "premier-league", titleFa: "پریمیرلیگ" },
+  { slug: "la-liga", titleFa: "لالیگا" },
+  { slug: "serie-a", titleFa: "سری‌آ" },
+  { slug: "bundesliga", titleFa: "بوندس‌لیگا" },
+  { slug: "derbies", titleFa: "دربی‌ها" },
+  { slug: "goalkeepers", titleFa: "دروازه‌بان‌ها" },
+  { slug: "asia", titleFa: "فوتبال آسیا" },
 ] as const;
 
 /** Deterministic daily rotation from Tehran day key. */

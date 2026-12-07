@@ -74,7 +74,7 @@ export function VisualAssetPanel({
   if (!svg) {
     return (
       <div
-        className="mx-auto mt-3 h-28 w-[46%] max-w-[160px] animate-pulse rounded-2xl border border-border/40 bg-elevated/50"
+        className="mx-auto mt-3 h-28 w-[46%] max-w-40 animate-pulse rounded-2xl border border-border/40 bg-elevated/50"
         aria-hidden
       />
     );
@@ -94,7 +94,7 @@ export function VisualAssetPanel({
           ) : null}
         </div>
         <div
-          className={`logo-mark relative w-[46%] max-w-[160px] overflow-hidden rounded-2xl border border-rating/35 bg-bg/60 p-3 shadow-[0_0_28px_rgba(145,183,237,0.2)] ${
+          className={`logo-mark relative w-[46%] max-w-40 overflow-hidden rounded-2xl border border-rating/35 bg-bg/60 p-3 shadow-[0_0_28px_rgba(145,183,237,0.2)] ${
             payload.hardZoom ? "logo-mark-zoom" : ""
           }`}
           dangerouslySetInnerHTML={{ __html: svg }}
@@ -114,7 +114,7 @@ export function VisualAssetPanel({
           <div className="text-[10px] font-bold text-secondary">بدون راهنما</div>
         )}
         <div
-          className="silhouette-frame relative w-[48%] max-w-[168px] overflow-hidden rounded-2xl border border-fan/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(232,196,95,0.12)]"
+          className="silhouette-frame relative w-[48%] max-w-42 overflow-hidden rounded-2xl border border-fan/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(232,196,95,0.12)]"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </div>
@@ -137,7 +137,7 @@ export function VisualAssetPanel({
           ) : null}
         </div>
         <div
-          className="stadium-view relative w-[78%] max-w-[280px] overflow-hidden rounded-2xl border border-primary/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(105,221,160,0.16)]"
+          className="stadium-view relative w-[78%] max-w-70 overflow-hidden rounded-2xl border border-primary/35 bg-bg/70 p-2 shadow-[0_0_28px_rgba(105,221,160,0.16)]"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </div>
@@ -155,7 +155,7 @@ export function VisualAssetPanel({
         ) : null}
       </div>
       <div
-        className="kit-jersey relative w-[42%] max-w-[148px] overflow-hidden rounded-2xl border border-coin/35 bg-bg/60 p-2 shadow-[0_0_28px_rgba(232,196,95,0.18)]"
+        className="kit-jersey relative w-[42%] max-w-37 overflow-hidden rounded-2xl border border-coin/35 bg-bg/60 p-2 shadow-[0_0_28px_rgba(232,196,95,0.18)]"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     </div>

@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
     }
 
-    const body = (await req.json().catch(() => ({}))) as { kind?: string };
+    const body = (await req.json().catch(() => ({}))) as { kind?: string; rule?: string };
     const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
     if (!KINDS.has(kind)) {
       return NextResponse.json({ ok: false, error: "نوع دوئل نامعتبر" }, { status: 400 });
@@ -23,6 +23,7 @@ export async function POST(req: Request) {
       guestUserId: user.id,
       guestLevel: user.level,
       kind,
+      rule: body.rule === "tactical" ? "tactical" : "classic",
     });
 
     return NextResponse.json({ ok: true, ...result });

@@ -116,12 +116,13 @@ export function ResultClient() {
   const [duel, setDuel] = useState<DuelResultState | null>(null);
 
   const ranked = mode === "ranked";
-  const friendly = mode === "friendly";
+  const tactical = mode === "tactical";
+  const friendly = mode === "friendly" || tactical;
 
   // Solo / content / vision matches are MatchKind.SOLO — /api/duel/[id] 404s them.
   // Query params already carry score/correct/total for those modes.
   useEffect(() => {
-    if (!matchId || (!ranked && !friendly)) return;
+    if (!matchId || (!ranked && !friendly && !tactical)) return;
     const id = window.setTimeout(() => {
       void (async () => {
         try {
@@ -135,7 +136,7 @@ export function ResultClient() {
       })();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [matchId, ranked, friendly]);
+  }, [matchId, ranked, friendly, tactical]);
 
   const daily = mode === "daily";
   const career = mode === "career";
@@ -196,13 +197,17 @@ export function ResultClient() {
     outcome === "win"
       ? ranked
         ? "برد رنکد"
-        : "برد دوستانه"
+        : tactical
+          ? "برد تاکتیک"
+          : "برد دوستانه"
       : outcome === "loss"
         ? ranked
           ? "باخت رنکد"
-          : duel?.match?.isBotMatch
-            ? "باخت به بات"
-            : "باخت دوستانه"
+          : tactical
+            ? "باخت تاکتیک"
+            : duel?.match?.isBotMatch
+              ? "باخت به بات"
+              : "باخت دوستانه"
         : outcome === "draw"
           ? "مساوی"
           : waitingFriendly
@@ -241,10 +246,12 @@ export function ResultClient() {
 
   const modeChip = daily
     ? "DAILY"
-    : ranked
-      ? "RANKED"
-      : friendly
-        ? "FRIENDLY"
+    : tactical
+      ? "TACTIC"
+      : ranked
+        ? "RANKED"
+        : friendly
+          ? "FRIENDLY"
         : career
           ? "CAREER"
           : higher
@@ -503,7 +510,7 @@ export function ResultClient() {
           <p className="mt-2 text-sm font-black text-text">{statusLabel}</p>
 
           {mode === "solo" ? (
-            <div className="mx-auto mt-3 max-w-[280px]">
+            <div className="mx-auto mt-3 max-w-70">
               <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold">
                 <span
                   className={
@@ -522,10 +529,10 @@ export function ResultClient() {
                 <div
                   className={`h-full rounded-full transition-all duration-700 ${
                     beatRecord
-                      ? "bg-gradient-to-l from-coin to-[#B8942E]"
+                      ? "bg-linear-to-l from-coin to-[#B8942E]"
                       : nearMiss
-                        ? "bg-gradient-to-l from-fan to-[#C47A3A]"
-                        : "bg-gradient-to-l from-primary to-[#3CB878]"
+                        ? "bg-linear-to-l from-fan to-[#C47A3A]"
+                        : "bg-linear-to-l from-primary to-[#3CB878]"
                   }`}
                   style={{ width: `${Math.min(100, recordPct)}%` }}
                 />

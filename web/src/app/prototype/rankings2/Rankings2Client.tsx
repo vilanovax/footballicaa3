@@ -87,10 +87,10 @@ function PodiumStep({
   const isChamp = player.displayRank === 1;
   const stepBg =
     player.displayRank === 1
-      ? "bg-gradient-to-b from-[#F5D77F]/55 to-[#B8942E]/35 border-coin/50"
+      ? "bg-linear-to-b from-[#F5D77F]/55 to-[#B8942E]/35 border-coin/50"
       : player.displayRank === 2
-        ? "bg-gradient-to-b from-[#C8D6E8]/35 to-[#6B7F99]/25 border-secondary/40"
-        : "bg-gradient-to-b from-[#E8A57A]/40 to-[#9A5A32]/30 border-fan/45";
+        ? "bg-linear-to-b from-[#C8D6E8]/35 to-[#6B7F99]/25 border-secondary/40"
+        : "bg-linear-to-b from-[#E8A57A]/40 to-[#9A5A32]/30 border-fan/45";
 
   return (
     <div className="flex h-full flex-col items-center justify-end">
@@ -103,7 +103,7 @@ function PodiumStep({
         >
           {player.name.charAt(0)}
         </div>
-        <div className={`mt-1 max-w-[72px] truncate text-center font-black text-text ${isChamp ? "text-[11px]" : "text-[10px]"}`}>
+        <div className={`mt-1 max-w-18 truncate text-center font-black text-text ${isChamp ? "text-[11px]" : "text-[10px]"}`}>
           {player.me ? "تو" : player.name}
         </div>
         <div
@@ -403,7 +403,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
       <section
-        className="overflow-hidden rounded-[20px] border border-border/55 bg-gradient-to-b from-[#2a3d55] to-[#101820]"
+        className="overflow-hidden rounded-[20px] border border-border/55 bg-linear-to-b from-[#2a3d55] to-[#101820]"
         aria-label="سکو برتر"
       >
         <div className="pointer-events-none h-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,196,95,0.22),transparent_70%)]" />
@@ -423,7 +423,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             </p>
           )}
         </div>
-        <div className="h-1.5 bg-gradient-to-b from-border/40 to-transparent" />
+        <div className="h-1.5 bg-linear-to-b from-border/40 to-transparent" />
       </section>
 
       <section className="rounded-2xl border border-primary/35 bg-primary/8 p-3">
@@ -439,7 +439,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             </div>
             <div className="mb-3 h-2.5 overflow-hidden rounded-full bg-bg/80">
               <div
-                className="h-full rounded-full bg-gradient-to-l from-primary to-[#3CB878] shadow-[0_0_12px_rgba(105,221,160,0.5)]"
+                className="h-full rounded-full bg-linear-to-l from-primary to-[#3CB878] shadow-[0_0_12px_rgba(105,221,160,0.5)]"
                 style={{ width: `${gapPct}%` }}
               />
             </div>

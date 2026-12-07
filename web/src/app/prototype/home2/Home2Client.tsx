@@ -42,7 +42,7 @@ type RetentionPayload = RetentionStatus & { ok?: boolean };
 
 type LiveTurn = {
   id: string;
-  type: "Ranked" | "Friendly";
+  type: "Ranked" | "Friendly" | "Tactic";
   opponent: string;
   timeLeft: string;
   hoursLeft: number;
@@ -57,6 +57,7 @@ type MinePayload = {
   items?: {
     matchId: string;
     kind: string;
+    ruleVersion?: string;
     yourTurn: boolean;
     waiting: boolean;
     opponentName: string;
@@ -70,14 +71,19 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
     .filter((d) => d.yourTurn)
     .map((d) => {
       const ranked = d.kind === "RANKED_DUEL";
+      const tactical = d.ruleVersion?.startsWith("tactical");
       return {
         id: d.matchId,
-        type: (ranked ? "Ranked" : "Friendly") as LiveTurn["type"],
+        type: (tactical ? "Tactic" : ranked ? "Ranked" : "Friendly") as LiveTurn["type"],
         opponent: d.opponentName,
         timeLeft: d.timeLeftLabel,
         hoursLeft: d.hoursLeft,
-        matchStatus: ranked ? "نوبت شما · رتبه‌ای" : "نوبت شما · دوستانه",
-        arenaHref: `/prototype/arena?mode=${ranked ? "ranked" : "friendly"}&matchId=${d.matchId}`,
+        matchStatus: tactical
+          ? "نوبت شما · تاکتیک"
+          : ranked
+            ? "نوبت شما · رتبه‌ای"
+            : "نوبت شما · دوستانه",
+        arenaHref: `/prototype/arena?mode=${tactical ? "tactical" : ranked ? "ranked" : "friendly"}&matchId=${d.matchId}`,
       };
     })
     .sort((a, b) => a.hoursLeft - b.hoursLeft);
@@ -518,7 +524,8 @@ function DuelHero({
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <span className="text-xs font-black text-text">
-                    {isRanked ? "رتبه‌ای" : "دوستانه"} · کلاسیک
+                    {d.type === "Tactic" ? "تاکتیک" : isRanked ? "رتبه‌ای" : "دوستانه"} ·{" "}
+                    {d.type === "Tactic" ? "دسته" : "کلاسیک"}
                   </span>
                   {urgent && primary ? (
                     <span className="rounded-md bg-danger/20 px-1.5 py-0.5 text-[10px] font-black text-danger">

@@ -84,6 +84,7 @@ model User {
   missionProgress UserMission[]
   questionReports QuestionReport[]
   dailyAttempts DailyAttempt[]
+  categoryStats PlayerCategoryStat[]
 
   @@index([isActive])
   @@index([ratingClassic])
@@ -112,6 +113,9 @@ model Category {
   isActive       Boolean          @default(true)
   sortOrder      Int              @default(0)
   questions      QuestionCategory[]
+  rounds         MatchRound[]
+  roundOffers    MatchRoundOffer[]
+  playerStats    PlayerCategoryStat[]
   createdAt      DateTime         @default(now())
 }
 
@@ -257,6 +261,9 @@ model Match {
   updatedAt     DateTime    @updatedAt
   players       MatchPlayer[]
   turns         MatchTurn[]
+  tactic        MatchTactic?
+  rounds        MatchRound[]
+  roundOffers   MatchRoundOffer[]
 
   @@index([status, kind, deadlineAt])
   @@index([kind, status, updatedAt])
@@ -300,6 +307,66 @@ model MatchTurn {
   timeMs        Int?
 
   @@unique([matchId, seat, questionIndex])
+}
+
+/** Tactical duel (ruleVersion tactical-v1): 6 rounds, alternate category picks, 1 goal per round win. */
+model MatchTactic {
+  matchId    String @id
+  match      Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  /** PICK | PLAY | DONE */
+  phase      String
+  actorSeat  Int
+  roundIndex Int    @default(0)
+}
+
+model MatchRound {
+  id          String   @id @default(cuid())
+  matchId     String
+  match       Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  index       Int
+  pickerSeat  Int
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  /** OPEN | SCORED */
+  status      String   @default("OPEN")
+  correct0    Int?
+  correct1    Int?
+  /** Null = draw (no goal) or not scored yet. */
+  goalSeat    Int?
+  questionIds String[] @default([])
+
+  @@unique([matchId, index])
+  @@index([categoryId])
+}
+
+model MatchRoundOffer {
+  id         String   @id @default(cuid())
+  matchId    String
+  match      Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  roundIndex Int
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([matchId, roundIndex, categoryId])
+  @@index([matchId, roundIndex])
+}
+
+/** Lifetime correct/attempt record per player and category — medals and missions read this. */
+model PlayerCategoryStat {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+  correctCount Int      @default(0)
+  attemptCount Int      @default(0)
+  roundsPlayed Int      @default(0)
+  roundsWon    Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, categoryId])
+  @@index([categoryId, correctCount])
+  @@index([userId, roundsWon])
 }
 
 /** Phase 08: one Daily Challenge attempt per Tehran calendar day. */

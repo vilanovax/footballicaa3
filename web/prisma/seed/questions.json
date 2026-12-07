@@ -3,7 +3,8 @@
     "key": "ucl-knockout-top-scorer",
     "categories": [
       "ucl",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -37,7 +38,9 @@
   {
     "key": "wc-1930-host-champion",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -54,7 +57,8 @@
     "key": "legend-maldini-gentleman",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -70,7 +74,9 @@
   {
     "key": "epl-invincibles-0405",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -87,7 +93,8 @@
     "key": "wc-fastest-goal",
     "categories": [
       "world-cup",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -122,7 +129,8 @@
     "key": "ucl-most-titles-coach",
     "categories": [
       "ucl",
-      "coaches"
+      "coaches",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -192,7 +200,8 @@
     "key": "iran-persepolis-acl",
     "categories": [
       "iran",
-      "asia"
+      "asia",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -209,7 +218,8 @@
     "key": "ucl-madrid-titles",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -225,7 +235,9 @@
   {
     "key": "wc-brazil-5-titles",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -259,7 +271,8 @@
     "key": "coach-ferguson-treble",
     "categories": [
       "coaches",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -276,7 +289,8 @@
     "key": "ucl-barca-messi-goals",
     "categories": [
       "ucl",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -293,7 +307,8 @@
     "key": "wc-maradona-hand-of-god",
     "categories": [
       "world-cup",
-      "legends"
+      "legends",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -309,7 +324,9 @@
   {
     "key": "euro-league-serie-a-juve",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a",
+      "bundesliga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -325,7 +342,9 @@
   {
     "key": "asia-acl-format",
     "categories": [
-      "asia"
+      "asia",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -342,7 +361,8 @@
     "key": "coach-pep-tiki-taka",
     "categories": [
       "coaches",
-      "euro-leagues"
+      "euro-leagues",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -358,7 +378,9 @@
   {
     "key": "wc-final-2022-winner",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -375,7 +397,8 @@
     "key": "legend-zidane-volleys",
     "categories": [
       "legends",
-      "ucl"
+      "ucl",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -392,7 +415,8 @@
     "key": "iran-azadi-derby",
     "categories": [
       "iran",
-      "team-melli"
+      "team-melli",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -458,7 +482,9 @@
   {
     "key": "wc-germany-1990-champ",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -474,7 +500,9 @@
   {
     "key": "wc-france-1998-host-champ",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -490,7 +518,9 @@
   {
     "key": "wc-spain-2010-champ",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -557,7 +587,9 @@
   {
     "key": "wc-england-1966-only",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -590,7 +622,8 @@
     "key": "wc-golden-ball-2022-messi",
     "categories": [
       "world-cup",
-      "awards"
+      "awards",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -640,7 +673,8 @@
     "key": "wc-klose-all-time",
     "categories": [
       "world-cup",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -656,7 +690,9 @@
   {
     "key": "wc-maracanazo-1950",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -672,7 +708,9 @@
   {
     "key": "wc-italy-2006-champ",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -689,7 +727,8 @@
     "key": "wc-brazil-2002-ronaldo",
     "categories": [
       "world-cup",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -723,7 +762,8 @@
     "key": "wc-golden-boot-2022-mbappe",
     "categories": [
       "world-cup",
-      "awards"
+      "awards",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -756,7 +796,8 @@
     "key": "ucl-istanbul-2005-liverpool",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -773,7 +814,8 @@
     "key": "ucl-barca-treble-pep",
     "categories": [
       "ucl",
-      "coaches"
+      "coaches",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -789,7 +831,9 @@
   {
     "key": "ucl-chelsea-2021-champ",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -806,7 +850,8 @@
     "key": "ucl-city-first-title-2223",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -823,7 +868,8 @@
     "key": "ucl-ramos-2014-atletico",
     "categories": [
       "ucl",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -840,7 +886,8 @@
     "key": "ucl-ajax-1995-kluivert",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -857,7 +904,8 @@
     "key": "ucl-nottingham-back-to-back",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -874,7 +922,8 @@
     "key": "ucl-porto-mourinho-2004",
     "categories": [
       "ucl",
-      "coaches"
+      "coaches",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -890,7 +939,9 @@
   {
     "key": "ucl-final-2011-united",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -907,7 +958,8 @@
     "key": "ucl-zidane-threepeat",
     "categories": [
       "ucl",
-      "coaches"
+      "coaches",
+      "serie-a"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -924,7 +976,8 @@
     "key": "ucl-drogba-2012-chelsea",
     "categories": [
       "ucl",
-      "legends"
+      "legends",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -941,7 +994,8 @@
     "key": "ucl-inter-2010-treble",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -957,7 +1011,9 @@
   {
     "key": "ucl-liverpool-2019-salah",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -974,7 +1030,8 @@
     "key": "ucl-real-la-decima",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -991,7 +1048,8 @@
     "key": "ucl-milan-seven-titles",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1007,7 +1065,8 @@
   {
     "key": "epl-haaland-36-goals",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1023,7 +1082,9 @@
   {
     "key": "epl-leicester-2016",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1040,7 +1101,8 @@
     "key": "laliga-messi-top-scorer",
     "categories": [
       "euro-leagues",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1057,7 +1119,8 @@
     "key": "serie-a-inter-mourinho-treble",
     "categories": [
       "euro-leagues",
-      "ucl"
+      "ucl",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1073,7 +1136,9 @@
   {
     "key": "bundes-bayern-11-streak",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a",
+      "bundesliga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1089,7 +1154,9 @@
   {
     "key": "ligue1-mbappe-psg",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1106,7 +1173,8 @@
     "key": "epl-aguero-qpr-2012",
     "categories": [
       "euro-leagues",
-      "legends"
+      "legends",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1123,7 +1191,8 @@
     "key": "laliga-atletico-simeone-2014",
     "categories": [
       "euro-leagues",
-      "coaches"
+      "coaches",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1140,7 +1209,8 @@
     "key": "serie-a-napoli-maradona",
     "categories": [
       "euro-leagues",
-      "legends"
+      "legends",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1156,7 +1226,8 @@
   {
     "key": "epl-van-dijk-liverpool",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1172,7 +1243,8 @@
   {
     "key": "bundes-dortmund-yellow",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "bundesliga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1188,7 +1260,9 @@
   {
     "key": "laliga-el-clasico",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "la-liga",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1204,7 +1278,8 @@
   {
     "key": "epl-arsenal-unbeaten",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1220,7 +1295,8 @@
   {
     "key": "serie-a-juve-scudetto-count",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1254,7 +1330,8 @@
     "key": "legend-ronaldo-fenomeno",
     "categories": [
       "legends",
-      "world-cup"
+      "world-cup",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1271,7 +1348,8 @@
     "key": "legend-ronaldinho-barca",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1288,7 +1366,8 @@
     "key": "legend-inzaghi-milan",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1305,7 +1384,8 @@
     "key": "legend-maradona-hand",
     "categories": [
       "legends",
-      "world-cup"
+      "world-cup",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1321,7 +1401,9 @@
   {
     "key": "legend-becki-hungary",
     "categories": [
-      "legends"
+      "legends",
+      "la-liga",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1355,7 +1437,8 @@
     "key": "legend-becki-becki-yashin",
     "categories": [
       "legends",
-      "awards"
+      "awards",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1372,7 +1455,8 @@
     "key": "legend-best-northern-ireland",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1389,7 +1473,8 @@
     "key": "legend-platini-juve",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1406,7 +1491,8 @@
     "key": "legend-cantona-united",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1423,7 +1509,8 @@
     "key": "legend-henry-arsenal",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1440,7 +1527,8 @@
     "key": "legend-iniesta-2010-goal",
     "categories": [
       "legends",
-      "world-cup"
+      "world-cup",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1457,7 +1545,8 @@
     "key": "legend-buffon-juve",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1491,7 +1580,8 @@
     "key": "coach-mourinho-chelsea-first",
     "categories": [
       "coaches",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1508,7 +1598,8 @@
     "key": "coach-ancelotti-real-ucl",
     "categories": [
       "coaches",
-      "ucl"
+      "ucl",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1525,7 +1616,8 @@
     "key": "coach-klopp-liverpool-ucl",
     "categories": [
       "coaches",
-      "ucl"
+      "ucl",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1542,7 +1634,8 @@
     "key": "coach-wenger-arsenal-years",
     "categories": [
       "coaches",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1559,7 +1652,8 @@
     "key": "coach-conte-inter-scudetto",
     "categories": [
       "coaches",
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1576,7 +1670,8 @@
     "key": "coach-guardiola-bayern",
     "categories": [
       "coaches",
-      "euro-leagues"
+      "euro-leagues",
+      "bundesliga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1593,7 +1688,8 @@
     "key": "coach-sacchi-milan",
     "categories": [
       "coaches",
-      "legends"
+      "legends",
+      "serie-a"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1627,7 +1723,8 @@
     "key": "award-ballondor-messi-count",
     "categories": [
       "awards",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1644,7 +1741,8 @@
     "key": "award-ballondor-ronaldo-5",
     "categories": [
       "awards",
-      "legends"
+      "legends",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1660,7 +1758,9 @@
   {
     "key": "award-the-best-2022-benzema",
     "categories": [
-      "awards"
+      "awards",
+      "la-liga",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1693,7 +1793,8 @@
   {
     "key": "award-puskas-2018-salah",
     "categories": [
-      "awards"
+      "awards",
+      "goalkeepers"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1817,7 +1918,8 @@
     "key": "iran-esteghlal-acl-final",
     "categories": [
       "iran",
-      "asia"
+      "asia",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1834,7 +1936,8 @@
     "key": "iran-persepolis-acl-2020",
     "categories": [
       "iran",
-      "asia"
+      "asia",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1868,7 +1971,8 @@
     "key": "iran-nekounam-caps",
     "categories": [
       "iran",
-      "team-melli"
+      "team-melli",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1987,7 +2091,9 @@
   {
     "key": "iran-sepahan-isfahan",
     "categories": [
-      "iran"
+      "iran",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2004,7 +2110,8 @@
     "key": "iran-azadi-stadium",
     "categories": [
       "iran",
-      "team-melli"
+      "team-melli",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2120,7 +2227,8 @@
     "key": "asia-son-tottenham",
     "categories": [
       "asia",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2136,7 +2244,9 @@
   {
     "key": "asia-acl-name-change",
     "categories": [
-      "asia"
+      "asia",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2152,7 +2262,9 @@
   {
     "key": "asia-iraq-afc-2007",
     "categories": [
-      "asia"
+      "asia",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2185,7 +2297,8 @@
     "key": "ucl-psg-never-won",
     "categories": [
       "ucl",
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2201,7 +2314,9 @@
   {
     "key": "wc-netherlands-never-champ",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2217,7 +2332,9 @@
   {
     "key": "euro-league-chelsea-blue",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2234,7 +2351,8 @@
     "key": "legend-neymar-barca-psg",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2268,7 +2386,8 @@
     "key": "award-ballon-modric-2018",
     "categories": [
       "awards",
-      "world-cup"
+      "world-cup",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2284,7 +2403,9 @@
   {
     "key": "ucl-final-2024-real",
     "categories": [
-      "ucl"
+      "ucl",
+      "la-liga",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2301,7 +2422,8 @@
     "key": "epl-slot-liverpool-2025",
     "categories": [
       "euro-leagues",
-      "coaches"
+      "coaches",
+      "premier-league"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2334,7 +2456,8 @@
     "key": "legend-xavi-barca-mid",
     "categories": [
       "legends",
-      "euro-leagues"
+      "euro-leagues",
+      "la-liga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2351,7 +2474,8 @@
     "key": "iran-alireza-beiranvand",
     "categories": [
       "iran",
-      "team-melli"
+      "team-melli",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2383,7 +2507,9 @@
   {
     "key": "ucl-group-stage-points",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2399,7 +2525,8 @@
   {
     "key": "euro-league-tottenham-spurs",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2416,7 +2543,8 @@
     "key": "legend-schiavi-italy",
     "categories": [
       "legends",
-      "world-cup"
+      "world-cup",
+      "serie-a"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2432,7 +2560,9 @@
   {
     "key": "coach-nagelsmann-germany",
     "categories": [
-      "coaches"
+      "coaches",
+      "bundesliga",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2448,7 +2578,8 @@
   {
     "key": "award-kopa-trophy",
     "categories": [
-      "awards"
+      "awards",
+      "goalkeepers"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2464,7 +2595,8 @@
   {
     "key": "iran-persepolis-esteghlal-colors",
     "categories": [
-      "iran"
+      "iran",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2497,7 +2629,8 @@
     "key": "ucl-guardiola-barca-ucl-count",
     "categories": [
       "ucl",
-      "coaches"
+      "coaches",
+      "la-liga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2509,5 +2642,2526 @@
       "۴"
     ],
     "correct": "B"
+  },
+  {
+    "key": "pl-arsenal-nickname",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب رایج باشگاه آرسنال چیست؟",
+    "options": [
+      "ردز",
+      "گانرز",
+      "اسپرز",
+      "بلوز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-chelsea-stamford",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی چلسی چه نام دارد؟",
+    "options": [
+      "امارات",
+      "استمفورد بریج",
+      "سلهرست",
+      "کراون"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-liverpool-ynwa",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سرود معروف هواداران لیورپول؟",
+    "options": [
+      "Glory Glory",
+      "You'll Never Walk Alone",
+      "Blue Moon",
+      "I'm Forever Blowing Bubbles"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-united-old-trafford",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "تئاتر رویاها لقب کدام استادیوم است؟",
+    "options": [
+      "آنفیلد",
+      "اولدترافورد",
+      "اتحادی",
+      "ومبلی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-city-etihad",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی منچسترسیتی؟",
+    "options": [
+      "اولدترافورد",
+      "اتحادی (Etihad)",
+      "آنفیلد",
+      "سنت جیمز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-golden-boot-salah",
+    "categories": [
+      "premier-league",
+      "awards",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "محمد صلاح بیشتر با کدام باشگاه انگلیسی کفش طلا گرفته است؟",
+    "options": [
+      "چلسی",
+      "لیورپول",
+      "آرسنال",
+      "رم"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-arteta-arsenal",
+    "categories": [
+      "premier-league",
+      "coaches",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "میکل آرتتا سرمربی کدام باشگاه است؟",
+    "options": [
+      "چلسی",
+      "آرسنال",
+      "منچسترسیتی",
+      "برایتون"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-invincibles-wenger",
+    "categories": [
+      "premier-league",
+      "coaches",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سرمربی آرسنال در فصل شکست‌ناپذیر ۰۳-۰۴؟",
+    "options": [
+      "مورینیو",
+      "ونگر",
+      "فرگوسن",
+      "بنیتز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-shearer-record",
+    "categories": [
+      "premier-league",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "رکورددار گل تاریخ پریمیرلیگ؟",
+    "options": [
+      "روانی",
+      "آلن شیرر",
+      "هنری",
+      "اگرو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-three-lions",
+    "categories": [
+      "premier-league",
+      "world-cup",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بیشتر بازیکنان تیم ملی انگلیس در کدام لیگ بازی می‌کنند؟",
+    "options": [
+      "لالیگا",
+      "پریمیرلیگ",
+      "سری‌آ",
+      "بوندس‌لیگا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-newcastle-magpies",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لقب باشگاه نیوکاسل یونایتد؟",
+    "options": [
+      "گانرز",
+      "مگپایز",
+      "اسپرز",
+      "کلایرتس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-everton-toffees",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "اورتون معمولاً با چه لقبی شناخته می‌شود؟",
+    "options": [
+      "ردز",
+      "توفیز",
+      "هورنتس",
+      "سوانز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-west-ham-bubbles",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سرود حباب‌های وستهم به کدام باشگاه مربوط است؟",
+    "options": [
+      "چلسی",
+      "وستهم",
+      "فولام",
+      "کریستال پالاس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "pl-brighton-seagulls",
+    "categories": [
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لقب باشگاه برایتون؟",
+    "options": [
+      "سی‌گالز",
+      "کاناریز",
+      "روبینز",
+      "ایگلز"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "pl-de-bruyne-city",
+    "categories": [
+      "premier-league",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کوین دی‌بروینه ستاره خط هافبک کدام باشگاه است؟",
+    "options": [
+      "چلسی",
+      "منچسترسیتی",
+      "لیورپول",
+      "ولورهمپتون"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-camp-nou-barca",
+    "categories": [
+      "la-liga",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "نوکمپ ورزشگاه خانگی کدام باشگاه است؟",
+    "options": [
+      "رئال مادرید",
+      "بارسلونا",
+      "اتلتیکو",
+      "سویا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-bernabeu-real",
+    "categories": [
+      "la-liga",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سانتیاگو برنابئو خانه کدام تیم است؟",
+    "options": [
+      "بارسا",
+      "رئال مادرید",
+      "اتلتیکو",
+      "والنسیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-atletico-metropolitano",
+    "categories": [
+      "la-liga",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی اتلتیکو مادرید؟",
+    "options": [
+      "برنابئو",
+      "واندا متروپولیتانو",
+      "نوکمپ",
+      "مه‌ستایا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-pichichi",
+    "categories": [
+      "la-liga",
+      "awards",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه بهترین گلزن فصل لالیگا چه نام دارد؟",
+    "options": [
+      "کفش طلا",
+      "پیچیچی",
+      "توپ طلا",
+      "زامورا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-zamora",
+    "categories": [
+      "la-liga",
+      "goalkeepers",
+      "awards"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "جایزه زامورا به چه کسی داده می‌شود؟",
+    "options": [
+      "بهترین مهاجم",
+      "دروازه‌بان با کمترین گل‌خورده",
+      "بهترین مربی",
+      "بهترین پاسور"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-sevilla-europa",
+    "categories": [
+      "la-liga",
+      "euro-leagues",
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سویا بیشتر با قهرمانی در کدام رقابت اروپایی شناخته می‌شود؟",
+    "options": [
+      "لیگ قهرمانان",
+      "لیگ اروپا",
+      "سوپرجام",
+      "کنفرانس لیگ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-athletic-bilbao",
+    "categories": [
+      "la-liga",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام باشگاه لالیگا معمولاً فقط بازیکن باسک به کار می‌گیرد؟",
+    "options": [
+      "رئال سوسیداد",
+      "اتلتیک بیلبائو",
+      "اوساسونا",
+      "سلتا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-vinicius-real",
+    "categories": [
+      "la-liga",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "وینوسیوس جونیور بازیکن کدام باشگاه است؟",
+    "options": [
+      "بارسلونا",
+      "رئال مادرید",
+      "پاری‌سن‌ژرمن",
+      "فلامینگو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-yamal-barca",
+    "categories": [
+      "la-liga",
+      "awards",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لامین یامال محصول آکادمی کدام باشگاه است؟",
+    "options": [
+      "رئال",
+      "بارسلونا",
+      "اتلتیکو",
+      "سویا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-clasico-derby",
+    "categories": [
+      "la-liga",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ال‌کلاسیکو دربی کدام دو تیم است؟",
+    "options": [
+      "رئال و اتلتیکو",
+      "بارسا و رئال",
+      "سویا و بتیس",
+      "والنسیا و ویارئال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-madrid-derby",
+    "categories": [
+      "la-liga",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی مادرید بین کدام دو تیم است؟",
+    "options": [
+      "رئال و بارسا",
+      "رئال و اتلتیکو",
+      "اتلتیکو و ختافه",
+      "رئال و رایو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-betis-sevilla-derby",
+    "categories": [
+      "la-liga",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی سویا بین سویا و کدام تیم است؟",
+    "options": [
+      "کادیز",
+      "رئال بتیس",
+      "گرانادا",
+      "مالگا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-raul-real-legend",
+    "categories": [
+      "la-liga",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رائول گونزالس اسطوره کدام باشگاه اسپانیایی است؟",
+    "options": [
+      "بارسا",
+      "رئال مادرید",
+      "اتلتیکو",
+      "والنسیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-xavi-coach-barca",
+    "categories": [
+      "la-liga",
+      "coaches",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ژاوی پس از دوران بازی، سرمربی کدام باشگاه شد؟",
+    "options": [
+      "رئال",
+      "بارسلونا",
+      "پاری‌سن‌ژرمن",
+      "العین فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "ll-ancelotti-laliga",
+    "categories": [
+      "la-liga",
+      "coaches",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "آنچلوتی در سال‌های اخیر سرمربی کدام باشگاه لالیگا بوده؟",
+    "options": [
+      "بارسا",
+      "رئال مادرید",
+      "اتلتیکو",
+      "سویا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-juve-stadium",
+    "categories": [
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی یوونتوس؟",
+    "options": [
+      "سن سیرو",
+      "آلیانز استادیوم",
+      "الیامپیکو",
+      "دیه‌گو آرماندو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-san-siro-shared",
+    "categories": [
+      "serie-a",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سن سیرو خانه مشترک کدام دو تیم است؟",
+    "options": [
+      "یووه و میلان",
+      "میلان و اینتر",
+      "رما و لاتزیو",
+      "ناپولی و یووه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-derby-della-madonnina",
+    "categories": [
+      "serie-a",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی دلا مادونینا بین کدام تیم‌هاست؟",
+    "options": [
+      "رما و لاتزیو",
+      "میلان و اینتر",
+      "یووه و تورینو",
+      "ناپولی و یووه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-derby-della-capitale",
+    "categories": [
+      "serie-a",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی پایتخت ایتالیا بین کدام دو تیم است؟",
+    "options": [
+      "میلان و اینتر",
+      "رما و لاتزیو",
+      "یووه و میلان",
+      "ناپولی و رما"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-scudetto-meaning",
+    "categories": [
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "اسکودتو به چه معناست؟",
+    "options": [
+      "قهرمانی کوپا ایتالیا",
+      "قهرمانی سری‌آ",
+      "قهرمانی اروپا",
+      "سقوط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-napoli-maradona-stadium",
+    "categories": [
+      "serie-a",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "استادیوم ناپولی به افتخار کدام اسطوره نام‌گذاری شد؟",
+    "options": [
+      "پله",
+      "مارادونا",
+      "توکی",
+      "اینزاگی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-inter-nerazzurri",
+    "categories": [
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب نراتزوری متعلق به کدام باشگاه است؟",
+    "options": [
+      "میلان",
+      "اینتر",
+      "آتالانتا",
+      "سامپدوریا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-milan-rossoneri",
+    "categories": [
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب روسونری متعلق به کدام باشگاه است؟",
+    "options": [
+      "اینتر",
+      "آث میلان",
+      "جنوا",
+      "تورینو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-immobile-lazio",
+    "categories": [
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "چیرو ایموبیله بیشتر با کدام باشگاه رمی شناخته می‌شود؟",
+    "options": [
+      "رما",
+      "لاتزیو",
+      "ناپولی",
+      "فیورنتینا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-totti-roma",
+    "categories": [
+      "serie-a",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فرانچسکو توتی نماد مادام‌العمر کدام باشگاه است؟",
+    "options": [
+      "لاتزیو",
+      "رما",
+      "میلان",
+      "یوونتوس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-pirlo-midfield",
+    "categories": [
+      "serie-a",
+      "legends",
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "آندره آ پیرلو بیشتر با کدام نقش شناخته می‌شود؟",
+    "options": [
+      "دروازه‌بان",
+      "هافبک عمیق / پلی‌میکر",
+      "مهاجم نوک",
+      "بک چپ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-conte-juve-three",
+    "categories": [
+      "serie-a",
+      "coaches",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کونته سه اسکودتوی متوالی را ابتدا با کدام باشگاه گرفت؟",
+    "options": [
+      "اینتر",
+      "یوونتوس",
+      "چلسی",
+      "تاتنهام"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-spalletti-napoli",
+    "categories": [
+      "serie-a",
+      "coaches",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اسپالتی در ۲۲-۲۳ با کدام باشگاه قهرمان سری‌آ شد؟",
+    "options": [
+      "میلان",
+      "ناپولی",
+      "اینتر",
+      "یووه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-buffon-gk",
+    "categories": [
+      "serie-a",
+      "goalkeepers",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جانلوئیجی بوفون بیشتر با کدام باشگاه ایتالیایی شناخته می‌شود؟",
+    "options": [
+      "پارما",
+      "یوونتوس",
+      "میلان",
+      "اینتر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "sa-donnarumma-milan",
+    "categories": [
+      "serie-a",
+      "goalkeepers",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دوناروما قبل از پاری‌سن‌ژرمن محصول کدام باشگاه بود؟",
+    "options": [
+      "اینتر",
+      "آث میلان",
+      "یووه",
+      "جنوا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-allianz-bayern",
+    "categories": [
+      "bundesliga",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "آلیانز آرنا خانه کدام باشگاه است؟",
+    "options": [
+      "دورتموند",
+      "بایرن مونیخ",
+      "لایپزیگ",
+      "شالکه‌"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-signal-iduna",
+    "categories": [
+      "bundesliga",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سیگنال ایدونا پارک خانه کدام تیم است؟",
+    "options": [
+      "بایرن",
+      "بروسیا دورتموند",
+      "لورکوزن",
+      "فرانکفورت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-der-klassiker",
+    "categories": [
+      "bundesliga",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "در کلاسیکر بین کدام دو تیم آلمانی است؟",
+    "options": [
+      "بایرن و شالکه‌",
+      "بایرن و دورتموند",
+      "دورتموند و شالکه‌",
+      "لایپزیگ و بایرن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-revierderby",
+    "categories": [
+      "bundesliga",
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رویردربی بین دورتموند و کدام تیم است؟",
+    "options": [
+      "بایرن",
+      "شالکه‌",
+      "لورکوزن",
+      "کلن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-leverkusen-invincible",
+    "categories": [
+      "bundesliga",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "بایر لورکوزن در ۲۳-۲۴ بدون شکست قهرمان شد با کدام سرمربی؟",
+    "options": [
+      "توخل",
+      "آلونسو",
+      "ناگلزمان",
+      "توخِل"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-lewandowski-bayern",
+    "categories": [
+      "bundesliga",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لواندوفسکی قبل از بارسا ستاره گلزنی کدام باشگاه آلمانی بود؟",
+    "options": [
+      "دورتموند فقط",
+      "بایرن مونیخ",
+      "شالکه‌",
+      "وردر برمن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-neuer-gk",
+    "categories": [
+      "bundesliga",
+      "goalkeepers",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مانوئل نویر دروازه‌بان کدام باشگاه است؟",
+    "options": [
+      "دورتموند",
+      "بایرن مونیخ",
+      "لایپزیگ",
+      "کلن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-ter-stegen",
+    "categories": [
+      "bundesliga",
+      "goalkeepers",
+      "la-liga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ترشتگن دروازه‌بان آلمانی کدام باشگاه اسپانیایی است؟",
+    "options": [
+      "رئال",
+      "بارسلونا",
+      "اتلتیکو",
+      "سویا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-klopp-dortmund",
+    "categories": [
+      "bundesliga",
+      "coaches",
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کلوپ قبل از لیورپول با کدام باشگاه آلمانی به فینال لیگ قهرمانان رسید؟",
+    "options": [
+      "بایرن",
+      "دورتموند",
+      "شالکه‌",
+      "هامبورگ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-guardiola-bayern-years",
+    "categories": [
+      "bundesliga",
+      "coaches",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گواردیولا چند فصل سرمربی بایرن بود؟",
+    "options": [
+      "۱",
+      "۳",
+      "۵",
+      "۷"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-gundogan-dortmund-city",
+    "categories": [
+      "bundesliga",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ایلکای گوندوعان قبل از سیتی محصول کدام باشگاه آلمانی بود؟",
+    "options": [
+      "بایرن",
+      "دورتموند",
+      "شالکه‌",
+      "اشتوتگارت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-50-plus-one",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قانون ۵۰+۱ در فوتبال آلمان به چه مربوط است؟",
+    "options": [
+      "تعداد تعویض",
+      "مالکیت هواداران بر باشگاه",
+      "سقف دستمزد",
+      "تعداد خارجی‌ها"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-frankfurt-europa",
+    "categories": [
+      "bundesliga",
+      "euro-leagues",
+      "serie-a"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "آینتراخت فرانکفورت در ۲۰۲۲ قهرمان کدام رقابت اروپایی شد؟",
+    "options": [
+      "لیگ قهرمانان",
+      "لیگ اروپا",
+      "کنفرانس لیگ",
+      "سوپرجام"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-leipzig-red-bull",
+    "categories": [
+      "bundesliga",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رب‌بول لایپزیگ با چه رنگی شناخته می‌شود؟",
+    "options": [
+      "آبی",
+      "قرمز و سفید",
+      "زرد و سیاه",
+      "سبز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-mueller-bayern",
+    "categories": [
+      "bundesliga",
+      "legends",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "توماس مولر بیشتر دوران خود را در کدام باشگاه گذراند؟",
+    "options": [
+      "دورتموند",
+      "بایرن مونیخ",
+      "شالکه‌",
+      "هامبورگ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-casillas-real",
+    "categories": [
+      "goalkeepers",
+      "la-liga",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ایکر کاسیاس بیشتر با کدام باشگاه شناخته می‌شود؟",
+    "options": [
+      "اتلتیکو",
+      "رئال مادرید",
+      "پورتو",
+      "سویا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-alisson-liverpool",
+    "categories": [
+      "goalkeepers",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "آلیسون بکر دروازه‌بان کدام باشگاه انگلیسی است؟",
+    "options": [
+      "چلسی",
+      "لیورپول",
+      "منچسترسیتی",
+      "آرسنال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-ederson-city",
+    "categories": [
+      "goalkeepers",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ادرسون دروازه‌بان کدام باشگاه است؟",
+    "options": [
+      "لیورپول",
+      "منچسترسیتی",
+      "تاتنهام",
+      "چلسی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-courtois-real",
+    "categories": [
+      "goalkeepers",
+      "la-liga",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "تیبو کورتوا دروازه‌بان کدام باشگاه است؟",
+    "options": [
+      "اتلتیکو",
+      "رئال مادرید",
+      "چلسی",
+      "بروج"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-obama-no",
+    "categories": [
+      "goalkeepers",
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جیانلوئیجی دوناروما ملیت فوتبالی‌اش چیست؟",
+    "options": [
+      "فرانسه",
+      "ایتالیا",
+      "بلژیک",
+      "سوئیس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-yashin-ballon",
+    "categories": [
+      "goalkeepers",
+      "awards",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "تنها دروازه‌بان برنده توپ طلا؟",
+    "options": [
+      "بوفون",
+      "یاشین",
+      "نوير",
+      "کاسياس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-beiranvand-melli",
+    "categories": [
+      "goalkeepers",
+      "iran",
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "علیرضا بیرانوند معمولاً دروازه‌بان کدام تیم ملی است؟",
+    "options": [
+      "عراق",
+      "ایران",
+      "قطر",
+      "امارات"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-emmi-martinez-wc",
+    "categories": [
+      "goalkeepers",
+      "world-cup",
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دروازه‌بان آرژانتین در جام جهانی ۲۰۲۲ که جایزه بهترین دروازه‌بان را گرفت؟",
+    "options": [
+      "آرماتی",
+      "امیلیانو مارتینز",
+      "روگِریو",
+      "اونی‌ها"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-schmeichel-united",
+    "categories": [
+      "goalkeepers",
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیتر اشمیکل اسطوره دروازه کدام باشگاه انگلیسی بود؟",
+    "options": [
+      "لیورپول",
+      "منچستریونایتد",
+      "استون ویلا",
+      "لستر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-neuer-sweeper",
+    "categories": [
+      "goalkeepers",
+      "bundesliga",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سبک «سوئیپر-کیپر» مدرن بیشتر با نام کدام دروازه‌بان گره خورده؟",
+    "options": [
+      "کاسياس",
+      "نوير",
+      "چِک",
+      "رئینا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-cek-chelsea",
+    "categories": [
+      "goalkeepers",
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پتر چک بیشتر با کدام باشگاه لندنی شناخته می‌شود؟",
+    "options": [
+      "آرسنال",
+      "چلسی",
+      "تاتنهام",
+      "وستهم"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-oblak-atletico",
+    "categories": [
+      "goalkeepers",
+      "la-liga",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "یان اوبلاک دروازه‌بان کدام باشگاه مادریدی است؟",
+    "options": [
+      "رئال",
+      "اتلتیکو مادرید",
+      "ختافه",
+      "رایو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-maignan-milan",
+    "categories": [
+      "goalkeepers",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مایک مینیان دروازه‌بان فرانسوی کدام باشگاه ایتالیایی است؟",
+    "options": [
+      "اینتر",
+      "آث میلان",
+      "یووه",
+      "ناپولی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-golden-glove-pl",
+    "categories": [
+      "goalkeepers",
+      "premier-league",
+      "awards"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "دستکش طلای پریمیرلیگ به چه چیزی تعلق می‌گیرد؟",
+    "options": [
+      "بیشترین سیو",
+      "بیشترین کلین شیت",
+      "کمترین اشتباه",
+      "بهترین پنالتی‌گیر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-van-der-sar",
+    "categories": [
+      "goalkeepers",
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ادوین فان‌درسار در اواخر دورانش دروازه‌بان کدام باشگاه بود؟",
+    "options": [
+      "آژاکس فقط",
+      "منچستریونایتد",
+      "یووه",
+      "بارسا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-north-london",
+    "categories": [
+      "derbies",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی شمال لندن بین کدام دو تیم است؟",
+    "options": [
+      "چلسی و آرسنال",
+      "آرسنال و تاتنهام",
+      "چلسی و تاتنهام",
+      "وستهم و چلسی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-merseyside",
+    "categories": [
+      "derbies",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی مرسی‌ساید بین لیورپول و کدام تیم است؟",
+    "options": [
+      "منچستر",
+      "اورتون",
+      "لیدز",
+      "بلکبرن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-manchester",
+    "categories": [
+      "derbies",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی منچستر بین یونایتد و کدام تیم است؟",
+    "options": [
+      "لیورپول",
+      "منچسترسیتی",
+      "لیدز",
+      "بلکبرن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-azadi-tehran",
+    "categories": [
+      "derbies",
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی تهران معمولاً در کدام استادیوم برگزار می‌شود؟",
+    "options": [
+      "نقش جهان",
+      "آزادی",
+      "یادگار امام",
+      "ثامن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-isfahan",
+    "categories": [
+      "derbies",
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی اصفهان بین سپاهان و کدام تیم است؟",
+    "options": [
+      "فولاد",
+      "ذوب‌آهن",
+      "پرسپولیس",
+      "تراکتور"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-old-firm",
+    "categories": [
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اولد فرم دربی اسکاتلند بین سلتیک و کدام تیم است؟",
+    "options": [
+      "آبردین",
+      "رنجرز",
+      "هرتس",
+      "هیبرنین"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-superclasico",
+    "categories": [
+      "derbies",
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سوپرکلاسیکو آرژانتین بین بوکا و کدام تیم است؟",
+    "options": [
+      "راسینگ",
+      "ریور پلاته",
+      "ایندیپندینته",
+      "سان لورنزو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-intercontinental-no",
+    "categories": [
+      "derbies",
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "دربی معروف ریاض بین الهلال و کدام تیم است؟",
+    "options": [
+      "الاتحاد",
+      "النصر",
+      "الاهلی",
+      "الشباب"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-rome",
+    "categories": [
+      "derbies",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی رم بین رما و کدام تیم است؟",
+    "options": [
+      "ناپولی",
+      "لاتزیو",
+      "یووه",
+      "فیورنتینا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-turkey-intercontinental",
+    "categories": [
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "دربی استانبول بین گالاتاسرای و کدام تیم خیلی معروف است؟",
+    "options": [
+      "باشاک‌شهر",
+      "فنرباغچه",
+      "ترابزون",
+      "سیواس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-liverpool-united",
+    "categories": [
+      "derbies",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقابت تاریخی لیورپول–منچستریونایتد بیشتر چه نامیده می‌شود؟",
+    "options": [
+      "دربی شمال",
+      "رقابت بزرگ انگلیس / North-West rivalry",
+      "اولد فرم",
+      "ال‌کلاسیکو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-sevilla",
+    "categories": [
+      "derbies",
+      "la-liga",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی سویِیانا بین سویا و بتیس در کدام شهر است؟",
+    "options": [
+      "مادرید",
+      "سویا",
+      "والنسیا",
+      "بیلبائو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-porto-benfica",
+    "categories": [
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رقابت بزرگ پرتغال بین بنفیکا و کدام تیم است؟",
+    "options": [
+      "براگا",
+      "پورتو",
+      "اسپورتینگ فقط",
+      "گیمارش"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-ajax-feyenoord",
+    "categories": [
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "دِ کلاسیکر هلند بین آژاکس و کدام تیم است؟",
+    "options": [
+      "آیندهوون",
+      "فاینورد",
+      "آز",
+      "اوترخت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-perspolis-esteghlal-colors",
+    "categories": [
+      "derbies",
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "در دربی تهران، تیم قرمز معمولاً کدام است؟",
+    "options": [
+      "استقلال",
+      "پرسپولیس",
+      "پیکان",
+      "راه‌آهن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-golden-boot-europe",
+    "categories": [
+      "awards",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کفش طلای اروپا بر اساس چه معیاری داده می‌شود؟",
+    "options": [
+      "پاس‌گل",
+      "گل در لیگ‌های اروپایی با ضریب",
+      "کلین‌شیت",
+      "دبل"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-ballon-2023-messi",
+    "categories": [
+      "awards",
+      "legends",
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "برنده توپ طلای ۲۰۲۳؟",
+    "options": [
+      "هالند",
+      "مسی",
+      "امباپه",
+      "رودری"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-ballon-2024-rodri",
+    "categories": [
+      "awards",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "برنده توپ طلای ۲۰۲۴؟",
+    "options": [
+      "وینوسیوس",
+      "رودری",
+      "بامبه",
+      "کارواخال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-fifa-best-female",
+    "categories": [
+      "awards",
+      "goalkeepers"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "جایزه The Best فیفا فقط به آقایان محدود است؟",
+    "options": [
+      "بله",
+      "خیر — بخش بانوان هم دارد",
+      "فقط مربیان",
+      "فقط دروازه‌بانان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-yashin-trophy",
+    "categories": [
+      "awards",
+      "goalkeepers"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه یاشین به بهترین چه کسی داده می‌شود؟",
+    "options": [
+      "مهاجم",
+      "دروازه‌بان",
+      "مربی",
+      "داور"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-kopa-young",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "جایزه کوپا مخصوص چه گروهی است؟",
+    "options": [
+      "بازنشسته‌ها",
+      "بازیکنان زیر ۲۱ سال",
+      "مربیان",
+      "داوران"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-uefa-player",
+    "categories": [
+      "awards",
+      "ucl",
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه بهترین بازیکن فصل یوفا بیشتر با کدام رقابت گره خورده؟",
+    "options": [
+      "لیگ ملت‌ها",
+      "لیگ قهرمانان / فصل اروپایی",
+      "یورو فقط",
+      "کنفرانس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-asian-player",
+    "categories": [
+      "awards",
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جایزه بهترین بازیکن مرد آسیا توسط کدام نهاد داده می‌شود؟",
+    "options": [
+      "فیفا",
+      "AFC",
+      "یوفا",
+      "کونمبول"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-iran-player-year",
+    "categories": [
+      "awards",
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "در فوتبال ایران، بهترین بازیکن فصل معمولاً با رأی چه کسانی انتخاب می‌شود؟",
+    "options": [
+      "فقط هواداران",
+      "رسانه‌ها / نهادهای ورزشی",
+      "فقط داوران",
+      "فقط مربیان خارجی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-world-cup-golden-ball",
+    "categories": [
+      "awards",
+      "world-cup",
+      "serie-a"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "توپ طلای جام جهانی به بهترین بازیکن همان دوره داده می‌شود؟",
+    "options": [
+      "خیر",
+      "بله",
+      "فقط به قهرمان",
+      "فقط به میزبان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-tuchel-chelsea-ucl",
+    "categories": [
+      "coaches",
+      "ucl",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "توخل در ۲۰۲۱ با کدام باشگاه قهرمان لیگ قهرمانان شد؟",
+    "options": [
+      "پاری‌سن‌ژرمن",
+      "چلسی",
+      "بایرن",
+      "دورتموند"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-flick-barca",
+    "categories": [
+      "coaches",
+      "la-liga",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "هانس‌دیتر فلیک پس از بایرن سرمربی کدام باشگاه شد؟",
+    "options": [
+      "رئال",
+      "بارسلونا",
+      "بایرن دوباره",
+      "دورتموند"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-alonso-leverkusen",
+    "categories": [
+      "coaches",
+      "bundesliga",
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ژابی آلونسو در ۲۳-۲۴ سرمربی کدام باشگاه بود؟",
+    "options": [
+      "رئال",
+      "بایر لورکوزن",
+      "لیورپول",
+      "سوسیداد"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-mourinho-roma-europa",
+    "categories": [
+      "coaches",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مورینیو با رما قهرمان کدام رقابت اروپایی شد؟",
+    "options": [
+      "لیگ قهرمانان",
+      "کنفرانس لیگ",
+      "لیگ اروپا",
+      "سوپرجام"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-inzaghi-inter",
+    "categories": [
+      "coaches",
+      "serie-a",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سیمونه اینزاگی در سال‌های اخیر سرمربی کدام باشگاه بوده؟",
+    "options": [
+      "میلان",
+      "اینتر",
+      "یووه",
+      "لاتزیو فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-queiroz-iran",
+    "categories": [
+      "coaches",
+      "iran",
+      "team-melli"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کارلوس کی‌روش سال‌ها سرمربی کدام تیم ملی بود؟",
+    "options": [
+      "پرتغال فقط",
+      "ایران",
+      "عربستان فقط",
+      "کلمبیا فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-ghalenoei-melli",
+    "categories": [
+      "coaches",
+      "iran",
+      "team-melli"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "امیر قلعه‌نویی سرمربی کدام تیم ملی شد؟",
+    "options": [
+      "عراق",
+      "ایران",
+      "قطر",
+      "ازبکستان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-ferguson-years",
+    "categories": [
+      "coaches",
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "الکس فرگوسن حدود چند سال سرمربی منچستریونایتد بود؟",
+    "options": [
+      "۱۰",
+      "۱۶",
+      "۲۶",
+      "۳۵"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "coach-pep-treble-city",
+    "categories": [
+      "coaches",
+      "premier-league",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گواردیولا با منچسترسیتی در ۲۲-۲۳ سه‌گانه گرفت؟",
+    "options": [
+      "خیر",
+      "بله",
+      "فقط دوگانه",
+      "فقط لیگ قهرمانان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "coach-zidane-real",
+    "categories": [
+      "coaches",
+      "la-liga",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "زیدان به‌عنوان سرمربی بیشتر با کدام باشگاه قهرمان اروپا شد؟",
+    "options": [
+      "یووه",
+      "رئال مادرید",
+      "بوردو",
+      "فرانسه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-jleague",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر ژاپن چه نام دارد؟",
+    "options": [
+      "K League",
+      "J-League",
+      "CSL",
+      "V-League"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-k-league",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر کره جنوبی چه نام دارد؟",
+    "options": [
+      "J-League",
+      "K League",
+      "CSL",
+      "I-League"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-afc-2023-host",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "میزبان جام ملت‌های آسیا ۲۰۲۳ (برگزاری ۲۰۲۴)؟",
+    "options": [
+      "چین",
+      "قطر",
+      "عربستان",
+      "امارات"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-qatar-afc-champ",
+    "categories": [
+      "asia",
+      "world-cup",
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمان جام ملت‌های آسیا ۲۰۲۳؟",
+    "options": [
+      "ژاپن",
+      "قطر",
+      "ایران",
+      "کره جنوبی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-al-nassr-ronaldo",
+    "categories": [
+      "asia",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کریستیانو رونالدو به کدام باشگاه سعودی پیوست؟",
+    "options": [
+      "الهلال",
+      "النصر",
+      "الاتحاد",
+      "الاهلی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-al-hilal-neymar",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نیمار مدتی در عربستان با کدام باشگاه بازی کرد؟",
+    "options": [
+      "النصر",
+      "الهلال",
+      "الاتحاد",
+      "الشباب"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-uzbekistan-wc-path",
+    "categories": [
+      "asia",
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ازبکستان در کدام کنفدراسیون برای جام جهانی رقابت می‌کند؟",
+    "options": [
+      "یوفا",
+      "AFC",
+      "کاف",
+      "کونکاکاف"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-iraq-2007",
+    "categories": [
+      "asia",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "عراق در چه سالی قهرمان آسیا شد؟",
+    "options": [
+      "۲۰۰۴",
+      "۲۰۰۷",
+      "۲۰۱۱",
+      "۲۰۱۵"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-australia-socceroos",
+    "categories": [
+      "asia",
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب تیم ملی استرالیا؟",
+    "options": [
+      "آل‌وایتز",
+      "ساکروز",
+      "کیویز",
+      "ماتیلدا فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "asia-uae-clubs",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "العین باشگاه کدام کشور است؟",
+    "options": [
+      "عربستان",
+      "امارات",
+      "قطر",
+      "عمان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-lig-bartar-name",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیگ برتر باشگاه‌های ایران معمولاً چه نامیده می‌شود؟",
+    "options": [
+      "لیگ آزادگان فقط",
+      "لیگ برتر خلیج فارس",
+      "لیگ یک فقط",
+      "جام حذفی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-hazfi-cup",
+    "categories": [
+      "iran",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقابت حذفی اصلی باشگاه‌های ایران؟",
+    "options": [
+      "سوپرجام فقط",
+      "جام حذفی",
+      "لیگ قهرمانان",
+      "جام شهدا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-zobahan-isfahan",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ذوب‌آهن باشگاه کدام شهر است؟",
+    "options": [
+      "تبریز",
+      "اصفهان",
+      "اهواز",
+      "شیراز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-golgohar-sirjan",
+    "categories": [
+      "iran",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گل‌گهر باشگاه کدام شهر است؟",
+    "options": [
+      "کرمان",
+      "سیرجان",
+      "رفسنجان",
+      "یزد"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-mes-rafsanjan",
+    "categories": [
+      "iran",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مس رفسنجان متعلق به کدام استان است؟",
+    "options": [
+      "یزد",
+      "کرمان",
+      "فارس",
+      "اصفهان"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-paykan",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "باشگاه پیکان بیشتر با کدام صنعت/مالک شناخته می‌شود؟",
+    "options": [
+      "نفت",
+      "خودروسازی ایران‌خودرو",
+      "فولاد",
+      "مس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-aluminium-arak",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "آلومینیوم اراک باشگاه کدام شهر است؟",
+    "options": [
+      "اصفهان",
+      "اراک",
+      "همدان",
+      "قزوین"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-nassaji-mazandaran",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نساجی باشگاه کدام استان است؟",
+    "options": [
+      "گیلان",
+      "مازندران",
+      "گلستان",
+      "تهران"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-malavan-anzali",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ملوان باشگاه کدام شهر بندری است؟",
+    "options": [
+      "بوشهر",
+      "بندر انزلی",
+      "چابهار",
+      "ماهشهر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "iran-esteghlal-blue",
+    "categories": [
+      "iran",
+      "derbies"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ سنتی استقلال تهران؟",
+    "options": [
+      "قرمز",
+      "آبی",
+      "زرد",
+      "سبز"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-first-wc",
+    "categories": [
+      "team-melli",
+      "iran",
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اولین حضور ایران در جام جهانی در چه سالی بود؟",
+    "options": [
+      "۱۹۷۴",
+      "۱۹۷۸",
+      "۱۹۹۰",
+      "۱۹۹۸"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-afc-titles-count",
+    "categories": [
+      "team-melli",
+      "iran",
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ایران چند بار قهرمان جام ملت‌های آسیا شده است؟",
+    "options": [
+      "۱",
+      "۳",
+      "۵",
+      "۷"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-azmoun-number",
+    "categories": [
+      "team-melli",
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سردار آزمون معمولاً در خط حمله تیم ملی بازی می‌کند؟",
+    "options": [
+      "خیر — دفاع",
+      "بله — مهاجم",
+      "فقط دروازه",
+      "فقط هافبک دفاعی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-jahanbakhsh",
+    "categories": [
+      "team-melli",
+      "iran",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "علیرضا جهانبخش بیشتر با کدام پست شناخته می‌شود؟",
+    "options": [
+      "دروازه‌بان",
+      "وینگر / هافبک هجومی",
+      "مدافع میانی",
+      "پیوت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-ghoddos",
+    "categories": [
+      "team-melli",
+      "iran",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سامان قدوس در لیگ انگلیس با کدام باشگاه دیده شد؟",
+    "options": [
+      "آرسنال",
+      "برنتفورد",
+      "چلسی",
+      "لسترسیتی"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-torabi",
+    "categories": [
+      "team-melli",
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "مهدی ترابی بیشتر با کدام باشگاه ایرانی درخشید؟",
+    "options": [
+      "استقلال",
+      "پرسپولیس",
+      "سپاهان",
+      "تراکتور"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-kanani",
+    "categories": [
+      "team-melli",
+      "iran",
+      "goalkeepers"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "حسین کنعانی‌زادگان معمولاً در کدام پست بازی می‌کند؟",
+    "options": [
+      "مهاجم",
+      "مدافع میانی",
+      "دروازه‌بان",
+      "وینگر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-hajsafi",
+    "categories": [
+      "team-melli",
+      "iran",
+      "goalkeepers"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "احسان حاج‌صفی بیشتر با کدام نقش در تیم ملی شناخته می‌شود؟",
+    "options": [
+      "دروازه‌بان",
+      "کاپیتان / مدافع چپ یا هافبک",
+      "مهاجم نوک",
+      "فقط نیمکت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-wc-2014-argentina",
+    "categories": [
+      "team-melli",
+      "world-cup",
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ایران در جام جهانی ۲۰۱۴ برابر کدام تیم بزرگ با نتیجه نزدیک شکست خورد؟",
+    "options": [
+      "آلمان",
+      "آرژانتین",
+      "برزیل",
+      "اسپانیا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-wc-2022-usa",
+    "categories": [
+      "team-melli",
+      "world-cup",
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "حریف ایران در یکی از بازی‌های گروهی جام جهانی ۲۰۲۲؟",
+    "options": [
+      "آلمان",
+      "ایالات متحده",
+      "برزیل",
+      "فرانسه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-werder-bremen",
+    "categories": [
+      "bundesliga",
+      "euro-leagues",
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "وردر برمن باشگاه کدام لیگ آلمان است؟",
+    "options": [
+      "بوندس‌لیگا ۲ فقط",
+      "بوندس‌لیگا",
+      "سری‌آ",
+      "ارِدیویسه"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-stuttgart-red",
+    "categories": [
+      "bundesliga",
+      "premier-league",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "باشگاه اشتوتگارت در کدام لیگ ملی بازی می‌کند؟",
+    "options": [
+      "لالیگا",
+      "بوندس‌لیگا",
+      "پریمیرلیگ",
+      "لیگ ۱"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-wolfsburg-wolves",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "ولفسبورگ با چه لقبی شناخته می‌شود؟",
+    "options": [
+      "شیرها",
+      "گرگ‌ها",
+      "عقاب‌ها",
+      "گاوها"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-gladbach",
+    "categories": [
+      "bundesliga",
+      "serie-a",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مونشن‌گلادباخ در کدام لیگ بازی می‌کند؟",
+    "options": [
+      "بوندس‌لیگا",
+      "ارِدیویسه",
+      "سری‌آ",
+      "لیگ ۱"
+    ],
+    "correct": "A"
   }
 ]

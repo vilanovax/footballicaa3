@@ -1,0 +1,434 @@
+[
+  {
+    "key": "tac-pgpl-sepahan-city",
+    "categories": ["pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "باشگاه سپاهان مربوط به کدام شهر است؟",
+    "options": ["اصفهان", "تبریز", "اهواز", "شیراز"],
+    "correct": "A"
+  },
+  {
+    "key": "tac-pgpl-tractor-city",
+    "categories": ["pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "تراکتور در کدام شهر بازی می‌کند؟",
+    "options": ["رشت", "تبریز", "مشهد", "کرمان"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-pgpl-foolad-city",
+    "categories": ["pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فولاد خوزستان متعلق به کدام شهر است؟",
+    "options": ["آبادان", "دزفول", "اهواز", "خرمشهر"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-pgpl-zobahan",
+    "categories": ["pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ذوب‌آهن باشگاه کدام شهر است؟",
+    "options": ["یزد", "اصفهان", "کاشان", "قم"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-pgpl-derby",
+    "categories": ["pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی بزرگ تهران بین کدام دو تیم برگزار می‌شود؟",
+    "options": ["سپاهان و فولاد", "استقلال و پرسپولیس", "تراکتور و سپاهان", "ذوب‌آهن و سپاهان"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-pgpl-persepolis-founded",
+    "categories": ["pgpl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "باشگاه پرسپولیس در چه سالی تأسیس شد؟",
+    "options": ["۱۳۳۶", "۱۳۴۲", "۱۳۴۶", "۱۳۵۲"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-pgpl-esteghlal-old-name",
+    "categories": ["pgpl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نام قدیمی باشگاه استقلال چه بود؟",
+    "options": ["شاهین", "تاج", "پاس", "برق"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-pgpl-golgohar",
+    "categories": ["pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل‌گهر مربوط به کدام شهر است؟",
+    "options": ["سیرجان", "کرمان", "رفسنجان", "یزد"],
+    "correct": "A"
+  },
+  {
+    "key": "tac-tr-neymar-psg",
+    "categories": ["transfers"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "نیمار در سال ۲۰۱۷ از کدام باشگاه به پاری‌سن‌ژرمن پیوست؟",
+    "options": ["رئال مادرید", "بارسلونا", "سانتوس", "چلسی"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-tr-ronaldo-juve",
+    "categories": ["transfers"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کریستیانو رونالدو در ۲۰۱۸ از رئال مادرید به کدام تیم رفت؟",
+    "options": ["میلان", "یوونتوس", "اینتر", "ناپولی"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-tr-messi-psg",
+    "categories": ["transfers"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لیونل مسی پس از بارسلونا ابتدا به کدام باشگاه پیوست؟",
+    "options": ["اینتر میامی", "منچسترسیتی", "پاری‌سن‌ژرمن", "نیویورک سیتی"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-tr-bale-real",
+    "categories": ["transfers"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گرت بیل در ۲۰۱۳ از کدام باشگاه به رئال مادرید آمد؟",
+    "options": ["آرسنال", "تاتنهام", "لیورپول", "چلسی"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-tr-pogba-united",
+    "categories": ["transfers"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پل پوگبا در ۲۰۱۶ از یوونتوس به کدام باشگاه برگشت؟",
+    "options": ["منچستریونایتد", "منچسترسیتی", "چلسی", "آرسنال"],
+    "correct": "A"
+  },
+  {
+    "key": "tac-tr-haaland-city",
+    "categories": ["transfers"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ارلینگ هالند در ۲۰۲۲ از دورتموند به کدام تیم رفت؟",
+    "options": ["بایرن", "رئال مادرید", "منچسترسیتی", "لیورپول"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-tr-mbappe-real",
+    "categories": ["transfers"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کیلیان امباپه در ۲۰۲۴ از پاری‌سن‌ژرمن به کدام باشگاه پیوست؟",
+    "options": ["بارسلونا", "رئال مادرید", "لیورپول", "بایرن"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-tr-coutinho-barca",
+    "categories": ["transfers"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "فیلیپه کوتینیو در ۲۰۱۸ از کدام باشگاه به بارسلونا آمد؟",
+    "options": ["اینتر", "لیورپول", "بایرن", "چلسی"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-rec-ballon-messi",
+    "categories": ["records"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام بازیکن بیشترین تعداد توپ طلا را برده است؟",
+    "options": ["رونالدو", "مسی", "پلاتینی", "زیدان"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-rec-fontaine",
+    "categories": ["records"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رکورد بیشترین گل در یک دوره جام جهانی متعلق به کیست؟",
+    "options": ["کلوزه", "رونالدو", "ژوست فونتن", "مسی"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-rec-intl-goals",
+    "categories": ["records"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رکورد بیشترین گل ملی مردان در اختیار کیست؟",
+    "options": ["علی دایی", "مسی", "رونالدو", "پل"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-rec-fastest-wc",
+    "categories": ["records"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سریع‌ترین گل تاریخ جام جهانی را چه کسی زد؟",
+    "options": ["هاکان شوکور", "کلینزمن", "رونالدو", "مبابه"],
+    "correct": "A"
+  },
+  {
+    "key": "tac-rec-brazil-wc",
+    "categories": ["records"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "برزیل چند بار قهرمان جام جهانی شده است؟",
+    "options": ["۳", "۴", "۵", "۶"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-rec-ucl-scorer",
+    "categories": ["records"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "بیشترین گل تاریخ لیگ قهرمانان اروپا را چه کسی زده است؟",
+    "options": ["رونالدو", "بنزما", "مسی", "لواندوفسکی"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-rec-ucl-titles",
+    "categories": ["records"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام باشگاه بیشترین قهرمانی لیگ قهرمانان اروپا را دارد؟",
+    "options": ["میلان", "بایرن", "بارسلونا", "رئال مادرید"],
+    "correct": "D"
+  },
+  {
+    "key": "tac-rec-fontaine-count",
+    "categories": ["records"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "ژوست فونتن در جام جهانی ۱۹۵۸ چند گل زد؟",
+    "options": ["۱۰", "۱۱", "۱۳", "۱۵"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-law-eleven",
+    "categories": ["laws"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "هر تیم در شروع بازی چند بازیکن در زمین دارد؟",
+    "options": ["۹", "۱۰", "۱۱", "۱۲"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-law-offside",
+    "categories": ["laws"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "بازیکنی که از آخرین مدافع حریف جلوتر و درگیر بازی است، معمولاً در چه وضعیتی‌ست؟",
+    "options": ["خطا", "آفساید", "کرنر", "اوت"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-law-penalty-spot",
+    "categories": ["laws"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نقطه پنالتی تقریباً در چه فاصله‌ای از خط دروازه است؟",
+    "options": ["۹ متر", "۱۱ متر", "۱۶ متر", "۱۸ متر"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-law-red",
+    "categories": ["laws"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کارت قرمز مستقیم یعنی چه؟",
+    "options": ["اخطار", "اخراج", "تعویض اجباری", "ضربه آزاد غیرمستقیم"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-law-subs",
+    "categories": ["laws"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "در قوانین فعلی بیشتر مسابقات بزرگ، حداکثر تعویض هر تیم چندتاست؟",
+    "options": ["۳", "۴", "۵", "۶"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-law-extra",
+    "categories": ["laws"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "وقت اضافه استاندارد چند نیمه دارد و هر نیمه چند دقیقه است؟",
+    "options": ["یک نیمه ۲۰", "دو نیمه ۱۰", "دو نیمه ۱۵", "یک نیمه ۳۰"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-law-golden",
+    "categories": ["laws"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قانون گل طلایی الان چه وضعیتی دارد؟",
+    "options": ["در فینال‌ها هست", "حذف شده", "فقط در پنالتی است", "فقط در لیگ است"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-law-backpass",
+    "categories": ["laws"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اگر هم‌تیمی عمداً با پا به دروازه‌بان پاس بدهد، دروازه‌بان با دست چه می‌تواند بکند؟",
+    "options": ["بگیرد", "نباید بگیرد", "فقط داخل محوطه", "فقط بعد از سوت"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-nat-brazil",
+    "categories": ["nations"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام تیم ملی بیشترین قهرمانی جام جهانی را دارد؟",
+    "options": ["آلمان", "ایتالیا", "آرژانتین", "برزیل"],
+    "correct": "D"
+  },
+  {
+    "key": "tac-nat-italy-count",
+    "categories": ["nations"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ایتالیا چند بار قهرمان جام جهانی شده است؟",
+    "options": ["۲", "۳", "۴", "۵"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-nat-france-1998",
+    "categories": ["nations"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۱۹۹۸ که میزبان هم بود کدام تیم بود؟",
+    "options": ["برزیل", "فرانسه", "آلمان", "اسپانیا"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-nat-arg-2022",
+    "categories": ["nations"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۲۲ کدام تیم بود؟",
+    "options": ["فرانسه", "کرواسی", "آرژانتین", "مراکش"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-nat-spain-2010",
+    "categories": ["nations"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان جام جهانی ۲۰۱۰ کدام تیم بود؟",
+    "options": ["هلند", "اسپانیا", "آلمان", "اروگوئه"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-nat-iran-knockout",
+    "categories": ["nations"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "تا جام جهانی ۲۰۲۲، تیم ملی ایران به مرحله حذفی رسیده بود؟",
+    "options": ["بله، یک‌بار", "بله، دوبار", "خیر", "فقط در ۱۹۷۸"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-nat-egypt-afcon",
+    "categories": ["nations"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام تیم بیشترین قهرمانی جام ملت‌های آفریقا را دارد؟",
+    "options": ["کامرون", "نیجریه", "مصر", "سنگال"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-nat-japan-asia",
+    "categories": ["nations"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "ژاپن بیشتر با کدام جام قاره‌ای شناخته می‌شود؟",
+    "options": ["کوپا آمریکا", "جام ملت‌های آسیا", "یورو", "گلدکاپ"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-fin-2022",
+    "categories": ["finals"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فینال جام جهانی ۲۰۲۲ بین کدام دو تیم بود؟",
+    "options": ["آرژانتین و فرانسه", "برزیل و آلمان", "اسپانیا و هلند", "ایتالیا و فرانسه"],
+    "correct": "A"
+  },
+  {
+    "key": "tac-fin-2018",
+    "categories": ["finals"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "فرانسه در فینال جام جهانی ۲۰۱۸ کدام تیم را برد؟",
+    "options": ["بلژیک", "انگلیس", "کرواسی", "اروگوئه"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-fin-2014",
+    "categories": ["finals"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمان فینال جام جهانی ۲۰۱۴ کدام تیم بود؟",
+    "options": ["آرژانتین", "آلمان", "هلند", "برزیل"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-fin-2010",
+    "categories": ["finals"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "اسپانیا در فینال جام جهانی ۲۰۱۰ کدام تیم را شکست داد؟",
+    "options": ["آلمان", "اروگوئه", "هلند", "پاراگوئه"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-fin-ucl-2022",
+    "categories": ["finals"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رئال مادرید در فینال لیگ قهرمانان ۲۰۲۲ کدام تیم را برد؟",
+    "options": ["منچسترسیتی", "لیورپول", "چلسی", "بایرن"],
+    "correct": "B"
+  },
+  {
+    "key": "tac-fin-euro-2020",
+    "categories": ["finals"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمان فینال یورو ۲۰۲۰ (برگزارشده در ۲۰۲۱) کدام تیم بود؟",
+    "options": ["انگلیس", "اسپانیا", "ایتالیا", "دانمارک"],
+    "correct": "C"
+  },
+  {
+    "key": "tac-fin-istanbul",
+    "categories": ["finals"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "فینال استانبول ۲۰۰۵ لیگ قهرمانان بین کدام دو تیم بود؟",
+    "options": ["لیورپول و میلان", "بارسلونا و آرسنال", "رئال و لورکوزن", "بایرن و والنسیا"],
+    "correct": "A"
+  },
+  {
+    "key": "tac-fin-maracana",
+    "categories": ["finals"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "در بازی سرنوشت‌ساز ماراگانا ۱۹۵۰ کدام تیم برزیل را شکست داد؟",
+    "options": ["آرژانتین", "اروگوئه", "ایتالیا", "آلمان"],
+    "correct": "B"
+  }
+]

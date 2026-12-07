@@ -48,6 +48,38 @@
     "sortOrder": 60
   },
   {
+    "slug": "premier-league",
+    "titleFa": "پریمیرلیگ",
+    "titleEn": "Premier League",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 62
+  },
+  {
+    "slug": "la-liga",
+    "titleFa": "لالیگا",
+    "titleEn": "La Liga",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 64
+  },
+  {
+    "slug": "serie-a",
+    "titleFa": "سری‌آ",
+    "titleEn": "Serie A",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 66
+  },
+  {
+    "slug": "bundesliga",
+    "titleFa": "بوندس‌لیگا",
+    "titleEn": "Bundesliga",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 68
+  },
+  {
     "slug": "legends",
     "titleFa": "اسطوره‌ها",
     "titleEn": "Legends",
@@ -70,5 +102,69 @@
     "scope": "GLOBAL",
     "allowedLocales": ["fa", "en", "ar"],
     "sortOrder": 90
+  },
+  {
+    "slug": "goalkeepers",
+    "titleFa": "دروازه‌بان‌ها",
+    "titleEn": "Goalkeepers",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 100
+  },
+  {
+    "slug": "derbies",
+    "titleFa": "دربی‌ها",
+    "titleEn": "Derbies",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 110
+  },
+  {
+    "slug": "pgpl",
+    "titleFa": "لیگ برتر ایران",
+    "titleEn": "Persian Gulf Pro League",
+    "scope": "IRAN_ONLY",
+    "allowedLocales": ["fa"],
+    "sortOrder": 120
+  },
+  {
+    "slug": "transfers",
+    "titleFa": "نقل‌وانتقالات",
+    "titleEn": "Transfers",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 130
+  },
+  {
+    "slug": "records",
+    "titleFa": "رکوردها",
+    "titleEn": "Records",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 140
+  },
+  {
+    "slug": "laws",
+    "titleFa": "قوانین بازی",
+    "titleEn": "Laws of the Game",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 150
+  },
+  {
+    "slug": "nations",
+    "titleFa": "تیم‌های ملی",
+    "titleEn": "National Teams",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 160
+  },
+  {
+    "slug": "finals",
+    "titleFa": "فینال‌ها",
+    "titleEn": "Finals",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 170
   }
 ]

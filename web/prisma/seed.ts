@@ -36,12 +36,36 @@ function loadJson<T>(name: string): T {
   return JSON.parse(readFileSync(join(seedDir, name), "utf8")) as T;
 }
 
+async function withRetry<T>(label: string, fn: () => Promise<T>, attempts = 4): Promise<T> {
+  let last: unknown;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      const msg = e instanceof Error ? e.message : String(e);
+      const retryable =
+        /P1017|closed the connection|Can't reach|timed out|ECONNRESET|ETIMEDOUT/i.test(
+          msg,
+        );
+      if (!retryable || i === attempts) throw e;
+      const wait = 500 * i * i;
+      console.warn(`retry ${label} (${i}/${attempts}) after ${wait}ms: ${msg}`);
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+  throw last;
+}
+
 async function upsertQuestions(
   rows: QRow[],
   catIdBySlug: Map<string, string>,
   template: QuestionTemplate,
 ) {
-  for (const q of rows) {
+  const linkRows: { questionId: string; categoryId: string }[] = [];
+  const questionIds: string[] = [];
+
+  for (const [idx, q] of rows.entries()) {
     const missing = q.categories.filter((s) => !catIdBySlug.has(s));
     if (missing.length) {
       throw new Error(`Question ${q.key}: unknown categories ${missing.join(",")}`);
@@ -49,45 +73,62 @@ async function upsertQuestions(
 
     const tpl = q.template ? QuestionTemplate[q.template] : template;
 
-    const question = await prisma.question.upsert({
-      where: { key: q.key },
-      create: {
-        key: q.key,
-        promptFa: q.prompt,
-        optionA: q.options[0],
-        optionB: q.options[1],
-        optionC: q.options[2],
-        optionD: q.options[3],
-        correctKey: q.correct,
-        difficulty: QuestionDifficulty[q.difficulty],
-        template: tpl,
-        payload: q.payload ?? Prisma.JsonNull,
-        isPublished: true,
-        locale: q.locale,
-      },
-      update: {
-        promptFa: q.prompt,
-        optionA: q.options[0],
-        optionB: q.options[1],
-        optionC: q.options[2],
-        optionD: q.options[3],
-        correctKey: q.correct,
-        difficulty: QuestionDifficulty[q.difficulty],
-        template: tpl,
-        payload: q.payload ?? Prisma.JsonNull,
-        isPublished: true,
-        locale: q.locale,
-      },
-    });
+    const question = await withRetry(`upsert:${q.key}`, () =>
+      prisma.question.upsert({
+        where: { key: q.key },
+        create: {
+          key: q.key,
+          promptFa: q.prompt,
+          optionA: q.options[0],
+          optionB: q.options[1],
+          optionC: q.options[2],
+          optionD: q.options[3],
+          correctKey: q.correct,
+          difficulty: QuestionDifficulty[q.difficulty],
+          template: tpl,
+          payload: q.payload ?? Prisma.JsonNull,
+          isPublished: true,
+          locale: q.locale,
+        },
+        update: {
+          promptFa: q.prompt,
+          optionA: q.options[0],
+          optionB: q.options[1],
+          optionC: q.options[2],
+          optionD: q.options[3],
+          correctKey: q.correct,
+          difficulty: QuestionDifficulty[q.difficulty],
+          template: tpl,
+          payload: q.payload ?? Prisma.JsonNull,
+          isPublished: true,
+          locale: q.locale,
+        },
+      }),
+    );
 
-    await prisma.questionCategory.deleteMany({ where: { questionId: question.id } });
-    await prisma.questionCategory.createMany({
-      data: q.categories.map((slug) => ({
-        questionId: question.id,
-        categoryId: catIdBySlug.get(slug)!,
-      })),
-      skipDuplicates: true,
-    });
+    questionIds.push(question.id);
+    for (const slug of q.categories) {
+      linkRows.push({ questionId: question.id, categoryId: catIdBySlug.get(slug)! });
+    }
+    if ((idx + 1) % 50 === 0) {
+      console.log(`  … ${template} ${idx + 1}/${rows.length}`);
+    }
+  }
+
+  if (questionIds.length) {
+    await withRetry(`clear-links:${template}`, () =>
+      prisma.questionCategory.deleteMany({
+        where: { questionId: { in: questionIds } },
+      }),
+    );
+    // createMany in chunks to avoid payload/timeouts on remote Postgres
+    const chunk = 200;
+    for (let i = 0; i < linkRows.length; i += chunk) {
+      const slice = linkRows.slice(i, i + chunk);
+      await withRetry(`links:${template}:${i}`, () =>
+        prisma.questionCategory.createMany({ data: slice, skipDuplicates: true }),
+      );
+    }
   }
 }
 
@@ -103,6 +144,7 @@ async function main() {
     ...loadJson<QRow[]>("questions.json"),
     ...loadJson<QRow[]>("questions-extra.json"),
     ...loadJson<QRow[]>("questions-extra-2.json"),
+    ...loadJson<QRow[]>("questions-tactical.json"),
   ];
   const career = loadJson<QRow[]>("career.json");
   const higher = loadJson<QRow[]>("higher.json");
@@ -139,6 +181,31 @@ async function main() {
   }
 
   await upsertQuestions(questions, catIdBySlug, QuestionTemplate.CLASSIC_MCQ);
+
+  // Classic sample floors (content-matrix.json) — multi-tag counts once per category.
+  type Matrix = {
+    minPerCategory: number;
+    categories: string[];
+  };
+  const matrix = loadJson<Matrix>("content-matrix.json");
+  const shortfalls: Record<string, number> = {};
+  for (const slug of matrix.categories) {
+    const n = await prisma.questionCategory.count({
+      where: {
+        category: { slug },
+        question: { isPublished: true, template: "CLASSIC_MCQ" },
+      },
+    });
+    if (n < matrix.minPerCategory) {
+      shortfalls[slug] = matrix.minPerCategory - n;
+    }
+  }
+  if (Object.keys(shortfalls).length) {
+    throw new Error(
+      `Classic content matrix shortfall (need ≥${matrix.minPerCategory}): ${JSON.stringify(shortfalls)}`,
+    );
+  }
+
   await upsertQuestions(career, catIdBySlug, QuestionTemplate.CAREER_PATH);
   await upsertQuestions(higher, catIdBySlug, QuestionTemplate.HIGHER_LOWER);
   await upsertQuestions(missingXi, catIdBySlug, QuestionTemplate.MISSING_XI);

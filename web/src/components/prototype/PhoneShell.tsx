@@ -81,11 +81,11 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       <div className="pitch-lines" />
 
       {showChrome ? (
-        <header className="relative z-20 shrink-0 border-b border-border/50 bg-gradient-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
+        <header className="relative z-20 shrink-0 border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <Link
               href="/prototype/home2"
-              className="inline-flex min-h-11 items-center font-[family-name:var(--font-display)] text-[15px] tracking-[0.18em] text-primary"
+              className="inline-flex min-h-11 items-center font-display text-[15px] tracking-[0.18em] text-primary"
             >
               FOOTBALLICA
             </Link>
@@ -128,7 +128,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
                 <div className="mt-1 flex items-center gap-2">
                   <div className="h-1.5 w-16 overflow-hidden rounded-full bg-bg/90">
                     <div
-                      className="h-full rounded-full bg-gradient-to-l from-xp to-[#9F82E8]"
+                      className="h-full rounded-full bg-linear-to-l from-xp to-[#9F82E8]"
                       style={{ width: `${xpPct}%` }}
                     />
                   </div>
@@ -170,7 +170,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       </main>
 
       {showChrome ? (
-        <nav className="absolute inset-x-0 bottom-0 z-20 border-t border-border/80 bg-gradient-to-t from-[#0A111A] via-[#131F2E]/98 to-[#131F2E]/90 px-2 pb-2.5 pt-2 backdrop-blur-md">
+        <nav className="absolute inset-x-0 bottom-0 z-20 border-t border-border/80 bg-linear-to-t from-[#0A111A] via-[#131F2E]/98 to-[#131F2E]/90 px-2 pb-2.5 pt-2 backdrop-blur-md">
           <ul className="grid grid-cols-5 items-end gap-1">
             {sideTabs.slice(0, 2).map((tab) => {
               const active = isTabActive(pathname, tab.href);
@@ -198,7 +198,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
                 className="flex flex-col items-center justify-center active:scale-95"
               >
                 <div
-                  className={`mb-1 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#C6F9DF] bg-gradient-to-b from-[#7EF0B5] to-[#46B87D] text-bg shadow-[0_5px_0_#26784E,0_10px_24px_rgba(105,221,160,0.45)] ${
+                  className={`mb-1 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#C6F9DF] bg-linear-to-b from-[#7EF0B5] to-[#46B87D] text-bg shadow-[0_5px_0_#26784E,0_10px_24px_rgba(105,221,160,0.45)] ${
                     isTabActive(pathname, "/prototype/play") ? "ring-2 ring-primary/50" : ""
                   }`}
                 >

@@ -37,7 +37,16 @@ import {
   maxActiveDuelsForLevel,
   nextStatus,
 } from "./transitions";
-import { TtlCache } from "@/lib/ttl-cache";
+import { invalidateMyDuelsCache, myDuelsCache } from "./cache";
+import {
+  acceptTacticalInvite,
+  advanceDueTacticalBots,
+  getTacticalPlayState,
+  isTacticalRule,
+  runTacticalBotFill,
+  submitTacticalAnswer,
+  TACTICAL_RULE,
+} from "./tactical";
 
 const MAINT_INTERVAL_MS = 15_000;
 let lastMaintAt = 0;
@@ -51,6 +60,7 @@ type MyDuelsPayload = {
     matchId: string;
     kind: string;
     status: string;
+    ruleVersion: string;
     seat: number;
     finished: boolean;
     yourTurn: boolean;
@@ -62,15 +72,7 @@ type MyDuelsPayload = {
     timeLeftLabel: string;
   }[];
 };
-const myDuelsCache = new TtlCache<MyDuelsPayload>(8_000, 400);
-
-export function invalidateMyDuelsCache(userId?: string) {
-  if (!userId) {
-    myDuelsCache.clear();
-    return;
-  }
-  myDuelsCache.delete(userId);
-}
+export { invalidateMyDuelsCache };
 
 const Q_COUNT = 10;
 const KEYS = new Set(["A", "B", "C", "D"]);
@@ -328,6 +330,9 @@ export async function acceptDuelInvite(opts: {
   if (!match || !isDuelKind(match.kind)) {
     throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
   }
+  if (isTacticalRule(match.ruleVersion)) {
+    return acceptTacticalInvite(opts);
+  }
   if (match.status !== "WAITING") {
     throw Object.assign(
       new Error(
@@ -449,9 +454,18 @@ export async function expireMatch(matchId: string, from: MatchStatus) {
 export async function expireOverdueDuels(limit = 50) {
   const overdue = await prisma.match.findMany({
     where: {
-      kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
-      status: { in: ["CREATED", "WAITING"] },
-      deadlineAt: { lt: new Date() },
+      OR: [
+        {
+          kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
+          status: { in: ["CREATED", "WAITING"] },
+          deadlineAt: { lt: new Date() },
+        },
+        {
+          ruleVersion: TACTICAL_RULE,
+          status: "YOUR_TURN",
+          deadlineAt: { lt: new Date() },
+        },
+      ],
     },
     take: limit,
     select: { id: true, status: true },
@@ -485,6 +499,9 @@ export async function submitDuelAnswer(opts: {
   });
   if (!match || !isDuelKind(match.kind)) {
     throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
+  }
+  if (isTacticalRule(match.ruleVersion)) {
+    return submitTacticalAnswer(opts);
   }
   if (match.status !== "PLAYING" && match.status !== "YOUR_TURN") {
     throw Object.assign(new Error("الان نوبت پاسخ این دوئل نیست"), { status: 400 });
@@ -750,6 +767,14 @@ export async function submitDuelAnswer(opts: {
 }
 
 export async function getDuelPlayState(opts: { matchId: string; userId: string }) {
+  const head = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    select: { ruleVersion: true, kind: true },
+  });
+  if (head && isDuelKind(head.kind) && isTacticalRule(head.ruleVersion)) {
+    return getTacticalPlayState(opts);
+  }
+
   // Friendly: auto-bot if matchmaking window elapsed
   await processDueFriendlyBots(5, opts.matchId);
 
@@ -868,6 +893,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
       id: match.id,
       kind: match.kind,
       status,
+      ruleVersion: match.ruleVersion,
       questionCount: match.questionCount,
       deadlineAt: match.deadlineAt,
       isBotMatch: match.isBotMatch,
@@ -956,8 +982,17 @@ export async function processDueFriendlyBots(limit = 20, matchId?: string) {
   let n = 0;
   for (const m of due) {
     const host = m.players.find((p) => p.seat === 0);
-    if (!host?.userId || !host.finished) continue;
+    const tactical = isTacticalRule(m.ruleVersion);
+    if (!host?.userId) continue;
+    if (!tactical && !host.finished) continue;
     if (m.players.some((p) => p.seat === 1)) continue;
+    if (tactical) {
+      const tactic = await prisma.matchTactic.findUnique({
+        where: { matchId: m.id },
+        select: { actorSeat: true },
+      });
+      if (!tactic || tactic.actorSeat !== 1) continue;
+    }
     try {
       await fillFriendlyBot({ matchId: m.id, hostUserId: host.userId });
       n += 1;
@@ -965,6 +1000,7 @@ export async function processDueFriendlyBots(limit = 20, matchId?: string) {
       /* concurrent accept/fill */
     }
   }
+  n += await advanceDueTacticalBots(limit, matchId);
   return n;
 }
 
@@ -989,7 +1025,9 @@ async function listMyDuelsUncached(userId: string) {
             id: true,
             kind: true,
             status: true,
+            ruleVersion: true,
             deadlineAt: true,
+            tactic: { select: { phase: true, actorSeat: true } },
             players: {
               orderBy: { seat: "asc" },
               select: {
@@ -1028,17 +1066,26 @@ async function listMyDuelsUncached(userId: string) {
       const hoursLeft = row.match.deadlineAt
         ? Math.max(0, (row.match.deadlineAt.getTime() - Date.now()) / 3_600_000)
         : 24;
-      const yourTurn =
-        !row.finished &&
-        (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN");
+      const tactical = isTacticalRule(row.match.ruleVersion);
+      const actorSeat = row.match.tactic?.actorSeat;
+      const yourTurn = tactical
+        ? row.match.tactic?.phase !== "DONE" &&
+          actorSeat === row.seat &&
+          (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN")
+        : !row.finished &&
+          (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN");
       // Finished seat still watches until match terminals (WAITING or opponent playing)
-      const waiting =
-        row.finished && ACTIVE_DUEL_STATUSES.includes(row.match.status);
+      const waiting = tactical
+        ? row.match.tactic?.phase !== "DONE" &&
+          actorSeat !== row.seat &&
+          ACTIVE_DUEL_STATUSES.includes(row.match.status)
+        : row.finished && ACTIVE_DUEL_STATUSES.includes(row.match.status);
 
       return {
         matchId: row.match.id,
         kind: row.match.kind,
         status: row.match.status,
+        ruleVersion: row.match.ruleVersion,
         seat: row.seat,
         finished: row.finished,
         yourTurn,
@@ -1060,8 +1107,10 @@ async function listMyDuelsUncached(userId: string) {
   };
 }
 
-export async function listMyDuels(userId: string) {
-  return myDuelsCache.getOrLoad(userId, () => listMyDuelsUncached(userId));
+export async function listMyDuels(userId: string): Promise<MyDuelsPayload> {
+  return myDuelsCache.getOrLoad(userId, () =>
+    listMyDuelsUncached(userId),
+  ) as Promise<MyDuelsPayload>;
 }
 
 function formatHoursLeft(hours: number) {
@@ -1081,6 +1130,8 @@ export async function joinOpenDuel(opts: {
   guestUserId: string;
   guestLevel: number;
   kind: MatchKind;
+  /** classic = every duel except tactical. tactical = category-pick friendlies only. */
+  rule?: "classic" | "tactical";
 }) {
   if (!isDuelKind(opts.kind)) {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
@@ -1093,6 +1144,9 @@ export async function joinOpenDuel(opts: {
       kind: opts.kind,
       status: "WAITING",
       isPrivate: false,
+      ...(opts.rule === "tactical"
+        ? { ruleVersion: TACTICAL_RULE }
+        : { NOT: { ruleVersion: TACTICAL_RULE } }),
       deadlineAt: { gt: new Date() },
       players: { some: { seat: 0, finished: true } },
     },
@@ -1176,6 +1230,9 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
 
   if (!match || !isDuelKind(match.kind)) {
     throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
+  }
+  if (isTacticalRule(match.ruleVersion)) {
+    return runTacticalBotFill({ matchId: opts.matchId, hostUserId: opts.hostUserId });
   }
   if (!canUseBot(match.kind, config.rankedBotEnabled)) {
     throw Object.assign(new Error("این مود بات ندارد"), { status: 400 });

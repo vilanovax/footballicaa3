@@ -21,6 +21,7 @@ type DuelItem = {
   opponentName: string;
   hoursLeft: number;
   timeLeftLabel: string;
+  ruleVersion?: string;
 };
 
 type MinePayload = {
@@ -227,6 +228,9 @@ function opponentInitial(name: string) {
 }
 
 function arenaHref(d: DuelItem) {
+  if (d.ruleVersion?.startsWith("tactical")) {
+    return `/prototype/arena?mode=tactical&matchId=${d.matchId}`;
+  }
   const mode = d.kind === "RANKED_DUEL" ? "ranked" : "friendly";
   return `/prototype/arena?mode=${mode}&matchId=${d.matchId}`;
 }
@@ -240,6 +244,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
   const primary = turns[0]!;
   const rest = turns.slice(1);
   const ranked = primary.kind === "RANKED_DUEL";
+  const tactical = primary.ruleVersion?.startsWith("tactical");
   const urgent = primary.hoursLeft <= 6;
   const waitingOpp = isWaitingOpponent(primary.opponentName);
   const initial = opponentInitial(primary.opponentName);
@@ -252,7 +257,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
           <p className="text-[10px] font-black tracking-wide text-danger">زنده روی زمین</p>
           <h1
             id="play2-hook"
-            className="mt-0.5 flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-black text-text"
+            className="mt-0.5 flex items-center gap-2 font-display text-2xl font-black text-text"
           >
             نوبت تو
             <span className="play-live-pill">{turns.length.toLocaleString("fa-IR")}</span>
@@ -274,7 +279,8 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
         <div className="relative z-10 mb-4 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/50 bg-bg/40 px-2 py-1 text-[11px] font-black text-text">
             <SwordsIcon className="h-3.5 w-3.5 text-danger" />
-            {ranked ? "رتبه‌ای" : "دوستانه"} · کلاسیک
+            {tactical ? "تاکتیک" : ranked ? "رتبه‌ای" : "دوستانه"} ·{" "}
+            {tactical ? "دسته" : "کلاسیک"}
           </span>
           <span
             className={`inline-flex items-center gap-1 text-[11px] font-bold ${
@@ -312,7 +318,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
                 initial
               )}
             </div>
-            <div className="mx-auto mt-1.5 max-w-[96px] truncate text-[11px] font-bold text-secondary">
+            <div className="mx-auto mt-1.5 max-w-24 truncate text-[11px] font-bold text-secondary">
               {waitingOpp ? "در صف حریف" : primary.opponentName}
             </div>
           </div>
@@ -324,7 +330,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
 
         <Link
           href={arenaHref(primary)}
-          className="game-btn-emerald play-cta-pulse relative z-10 inline-flex min-h-[52px] w-full items-center justify-center gap-2 text-base"
+          className="game-btn-emerald play-cta-pulse relative z-10 inline-flex min-h-13 w-full items-center justify-center gap-2 text-base"
         >
           <PlayIcon />
           ادامه · الان
@@ -405,7 +411,7 @@ function RankedClimbHero() {
             <p className="text-[11px] font-bold text-rating">شب مسابقه · صعود</p>
             <h1
               id="play2-hook"
-              className="font-[family-name:var(--font-display)] text-2xl font-black leading-tight text-text"
+              className="font-display text-2xl font-black leading-tight text-text"
             >
               دوئل رنکد
             </h1>
@@ -424,7 +430,7 @@ function RankedClimbHero() {
 
         <Link
           href="/prototype/arena?mode=ranked"
-          className="game-btn-emerald play-cta-pulse relative z-10 inline-flex min-h-[52px] w-full items-center justify-center gap-2 text-base"
+          className="game-btn-emerald play-cta-pulse relative z-10 inline-flex min-h-13 w-full items-center justify-center gap-2 text-base"
         >
           <PlayIcon />
           سوت شروع · صعود
@@ -445,7 +451,7 @@ function KickoffLanes({
   return (
     <section aria-label="بازی جدید" className="space-y-2">
       <div className="flex items-baseline justify-between px-0.5">
-        <h2 className="font-[family-name:var(--font-display)] text-sm font-black text-text">
+        <h2 className="font-display text-sm font-black text-text">
           بازی جدید
         </h2>
         <p className="text-[10px] font-bold text-secondary">سولو یا دوستانه</p>
@@ -461,6 +467,24 @@ function KickoffLanes({
             <div className="text-[11px] font-bold text-secondary">فیلتر دسته · رکورد شخصی</div>
           </div>
           <span className="play-lane-go">برو</span>
+        </Link>
+
+        <Link
+          href="/prototype/arena?mode=tactical"
+          className={`play-lane play-lane-friendly ${
+            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
+          }`}
+        >
+          <div className="play-lane-orb text-primary">
+            <HandshakeIcon className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-black text-text">تاکتیک</div>
+            <div className="text-[11px] font-bold text-secondary">
+              {freeSlots <= 0 ? "ظرفیت پر" : "انتخاب دسته · گل به‌ازای هر راند"}
+            </div>
+          </div>
+          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
         </Link>
 
         <Link
@@ -519,7 +543,7 @@ function SpotlightModes() {
   return (
     <section aria-label="زمین‌های ویژه" className="space-y-2.5">
       <div className="flex items-baseline justify-between px-0.5">
-        <h2 className="font-[family-name:var(--font-display)] text-sm font-black text-text">
+        <h2 className="font-display text-sm font-black text-text">
           زمین‌های ویژه
         </h2>
         <p className="text-[10px] font-bold text-secondary">Vision · ویژه</p>

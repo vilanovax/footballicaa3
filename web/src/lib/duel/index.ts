@@ -31,3 +31,10 @@ export {
   submitDuelAnswer,
   type ClientQuestion,
 } from "./service";
+
+export {
+  createTacticalDuel,
+  pickTacticalCategory,
+  TACTICAL_RULE,
+  isTacticalRule,
+} from "./tactical";

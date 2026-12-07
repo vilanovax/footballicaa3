@@ -2,7 +2,8 @@
   {
     "key": "ir-persepolis-esteghlal-derby",
     "categories": [
-      "iran"
+      "iran",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -146,7 +147,9 @@
   {
     "key": "ir-hazfi-cup",
     "categories": [
-      "iran"
+      "iran",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -162,7 +165,8 @@
   {
     "key": "ir-ali-dae-i-goals",
     "categories": [
-      "iran"
+      "iran",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -194,7 +198,8 @@
   {
     "key": "ir-nekounam-captain",
     "categories": [
-      "iran"
+      "iran",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -210,7 +215,8 @@
   {
     "key": "ir-ahmadreza-abedzadeh",
     "categories": [
-      "iran"
+      "iran",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -226,7 +232,8 @@
   {
     "key": "ir-khodadad-azizi",
     "categories": [
-      "iran"
+      "iran",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -242,7 +249,8 @@
   {
     "key": "ir-mehdi-taremi",
     "categories": [
-      "iran"
+      "iran",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -258,7 +266,8 @@
   {
     "key": "ir-sardar-azmoun",
     "categories": [
-      "iran"
+      "iran",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -274,7 +283,8 @@
   {
     "key": "ir-beiranvand",
     "categories": [
-      "iran"
+      "iran",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -354,7 +364,9 @@
   {
     "key": "ir-asian-cup-best",
     "categories": [
-      "iran"
+      "iran",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -402,7 +414,8 @@
   {
     "key": "ir-tehran-derby-name",
     "categories": [
-      "iran"
+      "iran",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -434,7 +447,9 @@
   {
     "key": "ir-gol-gohar",
     "categories": [
-      "iran"
+      "iran",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -594,7 +609,8 @@
   {
     "key": "tm-goalkeeper-tradition",
     "categories": [
-      "team-melli"
+      "team-melli",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -642,7 +658,9 @@
   {
     "key": "as-afc-ucl",
     "categories": [
-      "asia"
+      "asia",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -738,7 +756,9 @@
   {
     "key": "as-perspolis-acl",
     "categories": [
-      "asia"
+      "asia",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -834,7 +854,9 @@
   {
     "key": "as-iraq-golden",
     "categories": [
-      "asia"
+      "asia",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -930,7 +952,9 @@
   {
     "key": "as-acl-two-legs",
     "categories": [
-      "asia"
+      "asia",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -962,7 +986,9 @@
   {
     "key": "wc-trophy-name",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -994,7 +1020,9 @@
   {
     "key": "wc-brazil-5",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1010,7 +1038,9 @@
   {
     "key": "wc-argentina-2022",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1026,7 +1056,9 @@
   {
     "key": "wc-france-2018",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1042,7 +1074,9 @@
   {
     "key": "wc-germany-2014",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1058,7 +1092,9 @@
   {
     "key": "wc-spain-2010",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1074,7 +1110,9 @@
   {
     "key": "wc-italy-2006",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1090,7 +1128,9 @@
   {
     "key": "wc-brazil-2002",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1106,7 +1146,9 @@
   {
     "key": "wc-france-1998",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1122,7 +1164,9 @@
   {
     "key": "wc-maradona-1986",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1138,7 +1182,9 @@
   {
     "key": "wc-pele-young",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1154,7 +1200,8 @@
   {
     "key": "wc-zidane-2006-final",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1250,7 +1297,8 @@
   {
     "key": "wc-golden-ball",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1266,7 +1314,8 @@
   {
     "key": "wc-golden-boot",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1314,7 +1363,9 @@
   {
     "key": "wc-england-1966",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1330,7 +1381,9 @@
   {
     "key": "wc-uruguay-first",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1346,7 +1399,9 @@
   {
     "key": "wc-italy-1934-38",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1426,7 +1481,9 @@
   {
     "key": "ucl-name",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1442,7 +1499,9 @@
   {
     "key": "ucl-anthem",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1474,7 +1533,9 @@
   {
     "key": "ucl-real-record",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1490,7 +1551,9 @@
   {
     "key": "ucl-milan-many",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1506,7 +1569,9 @@
   {
     "key": "ucl-liverpool-2005",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1522,7 +1587,9 @@
   {
     "key": "ucl-barcelona-2009-11",
     "categories": [
-      "ucl"
+      "ucl",
+      "la-liga",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1538,7 +1605,9 @@
   {
     "key": "ucl-chelsea-2012",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1554,7 +1623,9 @@
   {
     "key": "ucl-man-city-2023",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1570,7 +1641,9 @@
   {
     "key": "ucl-inter-2010",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1602,7 +1675,9 @@
   {
     "key": "ucl-final-neutral",
     "categories": [
-      "ucl"
+      "ucl",
+      "la-liga",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1650,7 +1725,9 @@
   {
     "key": "ucl-ballon-not-ucl",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1666,7 +1743,9 @@
   {
     "key": "ucl-psg-never-easy",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1682,7 +1761,9 @@
   {
     "key": "ucl-dortmund-final",
     "categories": [
-      "ucl"
+      "ucl",
+      "bundesliga",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1698,7 +1779,9 @@
   {
     "key": "ucl-ajax-legacy",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1714,7 +1797,9 @@
   {
     "key": "ucl-porto-2004",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1730,7 +1815,9 @@
   {
     "key": "ucl-nottingham-old",
     "categories": [
-      "ucl"
+      "ucl",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -1746,7 +1833,9 @@
   {
     "key": "el-epl-name",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a",
+      "bundesliga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1762,7 +1851,8 @@
   {
     "key": "el-laliga",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1778,7 +1868,8 @@
   {
     "key": "el-seriea",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1794,7 +1885,8 @@
   {
     "key": "el-bundesliga",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "bundesliga"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1810,7 +1902,8 @@
   {
     "key": "el-ligue1",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1842,7 +1935,8 @@
   {
     "key": "el-primeiraliga",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1874,7 +1968,9 @@
   {
     "key": "el-big-six-epl",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a",
+      "bundesliga"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1890,7 +1986,9 @@
   {
     "key": "el-el-clasico",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1906,7 +2004,9 @@
   {
     "key": "el-north-west-derby",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league",
+      "derbies"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1922,7 +2022,9 @@
   {
     "key": "el-milan-derby",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1938,7 +2040,9 @@
   {
     "key": "el-rome-derby",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a",
+      "derbies"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -1954,7 +2058,9 @@
   {
     "key": "el-manchester-derby",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "premier-league",
+      "derbies"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -1986,7 +2092,8 @@
   {
     "key": "el-relegation",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2018,7 +2125,8 @@
   {
     "key": "el-hattrick",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2034,7 +2142,8 @@
   {
     "key": "el-clean-sheet",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2098,7 +2207,8 @@
   {
     "key": "el-champions-to-ucl",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2130,7 +2240,8 @@
   {
     "key": "el-conference",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2162,7 +2273,8 @@
   {
     "key": "el-winter-break-bundes",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "bundesliga"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2178,7 +2290,8 @@
   {
     "key": "el-boxing-day",
     "categories": [
-      "euro-leagues"
+      "euro-leagues",
+      "serie-a"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2258,7 +2371,9 @@
   {
     "key": "lg-maradona-napoli",
     "categories": [
-      "legends"
+      "legends",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2290,7 +2405,8 @@
   {
     "key": "lg-ronaldinho-smile",
     "categories": [
-      "legends"
+      "legends",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2322,7 +2438,8 @@
   {
     "key": "lg-beckham-freekick",
     "categories": [
-      "legends"
+      "legends",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2338,7 +2455,9 @@
   {
     "key": "lg-henry-arsenal",
     "categories": [
-      "legends"
+      "legends",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2370,7 +2489,8 @@
   {
     "key": "lg-xavi-midfield",
     "categories": [
-      "legends"
+      "legends",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2386,7 +2506,9 @@
   {
     "key": "lg-buffon-gk",
     "categories": [
-      "legends"
+      "legends",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2402,7 +2524,9 @@
   {
     "key": "lg-cannavaro-2006",
     "categories": [
-      "legends"
+      "legends",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2450,7 +2574,9 @@
   {
     "key": "lg-haaland-norway",
     "categories": [
-      "legends"
+      "legends",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2498,7 +2624,9 @@
   {
     "key": "lg-kaka-milan",
     "categories": [
-      "legends"
+      "legends",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2578,7 +2706,9 @@
   {
     "key": "lg-eusebio",
     "categories": [
-      "legends"
+      "legends",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2594,7 +2724,8 @@
   {
     "key": "lg-yashin-gk",
     "categories": [
-      "legends"
+      "legends",
+      "goalkeepers"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2642,7 +2773,9 @@
   {
     "key": "ch-ferguson-utd",
     "categories": [
-      "coaches"
+      "coaches",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2658,7 +2791,9 @@
   {
     "key": "ch-ancelotti-real",
     "categories": [
-      "coaches"
+      "coaches",
+      "la-liga",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2674,7 +2809,9 @@
   {
     "key": "ch-klopp-liverpool",
     "categories": [
-      "coaches"
+      "coaches",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2690,7 +2827,9 @@
   {
     "key": "ch-wenger-arsenal",
     "categories": [
-      "coaches"
+      "coaches",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2722,7 +2861,9 @@
   {
     "key": "ch-lippi-2006",
     "categories": [
-      "coaches"
+      "coaches",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2738,7 +2879,9 @@
   {
     "key": "ch-deschamps-france",
     "categories": [
-      "coaches"
+      "coaches",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2754,7 +2897,9 @@
   {
     "key": "ch-scaloni-2022",
     "categories": [
-      "coaches"
+      "coaches",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2786,7 +2931,9 @@
   {
     "key": "ch-tuchel-chelsea-ucl",
     "categories": [
-      "coaches"
+      "coaches",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2802,7 +2949,9 @@
   {
     "key": "ch-zidane-coach-real",
     "categories": [
-      "coaches"
+      "coaches",
+      "la-liga",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2850,7 +2999,9 @@
   {
     "key": "ch-del-bosque",
     "categories": [
-      "coaches"
+      "coaches",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2882,7 +3033,9 @@
   {
     "key": "ch-sacchi-milan",
     "categories": [
-      "coaches"
+      "coaches",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -2914,7 +3067,8 @@
   {
     "key": "ch-formation-441",
     "categories": [
-      "coaches"
+      "coaches",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2930,7 +3084,8 @@
   {
     "key": "aw-ballon-dor",
     "categories": [
-      "awards"
+      "awards",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -2962,7 +3117,8 @@
   {
     "key": "aw-golden-boy",
     "categories": [
-      "awards"
+      "awards",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -2978,7 +3134,8 @@
   {
     "key": "aw-yashin-trophy",
     "categories": [
-      "awards"
+      "awards",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -3026,7 +3183,8 @@
   {
     "key": "aw-team-of-year",
     "categories": [
-      "awards"
+      "awards",
+      "goalkeepers"
     ],
     "difficulty": "EASY",
     "locale": "fa",
@@ -3058,7 +3216,8 @@
   {
     "key": "aw-assist-king",
     "categories": [
-      "awards"
+      "awards",
+      "goalkeepers"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -3218,7 +3377,9 @@
   {
     "key": "wc-miracle-bern",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -3234,7 +3395,9 @@
   {
     "key": "ucl-invincibles-not",
     "categories": [
-      "ucl"
+      "ucl",
+      "premier-league",
+      "euro-leagues"
     ],
     "difficulty": "HARD",
     "locale": "fa",
@@ -3330,7 +3493,9 @@
   {
     "key": "ir-esteghlal-title-count-q",
     "categories": [
-      "iran"
+      "iran",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",
@@ -3410,7 +3575,9 @@
   {
     "key": "wc-host-auto",
     "categories": [
-      "world-cup"
+      "world-cup",
+      "serie-a",
+      "euro-leagues"
     ],
     "difficulty": "MEDIUM",
     "locale": "fa",

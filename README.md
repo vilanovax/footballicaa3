@@ -90,7 +90,7 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - Logo Quiz: نشان SVG · `mode=logo` · seed ۲۴ لوگو · زوم سخت · میشن `logo_match`
 - Silhouette: سایه بازیکن · `mode=silhouette` · seed ۲۳ · میشن `silhouette_match`
 - Stadium: نمای هوایی · `mode=stadium` · seed ۲۲ · میشن `stadium_match` · Visual Pack کامل
-- موج ۱۰ Vision: Speed / Survival / Streak / Marathon / Penalty / Practice · Classic seed ≈۱۵۰ MCQ (کافی برای Marathon ۹۰تایی) · `npm run smoke:phase10`
+- موج ۱۰ Vision: Speed / Survival / Streak / Marathon / Penalty / Practice · Classic seed + ماتریس دسته (`content-matrix.json` · کف ۲۵/دسته · چندتگ بدون تکرار) · `npm run smoke:phase10`
 
 ادمین: `/admin` · گزارش‌ها: `/admin/reports` · تنظیم بالانس: `/admin/config`  
 مود محتوا: `/prototype/solo` · `/prototype/arena?mode=career|higher|missing|kit|logo|silhouette|stadium|speed|survival|daily`
