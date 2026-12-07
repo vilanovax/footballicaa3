@@ -28,7 +28,7 @@ let totalCache: { value: number; expiresAt: number } | null = null;
 async function loadBoardRows(board: LeaderboardBoard, limit: number) {
   const key = `${board}:${limit}`;
   const hit = boardCache.get(key);
-  if (hit && hit.expiresAt > Date.now()) return hit.rows;
+  if (hit && hit.expiresAt > performance.now()) return hit.rows;
 
   const orderBy =
     board === "xp" ? ({ xp: "desc" as const }) : ({ ratingClassic: "desc" as const });
@@ -58,14 +58,14 @@ async function loadBoardRows(board: LeaderboardBoard, limit: number) {
     delta: "0",
   }));
 
-  boardCache.set(key, { rows, expiresAt: Date.now() + BOARD_CACHE_TTL_MS });
+  boardCache.set(key, { rows, expiresAt: performance.now() + BOARD_CACHE_TTL_MS });
   return rows;
 }
 
 async function loadUserTotal() {
-  if (totalCache && totalCache.expiresAt > Date.now()) return totalCache.value;
+  if (totalCache && totalCache.expiresAt > performance.now()) return totalCache.value;
   const total = await prisma.user.count();
-  totalCache = { value: total, expiresAt: Date.now() + TOTAL_CACHE_TTL_MS };
+  totalCache = { value: total, expiresAt: performance.now() + TOTAL_CACHE_TTL_MS };
   return total;
 }
 

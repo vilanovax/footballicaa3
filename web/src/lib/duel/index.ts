@@ -23,6 +23,7 @@ export {
   getDuelPlayState,
   joinDuelByInviteCode,
   joinOpenDuel,
+  invalidateMyDuelsCache,
   listMyDuels,
   loadGameConfig,
   processDueFriendlyBots,

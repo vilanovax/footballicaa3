@@ -91,7 +91,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "سؤال پیدا نشد" }, { status: 404 });
     }
     if (turn.answeredAt) {
-      return NextResponse.json({ ok: false, error: "قبلاً پاسخ داده شده" }, { status: 409 });
+      // Idempotent replay (double-submit / lost response) — return prior grade.
+      const priorQuestion = await prisma.question.findUnique({
+        where: { id: turn.questionId },
+        select: { correctKey: true },
+      });
+      const answeredCount = await prisma.matchTurn.count({
+        where: { matchId, seat: 0, answeredAt: { not: null } },
+      });
+      return NextResponse.json({
+        ok: true,
+        replay: true,
+        isCorrect: Boolean(turn.isCorrect),
+        correctKey: priorQuestion?.correctKey ?? null,
+        score: player.score,
+        done: answeredCount >= match.questionCount || match.status !== "PLAYING",
+        rewards: null,
+        record: null,
+        missionsTouched: [],
+      });
     }
 
     const question = await prisma.question.findUnique({
@@ -139,7 +157,27 @@ export async function POST(req: Request) {
     });
 
     if (result.conflict) {
-      return NextResponse.json({ ok: false, error: "قبلاً پاسخ داده شده" }, { status: 409 });
+      const again = await prisma.matchTurn.findUnique({
+        where: { id: turn.id },
+        select: { isCorrect: true, questionId: true },
+      });
+      const priorQuestion = again
+        ? await prisma.question.findUnique({
+            where: { id: again.questionId },
+            select: { correctKey: true },
+          })
+        : null;
+      return NextResponse.json({
+        ok: true,
+        replay: true,
+        isCorrect: Boolean(again?.isCorrect),
+        correctKey: priorQuestion?.correctKey ?? null,
+        score: player.score,
+        done: false,
+        rewards: null,
+        record: null,
+        missionsTouched: [],
+      });
     }
 
     let done = false;

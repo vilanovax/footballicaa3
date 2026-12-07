@@ -129,15 +129,17 @@ export default function ProfilePage() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  const view = user ?? fallbackUser();
-  const xpPct = Math.min(100, Math.round((view.xp / Math.max(view.xpNext, 1)) * 100));
-  const xpLeft = Math.max(0, view.xpNext - view.xp);
-  const nextLevel = view.level + 1;
+  const view = user;
+  const xpPct = view
+    ? Math.min(100, Math.round((view.xp / Math.max(view.xpNext, 1)) * 100))
+    : 0;
+  const xpLeft = view ? Math.max(0, view.xpNext - view.xp) : 0;
+  const nextLevel = view ? view.level + 1 : 1;
   const winRate = Math.round(
     (demoPlayer.wins / Math.max(demoPlayer.wins + demoPlayer.losses, 1)) * 100,
   );
   const duelSlotsLeft = Math.max(0, demoPlayer.maxDuels - demoPlayer.activeDuels);
-  const usernameLabel = view.username
+  const usernameLabel = view?.username
     ? view.username.startsWith("@")
       ? view.username
       : `@${view.username}`
@@ -145,11 +147,11 @@ export default function ProfilePage() {
 
   const editInitial = useMemo<ProfileEditValues>(
     () => ({
-      displayName: view.displayName,
-      username: view.username?.replace(/^@/, "") ?? "",
-      avatarKey: view.avatarKey,
+      displayName: view?.displayName ?? "",
+      username: view?.username?.replace(/^@/, "") ?? "",
+      avatarKey: view?.avatarKey ?? null,
     }),
-    [view.displayName, view.username, view.avatarKey],
+    [view?.displayName, view?.username, view?.avatarKey],
   );
 
   async function logout() {
@@ -220,6 +222,16 @@ export default function ProfilePage() {
     }
   }
 
+  if (!view) {
+    return (
+      <div className="space-y-3 pb-2" aria-busy="true">
+        <div className="h-36 animate-pulse rounded-[24px] border border-border/40 bg-elevated/40" />
+        <div className="h-24 animate-pulse rounded-2xl border border-border/40 bg-elevated/30" />
+        <div className="h-20 animate-pulse rounded-2xl border border-border/40 bg-elevated/30" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3 pb-2">
       {toast ? (
@@ -249,7 +261,7 @@ export default function ProfilePage() {
 
           <div className="min-w-0 flex-1">
             <h1 id="profile-name" className="truncate text-base font-black leading-tight text-text">
-              {loading ? "…" : view.displayName}
+              {view.displayName}
             </h1>
             <p className="mt-0.5 truncate text-[11px] font-extrabold text-primary">
               {demoPlayer.title}

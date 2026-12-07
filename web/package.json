@@ -18,6 +18,7 @@
     "smoke:phase10": "node scripts/smoke-phase10.mjs",
     "smoke:retention": "node scripts/smoke-retention.mjs",
     "smoke:vault": "node scripts/smoke-vault.mjs",
+    "content:import-sample": "node scripts/content-import-sample.mjs",
     "smoke:bot": "node scripts/smoke-bot-tiers.mjs",
     "smoke:invite": "node scripts/smoke-invite.mjs"
   },

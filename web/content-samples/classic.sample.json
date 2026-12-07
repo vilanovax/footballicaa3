@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "mode": "upsert",
+  "defaultCategorySlugs": ["iran"],
+  "questions": [
+    {
+      "key": "sample-classic-persepolis-esteghlal",
+      "categories": ["iran"],
+      "template": "CLASSIC_MCQ",
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "دربی تهران بین کدام دو باشگاه برگزار می‌شود؟",
+      "options": ["پرسپولیس و استقلال", "سپاهان و ذوب‌آهن", "تراکتور و ملوان", "فولاد و صنعت نفت"],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "sample-classic-team-melli-asia",
+      "categories": ["team-melli", "iran"],
+      "template": "CLASSIC_MCQ",
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تیم ملی ایران چند بار قهرمان جام ملت‌های آسیا شده است؟",
+      "options": ["۱", "۲", "۳", "۴"],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "sample-classic-ucl-ballondor",
+      "categories": ["ucl", "legends"],
+      "template": "CLASSIC_MCQ",
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام بازیکن در یک فصل هم قهرمان لیگ قهرمانان شد و هم توپ طلا گرفت؟ (نمونه)",
+      "options": ["زیدان ۲۰۰۰", "رونالدو ۲۰۰۲", "مسی ۲۰۰۹", "همه موارد درست است از نظر نمونه"],
+      "correct": "C",
+      "payload": null
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import {
   EmeraldButton,
   GoldButton,
 } from "@/components/prototype/ui";
+import { faNum, faPercent, faRatio, faSigned } from "@/lib/fa-num";
 import { demoPlayer } from "@/lib/prototype-data";
 
 function useCountUp(target: number, duration = 700) {
@@ -495,9 +496,9 @@ export function ResultClient() {
 
           <div
             id="result-score"
-            className={`mt-2 font-[family-name:var(--font-display)] text-[56px] leading-none tracking-tight ${scoreColor} drop-shadow-[0_0_28px_rgba(105,221,160,0.25)]`}
+            className={`num-fa-hero mt-2 text-[56px] ${scoreColor} drop-shadow-[0_0_28px_rgba(105,221,160,0.25)]`}
           >
-            {shownScore.toLocaleString("fa-IR")}
+            {faNum(shownScore)}
           </div>
           <p className="mt-2 text-sm font-black text-text">{statusLabel}</p>
 
@@ -512,10 +513,10 @@ export function ResultClient() {
                   {beatRecord
                     ? "رکورد جدید!"
                     : nearMiss
-                      ? `${Math.abs(delta).toLocaleString("fa-IR")} تا رکورد`
+                      ? `${faNum(Math.abs(delta))} تا رکورد`
                       : "رکورد شخصی"}
                 </span>
-                <span className="tabular-nums text-text">{record.toLocaleString("fa-IR")}</span>
+                <span className="num-fa text-text">{faNum(record)}</span>
               </div>
               <div className="h-2.5 overflow-hidden rounded-full border border-border/60 bg-bg/80 p-0.5">
                 <div
@@ -533,20 +534,16 @@ export function ResultClient() {
           ) : null}
 
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-2xl border border-border/55 bg-bg/60 px-3 py-3">
+            <div className="rounded-2xl border border-border/55 bg-bg/60 px-3 py-3 text-start">
               <div className="text-[10px] font-bold text-secondary">صحیح</div>
-              <div className="mt-1 text-lg font-black tabular-nums text-text">
-                {correct.toLocaleString("fa-IR")}
-                <span className="text-sm text-secondary">
-                  {" "}
-                  / {total.toLocaleString("fa-IR")}
-                </span>
+              <div className="num-fa mt-1 text-lg font-black text-text">
+                {faRatio(correct, total)}
               </div>
             </div>
-            <div className="rounded-2xl border border-border/55 bg-bg/60 px-3 py-3">
+            <div className="rounded-2xl border border-border/55 bg-bg/60 px-3 py-3 text-start">
               <div className="text-[10px] font-bold text-secondary">دقت</div>
-              <div className="mt-1 text-lg font-black tabular-nums text-text">
-                {accuracy.toLocaleString("fa-IR")}٪
+              <div className="num-fa mt-1 text-lg font-black text-text">
+                {faPercent(accuracy)}
               </div>
             </div>
           </div>
@@ -568,11 +565,11 @@ export function ResultClient() {
           <div className="text-center">
             <div className="text-[10px] font-bold text-secondary">تو</div>
             <div
-              className={`mt-0.5 text-2xl font-black tabular-nums ${
+              className={`num-fa mt-0.5 text-2xl font-black ${
                 outcome === "win" ? "text-primary" : outcome === "loss" ? "text-danger" : "text-text"
               }`}
             >
-              {myScore.toLocaleString("fa-IR")}
+              {faNum(myScore)}
             </div>
           </div>
           <div
@@ -590,8 +587,8 @@ export function ResultClient() {
             <div className="truncate text-[10px] font-bold text-secondary">
               {opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
             </div>
-            <div className="mt-0.5 text-2xl font-black tabular-nums text-text">
-              {oppScore.toLocaleString("fa-IR")}
+            <div className="num-fa mt-0.5 text-2xl font-black text-text">
+              {faNum(oppScore)}
             </div>
           </div>
         </section>
@@ -647,8 +644,8 @@ export function ResultClient() {
             ].map((loot) => {
               const body = (
                 <>
-                  <div className={`text-base font-black tabular-nums ${loot.tone}`}>
-                    +{loot.value.toLocaleString("fa-IR")}
+                  <div className={`num-fa text-base font-black ${loot.tone}`}>
+                    {faSigned(loot.value)}
                   </div>
                   <div className="mt-0.5 text-[9px] font-bold text-secondary">{loot.label}</div>
                 </>
@@ -671,9 +668,9 @@ export function ResultClient() {
 
           {ranked && eloBefore != null && eloDelta != null && eloAfter != null ? (
             <p className="mt-2.5 rounded-xl border border-rating/35 bg-rating/10 px-3 py-2 text-center text-xs font-black text-rating">
-              Elo {eloBefore.toLocaleString("fa-IR")} → {eloAfter.toLocaleString("fa-IR")} (
-              {eloDelta >= 0 ? "+" : ""}
-              {eloDelta.toLocaleString("fa-IR")})
+              <span className="num-fa">
+                Elo {faNum(eloBefore)} → {faNum(eloAfter)} ({faSigned(eloDelta)})
+              </span>
             </p>
           ) : friendly && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">

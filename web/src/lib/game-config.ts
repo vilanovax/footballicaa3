@@ -21,7 +21,7 @@ export function invalidateGameConfigCache() {
  * Avoids repeated upserts on hot paths (mine, start, answer, OTP).
  */
 export async function getGameConfig(): Promise<GameConfig> {
-  const now = Date.now();
+  const now = performance.now();
   if (cache && cache.expiresAt > now) return cache.value;
 
   if (!inflight) {
@@ -32,7 +32,7 @@ export async function getGameConfig(): Promise<GameConfig> {
         update: {},
       })
       .then((row) => {
-        cache = { value: row, expiresAt: Date.now() + CACHE_TTL_MS };
+        cache = { value: row, expiresAt: performance.now() + CACHE_TTL_MS };
         return row;
       })
       .finally(() => {

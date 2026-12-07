@@ -15,14 +15,17 @@ export async function GET() {
       boards.daily.filter((m) => m.done && !m.claimed).length +
       boards.weekly.filter((m) => m.done && !m.claimed).length;
 
-    return NextResponse.json({
-      ok: true,
-      soloBestScore: user.soloBestScore,
-      xp: user.xp,
-      level: user.level,
-      claimable,
-      ...boards,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        soloBestScore: user.soloBestScore,
+        xp: user.xp,
+        level: user.level,
+        claimable,
+        ...boards,
+      },
+      { headers: { "Cache-Control": "private, max-age=8, stale-while-revalidate=20" } },
+    );
   } catch (error) {
     return NextResponse.json(
       { ok: false, error: error instanceof Error ? error.message : "unknown" },

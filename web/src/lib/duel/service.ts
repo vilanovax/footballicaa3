@@ -37,10 +37,40 @@ import {
   maxActiveDuelsForLevel,
   nextStatus,
 } from "./transitions";
+import { TtlCache } from "@/lib/ttl-cache";
 
 const MAINT_INTERVAL_MS = 15_000;
 let lastMaintAt = 0;
 let maintInflight: Promise<void> | null = null;
+
+type MyDuelsPayload = {
+  activeDuels: number;
+  maxDuels: number;
+  freeSlots: number;
+  items: {
+    matchId: string;
+    kind: string;
+    status: string;
+    seat: number;
+    finished: boolean;
+    yourTurn: boolean;
+    waiting: boolean;
+    opponentName: string;
+    opponentAvatarKey: string | null;
+    deadlineAt: Date | null;
+    hoursLeft: number;
+    timeLeftLabel: string;
+  }[];
+};
+const myDuelsCache = new TtlCache<MyDuelsPayload>(8_000, 400);
+
+export function invalidateMyDuelsCache(userId?: string) {
+  if (!userId) {
+    myDuelsCache.clear();
+    return;
+  }
+  myDuelsCache.delete(userId);
+}
 
 const Q_COUNT = 10;
 const KEYS = new Set(["A", "B", "C", "D"]);
@@ -196,6 +226,7 @@ export async function createDuelInvite(opts: {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
   }
 
+  invalidateMyDuelsCache(opts.hostUserId);
   const config = await loadGameConfig();
   const cap = maxActiveDuelsForLevel(opts.hostLevel, config);
   const active = await countActiveDuels(opts.hostUserId);
@@ -278,6 +309,7 @@ export async function acceptDuelInvite(opts: {
   guestUserId: string;
   guestLevel: number;
 }) {
+  invalidateMyDuelsCache(opts.guestUserId);
   const config = await loadGameConfig();
   const cap = maxActiveDuelsForLevel(opts.guestLevel, config);
   const active = await countActiveDuels(opts.guestUserId);
@@ -373,6 +405,7 @@ export async function declineOrCancelDuel(opts: {
   userId: string;
   action: "DECLINE" | "CANCEL";
 }) {
+  invalidateMyDuelsCache(opts.userId);
   const match = await prisma.match.findUnique({
     where: { id: opts.matchId },
     include: { players: true },
@@ -445,6 +478,7 @@ export async function submitDuelAnswer(opts: {
     throw Object.assign(new Error("گزینه نامعتبر"), { status: 400 });
   }
 
+  invalidateMyDuelsCache(opts.userId);
   const match = await prisma.match.findUnique({
     where: { id: opts.matchId },
     include: { players: true },
@@ -934,43 +968,56 @@ export async function processDueFriendlyBots(limit = 20, matchId?: string) {
   return n;
 }
 
-export async function listMyDuels(userId: string) {
+async function listMyDuelsUncached(userId: string) {
   // Do not block lobby reads on expiry/bot fills — run in background.
   scheduleDuelMaintenance();
 
-  const rows = await prisma.matchPlayer.findMany({
-    where: {
-      userId,
-      match: {
-        kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
-        status: { in: [...ACTIVE_DUEL_STATUSES] },
+  const [rows, config, meUser] = await Promise.all([
+    prisma.matchPlayer.findMany({
+      where: {
+        userId,
+        match: {
+          kind: { in: ["FRIENDLY_DUEL", "RANKED_DUEL"] },
+          status: { in: [...ACTIVE_DUEL_STATUSES] },
+        },
       },
-    },
-    include: {
-      match: {
-        include: {
-          players: {
-            orderBy: { seat: "asc" },
-            include: {
-              user: { select: { displayName: true } },
-              botPersona: { select: { displayName: true, avatarKey: true } },
+      select: {
+        seat: true,
+        finished: true,
+        match: {
+          select: {
+            id: true,
+            kind: true,
+            status: true,
+            deadlineAt: true,
+            players: {
+              orderBy: { seat: "asc" },
+              select: {
+                seat: true,
+                userId: true,
+                isBot: true,
+                botTier: true,
+                user: { select: { displayName: true } },
+                botPersona: { select: { displayName: true, avatarKey: true } },
+              },
             },
           },
         },
       },
-    },
-    orderBy: { match: { updatedAt: "desc" } },
-    take: 20,
-  });
+      orderBy: { match: { updatedAt: "desc" } },
+      take: 20,
+    }),
+    loadGameConfig(),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { level: true },
+    }),
+  ]);
 
-  const config = await loadGameConfig();
-  const meUser = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { level: true },
-  });
   const level = meUser?.level ?? 1;
   const maxDuels = maxActiveDuelsForLevel(level, config);
-  const activeDuels = await countActiveDuels(userId);
+  // Cap is ≤10; take 20 covers all active seats — skip a second count query.
+  const activeDuels = rows.length;
 
   return {
     activeDuels,
@@ -1011,6 +1058,10 @@ export async function listMyDuels(userId: string) {
       };
     }),
   };
+}
+
+export async function listMyDuels(userId: string) {
+  return myDuelsCache.getOrLoad(userId, () => listMyDuelsUncached(userId));
 }
 
 function formatHoursLeft(hours: number) {

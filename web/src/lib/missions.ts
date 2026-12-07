@@ -1,6 +1,67 @@
+import type { MissionDefinition } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getGameConfig } from "@/lib/game-config";
+import { TtlCache } from "@/lib/ttl-cache";
 import { levelFromXp } from "@/lib/vault";
+
+const missionDefsCache = new TtlCache<MissionDefinition[]>(120_000, 8);
+const missionsListCache = new TtlCache<{
+  daily: ReturnType<typeof mapMissionItems>["daily"];
+  weekly: ReturnType<typeof mapMissionItems>["weekly"];
+}>(10_000, 400);
+
+export function invalidateMissionsListCache(userId?: string) {
+  if (!userId) {
+    missionsListCache.clear();
+    return;
+  }
+  missionsListCache.delete(userId);
+}
+
+async function getActiveMissionDefs() {
+  return missionDefsCache.getOrLoad("active", () =>
+    prisma.missionDefinition.findMany({ where: { isActive: true } }),
+  );
+}
+
+function mapMissionItems(
+  defs: MissionDefinition[],
+  rows: {
+    missionId: string;
+    periodKey: string;
+    progress: number;
+    completed: boolean;
+    claimed: boolean;
+  }[],
+) {
+  const byMission = new Map(rows.map((r) => [r.missionId, r]));
+  const items = defs.map((def) => {
+    const row = byMission.get(def.id);
+    const progress = row?.progress ?? 0;
+    const completed = Boolean(row?.completed) || progress >= def.target;
+    const claimed = Boolean(row?.claimed);
+    return {
+      id: def.id,
+      code: def.code,
+      title: def.titleFa,
+      hint: metricHint(def.metric, def.metricValue),
+      period: def.period as "daily" | "weekly",
+      metric: def.metric,
+      progress: Math.min(progress, def.target),
+      target: def.target,
+      xp: def.xpReward,
+      coin: def.coinReward,
+      money: def.moneyReward,
+      done: completed,
+      claimed,
+      periodKey: row?.periodKey ?? periodKeyFor(def.period),
+    };
+  });
+  return {
+    daily: items.filter((i) => i.period === "daily"),
+    weekly: items.filter((i) => i.period === "weekly"),
+  };
+}
 
 export type MissionMetric =
   | "classic_match"
@@ -136,63 +197,68 @@ function eventDelta(metric: string, events: MissionEvents): number | null {
 }
 
 async function ensureProgressRows(userId: string) {
-  const defs = await prisma.missionDefinition.findMany({ where: { isActive: true } });
-  if (!defs.length) return defs;
+  const defs = await getActiveMissionDefs();
+  if (!defs.length) return { defs, rows: [] as {
+    missionId: string;
+    periodKey: string;
+    progress: number;
+    completed: boolean;
+    claimed: boolean;
+  }[] };
 
-  await prisma.userMission.createMany({
-    data: defs.map((def) => ({
-      userId,
-      missionId: def.id,
-      periodKey: periodKeyFor(def.period),
-      progress: 0,
-      completed: false,
-      claimed: false,
-    })),
-    skipDuplicates: true,
-  });
-  return defs;
-}
-
-export async function listMissionsForUser(userId: string) {
-  const defs = await ensureProgressRows(userId);
   const periodKeys = [...new Set(defs.map((d) => periodKeyFor(d.period)))];
-  const rows = await prisma.userMission.findMany({
+  const existing = await prisma.userMission.findMany({
     where: {
       userId,
       periodKey: { in: periodKeys },
       missionId: { in: defs.map((d) => d.id) },
     },
-    include: { mission: true },
-  });
-  const byMission = new Map(rows.map((r) => [r.missionId, r]));
-
-  const items = defs.map((def) => {
-    const row = byMission.get(def.id);
-    const progress = row?.progress ?? 0;
-    const completed = Boolean(row?.completed) || progress >= def.target;
-    const claimed = Boolean(row?.claimed);
-    return {
-      id: def.id,
-      code: def.code,
-      title: def.titleFa,
-      hint: metricHint(def.metric, def.metricValue),
-      period: def.period as "daily" | "weekly",
-      metric: def.metric,
-      progress: Math.min(progress, def.target),
-      target: def.target,
-      xp: def.xpReward,
-      coin: def.coinReward,
-      money: def.moneyReward,
-      done: completed,
-      claimed,
-      periodKey: row?.periodKey ?? periodKeyFor(def.period),
-    };
+    select: {
+      missionId: true,
+      periodKey: true,
+      progress: true,
+      completed: true,
+      claimed: true,
+    },
   });
 
-  return {
-    daily: items.filter((i) => i.period === "daily"),
-    weekly: items.filter((i) => i.period === "weekly"),
-  };
+  if (existing.length < defs.length) {
+    await prisma.userMission.createMany({
+      data: defs.map((def) => ({
+        userId,
+        missionId: def.id,
+        periodKey: periodKeyFor(def.period),
+        progress: 0,
+        completed: false,
+        claimed: false,
+      })),
+      skipDuplicates: true,
+    });
+    const rows = await prisma.userMission.findMany({
+      where: {
+        userId,
+        periodKey: { in: periodKeys },
+        missionId: { in: defs.map((d) => d.id) },
+      },
+      select: {
+        missionId: true,
+        periodKey: true,
+        progress: true,
+        completed: true,
+        claimed: true,
+      },
+    });
+    return { defs, rows };
+  }
+
+  return { defs, rows: existing };
+}
+
+export async function listMissionsForUser(userId: string) {
+  return missionsListCache.getOrLoad(userId, async () => {
+    const { defs, rows } = await ensureProgressRows(userId);
+    return mapMissionItems(defs, rows);
+  });
 }
 
 function metricHint(metric: string, metricValue: number) {
@@ -212,7 +278,8 @@ function metricHint(metric: string, metricValue: number) {
 
 /** Apply match outcomes to active mission counters for the current period. */
 export async function bumpMissions(userId: string, events: MissionEvents) {
-  const defs = await ensureProgressRows(userId);
+  const { defs } = await ensureProgressRows(userId);
+  invalidateMissionsListCache(userId);
   const touched: string[] = [];
 
   for (const def of defs) {
@@ -255,6 +322,7 @@ export async function bumpMissions(userId: string, events: MissionEvents) {
 }
 
 export async function claimMission(opts: { userId: string; missionId: string }) {
+  invalidateMissionsListCache(opts.userId);
   const def = await prisma.missionDefinition.findFirst({
     where: { id: opts.missionId, isActive: true },
   });

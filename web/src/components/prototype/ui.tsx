@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { faNum } from "@/lib/fa-num";
 
 export function FutureBadge({ children = "بعداً" }: { children?: ReactNode }) {
   return (
@@ -118,23 +119,23 @@ export function WalletPills({
       className="hud-pill flex shrink-0 items-center gap-2 rounded-full px-2.5 py-1.5"
       title={`سکه ${coin} · پول ${money} · هوادار ${fan}`}
     >
-      <span className="flex items-center gap-1 text-sm font-black tabular-nums text-coin">
+      <span className="flex items-center gap-1 text-sm font-black text-coin">
         <span aria-hidden>●</span>
-        {coin.toLocaleString("en-US")}
+        <span className="num-fa">{faNum(coin)}</span>
       </span>
       <span className="text-border" aria-hidden>
         ·
       </span>
-      <span className="flex items-center gap-1 text-sm font-black tabular-nums text-money">
+      <span className="flex items-center gap-1 text-sm font-black text-money">
         <span aria-hidden>◆</span>
-        {money.toLocaleString("en-US")}
+        <span className="num-fa">{faNum(money)}</span>
       </span>
       <span className="text-border" aria-hidden>
         ·
       </span>
-      <span className="flex items-center gap-1 text-sm font-black tabular-nums text-fan">
+      <span className="flex items-center gap-1 text-sm font-black text-fan">
         <span aria-hidden>★</span>
-        {fan.toLocaleString("en-US")}
+        <span className="num-fa">{faNum(fan)}</span>
       </span>
     </div>
   );

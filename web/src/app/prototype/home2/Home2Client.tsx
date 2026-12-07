@@ -18,6 +18,8 @@ import {
 } from "@/lib/prototype-data";
 import type { HomeBootstrap, MineBootstrap } from "@/lib/player-bootstrap";
 import type { RetentionStatus } from "@/lib/retention";
+import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
+import { faNum } from "@/lib/fa-num";
 
 const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
 
@@ -597,6 +599,8 @@ function LobbyExtras({
   mission,
   claimable,
   onClaim,
+  rating,
+  league,
 }: {
   showDailyCompact: boolean;
   dailyDone: boolean;
@@ -605,6 +609,8 @@ function LobbyExtras({
   mission: MissionItem | null;
   claimable: MissionItem | null;
   onClaim: (id: string) => void;
+  rating: number;
+  league: string;
 }) {
   const pct = mission
     ? Math.min(100, Math.round((mission.progress / Math.max(mission.target, 1)) * 100))
@@ -613,9 +619,9 @@ function LobbyExtras({
   return (
     <section className="overflow-hidden rounded-[20px] border border-border/55 bg-gradient-to-b from-[#1c2a3c]/90 to-[#121c28]/95 shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
       <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
-        <span className="text-[10px] font-black tracking-wide text-secondary">LOBBY</span>
+        <span className="text-[10px] font-black tracking-wide text-secondary">لابی</span>
         <Link href="/prototype/rankings2" className="text-[10px] font-extrabold text-rating">
-          Rating {demoPlayer.rating.toLocaleString("fa-IR")} · {demoPlayer.league}
+          رتبه {faNum(rating)} · {league}
         </Link>
       </div>
 
@@ -694,6 +700,7 @@ function EmptyDuelsChip() {
 
 export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   const router = useRouter();
+  const { player: livePlayer, refresh: refreshLivePlayer } = useLivePlayer();
   const hasServerMine = Boolean(initial.authed && initial.mine);
   const [claimedIds, setClaimedIds] = useState<string[]>([]);
   const [claimReady, setClaimReady] = useState(false);
@@ -806,10 +813,11 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       const coin = data.reward?.coin ?? 0;
       setRetentionFlash(
         action === "comeback"
-          ? `برگشت ثبت شد · +${xp.toLocaleString("fa-IR")} XP`
-          : `چک‌این · روز ${(data.streak ?? 0).toLocaleString("fa-IR")} · +${xp.toLocaleString("fa-IR")} XP · +${coin.toLocaleString("fa-IR")} سکه`,
+          ? `برگشت ثبت شد · +${faNum(xp)} XP`
+          : `چک‌این · روز ${faNum(data.streak ?? 0)} · +${faNum(xp)} XP · +${faNum(coin)} سکه`,
       );
-      await refreshRetention();
+      window.dispatchEvent(new Event("footballica-profile-updated"));
+      await Promise.all([refreshRetention(), refreshLivePlayer()]);
     } catch {
       setRetentionFlash("خطای شبکه");
     } finally {
@@ -868,6 +876,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         mission={activeMission}
         claimable={claimable}
         onClaim={handleClaim}
+        rating={livePlayer?.ratingClassic ?? 1000}
+        league={livePlayer?.league ?? "—"}
       />
 
       {!hasDuels && mineReady ? <EmptyDuelsChip /> : null}

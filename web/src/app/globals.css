@@ -60,6 +60,32 @@ button {
   font: inherit;
 }
 
+/**
+ * Numeric runs: Vazir (Persian digits), tabular, LTR-isolated so
+ * fractions like ۳/۸ and +۸۰ don't reverse under dir=rtl.
+ */
+.num-fa {
+  font-family: var(--font-vazir), Tahoma, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  letter-spacing: 0.01em;
+}
+
+.num-fa-hero {
+  font-family: var(--font-vazir), Tahoma, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: block;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
 .phone-shell {
   width: 100%;
   max-width: 390px;

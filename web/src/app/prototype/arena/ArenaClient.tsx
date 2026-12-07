@@ -1,10 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { demoPlayer } from "@/lib/prototype-data";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
+import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
+import { faNum } from "@/lib/fa-num";
 
 const VisualAssetPanel = dynamic(
   () =>
@@ -75,11 +76,16 @@ function indexOfKey(key: string) {
 export function ArenaClient() {
   const router = useRouter();
   const params = useSearchParams();
+  const { player: livePlayer } = useLivePlayer();
   const mode = params.get("mode") ?? "solo";
   const existingMatchId = params.get("matchId");
   const catParam = params.get("cat");
   const diffParam = params.get("diff");
   const wantPrivate = params.get("private") === "1" || params.get("custom") === "1";
+  const meName = livePlayer?.displayName?.trim() || "بازیکن";
+  const meRating = livePlayer?.ratingClassic ?? 1000;
+  const meBest = livePlayer?.soloBestScore ?? 0;
+  const answerInFlightRef = useRef(false);
   const isDuel = mode === "ranked" || mode === "friendly";
   const isDaily = mode === "daily";
   const isCareer = mode === "career";
@@ -638,13 +644,13 @@ export function ArenaClient() {
         setKickFlash(false);
         setPhase("playing");
         setIndex(startIndex);
-        setTimeLeft(secondsPerQ);
         setScore(startScore);
         setCorrectCount(startCorrect);
         setStreak(0);
         setAnswers([]);
         setSelected(null);
         setCorrectIdx(null);
+        answerInFlightRef.current = false;
         setLocked(false);
       }, 280);
     } catch {
@@ -713,15 +719,27 @@ export function ArenaClient() {
     finish(finalScore, finalCorrect, { matchId });
   }
 
+  function unlockAfterAnswerFailure(opts?: { keepLockedOnTimeout?: boolean }) {
+    answerInFlightRef.current = false;
+    // timeLeft<=0 + unlock = infinite TIMEOUT storm via the timer effect.
+    if (opts?.keepLockedOnTimeout && timerMode !== "session" && timeLeft <= 0) {
+      return;
+    }
+    setLocked(false);
+  }
+
   async function resolveAnswer(selectedIdx: number) {
-    if (locked) return;
+    if (locked || answerInFlightRef.current) return;
     const q = deck[index];
     if (!q) return;
 
+    answerInFlightRef.current = true;
     setLocked(true);
     setSelected(selectedIdx < 0 ? null : selectedIdx);
+    setDeckError("");
 
     const selectedKey = selectedIdx < 0 ? "TIMEOUT" : KEY_BY_INDEX[selectedIdx];
+    const questionIndex = index;
     let isCorrect = false;
     let gradedCorrectIdx: number | null = null;
     let runningScore = score;
@@ -737,7 +755,7 @@ export function ArenaClient() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             matchId,
-            questionIndex: index,
+            questionIndex,
             selectedKey,
             timeMs:
               timerMode === "session"
@@ -747,31 +765,38 @@ export function ArenaClient() {
         });
         const data = (await res.json()) as {
           ok?: boolean;
+          error?: string;
           isCorrect?: boolean;
           correctKey?: string;
           score?: number;
           done?: boolean;
           timedOutSession?: boolean;
         };
-        if (!res.ok || !data.ok) {
-          setLocked(false);
-          setDeckError("ثبت پاسخ ناموفق");
+        // 409 = already graded (double-submit / lost response) — soft-continue.
+        if (res.status === 409) {
+          setDeckError("");
+          isCorrect = false;
+          gradedCorrectIdx = null;
+        } else if (!res.ok || !data.ok) {
+          setDeckError(data.error || "ثبت پاسخ ناموفق");
+          unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
           return;
+        } else {
+          isCorrect = Boolean(data.isCorrect);
+          gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
+          if (typeof data.score === "number") {
+            runningScore = data.score;
+            setScore(data.score);
+          }
+          soloDone = Boolean(data.done || data.timedOutSession);
         }
-        isCorrect = Boolean(data.isCorrect);
-        gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
-        if (typeof data.score === "number") {
-          runningScore = data.score;
-          setScore(data.score);
-        }
-        soloDone = Boolean(data.done || data.timedOutSession);
       } else if (isDuel && matchId) {
         const res = await fetch("/api/duel/answer", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             matchId,
-            questionIndex: index,
+            questionIndex,
             selectedKey,
             timeMs: (secondsPerQ - timeLeft) * 1000,
           }),
@@ -788,23 +813,28 @@ export function ArenaClient() {
           elo?: { before: number; delta: number; after: number } | null;
         };
         if (res.status === 401) {
+          answerInFlightRef.current = false;
           router.push("/prototype/login");
           return;
         }
-        if (!res.ok || !data.ok) {
-          setLocked(false);
+        if (res.status === 409) {
+          setDeckError("");
+          duelSeatDone = false;
+        } else if (!res.ok || !data.ok) {
           setDeckError(data.error || "ثبت پاسخ دوئل ناموفق");
+          unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
           return;
+        } else {
+          isCorrect = Boolean(data.isCorrect);
+          gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
+          if (typeof data.score === "number") {
+            runningScore = data.score;
+            setScore(data.score);
+          }
+          duelWaitingForOpponent = Boolean(data.waitingForOpponent);
+          duelSeatDone = Boolean(data.seatDone || data.completed || data.waitingForOpponent);
+          if (data.elo) duelElo = data.elo;
         }
-        isCorrect = Boolean(data.isCorrect);
-        gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
-        if (typeof data.score === "number") {
-          runningScore = data.score;
-          setScore(data.score);
-        }
-        duelWaitingForOpponent = Boolean(data.waitingForOpponent);
-        duelSeatDone = Boolean(data.seatDone || data.completed || data.waitingForOpponent);
-        if (data.elo) duelElo = data.elo;
       } else {
         const res = await fetch("/api/content/grade", {
           method: "POST",
@@ -813,24 +843,26 @@ export function ArenaClient() {
         });
         const data = (await res.json()) as {
           ok?: boolean;
+          error?: string;
           isCorrect?: boolean;
           correctKey?: string;
         };
         if (res.status === 401) {
+          answerInFlightRef.current = false;
           router.push("/prototype/login");
           return;
         }
         if (!res.ok || !data.ok) {
-          setLocked(false);
-          setDeckError("تصحیح سروری ناموفق");
+          setDeckError(data.error || "تصحیح سروری ناموفق");
+          unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
           return;
         }
         isCorrect = Boolean(data.isCorrect);
         gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
       }
     } catch {
-      setLocked(false);
       setDeckError("خطای شبکه هنگام ثبت پاسخ");
+      unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
       return;
     }
 
@@ -899,12 +931,14 @@ export function ArenaClient() {
         soloDone ||
         duelSeatDone ||
         livesDead ||
-        index + 1 >= deck.length;
+        questionIndex + 1 >= deck.length;
       if (last) {
         if (livesDead && !soloDone) {
+          answerInFlightRef.current = false;
           void endMatchEarly();
           return;
         }
+        answerInFlightRef.current = false;
         finish(runningScore, nextCorrect, {
           waitingForOpponent: Boolean(isDuel && duelWaitingForOpponent),
           matchId,
@@ -917,13 +951,14 @@ export function ArenaClient() {
         if (timerMode !== "session") setTimeLeft(secondsPerQ);
         setSelected(null);
         setCorrectIdx(null);
+        answerInFlightRef.current = false;
         setLocked(false);
       }
     }, delayMs);
   }
 
   if (phase === "rules") {
-    const meInitial = demoPlayer.displayName.trim().charAt(0) || "ف";
+    const meInitial = meName.charAt(0) || "ف";
     const opponentLabel = isDuel
       ? mode === "ranked"
         ? "حریف ناشناس"
@@ -934,10 +969,10 @@ export function ArenaClient() {
     const opponentGlyph = isDuel ? (mode === "ranked" ? "?" : "👤") : isDaily ? "★" : "🏆";
     const opponentSub = isDuel ? "مخفی" : isDaily ? "۱ تلاش" : "هدف";
     const meSub = isDuel
-      ? demoPlayer.rating.toLocaleString("fa-IR")
+      ? faNum(meRating)
       : isDaily
         ? "تلاش آزاد"
-        : demoPlayer.classicRecord.toLocaleString("fa-IR");
+        : faNum(meBest);
     const timerBorder = isDaily
       ? "border-coin/50 shadow-[0_0_18px_rgba(232,196,95,0.22)]"
       : "border-primary/45 shadow-[0_0_18px_rgba(105,221,160,0.22)]";
@@ -1029,7 +1064,7 @@ export function ArenaClient() {
                   {meInitial}
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-black text-text">{demoPlayer.displayName}</div>
+                  <div className="truncate text-xs font-black text-text">{meName}</div>
                   <div
                     className={`text-[10px] font-bold tabular-nums ${
                       isDaily ? "text-coin" : "text-primary"

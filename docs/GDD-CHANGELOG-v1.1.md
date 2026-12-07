@@ -118,3 +118,7 @@
 - `User.vaultStored` / `vaultLevel` روی DB
 - API `/api/vault` — واریز / برداشت / ارتقا با ظرفیت و هزینه از GameConfig
 - UI پروفایل به API واقعی وصل شد · `npm run smoke:vault`
+
+### Content Import v2 (۶ دسامبر ۲۰۲۶)
+- `/api/admin/content/import` · dry-run · upsert با `key` · template/payload
+- UI `/admin/content` · نمونه‌ها در `web/content-samples/` · `npm run content:import-sample`

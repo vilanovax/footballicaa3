@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { periodKeyFor, syncUserLevel } from "@/lib/missions";
 import type { RewardBundle } from "@/lib/balance";
+import { TtlCache } from "@/lib/ttl-cache";
 
 const COMEBACK_GAP_DAYS = 3;
 
@@ -18,6 +19,16 @@ export type RetentionStatus = {
     reward: RewardBundle;
   };
 };
+
+const retentionCache = new TtlCache<RetentionStatus>(15_000, 400);
+
+export function invalidateRetentionCache(userId?: string) {
+  if (!userId) {
+    retentionCache.clear();
+    return;
+  }
+  retentionCache.delete(userId);
+}
 
 function tehranDayKey(now = new Date()) {
   return periodKeyFor("daily", now);
@@ -130,11 +141,12 @@ export async function syncLoginStreak(userId: string, now = new Date()): Promise
 }
 
 export async function getRetentionStatus(userId: string): Promise<RetentionStatus> {
-  // Sync on read so Home always shows live streak.
-  return syncLoginStreak(userId);
+  // Sync on read (idempotent). Cache briefly to avoid repeat remote DB hits on hub nav.
+  return retentionCache.getOrLoad(userId, () => syncLoginStreak(userId));
 }
 
 export async function claimDailyCheckIn(userId: string) {
+  invalidateRetentionCache(userId);
   const status = await syncLoginStreak(userId);
   if (!status.canCheckIn) {
     throw Object.assign(new Error("جایزه ورود امروز را گرفتی"), {
@@ -175,6 +187,7 @@ export async function claimDailyCheckIn(userId: string) {
 }
 
 export async function claimComeback(userId: string) {
+  invalidateRetentionCache(userId);
   const status = await syncLoginStreak(userId);
   if (!status.comeback?.available) {
     throw Object.assign(new Error("جایزه برگشت فعال نیست"), {

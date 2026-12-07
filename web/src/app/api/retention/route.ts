@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, invalidateSessionCache } from "@/lib/auth";
 import {
   claimComeback,
   claimDailyCheckIn,
@@ -47,6 +47,7 @@ export async function POST(req: Request) {
 
     if (action === "comeback") {
       const result = await claimComeback(user.id);
+      invalidateSessionCache();
       return NextResponse.json({
         ok: true,
         kind: "comeback",
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
 
     if (action === "checkin") {
       const result = await claimDailyCheckIn(user.id);
+      invalidateSessionCache();
       return NextResponse.json({
         ok: true,
         kind: "checkin",

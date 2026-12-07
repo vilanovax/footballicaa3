@@ -1,9 +1,12 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/db";
+import { TtlCache } from "@/lib/ttl-cache";
 
 export const SESSION_COOKIE = "footballica_session";
 const SESSION_DAYS = 30;
+const SESSION_CACHE_TTL_MS = 20_000;
 
 export function normalizePhone(raw: string) {
   const digits = raw.replace(/\D/g, "");
@@ -70,32 +73,70 @@ const SESSION_USER_SELECT = {
   updatedAt: true,
 } as const;
 
-export async function getSessionUser() {
+export type SessionUser = {
+  id: string;
+  phone: string;
+  displayName: string;
+  username: string | null;
+  avatarKey: string | null;
+  level: number;
+  xp: number;
+  coin: number;
+  fan: number;
+  money: number;
+  vaultStored: number;
+  vaultLevel: number;
+  ratingClassic: number;
+  soloBestScore: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const sessionByToken = new TtlCache<SessionUser | null>(SESSION_CACHE_TTL_MS, 800);
+
+export function invalidateSessionCache(tokenOrHash?: string) {
+  if (!tokenOrHash) {
+    sessionByToken.clear();
+    return;
+  }
+  sessionByToken.delete(tokenOrHash);
+  sessionByToken.delete(hashToken(tokenOrHash));
+}
+
+async function loadSessionUserByToken(token: string): Promise<SessionUser | null> {
+  const tokenHash = hashToken(token);
+  return sessionByToken.getOrLoad(tokenHash, async () => {
+    const session = await prisma.authSession.findUnique({
+      where: { token: tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        user: { select: SESSION_USER_SELECT },
+      },
+    });
+    if (!session || session.expiresAt.getTime() < Date.now()) {
+      if (session) {
+        await prisma.authSession.delete({ where: { id: session.id } }).catch(() => null);
+      }
+      return null;
+    }
+    if (session.user.isActive === false) {
+      await prisma.authSession.deleteMany({ where: { userId: session.userId } }).catch(() => null);
+      return null;
+    }
+    return session.user;
+  });
+}
+
+/** Request-deduped session lookup (one DB hit per RSC/API request tree when cold). */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  const tokenHash = hashToken(token);
-  const session = await prisma.authSession.findUnique({
-    where: { token: tokenHash },
-    select: {
-      id: true,
-      userId: true,
-      expiresAt: true,
-      user: { select: SESSION_USER_SELECT },
-    },
-  });
-  if (!session || session.expiresAt.getTime() < Date.now()) {
-    if (session) {
-      await prisma.authSession.delete({ where: { id: session.id } }).catch(() => null);
-    }
-    return null;
-  }
-  if (session.user.isActive === false) {
-    await prisma.authSession.deleteMany({ where: { userId: session.userId } }).catch(() => null);
-    return null;
-  }
-  return session.user;
-}
+  return loadSessionUserByToken(token);
+});
 
 export function defaultDisplayName(phone: string) {
   return `بازیکن ${phone.slice(-4)}`;

@@ -102,6 +102,11 @@ npm run smoke:phase07
 npm run smoke:phase08
 ```
 
+## ورود محتوای تیمی
+
+- UI: `/admin/content` · API: `/api/admin/content/import` (`?dryRun=1`)
+- نمونه‌ها: `web/content-samples/` · دمو: `cd web && npm run content:import-sample`
+
 ## قدم پیشنهادی بعدی
 
 1. دوستان کامل / Player Card (فراتر از کد دعوت)  

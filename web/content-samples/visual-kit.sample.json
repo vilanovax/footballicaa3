@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "mode": "upsert",
+  "questions": [
+    {
+      "key": "sample-kit-red-club",
+      "categories": ["iran"],
+      "template": "VISUAL_ASSET",
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این پیراهن مال کدام باشگاه است؟ (نمونه)",
+      "options": ["پرسپولیس", "تراکتور", "سپاهان", "فولاد"],
+      "correct": "A",
+      "payload": {
+        "kind": "kit",
+        "season": "نمونه",
+        "leagueFa": "لیگ برتر ایران",
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#1a1212'/><path d='M28 28h64l8 18v70H20V46z' fill='#C8102E'/><text x='60' y='84' text-anchor='middle' font-size='14' font-weight='700' fill='#fff'>P</text></svg>"
+      }
+    }
+  ]
+}
