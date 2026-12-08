@@ -4,6 +4,9 @@
  * alternating picks through rounds. OTP 123456.
  *
  * FULL=1 also finishes all 6 rounds and asserts mission bumps.
+ * RANKED=1 creates RANKED_DUEL (public queue); guest joins via /api/duel/join.
+ *   FULL=1 RANKED=1 asserts Elo delta after human–human finish.
+ * BOT=1 (with RANKED=1) fills seat via /api/duel/fill-bot and asserts no Elo.
  * Requires `npm run dev`.
  */
 
@@ -12,7 +15,10 @@ const HOST = process.env.PHONE || "09123456789";
 const GUEST = process.env.PHONE2 || "09121112233";
 const OTP = process.env.OTP || "123456";
 const FULL = process.env.FULL === "1" || process.env.FULL === "true";
+const RANKED = process.env.RANKED === "1" || process.env.RANKED === "true";
+const BOT = process.env.BOT === "1" || process.env.BOT === "true";
 const ROUNDS = 6;
+const KIND = RANKED ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
 function makeJar() {
   const jar = new Map();
@@ -204,9 +210,17 @@ async function playRoundPair(host, guest, matchId, roundIndex) {
 }
 
 async function main() {
-  console.log(
-    `smoke-tactical → ${BASE} host=${HOST} guest=${GUEST} mode=${FULL ? "FULL-6" : "partial-2"}`,
-  );
+  if (BOT && !RANKED) {
+    throw new Error("BOT=1 requires RANKED=1 (ranked tactical bot fallback)");
+  }
+
+  const modeLabel = [
+    RANKED ? "RANKED" : "FRIENDLY",
+    BOT ? "BOT" : "HUMAN",
+    FULL ? "FULL-6" : "partial-2",
+  ].join("+");
+
+  console.log(`smoke-tactical → ${BASE} host=${HOST} guest=${GUEST} mode=${modeLabel}`);
   const host = makeJar();
   const guest = makeJar();
 
@@ -216,7 +230,7 @@ async function main() {
   await step("clear-guest", () => cancelActive(guest));
 
   let missionsBefore = null;
-  if (FULL) {
+  if (FULL && !BOT) {
     await step("missions-snapshot", async () => {
       missionsBefore = await readMissions(host);
     });
@@ -229,15 +243,17 @@ async function main() {
     const { res, json } = await api(host, "/api/duel/create", {
       method: "POST",
       body: {
-        kind: "FRIENDLY_DUEL",
+        kind: KIND,
         rule: "tactical",
         market: "IR",
         locale: "fa",
-        isPrivate: true,
+        isPrivate: RANKED ? false : true,
       },
     });
     assert(res.ok && json.ok && json.matchId, `create: ${JSON.stringify(json)}`);
     assert(json.step === "pick", `create step ${json.step}`);
+    assert(json.kind === KIND || json.ranked === RANKED, `kind ${json.kind}`);
+    if (RANKED) assert(json.isPrivate === false, "ranked must be public");
     assert(Array.isArray(json.offers) && json.offers.length >= 3, "offers");
     matchId = json.matchId;
     inviteCode = json.inviteCode;
@@ -254,14 +270,74 @@ async function main() {
     assert(hostR0.nextStep === "wait" || hostR0.waitingForOpponent, `host next ${hostR0.nextStep}`);
   });
 
-  await step("guest-accept", async () => {
-    const { res, json } = await api(guest, "/api/duel/accept", {
-      method: "POST",
-      body: { inviteCode },
+  await step("waiting-state", async () => {
+    const play = await api(host, `/api/duel/${encodeURIComponent(matchId)}`);
+    assert(play.res.ok && play.json.ok, `wait state ${JSON.stringify(play.json)}`);
+    const status = play.json.match?.status || play.json.status;
+    assert(status === "WAITING" || play.json.step === "wait", `expected WAITING got ${status}`);
+    if (RANKED) {
+      assert(typeof play.json.botEtaSeconds === "number", "ranked botEtaSeconds");
+      assert(play.json.match?.isBotMatch !== true, "pre-fill must not be bot");
+    }
+  });
+
+  if (BOT) {
+    await step("fill-bot", async () => {
+      const { res, json } = await api(host, "/api/duel/fill-bot", {
+        method: "POST",
+        body: { matchId },
+      });
+      assert(res.ok && json.ok, `fill-bot: ${JSON.stringify(json)}`);
+      assert(json.isBotMatch === true || json.continued !== undefined, "fill-bot payload");
     });
-    assert(res.ok && json.ok && json.matchId === matchId, `accept: ${JSON.stringify(json)}`);
-    assert(json.step === "play", `guest step ${json.step}`);
-    assert(Array.isArray(json.questions) && json.questions.length === 5, "guest deck");
+
+    await step("bot-opponent-persona", async () => {
+      const play = await api(host, `/api/duel/${encodeURIComponent(matchId)}`);
+      assert(play.res.ok && play.json.ok, `bot state ${JSON.stringify(play.json)}`);
+      assert(play.json.match?.isBotMatch === true, "isBotMatch");
+      const opp = (play.json.players || []).find((p) => !p.isYou);
+      assert(opp, "opp missing");
+      assert(opp.isBot === true, "opp isBot");
+      const label = opp.displayName || opp.name || "";
+      assert(typeof label === "string" && label.length > 0, "persona name");
+      assert(!/بات|bot/i.test(label), `inconspicuous name leaked: ${label}`);
+      console.log(`  opp persona «${label}»`);
+    });
+
+    await step("bot-no-elo-yet", async () => {
+      const play = await api(host, `/api/duel/${encodeURIComponent(matchId)}`);
+      assert(play.json.elo == null, `bot match must not expose elo mid-game: ${JSON.stringify(play.json.elo)}`);
+    });
+
+    await step("cancel-bot-match", async () => {
+      await api(host, "/api/duel/cancel", {
+        method: "POST",
+        body: { matchId, action: "CANCEL" },
+      });
+    });
+
+    console.log(`\nPASS ${steps.length} steps match=${matchId} mode=${modeLabel} (bot fallback, Elo skipped)`);
+    return;
+  }
+
+  await step(RANKED ? "guest-join-queue" : "guest-accept", async () => {
+    if (RANKED) {
+      const { res, json } = await api(guest, "/api/duel/join", {
+        method: "POST",
+        body: { kind: "RANKED_DUEL", rule: "tactical" },
+      });
+      assert(res.ok && json.ok && json.matchId === matchId, `join: ${JSON.stringify(json)}`);
+      assert(json.step === "play", `guest step ${json.step}`);
+      assert(Array.isArray(json.questions) && json.questions.length === 5, "guest deck");
+    } else {
+      const { res, json } = await api(guest, "/api/duel/accept", {
+        method: "POST",
+        body: { inviteCode },
+      });
+      assert(res.ok && json.ok && json.matchId === matchId, `accept: ${JSON.stringify(json)}`);
+      assert(json.step === "play", `guest step ${json.step}`);
+      assert(Array.isArray(json.questions) && json.questions.length === 5, "guest deck");
+    }
   });
 
   let guestR0 = null;
@@ -306,19 +382,33 @@ async function main() {
     const opp = play.json.players?.find((p) => !p.isYou);
     assert(you && typeof you.score === "number", "you score");
     assert(opp && typeof opp.score === "number", "opp score");
+    assert(opp.isBot !== true, "human opp expected");
     assert(you.score + opp.score <= 2, `goals too high ${you.score}-${opp.score}`);
     assert((play.json.offers || []).length >= 3, "r2 offers");
   });
 
-  await step("join-queue-isolated", async () => {
-    const open = await api(guest, "/api/duel/join", {
-      method: "POST",
-      body: { kind: "FRIENDLY_DUEL", rule: "classic" },
+  if (!RANKED) {
+    await step("join-queue-isolated", async () => {
+      const open = await api(guest, "/api/duel/join", {
+        method: "POST",
+        body: { kind: "FRIENDLY_DUEL", rule: "classic" },
+      });
+      if (open.res.ok && open.json.matchId === matchId) {
+        throw new Error("tactical private leaked into classic open join");
+      }
     });
-    if (open.res.ok && open.json.matchId === matchId) {
-      throw new Error("tactical private leaked into classic open join");
-    }
-  });
+  } else {
+    await step("mine-href-kind", async () => {
+      const mine = await api(host, "/api/duel/mine");
+      const item = (mine.json.items || []).find((d) => d.matchId === matchId);
+      assert(item, "match missing from mine");
+      assert(item.kind === "RANKED_DUEL", `mine kind ${item.kind}`);
+      assert(
+        String(item.ruleVersion || "").startsWith("tactical"),
+        `mine rule ${item.ruleVersion}`,
+      );
+    });
+  }
 
   if (FULL) {
     for (let roundIndex = 2; roundIndex < ROUNDS; roundIndex++) {
@@ -337,6 +427,20 @@ async function main() {
         `expected completed got step=${play.json.step} status=${status}`,
       );
     });
+
+    if (RANKED) {
+      await step("elo-human-pair", async () => {
+        const play = await api(host, `/api/duel/${encodeURIComponent(matchId)}`);
+        assert(play.json.elo, `ranked human finish must return elo: ${JSON.stringify(play.json.elo)}`);
+        assert(typeof play.json.elo.delta === "number", "elo.delta");
+        assert(typeof play.json.elo.before === "number", "elo.before");
+        assert(typeof play.json.elo.after === "number", "elo.after");
+        assert(play.json.match?.isBotMatch !== true, "human match must not be bot");
+        console.log(
+          `  elo ${play.json.elo.before} → ${play.json.elo.after} (Δ${play.json.elo.delta})`,
+        );
+      });
+    }
 
     await step("missions-bumped", async () => {
       const after = await readMissions(host);
@@ -365,7 +469,7 @@ async function main() {
   }
 
   console.log(
-    `\nPASS ${steps.length} steps match=${matchId} code=${inviteCode} hostR0=${hostR0?.nextStep} guestR0=${guestR0?.nextStep} mode=${FULL ? "FULL" : "partial"}`,
+    `\nPASS ${steps.length} steps match=${matchId} code=${inviteCode} hostR0=${hostR0?.nextStep} guestR0=${guestR0?.nextStep} mode=${modeLabel}`,
   );
 }
 

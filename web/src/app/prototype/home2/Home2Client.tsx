@@ -43,7 +43,7 @@ type RetentionPayload = RetentionStatus & { ok?: boolean };
 
 type LiveTurn = {
   id: string;
-  type: "Ranked" | "Friendly" | "Tactic";
+  type: "Ranked" | "Friendly" | "Tactic" | "TacticRanked";
   opponent: string;
   opponentAvatarKey: string | null;
   timeLeft: string;
@@ -75,19 +75,32 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
     .map((d) => {
       const ranked = d.kind === "RANKED_DUEL";
       const tactical = d.ruleVersion?.startsWith("tactical");
+      const type: LiveTurn["type"] =
+        tactical && ranked ? "TacticRanked" : tactical ? "Tactic" : ranked ? "Ranked" : "Friendly";
+      const arenaMode =
+        type === "TacticRanked"
+          ? "tactical-ranked"
+          : type === "Tactic"
+            ? "tactical"
+            : type === "Ranked"
+              ? "ranked"
+              : "friendly";
       return {
         id: d.matchId,
-        type: (tactical ? "Tactic" : ranked ? "Ranked" : "Friendly") as LiveTurn["type"],
+        type,
         opponent: d.opponentName,
         opponentAvatarKey: d.opponentAvatarKey ?? null,
         timeLeft: d.timeLeftLabel,
         hoursLeft: d.hoursLeft,
-        matchStatus: tactical
-          ? "نوبت شما · تاکتیک"
-          : ranked
-            ? "نوبت شما · رتبه‌ای"
-            : "نوبت شما · دوستانه",
-        arenaHref: `/prototype/arena?mode=${tactical ? "tactical" : ranked ? "ranked" : "friendly"}&matchId=${d.matchId}`,
+        matchStatus:
+          type === "TacticRanked"
+            ? "نوبت شما · تاکتیک رتبه‌ای"
+            : type === "Tactic"
+              ? "نوبت شما · تاکتیک"
+              : type === "Ranked"
+                ? "نوبت شما · رتبه‌ای"
+                : "نوبت شما · دوستانه",
+        arenaHref: `/prototype/arena?mode=${arenaMode}&matchId=${d.matchId}`,
       };
     })
     .sort((a, b) => a.hoursLeft - b.hoursLeft);
@@ -507,18 +520,31 @@ function DuelHero({
       <div className="relative -mx-0.5">
         <div className="flex gap-2 overflow-x-auto px-0.5 pb-1 pe-5 no-scrollbar">
           {sorted.map((d, i) => {
-            const isRanked = d.type === "Ranked";
-            const isTactic = d.type === "Tactic";
+            const isRanked = d.type === "Ranked" || d.type === "TacticRanked";
+            const isTactic = d.type === "Tactic" || d.type === "TacticRanked";
             const urgent = d.hoursLeft <= 6;
             const primary = i === 0;
-            const modeLabel = isTactic ? "تاکتیک" : isRanked ? "رتبه‌ای" : "دوستانه";
+            const modeLabel =
+              d.type === "TacticRanked"
+                ? "تاکتیک رتبه‌ای"
+                : d.type === "Tactic"
+                  ? "تاکتیک"
+                  : d.type === "Ranked"
+                    ? "رتبه‌ای"
+                    : "دوستانه";
 
             return (
               <Link
                 key={d.id}
                 href={d.arenaHref}
                 className={`home-duel-card ${primary ? "is-primary" : "is-secondary"} ${
-                  isRanked ? "is-ranked" : isTactic ? "is-tactic" : "is-friendly"
+                  d.type === "TacticRanked"
+                    ? "is-tactic-ranked"
+                    : isRanked
+                      ? "is-ranked"
+                      : isTactic
+                        ? "is-tactic"
+                        : "is-friendly"
                 } ${urgent ? "is-urgent" : ""}`}
               >
                 <div className="home-duel-pitch" aria-hidden />

@@ -2171,6 +2171,13 @@ button {
   border-color: rgba(105, 221, 160, 0.55);
 }
 
+.home-duel-card.is-tactic-ranked {
+  border-color: rgba(145, 183, 237, 0.55);
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(105, 221, 160, 0.22);
+}
+
 .home-duel-card.is-friendly {
   border-color: rgba(232, 196, 95, 0.45);
 }
