@@ -43,7 +43,7 @@ type RetentionPayload = RetentionStatus & { ok?: boolean };
 
 type LiveTurn = {
   id: string;
-  type: "Ranked" | "Friendly" | "Tactic" | "TacticRanked";
+  type: "Ranked" | "Friendly" | "Tactic" | "TacticRanked" | "CategoryRival";
   opponent: string;
   opponentAvatarKey: string | null;
   timeLeft: string;
@@ -75,16 +75,27 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
     .map((d) => {
       const ranked = d.kind === "RANKED_DUEL";
       const tactical = d.ruleVersion?.startsWith("tactical");
+      const rival = d.ruleVersion?.startsWith("category-rival");
       const type: LiveTurn["type"] =
-        tactical && ranked ? "TacticRanked" : tactical ? "Tactic" : ranked ? "Ranked" : "Friendly";
+        tactical && ranked
+          ? "TacticRanked"
+          : tactical
+            ? "Tactic"
+            : rival
+              ? "CategoryRival"
+              : ranked
+                ? "Ranked"
+                : "Friendly";
       const arenaMode =
         type === "TacticRanked"
           ? "tactical-ranked"
           : type === "Tactic"
             ? "tactical"
-            : type === "Ranked"
-              ? "ranked"
-              : "friendly";
+            : type === "CategoryRival"
+              ? "category-rival"
+              : type === "Ranked"
+                ? "ranked"
+                : "friendly";
       return {
         id: d.matchId,
         type,
@@ -97,9 +108,11 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
             ? "نوبت شما · تاکتیک رتبه‌ای"
             : type === "Tactic"
               ? "نوبت شما · تاکتیک"
-              : type === "Ranked"
-                ? "نوبت شما · رتبه‌ای"
-                : "نوبت شما · دوستانه",
+              : type === "CategoryRival"
+                ? "نوبت شما · دربی دسته"
+                : type === "Ranked"
+                  ? "نوبت شما · رتبه‌ای"
+                  : "نوبت شما · دوستانه",
         arenaHref: `/prototype/arena?mode=${arenaMode}&matchId=${d.matchId}`,
       };
     })
@@ -522,6 +535,7 @@ function DuelHero({
           {sorted.map((d, i) => {
             const isRanked = d.type === "Ranked" || d.type === "TacticRanked";
             const isTactic = d.type === "Tactic" || d.type === "TacticRanked";
+            const isRival = d.type === "CategoryRival";
             const urgent = d.hoursLeft <= 6;
             const primary = i === 0;
             const modeLabel =
@@ -529,9 +543,11 @@ function DuelHero({
                 ? "تاکتیک رتبه‌ای"
                 : d.type === "Tactic"
                   ? "تاکتیک"
-                  : d.type === "Ranked"
-                    ? "رتبه‌ای"
-                    : "دوستانه";
+                  : d.type === "CategoryRival"
+                    ? "دربی دسته"
+                    : d.type === "Ranked"
+                      ? "رتبه‌ای"
+                      : "دوستانه";
 
             return (
               <Link
@@ -544,7 +560,9 @@ function DuelHero({
                       ? "is-ranked"
                       : isTactic
                         ? "is-tactic"
-                        : "is-friendly"
+                        : isRival
+                          ? "is-rival"
+                          : "is-friendly"
                 } ${urgent ? "is-urgent" : ""}`}
               >
                 <div className="home-duel-pitch" aria-hidden />

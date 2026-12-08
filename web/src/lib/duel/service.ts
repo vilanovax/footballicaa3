@@ -48,6 +48,14 @@ import {
   submitTacticalAnswer,
   TACTICAL_RULE,
 } from "./tactical";
+import {
+  bumpCategoryRivalAttempt,
+  categoryRivalMissionEvents,
+  getCategoryRivalPickState,
+  isCategoryRivalRule,
+  loadCategoryRivalMeta,
+  CATEGORY_RIVAL_RULE,
+} from "./category-rival";
 
 const MAINT_INTERVAL_MS = 15_000;
 let lastMaintAt = 0;
@@ -508,6 +516,15 @@ export async function submitDuelAnswer(opts: {
   if (isTacticalRule(match.ruleVersion)) {
     return submitTacticalAnswer(opts);
   }
+  if (isCategoryRivalRule(match.ruleVersion)) {
+    const round = await prisma.matchRound.findUnique({
+      where: { matchId_index: { matchId: opts.matchId, index: 0 } },
+      select: { id: true },
+    });
+    if (!round) {
+      throw Object.assign(new Error("اول دسته را انتخاب کن"), { status: 400 });
+    }
+  }
   if (match.status !== "PLAYING" && match.status !== "YOUR_TURN") {
     throw Object.assign(new Error("الان نوبت پاسخ این دوئل نیست"), { status: 400 });
   }
@@ -725,6 +742,10 @@ export async function submitDuelAnswer(opts: {
     throw Object.assign(new Error("قبلاً پاسخ داده شده"), { status: 409 });
   }
 
+  if (isCategoryRivalRule(match.ruleVersion) && me.userId) {
+    await bumpCategoryRivalAttempt(me.userId, opts.matchId, isCorrect);
+  }
+
   let missionsTouched: string[] = [];
   if (result.completed) {
     const players = await prisma.matchPlayer.findMany({
@@ -739,6 +760,7 @@ export async function submitDuelAnswer(opts: {
     }
 
     const ranked = match.kind === "RANKED_DUEL";
+    const rival = isCategoryRivalRule(match.ruleVersion);
     const humans = players.filter((p) => p.userId && !p.isBot);
     const topScore = Math.max(...humans.map((p) => p.score), 0);
 
@@ -746,11 +768,15 @@ export async function submitDuelAnswer(opts: {
       if (!p.userId) continue;
       const correct = seatCorrect.get(p.seat) ?? 0;
       const won = ranked && p.score === topScore && humans.some((o) => o.score < topScore);
+      const categoryEvents = rival
+        ? await categoryRivalMissionEvents(opts.matchId, p.seat)
+        : {};
       const bumped = await bumpMissions(p.userId, {
         classicMatch: ranked ? 0 : 1,
         rankedMatch: ranked ? 1 : 0,
         rankedWin: won ? 1 : 0,
         correctAnswers: correct,
+        ...categoryEvents,
       });
       if (p.userId === opts.userId) missionsTouched = bumped.touched;
       await syncUserLevel(p.userId);
@@ -778,6 +804,10 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
   });
   if (head && isDuelKind(head.kind) && isTacticalRule(head.ruleVersion)) {
     return getTacticalPlayState(opts);
+  }
+  if (head && isDuelKind(head.kind) && isCategoryRivalRule(head.ruleVersion)) {
+    const pick = await getCategoryRivalPickState(opts);
+    if (pick) return pick;
   }
 
   // Friendly: auto-bot if matchmaking window elapsed
@@ -892,6 +922,9 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
 
   const nextIndex = myTurns.find((t) => !t.answeredAt)?.questionIndex ?? null;
   const correctCount = myTurns.filter((t) => t.isCorrect).length;
+  const rivalMeta = isCategoryRivalRule(match.ruleVersion)
+    ? await loadCategoryRivalMeta(match.id)
+    : null;
 
   return {
     match: {
@@ -917,6 +950,13 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
       (status === "PLAYING" || status === "YOUR_TURN") &&
       nextIndex !== null,
     waitingForOpponent: me.finished && status === "WAITING",
+    step: me.finished
+      ? status === "COMPLETED"
+        ? ("done" as const)
+        : ("wait" as const)
+      : ("play" as const),
+    categoryTitle: rivalMeta?.categoryTitle ?? null,
+    categorySlug: rivalMeta?.categorySlug ?? null,
     friendlyBotAfterSeconds: config.friendlyBotAfterSeconds,
     botEtaSeconds,
     secondsPerQuestion: 15,
@@ -1144,8 +1184,8 @@ export async function joinOpenDuel(opts: {
   guestUserId: string;
   guestLevel: number;
   kind: MatchKind;
-  /** classic = every duel except tactical. tactical = category-pick friendlies only. */
-  rule?: "classic" | "tactical";
+  /** classic = default 10Q. tactical / category-rival = specialty queues. */
+  rule?: "classic" | "tactical" | "category-rival";
 }) {
   if (!isDuelKind(opts.kind)) {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
@@ -1154,6 +1194,7 @@ export async function joinOpenDuel(opts: {
   await expireOverdueDuels(20);
 
   const tactical = opts.rule === "tactical";
+  const rival = opts.rule === "category-rival";
   const candidates = await prisma.match.findMany({
     where: {
       kind: opts.kind,
@@ -1161,10 +1202,18 @@ export async function joinOpenDuel(opts: {
       isPrivate: false,
       ...(tactical
         ? { ruleVersion: TACTICAL_RULE }
-        : { NOT: { ruleVersion: TACTICAL_RULE } }),
+        : rival
+          ? { ruleVersion: CATEGORY_RIVAL_RULE }
+          : {
+              NOT: {
+                OR: [
+                  { ruleVersion: { startsWith: "tactical" } },
+                  { ruleVersion: { startsWith: "category-rival" } },
+                ],
+              },
+            }),
       deadlineAt: { gt: new Date() },
-      // Classic: host finished their seat. Tactical: host waiting after round handoff
-      // (MatchPlayer.finished stays false until match COMPLETED).
+      // Classic / rival: host finished seat. Tactical: host waiting after round handoff.
       ...(tactical
         ? { players: { none: { seat: 1 } } }
         : { players: { some: { seat: 0, finished: true } } }),
@@ -1368,9 +1417,14 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
   });
 
   if (host.userId) {
+    const rival = isCategoryRivalRule(match.ruleVersion);
+    const categoryEvents = rival
+      ? await categoryRivalMissionEvents(match.id, 0)
+      : {};
     await bumpMissions(host.userId, {
       classicMatch: 1,
       correctAnswers: hostCorrect,
+      ...categoryEvents,
     });
     await syncUserLevel(host.userId);
   }

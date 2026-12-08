@@ -38,3 +38,10 @@ export {
   TACTICAL_RULE,
   isTacticalRule,
 } from "./tactical";
+
+export {
+  createCategoryRivalDuel,
+  pickCategoryRivalCategory,
+  CATEGORY_RIVAL_RULE,
+  isCategoryRivalRule,
+} from "./category-rival";

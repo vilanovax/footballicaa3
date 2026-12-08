@@ -1097,7 +1097,7 @@ export async function submitTacticalAnswer(opts: {
     }),
     prisma.matchPlayer.findMany({
       where: { matchId: match.id },
-      select: { seat: true, score: true },
+      select: { id: true, seat: true, score: true },
     }),
     result.roundResult != null
       ? prisma.matchRound.findUnique({

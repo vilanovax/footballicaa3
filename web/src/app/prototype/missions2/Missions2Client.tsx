@@ -81,7 +81,8 @@ function playHrefFor(mission: MissionItem) {
   const kind = missionKind(mission);
   if (kind === "ranked") return "/prototype/arena?mode=ranked";
   if (kind === "classic") return "/prototype/arena?mode=solo";
-  if (kind === "tactical" || kind === "category") return "/prototype/arena?mode=tactical";
+  if (kind === "tactical") return "/prototype/arena?mode=tactical";
+  if (kind === "category") return "/prototype/arena?mode=category-rival";
   return "/prototype/play";
 }
 
@@ -90,7 +91,7 @@ function playLabelFor(mission: MissionItem) {
   if (kind === "ranked") return "دوئل";
   if (kind === "classic") return "سولو";
   if (kind === "tactical") return "تاکتیک";
-  if (kind === "category") return "دسته";
+  if (kind === "category") return "دربی";
   return "برو";
 }
 

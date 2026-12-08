@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { MatchKind } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
-import { createDuelInvite, createTacticalDuel } from "@/lib/duel";
+import { createCategoryRivalDuel, createDuelInvite, createTacticalDuel } from "@/lib/duel";
 import {
   assertSameOrigin,
   rateLimitOrThrow,
@@ -32,7 +32,28 @@ export async function POST(req: Request) {
     };
 
     const tactical = body.rule === "tactical" || body.mode === "tactical";
+    const categoryRival =
+      body.rule === "category-rival" ||
+      body.mode === "category-rival" ||
+      body.rule === "rival" ||
+      body.mode === "rival";
     const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
+    if (categoryRival) {
+      if (kind !== "FRIENDLY_DUEL") {
+        return NextResponse.json(
+          { ok: false, error: "دربی دسته فعلاً فقط دوستانه است" },
+          { status: 400 },
+        );
+      }
+      const created = await createCategoryRivalDuel({
+        hostUserId: user.id,
+        hostLevel: user.level,
+        market: body.market as "IR" | "GLOBAL" | undefined,
+        locale: body.locale,
+        isPrivate: body.isPrivate === true || body.private === true,
+      });
+      return NextResponse.json({ ok: true, ...created });
+    }
     if (tactical) {
       if (kind !== "FRIENDLY_DUEL" && kind !== "RANKED_DUEL") {
         return NextResponse.json({ ok: false, error: "نوع تاکتیک نامعتبر" }, { status: 400 });

@@ -230,6 +230,9 @@ function arenaHref(d: DuelItem) {
     const ranked = d.kind === "RANKED_DUEL";
     return `/prototype/arena?mode=${ranked ? "tactical-ranked" : "tactical"}&matchId=${d.matchId}`;
   }
+  if (d.ruleVersion?.startsWith("category-rival")) {
+    return `/prototype/arena?mode=category-rival&matchId=${d.matchId}`;
+  }
   const mode = d.kind === "RANKED_DUEL" ? "ranked" : "friendly";
   return `/prototype/arena?mode=${mode}&matchId=${d.matchId}`;
 }
@@ -245,6 +248,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
   const rest = turns.slice(1);
   const ranked = primary.kind === "RANKED_DUEL";
   const tactical = primary.ruleVersion?.startsWith("tactical");
+  const rival = primary.ruleVersion?.startsWith("category-rival");
   const urgent = primary.hoursLeft <= 6;
   const waitingOpp = isWaitingOpponent(primary.opponentName);
 
@@ -282,10 +286,12 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
               ? "تاکتیک رتبه‌ای"
               : tactical
                 ? "تاکتیک"
-                : ranked
-                  ? "رتبه‌ای"
-                  : "دوستانه"}{" "}
-            · {tactical ? "دسته" : "کلاسیک"}
+                : rival
+                  ? "دربی دسته"
+                  : ranked
+                    ? "رتبه‌ای"
+                    : "دوستانه"}{" "}
+            · {tactical || rival ? "دسته" : "کلاسیک"}
           </span>
           <span
             className={`inline-flex items-center gap-1 text-[11px] font-bold ${
@@ -367,6 +373,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
               {rest.map((d) => {
                 const isRanked = d.kind === "RANKED_DUEL";
                 const isTactic = d.ruleVersion?.startsWith("tactical");
+                const isRival = d.ruleVersion?.startsWith("category-rival");
                 return (
                   <li key={d.matchId}>
                     <Link
@@ -388,9 +395,11 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
                             ? "تاکتیک رتبه"
                             : isTactic
                               ? "تاکتیک"
-                              : isRanked
-                                ? "رتبه"
-                                : "دوستانه"}
+                              : isRival
+                                ? "دربی"
+                                : isRanked
+                                  ? "رتبه"
+                                  : "دوستانه"}
                         </div>
                         <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
                           {d.opponentName}
@@ -501,6 +510,24 @@ function KickoffLanes({
             <div className="text-sm font-black text-text">تاکتیک</div>
             <div className="text-[11px] font-bold text-secondary">
               {freeSlots <= 0 ? "ظرفیت پر" : "انتخاب دسته · گل به‌ازای هر راند"}
+            </div>
+          </div>
+          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
+        </Link>
+
+        <Link
+          href="/prototype/arena?mode=category-rival"
+          className={`play-lane play-lane-friendly ${
+            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
+          }`}
+        >
+          <div className="play-lane-orb text-coin">
+            <HandshakeIcon className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-black text-text">دربی دسته</div>
+            <div className="text-[11px] font-bold text-secondary">
+              {freeSlots <= 0 ? "ظرفیت پر" : "یک دسته · ۱۰ سؤال مشترک"}
             </div>
           </div>
           {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}

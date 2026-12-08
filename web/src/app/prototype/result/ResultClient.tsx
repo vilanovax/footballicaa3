@@ -146,7 +146,11 @@ export function ResultClient() {
 
   const ranked = mode === "ranked" || mode === "tactical-ranked";
   const tactical = mode === "tactical" || mode === "tactical-ranked";
-  const friendly = mode === "friendly" || (tactical && mode !== "tactical-ranked");
+  const categoryRival = mode === "category-rival";
+  const friendly =
+    mode === "friendly" ||
+    categoryRival ||
+    (tactical && mode !== "tactical-ranked");
 
   // Solo / content / vision matches are MatchKind.SOLO — /api/duel/[id] 404s them.
   // Query params already carry score/correct/total for those modes.
@@ -425,9 +429,11 @@ export function ResultClient() {
       ? "/prototype/solo"
       : mode === "tactical-ranked"
         ? "/prototype/arena?mode=tactical-ranked"
-        : tactical
-          ? "/prototype/arena?mode=tactical"
-          : career
+        : categoryRival
+          ? "/prototype/arena?mode=category-rival"
+          : tactical
+            ? "/prototype/arena?mode=tactical"
+            : career
           ? "/prototype/arena?mode=career"
           : higher
             ? "/prototype/arena?mode=higher"
@@ -466,9 +472,11 @@ export function ResultClient() {
       ? "جدول امروز"
       : mode === "tactical-ranked"
         ? "تاکتیک رتبه‌ای دوباره"
-        : tactical
-          ? "تاکتیک دوباره"
-          : mode === "solo"
+        : categoryRival
+          ? "دربی دوباره"
+          : tactical
+            ? "تاکتیک دوباره"
+            : mode === "solo"
           ? nearMiss || beatRecord
             ? "دوباره برای رکورد"
             : "سولو دوباره"

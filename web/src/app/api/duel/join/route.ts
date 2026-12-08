@@ -19,11 +19,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "نوع دوئل نامعتبر" }, { status: 400 });
     }
 
+    const rule =
+      body.rule === "tactical"
+        ? "tactical"
+        : body.rule === "category-rival" || body.rule === "rival"
+          ? "category-rival"
+          : "classic";
     const result = await joinOpenDuel({
       guestUserId: user.id,
       guestLevel: user.level,
       kind,
-      rule: body.rule === "tactical" ? "tactical" : "classic",
+      rule,
     });
 
     return NextResponse.json({ ok: true, ...result });

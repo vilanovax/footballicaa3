@@ -111,13 +111,16 @@ export function WaitingClient() {
     }
 
     const tactical = data.match?.ruleVersion?.startsWith("tactical");
+    const rival = data.match?.ruleVersion?.startsWith("category-rival");
     const playMode = tactical
       ? data.match?.kind === "RANKED_DUEL"
         ? "tactical-ranked"
         : "tactical"
-      : data.match?.kind === "RANKED_DUEL"
-        ? "ranked"
-        : "friendly";
+      : rival
+        ? "category-rival"
+        : data.match?.kind === "RANKED_DUEL"
+          ? "ranked"
+          : "friendly";
     if (data.match?.status === "COMPLETED") {
       router.replace(
         `/prototype/result?mode=${playMode}&matchId=${matchId}&score=${data.score ?? 0}&total=${tactical ? 30 : 10}`,
@@ -157,6 +160,7 @@ export function WaitingClient() {
   }, []);
 
   const tacticalMatch = state?.match?.ruleVersion?.startsWith("tactical") ?? false;
+  const rivalMatch = state?.match?.ruleVersion?.startsWith("category-rival") ?? false;
   const isFriendly = state?.match?.kind === "FRIENDLY_DUEL";
   const isRankedTactical =
     tacticalMatch && state?.match?.kind === "RANKED_DUEL";
@@ -169,7 +173,7 @@ export function WaitingClient() {
     iAmHost &&
     !seat1Taken &&
     state?.match?.status === "WAITING" &&
-    (Boolean(state?.waitingForOpponent) || tacticalMatch);
+    (Boolean(state?.waitingForOpponent) || tacticalMatch || rivalMatch);
   const botPending =
     canFillBot &&
     !state?.match?.isPrivate &&
@@ -187,15 +191,19 @@ export function WaitingClient() {
     ? "تاکتیک رتبه‌ای"
     : tacticalMatch
       ? "تاکتیک"
-      : state?.match?.kind === "RANKED_DUEL"
-        ? "رنکد"
-        : "دوستانه";
+      : rivalMatch
+        ? "دربی دسته"
+        : state?.match?.kind === "RANKED_DUEL"
+          ? "رنکد"
+          : "دوستانه";
   const modeTone =
     isRankedTactical || state?.match?.kind === "RANKED_DUEL"
       ? "border-rating/45 bg-rating/15 text-rating"
       : tacticalMatch
         ? "border-primary/45 bg-primary/15 text-primary"
-        : "border-coin/45 bg-coin/15 text-coin";
+        : rivalMatch
+          ? "border-coin/45 bg-coin/15 text-coin"
+          : "border-coin/45 bg-coin/15 text-coin";
 
   const shareCode = state?.match?.inviteCode || (state ? matchId : "") || "";
 
@@ -244,9 +252,11 @@ export function WaitingClient() {
       }
       const mode = data.ruleVersion?.startsWith("tactical")
         ? "tactical"
-        : data.kind === "RANKED_DUEL"
-          ? "ranked"
-          : "friendly";
+        : data.ruleVersion?.startsWith("category-rival")
+          ? "category-rival"
+          : data.kind === "RANKED_DUEL"
+            ? "ranked"
+            : "friendly";
       router.push(`/prototype/arena?mode=${mode}&matchId=${data.matchId}`);
     } catch {
       setError("خطای شبکه");
@@ -281,12 +291,17 @@ export function WaitingClient() {
       const tactical =
         data.ruleVersion?.startsWith("tactical") ||
         state?.match?.ruleVersion?.startsWith("tactical");
+      const rival =
+        data.ruleVersion?.startsWith("category-rival") ||
+        state?.match?.ruleVersion?.startsWith("category-rival");
       const arenaMode =
         state?.match?.kind === "RANKED_DUEL" && tactical
           ? "tactical-ranked"
           : tactical
             ? "tactical"
-            : "friendly";
+            : rival
+              ? "category-rival"
+              : "friendly";
       if (tactical && (data.continued || (data.status && data.status !== "COMPLETED"))) {
         router.replace(`/prototype/arena?mode=${arenaMode}&matchId=${matchId}`);
         return;

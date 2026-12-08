@@ -153,7 +153,8 @@ export function ArenaClient() {
   const actionGenRef = useRef(0);
   const isTactical = mode === "tactical" || mode === "tactical-ranked";
   const isTacticalRanked = mode === "tactical-ranked" || (isTactical && params.get("ranked") === "1");
-  const isDuel = mode === "ranked" || mode === "friendly" || isTactical;
+  const isCategoryRival = mode === "category-rival";
+  const isDuel = mode === "ranked" || mode === "friendly" || isTactical || isCategoryRival;
   const isDaily = mode === "daily";
   const isCareer = mode === "career";
   const isHigher = mode === "higher";
@@ -213,6 +214,16 @@ export function ArenaClient() {
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
+    if (isCategoryRival) {
+      return {
+        titleEn: "CATEGORY RIVAL",
+        titleFa: "دربی دسته",
+        accent: "text-coin border-coin/50 bg-coin/15",
+        badge: "۳ پیشنهاد · ۱۰ سؤال از یک دسته",
+        kickCta: "سوت شروع · انتخاب زمین",
+        exitNote: "خروج الان = این نوبت نیمه‌کاره می‌ماند",
+      };
+    }
     if (isTactical) {
       return {
         titleEn: isTacticalRanked ? "TACTIC RANKED" : "TACTIC",
@@ -404,6 +415,7 @@ export function ArenaClient() {
   }, [
     mode,
     wantPrivate,
+    isCategoryRival,
     isTactical,
     isTacticalRanked,
     isCareer,
@@ -594,7 +606,7 @@ export function ArenaClient() {
           setLives(data.lives);
         }
         setTimeLeft(data.timerMode === "session" ? 0 : secs);
-      } else if (isTactical) {
+      } else if (isTactical || isCategoryRival) {
         type TacticPayload = {
           ok?: boolean;
           error?: string;
@@ -605,16 +617,28 @@ export function ArenaClient() {
           secondsPerQuestion?: number;
           nextIndex?: number | null;
           roundLabel?: string;
+          categoryTitle?: string;
           waitingForOpponent?: boolean;
           canPlay?: boolean;
           match?: { status?: string };
           score?: number;
+          correctCount?: number;
         };
+
+        const arenaMode = isCategoryRival
+          ? "category-rival"
+          : isTacticalRanked
+            ? "tactical-ranked"
+            : "tactical";
+        const duelRule = isCategoryRival ? "category-rival" : "tactical";
+        const duelKindPick = isTacticalRanked ? "RANKED_DUEL" : "FRIENDLY_DUEL";
+        const resultTotal = isCategoryRival ? 10 : 30;
 
         const land = (payload: TacticPayload) => {
           const id = payload.matchId || existingMatchId;
           if (id) setMatchId(id);
           if (payload.roundLabel) setRoundLabel(payload.roundLabel);
+          else if (payload.categoryTitle) setRoundLabel(`دربی · ${payload.categoryTitle}`);
           if (payload.step === "pick" || (payload.offers?.length && !payload.questions?.length)) {
             setOffers(payload.offers ?? []);
             openPick = true;
@@ -622,7 +646,7 @@ export function ArenaClient() {
           }
           const qs = payload.questions ?? [];
           if (!qs.length) {
-            setDeckError(payload.error || "سؤال این راند پیدا نشد");
+            setDeckError(payload.error || "سؤال پیدا نشد");
             return;
           }
           setDeck(stampDeck(qs));
@@ -632,8 +656,9 @@ export function ArenaClient() {
           setSecondsPerQ(secs);
           setTimeLeft(secs);
           startIndex = payload.nextIndex ?? 0;
-          startScore = 0;
-          startCorrect = 0;
+          startScore = typeof payload.score === "number" ? payload.score : 0;
+          startCorrect =
+            typeof payload.correctCount === "number" ? payload.correctCount : 0;
         };
 
         if (existingMatchId) {
@@ -656,11 +681,11 @@ export function ArenaClient() {
             }
             land(accepted);
           } else if (!res.ok || !data.ok) {
-            setDeckError(data.error || "بارگذاری تاکتیک ناموفق");
+            setDeckError(data.error || "بارگذاری ناموفق");
             return;
           } else if (data.match?.status === "COMPLETED" || data.step === "done") {
             router.replace(
-              `/prototype/result?mode=${isTacticalRanked ? "tactical-ranked" : "tactical"}&matchId=${existingMatchId}&score=${data.score ?? 0}&total=30`,
+              `/prototype/result?mode=${arenaMode}&matchId=${existingMatchId}&score=${data.score ?? 0}&total=${resultTotal}`,
             );
             return;
           } else if (data.step === "wait" || data.waitingForOpponent || !data.canPlay) {
@@ -671,13 +696,11 @@ export function ArenaClient() {
           }
         } else {
           let joinedOk = false;
-          const duelKindTactical = isTacticalRanked ? "RANKED_DUEL" : "FRIENDLY_DUEL";
-          const arenaMode = isTacticalRanked ? "tactical-ranked" : "tactical";
           if (!wantPrivate || isTacticalRanked) {
             const joinRes = await fetch("/api/duel/join", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ kind: duelKindTactical, rule: "tactical" }),
+              body: JSON.stringify({ kind: duelKindPick, rule: duelRule }),
             });
             const joined = (await joinRes.json()) as TacticPayload;
             if (joinRes.status === 401) {
@@ -695,8 +718,8 @@ export function ArenaClient() {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                kind: duelKindTactical,
-                rule: "tactical",
+                kind: duelKindPick,
+                rule: duelRule,
                 market: "IR",
                 locale: "fa",
                 isPrivate: isTacticalRanked ? false : wantPrivate,
@@ -708,7 +731,7 @@ export function ArenaClient() {
               return;
             }
             if (!res.ok || !data.ok || !data.matchId) {
-              setDeckError(data.error || "ساخت بازی تاکتیک ناموفق");
+              setDeckError(data.error || "ساخت بازی ناموفق");
               return;
             }
             land(data);
@@ -868,7 +891,7 @@ export function ArenaClient() {
         setDeck(data.questions);
       }
 
-      if (isTactical && !openPick && !tacticalReady) return;
+      if ((isTactical || isCategoryRival) && !openPick && !tacticalReady) return;
       if (openPick) {
         setPhase("pick");
         return;
@@ -917,9 +940,11 @@ export function ArenaClient() {
       total: String(
         isTactical
           ? 30
-          : isVision
-            ? Math.max(finalCorrect, answers.length, index + 1)
-            : deck.length || totalQ || Q_COUNT,
+          : isCategoryRival
+            ? 10
+            : isVision
+              ? Math.max(finalCorrect, answers.length, index + 1)
+              : deck.length || totalQ || Q_COUNT,
       ),
     });
     if (opts?.matchId) qs.set("matchId", opts.matchId);
@@ -1548,7 +1573,10 @@ export function ArenaClient() {
     setDeckError("");
     actionGenRef.current += 1;
     try {
-      const res = await fetch("/api/duel/tactical/pick", {
+      const pickUrl = isCategoryRival
+        ? "/api/duel/category-rival/pick"
+        : "/api/duel/tactical/pick";
+      const res = await fetch(pickUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ matchId, categoryId }),
@@ -1570,7 +1598,14 @@ export function ArenaClient() {
         return;
       }
       setDeck(stampDeck(data.questions));
-      setRoundLabel(data.roundLabel || data.categoryTitle || "راند");
+      setRoundLabel(
+        data.roundLabel ||
+          (data.categoryTitle
+            ? isCategoryRival
+              ? `دربی · ${data.categoryTitle}`
+              : data.categoryTitle
+            : "راند"),
+      );
       setTotalQ(data.questions.length);
       setIndex(0);
       setScore(0);
@@ -1722,7 +1757,9 @@ export function ArenaClient() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="arena-live-dot" aria-hidden />
-                <span className="text-[10px] font-black text-primary">TACTIC LIVE</span>
+                <span className="text-[10px] font-black text-primary">
+                  {isCategoryRival ? "RIVAL LIVE" : "TACTIC LIVE"}
+                </span>
               </div>
               <span className="angled-tag rounded-md border border-coin/40 bg-coin/15 px-2 py-0.5">
                 <span className="text-[10px] font-black text-coin">{roundLabel}</span>
@@ -1734,7 +1771,9 @@ export function ArenaClient() {
                 انتخاب زمین
               </h1>
               <p className="mt-1.5 text-[11px] font-bold text-secondary">
-                لمس کارت = شروع راند · برد راند یک گل
+                {isCategoryRival
+                  ? "لمس کارت = ۱۰ سؤال از همان دسته"
+                  : "لمس کارت = شروع راند · برد راند یک گل"}
               </p>
             </div>
 
@@ -1834,18 +1873,24 @@ export function ArenaClient() {
         ? "تلاش آزاد"
         : `بهترین ${faNum(meBest)}`;
     const secsPerQ = isHigher ? 10 : isCareer ? 12 : isTactical ? TIME_PER_Q : TIME_PER_Q;
-    const ruleChips = isTactical
+    const ruleChips = isCategoryRival
       ? [
-          { k: "rounds", t: "۶ راند", s: "هر راند ۵ سؤال" },
-          { k: "goal", t: "برد = گل", s: "مساوی صفر" },
-          { k: "pick", t: "۳ دسته", s: "انتخاب هر راند" },
+          { k: "pick", t: "۳ پیشنهاد", s: "یک دسته قفل" },
+          { k: "q", t: "۱۰ سؤال", s: "همان دک برای هر دو" },
+          { k: "pts", t: "درست بیشتر", s: "برنده دربی" },
         ]
-      : isDuel
+      : isTactical
         ? [
-            { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(secsPerQ)}ث هر کدام` },
-            { k: "hide", t: "حریف مخفی", s: "تا سوت پایان" },
-            { k: "pts", t: "درست +۱۰۰", s: "فوری برای تو" },
+            { k: "rounds", t: "۶ راند", s: "هر راند ۵ سؤال" },
+            { k: "goal", t: "برد = گل", s: "مساوی صفر" },
+            { k: "pick", t: "۳ دسته", s: "انتخاب هر راند" },
           ]
+        : isDuel
+          ? [
+              { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(secsPerQ)}ث هر کدام` },
+              { k: "hide", t: "حریف مخفی", s: "تا سوت پایان" },
+              { k: "pts", t: "درست +۱۰۰", s: "فوری برای تو" },
+            ]
         : isDaily
           ? [
               { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(TIME_PER_Q)}ث` },

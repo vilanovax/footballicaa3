@@ -2178,6 +2178,10 @@ button {
     inset 0 0 0 1px rgba(105, 221, 160, 0.22);
 }
 
+.home-duel-card.is-rival {
+  border-color: rgba(232, 196, 95, 0.55);
+}
+
 .home-duel-card.is-friendly {
   border-color: rgba(232, 196, 95, 0.45);
 }
