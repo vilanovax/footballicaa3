@@ -1,11 +1,24 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
+import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
+import { prisma } from "@/lib/db";
 
 export async function GET() {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ ok: false, user: null }, { status: 401 });
   }
+
+  let avatarKey = user.avatarKey;
+  if (!isValidAvatarKey(avatarKey)) {
+    const nextKey = pickSampleAvatarKey(user.id || user.phone || user.displayName);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { avatarKey: nextKey },
+    });
+    avatarKey = nextKey;
+  }
+
   return NextResponse.json(
     {
       ok: true,
@@ -14,7 +27,7 @@ export async function GET() {
         phone: user.phone,
         displayName: user.displayName,
         username: user.username,
-        avatarKey: user.avatarKey,
+        avatarKey,
         level: user.level,
         xp: user.xp,
         coin: user.coin,

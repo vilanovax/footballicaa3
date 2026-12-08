@@ -8,12 +8,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import type { RankingsBootstrap } from "@/lib/player-bootstrap";
 
 type Board = "rating" | "xp";
 type BoardRow = {
   rank: number;
   name: string;
+  avatarKey?: string | null;
   rating: number;
   xp: number;
   league: string;
@@ -96,13 +98,14 @@ function PodiumStep({
     <div className="flex h-full flex-col items-center justify-end">
       <div className="mb-1.5 flex flex-col items-center">
         {isChamp ? <Crown /> : <div className="h-3.5" />}
-        <div
-          className={`mt-0.5 flex items-center justify-center rounded-full border-2 bg-[#152232] font-black shadow-lg ${
-            isChamp ? "h-9 w-9 text-xs" : "h-8 w-8 text-[11px]"
-          } ${player.me ? "border-primary text-primary ring-2 ring-primary/40" : "border-border text-text"}`}
-        >
-          {player.name.charAt(0)}
-        </div>
+        <PlayerAvatar
+          name={player.name}
+          avatarKey={player.avatarKey}
+          size={isChamp ? "md" : "sm"}
+          className={`mt-0.5 mx-auto !rounded-full ${
+            player.me ? "!border-primary ring-2 ring-primary/40" : ""
+          }`}
+        />
         <div className={`mt-1 max-w-18 truncate text-center font-black text-text ${isChamp ? "text-[11px]" : "text-[10px]"}`}>
           {player.me ? "تو" : player.name}
         </div>
@@ -144,7 +147,7 @@ function BoardList({
 }) {
   if (rows.length === 0) return null;
   return (
-    <ul className="overflow-hidden rounded-2xl border border-border/50 bg-bg/35">
+    <ul className="rank-board-list overflow-hidden rounded-2xl border border-border/50">
       {rows.map((row, idx) => {
         const value = board === "rating" ? row.rating : row.xp;
         return (
@@ -152,29 +155,27 @@ function BoardList({
             key={`${row.name}-${row.displayRank}`}
             className={`flex items-center gap-2 px-2.5 py-2 ${
               idx > 0 ? "border-t border-border/35" : ""
-            } ${row.me ? "bg-primary/10" : ""}`}
+            } ${row.me ? "bg-primary/12" : ""}`}
           >
             <span className="w-4 text-center text-[11px] font-black tabular-nums text-secondary">
               {row.displayRank.toLocaleString("fa-IR")}
             </span>
-            <div
-              className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-black ${
-                row.me
-                  ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-border bg-elevated text-text"
-              }`}
-            >
-              {row.name.charAt(0)}
-            </div>
+            <PlayerAvatar
+              name={row.name}
+              avatarKey={row.avatarKey}
+              size="sm"
+              className={`!rounded-full ${row.me ? "!border-primary" : ""}`}
+              ring={Boolean(row.me)}
+            />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[12px] font-black text-text">
-                {row.name}
-                {row.me ? <span className="text-primary"> · تو</span> : null}
+                {row.me ? "تو" : row.name}
               </p>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="truncate text-[10px] font-bold text-secondary">{row.league}</span>
-                <DeltaChip delta={row.delta} />
-              </div>
+              {row.delta !== "0" ? (
+                <div className="mt-0.5">
+                  <DeltaChip delta={row.delta} />
+                </div>
+              ) : null}
             </div>
             <p
               className={`shrink-0 text-[13px] font-black tabular-nums ${
@@ -220,6 +221,7 @@ function rowsFromBootstrap(initial: RankingsBootstrap): BoardRow[] {
   return (initial.data?.rows ?? []).map((row) => ({
     rank: row.rank,
     name: row.name,
+    avatarKey: "avatarKey" in row ? (row.avatarKey as string | null) : null,
     rating: row.rating,
     xp: row.xp,
     league: row.league,
@@ -240,6 +242,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
     xp: number;
     league: string;
     name: string;
+    avatarKey?: string | null;
   } | null>(() => initial.data?.me ?? null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!seeded);
@@ -265,6 +268,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           xp: number;
           league: string;
           name: string;
+          avatarKey?: string | null;
         } | null;
       };
       if (res.status === 401) {
@@ -314,6 +318,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         rank: meMeta.rank,
         displayRank: meMeta.rank,
         name: meMeta.name,
+        avatarKey: meMeta.avatarKey ?? null,
         rating: meMeta.rating,
         xp: meMeta.xp,
         league: meMeta.league,
@@ -350,7 +355,6 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   const playLabel = board === "rating" ? "دوئل رتبه‌ای" : "سولو کلاسیک";
   const restRows = rows.filter((r) => r.displayRank > 3);
   const meOnPodium = Boolean(me && me.displayRank <= 3);
-  const meOutsidePodium = Boolean(me && me.displayRank > 3);
 
   const focusRows = useMemo(
     () => pickFocusRows(restRows, me?.displayRank ?? null),
@@ -371,7 +375,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             <span className="relative h-2 w-2 rounded-full bg-danger" />
           </span>
           <span className="text-[11px] font-black text-secondary">
-            {loading ? "بارگذاری…" : "LIVE · فصل جاری"}
+            {loading ? "بارگذاری…" : "زنده"}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-0.5 rounded-lg border border-border/50 bg-bg/50 p-0.5" role="tablist">
@@ -430,9 +434,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         {me && meOnPodium && nearAbove && gapToNext > 0 ? (
           <>
             <div className="mb-1.5 flex items-center justify-between gap-2 text-[12px] font-black">
-              <span className="text-text">
-                تا <span className="text-primary">{nearAbove.name}</span>
-              </span>
+              <span className="text-text">تا رتبه بالاتر</span>
               <span className="tabular-nums text-fan">
                 {gapToNext.toLocaleString("fa-IR")} {board === "rating" ? "امتیاز" : "XP"}
               </span>
@@ -448,18 +450,11 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           <p className="mb-3 text-center text-xs font-black text-coin">تاج مال توست — نگهش دار</p>
         ) : me ? (
           <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <div className="text-xs font-black text-primary">
-                جایگاه #{me.displayRank.toLocaleString("fa-IR")}
-                {meOutsidePodium ? (
-                  <span className="ms-1 font-bold text-secondary">· خارج سکو</span>
-                ) : null}
-              </div>
-              <div className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-secondary">
-                <span>{me.league}</span>
-                <span className="tabular-nums text-rating">{meValue.toLocaleString("fa-IR")}</span>
-                <DeltaChip delta={me.delta} />
-              </div>
+            <div className="text-xs font-black text-primary">
+              رتبه #{me.displayRank.toLocaleString("fa-IR")}
+            </div>
+            <div className="text-[12px] font-black tabular-nums text-rating">
+              {meValue.toLocaleString("fa-IR")}
             </div>
           </div>
         ) : (
@@ -478,12 +473,6 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       </section>
 
       <section className="space-y-1.5">
-        <h2 className="px-0.5 text-[11px] font-black text-secondary">
-          {meOutsidePodium
-            ? `دور و بر تو · #${Math.max(4, (me?.displayRank ?? 4) - NEIGHBOR_RADIUS).toLocaleString("fa-IR")}`
-            : `ادامه جدول · از #${Math.min(4, rows.length || 4).toLocaleString("fa-IR")}`}
-        </h2>
-
         <BoardList rows={listRows} board={board} />
 
         {hiddenCount > 0 || showFullBoard ? (
@@ -492,9 +481,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             onClick={() => setShowFullBoard((v) => !v)}
             className="flex w-full items-center justify-center rounded-xl border border-border/40 bg-bg/25 py-2 text-[11px] font-black text-secondary"
           >
-            {showFullBoard
-              ? "فقط دور و بر من"
-              : `کل جدول · +${hiddenCount.toLocaleString("fa-IR")}`}
+            {showFullBoard ? "نمایش کمتر" : "نمایش بیشتر"}
           </button>
         ) : null}
       </section>

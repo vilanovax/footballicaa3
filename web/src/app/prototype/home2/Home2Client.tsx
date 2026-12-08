@@ -294,7 +294,7 @@ function RetentionStrip({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-2 rounded-2xl border border-border/55 bg-gradient-to-l from-elevated/80 to-bg/40 px-3 py-2">
+      <div className="flex items-center gap-2 rounded-2xl border border-border/55 bg-linear-to-l from-elevated/80 to-bg/40 px-3 py-2">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-fan/40 bg-fan/10 text-sm font-black text-fan">
           🔥{streak.toLocaleString("fa-IR")}
         </div>
@@ -384,7 +384,7 @@ function DailyHero({
         </span>
       </div>
       <div className="relative z-10 mb-3 flex items-center gap-3.5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-coin/55 bg-gradient-to-b from-[#3d3420] to-[#1a2230] text-2xl shadow-[0_0_22px_rgba(232,196,95,0.28)]">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-coin/55 bg-linear-to-b from-[#3d3420] to-[#1a2230] text-2xl shadow-[0_0_22px_rgba(232,196,95,0.28)]">
           ★
         </div>
         <div className="min-w-0">
@@ -539,7 +539,7 @@ function DuelHero({
                       name={meName}
                       avatarKey={meAvatarKey}
                       size="md"
-                      className="mx-auto !rounded-full"
+                      className="mx-auto rounded-full!"
                     />
                     <div className="mt-1.5 text-[10px] font-black text-text">شما</div>
                   </div>
@@ -551,14 +551,14 @@ function DuelHero({
                       name={d.opponent}
                       avatarKey={d.opponentAvatarKey}
                       size="md"
-                      className={`mx-auto !rounded-full ${
+                      className={`mx-auto rounded-full! ${
                         isRanked
-                          ? "!border-rating/60 shadow-[0_0_18px_rgba(145,183,237,0.28)]"
-                          : "!border-coin/60 shadow-[0_0_18px_rgba(232,196,95,0.28)]"
+                          ? "border-rating/60! shadow-[0_0_18px_rgba(145,183,237,0.28)]"
+                          : "border-coin/60! shadow-[0_0_18px_rgba(232,196,95,0.28)]"
                       }`}
                       ring={false}
                     />
-                    <div className="mx-auto mt-1.5 max-w-[5.5rem] truncate text-[10px] font-bold text-secondary">
+                    <div className="mx-auto mt-1.5 max-w-22 truncate text-[10px] font-bold text-secondary">
                       {d.opponent}
                     </div>
                   </div>
@@ -635,7 +635,7 @@ function LobbyExtras({
     : 0;
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-border/55 bg-gradient-to-b from-[#1c2a3c]/90 to-[#121c28]/95 shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
+    <section className="overflow-hidden rounded-[20px] border border-border/55 bg-linear-to-b from-[#1c2a3c]/90 to-[#121c28]/95 shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
       <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
         <span className="text-[10px] font-black tracking-wide text-secondary">لابی</span>
         <Link
@@ -662,7 +662,7 @@ function LobbyExtras({
           <Link
             href="/prototype/arena?mode=daily"
             className={`border-l border-border/35 px-2 py-3 text-center transition ${
-              dailyDone ? "active:bg-coin/5" : "bg-coin/[0.04] active:bg-coin/10"
+              dailyDone ? "active:bg-coin/5" : "bg-coin/4 active:bg-coin/10"
             }`}
           >
             <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-coin/35 bg-coin/10 text-coin">
@@ -882,7 +882,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       />
 
       {!mineReady ? (
-        <div className="h-44 animate-pulse rounded-[24px] border border-border/40 bg-elevated/40" aria-hidden />
+        <div className="h-44 animate-pulse rounded-3xl border border-border/40 bg-elevated/40" aria-hidden />
       ) : hasDuels ? (
         <DuelHero
           yourTurn={yourTurn}

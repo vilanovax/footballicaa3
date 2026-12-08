@@ -51,12 +51,39 @@ export function isValidAvatarKey(key: string | null | undefined): key is string 
   return Boolean(key && AVATAR_KEYS.includes(key));
 }
 
+/** Stable pick from the shipped sample pack (01–28). */
+export function pickSampleAvatarKey(seed: string): string {
+  const raw = seed.trim() || "footballica";
+  let hash = 0;
+  for (let i = 0; i < raw.length; i += 1) {
+    hash = (hash * 31 + raw.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_KEYS[hash % AVATAR_KEYS.length]!;
+}
+
+/** Prefer a real pack key; otherwise assign a deterministic sample from `seed`. */
+export function resolveAvatarKey(
+  key: string | null | undefined,
+  seed = "player",
+): string {
+  if (isValidAvatarKey(key)) return key;
+  return pickSampleAvatarKey(seed);
+}
+
 export function avatarSrc(key: string | null | undefined): string | null {
   if (!isValidAvatarKey(key)) return null;
   return `/avatars/${key}.png`;
 }
 
+/** Always returns a `/avatars/NN.png` path (sample fallback when key is missing/invalid). */
+export function avatarSrcResolved(
+  key: string | null | undefined,
+  seed = "player",
+): string {
+  return `/avatars/${resolveAvatarKey(key, seed)}.png`;
+}
+
 export function avatarLabel(key: string | null | undefined): string {
-  if (!isValidAvatarKey(key)) return "حرف اول";
+  if (!isValidAvatarKey(key)) return "سمپل";
   return LABELS[key] ?? `آواتار ${key}`;
 }

@@ -12,6 +12,7 @@ import {
   simulateBotAnswers,
   type BotTierId,
 } from "@/lib/bot-tiers";
+import { resolveAvatarKey } from "@/lib/avatars";
 import { pickActiveBotPersona, resolveBotLabel } from "@/lib/bot-persona";
 import {
   findPlayableQuestions,
@@ -1057,7 +1058,7 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
       ...matchInclude,
       players: {
         include: {
-          user: { select: { displayName: true, ratingClassic: true } },
+          user: { select: { displayName: true, avatarKey: true, ratingClassic: true } },
           botPersona: { select: { displayName: true, avatarKey: true, avatarUrl: true } },
         },
       },
@@ -1188,7 +1189,10 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
         isBot: p.isBot,
         botTier: tier,
         botPersonaId: p.botPersonaId ?? null,
-        avatarKey: persona?.avatarKey ?? null,
+        avatarKey: resolveAvatarKey(
+          p.user?.avatarKey ?? persona?.avatarKey ?? null,
+          p.userId ?? persona?.displayName ?? `seat-${p.seat}`,
+        ),
         avatarUrl: persona?.avatarUrl ?? null,
         finished: p.finished,
         isYou: p.userId === opts.userId,

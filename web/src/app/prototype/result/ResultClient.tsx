@@ -8,6 +8,8 @@ import {
   EmeraldButton,
   GoldButton,
 } from "@/components/prototype/ui";
+import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, faPercent, faRatio, faSigned } from "@/lib/fa-num";
 import { demoPlayer } from "@/lib/prototype-data";
 
@@ -96,6 +98,7 @@ type DuelResultState = {
     isBot: boolean;
     score: number | null;
     displayName: string;
+    avatarKey?: string | null;
   }[];
 };
 
@@ -104,6 +107,7 @@ type DuelResultState = {
  */
 export function ResultClient() {
   const params = useSearchParams();
+  const { player: livePlayer } = useLivePlayer();
   const mode = params.get("mode") ?? "solo";
   const matchId = params.get("matchId");
   const scoreParam = Number(params.get("score") ?? "800");
@@ -484,7 +488,13 @@ export function ResultClient() {
             <div className="text-center" aria-label="نتیجه دوئل">
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <div className="min-w-0 rounded-2xl border border-primary/35 bg-primary/10 px-2 py-3">
-                  <div className="text-[10px] font-bold text-secondary">تو</div>
+                  <PlayerAvatar
+                    name={livePlayer?.displayName || "تو"}
+                    avatarKey={livePlayer?.avatarKey}
+                    size="sm"
+                    className="mx-auto !rounded-full"
+                  />
+                  <div className="mt-1 text-[10px] font-bold text-secondary">تو</div>
                   <div
                     id="result-score"
                     className={`result-duel-score mt-1 ${
@@ -502,7 +512,14 @@ export function ResultClient() {
                 <div className={stampClass}>{stampText}</div>
 
                 <div className="min-w-0 rounded-2xl border border-border/55 bg-bg/40 px-2 py-3">
-                  <div className="truncate text-[10px] font-bold text-secondary">
+                  <PlayerAvatar
+                    name={opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
+                    avatarKey={opponent?.avatarKey}
+                    size="sm"
+                    className="mx-auto !rounded-full"
+                    ring={false}
+                  />
+                  <div className="mt-1 truncate text-[10px] font-bold text-secondary">
                     {opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
                   </div>
                   <div className="result-duel-score mt-1 text-text">{faNum(oppScore)}</div>

@@ -76,21 +76,16 @@ function VaultMeter({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <div>
-            <div className="text-[10px] font-bold text-secondary">داخل صندوق</div>
-            <div
-              className="text-xl font-black tabular-nums leading-none"
-              style={{ color: accent }}
-            >
-              {formatMoney(stored)}
-            </div>
+        <div className="text-[10px] font-bold text-secondary">داخل صندوق</div>
+        <div className="mt-0.5 flex items-baseline gap-1.5">
+          <div
+            className="text-xl font-black tabular-nums leading-none"
+            style={{ color: accent }}
+          >
+            {formatMoney(stored)}
           </div>
-          <div className="text-left">
-            <div className="text-[10px] font-bold text-secondary">ظرفیت</div>
-            <div className="text-sm font-black tabular-nums text-text/85">
-              {formatMoney(capacity)}
-            </div>
+          <div className="text-[11px] font-bold tabular-nums text-secondary">
+            / {formatMoney(capacity)}
           </div>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg/80">
@@ -101,9 +96,6 @@ function VaultMeter({
               background: `linear-gradient(90deg, ${accent}, #34B374)`,
             }}
           />
-        </div>
-        <div className="mt-1 text-[10px] font-bold tabular-nums text-secondary">
-          {clamped.toLocaleString("fa-IR")}٪ پر
         </div>
       </div>
     </div>
@@ -180,10 +172,8 @@ export function VaultPanel() {
   const fillPct = Math.round((stored / Math.max(tier.capacity, 1)) * 100);
   const freeSpace = Math.max(0, tier.capacity - stored);
   const canDeposit = authed && !busy && wallet > 0 && freeSpace > 0;
-  const depositAllAmount = Math.min(wallet, freeSpace);
   const canWithdraw = authed && !busy && stored > 0;
   const canUpgrade = Boolean(nextTier) && authed && !busy && wallet >= (nextTier?.upgradeCost ?? Infinity);
-  const upgradeNeed = nextTier ? Math.max(0, nextTier.upgradeCost - wallet) : 0;
   const isFull = freeSpace <= 0;
   const nearFull = fillPct >= 85;
   const showUpgradeExpanded = upgradeOpen || isFull || nearFull || canUpgrade;
@@ -300,26 +290,6 @@ export function VaultPanel() {
         accent={tier.accent}
       />
 
-      <div className="mt-2.5 flex items-center justify-between rounded-xl border border-border/50 bg-bg/50 px-3 py-2">
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-bold text-secondary">جیب</span>
-          <span className="text-sm font-black tabular-nums text-money">
-            {formatMoney(wallet)}
-            <span className="mr-0.5 text-xs">◆</span>
-          </span>
-        </div>
-        <div className="text-[10px] font-bold text-secondary">
-          {isFull ? (
-            <span className="text-fan">پر است</span>
-          ) : (
-            <>
-              جا{" "}
-              <span className="tabular-nums text-text">{formatMoney(freeSpace)}</span>
-            </>
-          )}
-        </div>
-      </div>
-
       <EmeraldButton
         onClick={() => void runAction("deposit")}
         disabled={!canDeposit}
@@ -328,9 +298,9 @@ export function VaultPanel() {
         {busy
           ? "…"
           : isFull
-            ? "ظرفیت پر · ارتقا لازم"
+            ? "صندوق پر · ارتقا لازم"
             : canDeposit
-              ? `ذخیره ${formatMoney(depositAllAmount)}`
+              ? "ذخیره همه در صندوق"
               : "پول نقدی برای ذخیره نیست"}
       </EmeraldButton>
 
@@ -341,36 +311,9 @@ export function VaultPanel() {
           onClick={() => void runAction("withdraw")}
           className="mt-1.5 flex h-9 w-full items-center justify-center rounded-xl border border-border/50 bg-bg/40 text-[11px] font-black text-secondary transition hover:border-money/40 hover:text-money disabled:opacity-50"
         >
-          برداشت همه ({formatMoney(stored)}) به جیب
+          برداشت به جیب
         </button>
       ) : null}
-
-      <div className="mt-2.5 flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold text-secondary">نردبان</span>
-        <div className="flex items-center gap-1">
-          {tiers.map((t) => {
-            const active = t.level === level;
-            const done = t.level < level;
-            return (
-              <div
-                key={t.id}
-                title={`${t.nameFa} · ${formatMoney(t.capacity)}`}
-                className={`flex h-5 min-w-5 items-center justify-center rounded text-[9px] font-black tabular-nums ${
-                  active ? "px-1.5" : "px-1"
-                }`}
-                style={{
-                  background: active || done ? `${t.accent}33` : "#1a2433",
-                  color: active || done ? t.accent : "#6a7d92",
-                  border: `1px solid ${active ? t.accent : "#35465a"}`,
-                  boxShadow: active ? `0 0 8px ${t.accent}55` : undefined,
-                }}
-              >
-                {t.level.toLocaleString("fa-IR")}
-              </div>
-            );
-          })}
-        </div>
-      </div>
 
       {nextTier ? (
         <div className="mt-2.5">
@@ -381,11 +324,9 @@ export function VaultPanel() {
               className="flex w-full items-center justify-between rounded-xl border border-border/45 bg-bg/35 px-3 py-2 text-right transition hover:border-coin/40"
             >
               <span className="text-[11px] font-black text-text">
-                ارتقا ظرفیت → {nextTier.nameFa}
+                ارتقا → {nextTier.nameFa}
               </span>
-              <span className="text-[10px] font-bold tabular-nums text-coin">
-                {formatMoney(nextTier.capacity)} · باز
-              </span>
+              <span className="text-[10px] font-bold text-secondary">جزئیات</span>
             </button>
           ) : (
             <div className="rounded-xl border border-border/45 bg-bg/35 px-3 py-2.5">
@@ -395,8 +336,7 @@ export function VaultPanel() {
                     ارتقا → {nextTier.nameFa}
                   </div>
                   <p className="mt-0.5 text-[10px] font-bold leading-snug text-secondary">
-                    اول ذخیره کن · برای {nextTier.nameFa}{" "}
-                    {formatMoney(nextTier.upgradeCost)} ◆ لازم است
+                    هزینه ارتقا از جیب کسر می‌شود
                   </p>
                 </div>
                 {!isFull && !canUpgrade ? (
@@ -423,15 +363,15 @@ export function VaultPanel() {
                 className={`text-xs ${isFull || canUpgrade ? "h-11" : "h-9 opacity-90"}`}
               >
                 {canUpgrade
-                  ? `ارتقا به سطح ${nextTier.level.toLocaleString("fa-IR")}`
-                  : `${formatMoney(upgradeNeed)} دیگر تا ارتقا`}
+                  ? `ارتقا به ${nextTier.nameFa}`
+                  : "هنوز برای ارتقا کافی نیست"}
               </GoldButton>
             </div>
           )}
         </div>
       ) : (
         <div className="mt-2.5 rounded-xl border border-coin/30 bg-coin/10 px-3 py-1.5 text-center text-[10px] font-black text-coin">
-          Legendary · حداکثر ظرفیت
+          حداکثر ظرفیت
         </div>
       )}
     </section>

@@ -9,6 +9,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FutureBadge } from "@/components/prototype/ui";
+import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { demoPlayer, laterModes } from "@/lib/prototype-data";
 import type { PlayBootstrap } from "@/lib/player-bootstrap";
 
@@ -19,6 +21,7 @@ type DuelItem = {
   yourTurn: boolean;
   waiting: boolean;
   opponentName: string;
+  opponentAvatarKey?: string | null;
   hoursLeft: number;
   timeLeftLabel: string;
   ruleVersion?: string;
@@ -222,11 +225,6 @@ function isWaitingOpponent(name: string) {
   return !trimmed || trimmed.includes("ناشناس") || trimmed.includes("انتظار");
 }
 
-function opponentInitial(name: string) {
-  if (isWaitingOpponent(name)) return "?";
-  return name.trim().charAt(0);
-}
-
 function arenaHref(d: DuelItem) {
   if (d.ruleVersion?.startsWith("tactical")) {
     return `/prototype/arena?mode=tactical&matchId=${d.matchId}`;
@@ -241,13 +239,13 @@ function waitingHref(d: DuelItem) {
 
 function ObligationHero({ turns }: { turns: DuelItem[] }) {
   const [queueOpen, setQueueOpen] = useState(false);
+  const { player: livePlayer } = useLivePlayer();
   const primary = turns[0]!;
   const rest = turns.slice(1);
   const ranked = primary.kind === "RANKED_DUEL";
   const tactical = primary.ruleVersion?.startsWith("tactical");
   const urgent = primary.hoursLeft <= 6;
   const waitingOpp = isWaitingOpponent(primary.opponentName);
-  const initial = opponentInitial(primary.opponentName);
 
   return (
     <section className="play-stage animate-fade-pop" aria-labelledby="play2-hook">
@@ -294,30 +292,35 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
 
         <div className="play-vs-board play-vs-pitch relative z-10 mb-4">
           <div className="flex-1 text-center">
-            <div className="play-avatar play-avatar-you mx-auto">
-              {demoPlayer.displayName.charAt(0)}
-            </div>
+            <PlayerAvatar
+              name={livePlayer?.displayName || demoPlayer.displayName}
+              avatarKey={livePlayer?.avatarKey}
+              size="md"
+              className="play-avatar play-avatar-you mx-auto !rounded-full"
+            />
             <div className="mt-1.5 text-[11px] font-black text-text">تو</div>
           </div>
           <div className="play-vs-badge" aria-hidden>
             VS
           </div>
           <div className="flex-1 text-center">
-            <div
-              className={`play-avatar mx-auto ${
-                waitingOpp
-                  ? "play-avatar-wait"
-                  : ranked
-                    ? "play-avatar-ranked"
-                    : "play-avatar-friendly"
-              }`}
-            >
-              {waitingOpp ? (
+            {waitingOpp ? (
+              <div className="play-avatar play-avatar-wait mx-auto">
                 <span className="play-avatar-silhouette" aria-hidden />
-              ) : (
-                initial
-              )}
-            </div>
+              </div>
+            ) : (
+              <PlayerAvatar
+                name={primary.opponentName}
+                avatarKey={primary.opponentAvatarKey}
+                size="md"
+                className={`mx-auto !rounded-full ${
+                  ranked
+                    ? "!border-rating/60"
+                    : "!border-coin/60"
+                }`}
+                ring={false}
+              />
+            )}
             <div className="mx-auto mt-1.5 max-w-24 truncate text-[11px] font-bold text-secondary">
               {waitingOpp ? "در صف حریف" : primary.opponentName}
             </div>
@@ -362,13 +365,15 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
                       href={arenaHref(d)}
                       className="play-queue-row flex items-center gap-2.5 px-3 py-2.5 transition active:scale-[0.99]"
                     >
-                      <div
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 bg-elevated text-xs font-black ${
-                          isRanked ? "border-rating/55 text-rating" : "border-coin/55 text-coin"
+                      <PlayerAvatar
+                        name={d.opponentName}
+                        avatarKey={d.opponentAvatarKey}
+                        size="md"
+                        className={`shrink-0 !rounded-full ${
+                          isRanked ? "!border-rating/55" : "!border-coin/55"
                         }`}
-                      >
-                        {opponentInitial(d.opponentName)}
-                      </div>
+                        ring={false}
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs font-black text-text">
                           {isRanked ? "رتبه" : "دوستانه"}
@@ -610,7 +615,13 @@ function WaitingStrip({ waiting }: { waiting: DuelItem[] }) {
         {waiting.map((d) => (
           <li key={d.matchId}>
             <Link href={waitingHref(d)} className="play-waiting-row">
-              <span className="play-wait-dot shrink-0" aria-hidden />
+              <PlayerAvatar
+                name={d.opponentName}
+                avatarKey={d.opponentAvatarKey}
+                size="sm"
+                className="shrink-0 !rounded-full"
+                ring={false}
+              />
               <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-secondary">
                 {d.opponentName}
               </span>

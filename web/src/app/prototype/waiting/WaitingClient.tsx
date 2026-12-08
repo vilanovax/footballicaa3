@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { EmeraldButton } from "@/components/prototype/ui";
+import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
 
 type PlayerRow = {
@@ -12,6 +14,7 @@ type PlayerRow = {
   finished: boolean;
   isYou: boolean;
   displayName: string;
+  avatarKey?: string | null;
   score: number | null;
 };
 
@@ -78,6 +81,7 @@ export function WaitingClient() {
   const router = useRouter();
   const params = useSearchParams();
   const matchId = params.get("matchId");
+  const { player: livePlayer } = useLivePlayer();
 
   const [state, setState] = useState<PlayState | null>(null);
   const [error, setError] = useState("");
@@ -378,9 +382,12 @@ export function WaitingClient() {
         <div className="waiting-pitch relative z-10" aria-label="وضعیت طرفین">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
             <div className="waiting-seat waiting-seat-you">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-primary/25 text-sm font-black text-primary shadow-[0_0_16px_rgba(105,221,160,0.28)]">
-                تو
-              </div>
+              <PlayerAvatar
+                name={livePlayer?.displayName || me?.displayName || "تو"}
+                avatarKey={me?.avatarKey ?? livePlayer?.avatarKey}
+                size="md"
+                className="mx-auto !rounded-full"
+              />
               <p className="text-[11px] font-black text-text">{meStatus}</p>
               <p className="num-fa text-[10px] font-bold text-primary">{meScoreLabel}</p>
             </div>
@@ -391,9 +398,13 @@ export function WaitingClient() {
               className={`waiting-seat ${opponentReady ? "waiting-seat-filled" : "waiting-seat-empty"}`}
             >
               {opponentReady ? (
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-coin bg-coin/15 text-sm font-black text-coin">
-                  {(opponent?.displayName?.charAt(0) || "ح").slice(0, 1)}
-                </div>
+                <PlayerAvatar
+                  name={opponent!.displayName}
+                  avatarKey={opponent!.avatarKey}
+                  size="md"
+                  className="mx-auto !rounded-full !border-coin/60"
+                  ring={false}
+                />
               ) : (
                 <SeatRadar compact />
               )}

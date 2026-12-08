@@ -15,6 +15,7 @@ import {
   simulateBotAnswers,
   type BotTierId,
 } from "@/lib/bot-tiers";
+import { resolveAvatarKey } from "@/lib/avatars";
 import { pickActiveBotPersona, resolveBotLabel } from "@/lib/bot-persona";
 import { getGameConfig } from "@/lib/game-config";
 import { applyEloPair } from "@/lib/elo";
@@ -788,7 +789,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
       players: {
         orderBy: { seat: "asc" },
         include: {
-          user: { select: { id: true, displayName: true, ratingClassic: true } },
+          user: { select: { id: true, displayName: true, avatarKey: true, ratingClassic: true } },
           botPersona: {
             select: {
               id: true,
@@ -821,7 +822,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
         players: {
           orderBy: { seat: "asc" },
           include: {
-            user: { select: { id: true, displayName: true, ratingClassic: true } },
+            user: { select: { id: true, displayName: true, avatarKey: true, ratingClassic: true } },
             botPersona: {
               select: {
                 id: true,
@@ -846,7 +847,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
         players: {
           orderBy: { seat: "asc" },
           include: {
-            user: { select: { id: true, displayName: true, ratingClassic: true } },
+            user: { select: { id: true, displayName: true, avatarKey: true, ratingClassic: true } },
             botPersona: {
               select: {
                 id: true,
@@ -936,7 +937,10 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
         isBot: p.isBot,
         botTier: tier,
         botPersonaId: persona?.id ?? p.botPersonaId ?? null,
-        avatarKey: persona?.avatarKey ?? null,
+        avatarKey: resolveAvatarKey(
+          p.user?.avatarKey ?? persona?.avatarKey ?? null,
+          p.userId ?? persona?.slug ?? persona?.displayName ?? `seat-${p.seat}`,
+        ),
         avatarUrl: persona?.avatarUrl ?? null,
         finished: p.finished,
         isYou: p.userId === opts.userId,
@@ -1102,8 +1106,13 @@ async function listMyDuelsUncached(userId: string) {
                 personaName: opponent.botPersona?.displayName,
               })
             : "در انتظار حریف"),
-        opponentAvatarKey:
+        opponentAvatarKey: resolveAvatarKey(
           opponent?.user?.avatarKey ?? opponent?.botPersona?.avatarKey ?? null,
+          opponent?.userId ??
+            opponent?.botPersona?.displayName ??
+            opponent?.user?.displayName ??
+            "opponent",
+        ),
         deadlineAt: row.match.deadlineAt,
         hoursLeft: Math.round(hoursLeft * 10) / 10,
         timeLeftLabel: formatHoursLeft(hoursLeft),

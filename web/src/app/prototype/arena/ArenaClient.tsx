@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
+import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
 
@@ -1664,7 +1665,6 @@ export function ArenaClient() {
   }
 
   if (phase === "rules") {
-    const meInitial = meName.charAt(0) || "ف";
     const opponentLabel = isDuel
       ? mode === "ranked"
         ? "حریف ناشناس"
@@ -1672,7 +1672,6 @@ export function ArenaClient() {
       : isDaily
         ? "جدول امروز"
         : "رکورد";
-    const opponentGlyph = isDuel ? "?" : isDaily ? "★" : "🏆";
     const opponentSub = isDuel ? "جواب مخفی" : isDaily ? "۱ تلاش" : "هدف شخصی";
     const meSub = isDuel
       ? `Elo ${faNum(meRating)}`
@@ -1790,9 +1789,12 @@ export function ArenaClient() {
               <span className="arena-kickoff-ball" />
               <div className="arena-kickoff-fighters">
                 <div className="arena-fighter arena-fighter-you">
-                  <div className="arena-fighter-avatar border-primary bg-primary/25 text-primary">
-                    {meInitial}
-                  </div>
+                  <PlayerAvatar
+                    name={meName}
+                    avatarKey={livePlayer?.avatarKey}
+                    size="md"
+                    className="arena-fighter-avatar !rounded-full"
+                  />
                   <div className="max-w-full truncate px-0.5 text-[10px] font-black text-text">
                     {meName}
                   </div>
@@ -1802,15 +1804,15 @@ export function ArenaClient() {
                 <div className="waiting-vs-badge">VS</div>
 
                 <div className="arena-fighter arena-fighter-foe">
-                  <div
-                    className={`arena-fighter-avatar ${
-                      isDuel
-                        ? "border-rating bg-rating/20 text-rating"
-                        : "border-coin bg-coin/20 text-coin"
+                  <PlayerAvatar
+                    name={opponentLabel}
+                    avatarKey={null}
+                    size="md"
+                    className={`arena-fighter-avatar !rounded-full ${
+                      isDuel ? "!border-rating/60" : "!border-coin/60"
                     }`}
-                  >
-                    {opponentGlyph}
-                  </div>
+                    ring={false}
+                  />
                   <div className="max-w-full truncate px-0.5 text-[10px] font-black text-text">
                     {opponentLabel}
                   </div>

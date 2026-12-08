@@ -7,6 +7,7 @@ import {
   normalizePhone,
   setSessionCookie,
 } from "@/lib/auth";
+import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
 import { getGameConfig } from "@/lib/game-config";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 
@@ -46,11 +47,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "کد نادرست است" }, { status: 401 });
     }
 
-    const user = await prisma.user.upsert({
+    let user = await prisma.user.upsert({
       where: { phone },
       create: {
         phone,
         displayName: defaultDisplayName(phone),
+        avatarKey: pickSampleAvatarKey(phone),
       },
       update: {},
     });
@@ -63,6 +65,14 @@ export async function POST(req: Request) {
       );
     }
 
+    if (!isValidAvatarKey(user.avatarKey)) {
+      const avatarKey = pickSampleAvatarKey(user.id || phone);
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { avatarKey },
+      });
+    }
+
     const { token, expiresAt } = await createSession(user.id);
     await setSessionCookie(token, expiresAt);
 
@@ -72,6 +82,7 @@ export async function POST(req: Request) {
         id: user.id,
         phone: user.phone,
         displayName: user.displayName,
+        avatarKey: user.avatarKey,
         level: user.level,
         xp: user.xp,
         coin: user.coin,

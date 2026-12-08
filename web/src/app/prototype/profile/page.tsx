@@ -36,7 +36,7 @@ type ProfileUser = {
 const trophies = [
   { id: "classic", icon: "🏅", label: "کلاسیک" },
   { id: "speed", icon: "⚡", label: "سرعت" },
-  { id: "streak", icon: "🔥", label: "زنجیره ۹" },
+  { id: "streak", icon: "🔥", label: "زنجیره" },
 ];
 
 function fallbackUser(): ProfileUser {
@@ -138,7 +138,6 @@ export default function ProfilePage() {
   const winRate = Math.round(
     (demoPlayer.wins / Math.max(demoPlayer.wins + demoPlayer.losses, 1)) * 100,
   );
-  const duelSlotsLeft = Math.max(0, demoPlayer.maxDuels - demoPlayer.activeDuels);
   const usernameLabel = view?.username
     ? view.username.startsWith("@")
       ? view.username
@@ -268,17 +267,15 @@ export default function ProfilePage() {
             </p>
             <p className="mt-0.5 truncate text-[10px] font-bold text-secondary">
               {usernameLabel ?? "بدون یوزرنیم"}
-              <span className="mx-1 text-border">·</span>
-              محبوب هوادار
             </p>
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1.5">
             <div className="rounded-xl border border-rating/45 bg-rating/10 px-2.5 py-1.5 text-center shadow-[0_0_16px_rgba(110,168,254,0.2)]">
-              <div className="text-base font-black tabular-nums leading-none text-rating">
+              <div className="text-[10px] font-black text-rating/80">{view.league}</div>
+              <div className="mt-0.5 text-base font-black tabular-nums leading-none text-rating">
                 {view.ratingClassic.toLocaleString("fa-IR")}
               </div>
-              <div className="mt-0.5 text-[10px] font-black text-rating/80">{view.league}</div>
             </div>
             <button
               type="button"
@@ -294,17 +291,15 @@ export default function ProfilePage() {
         </div>
 
         <div className="relative z-10 mt-3">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-black tabular-nums text-xp">
-              {xpLeft > 0
-                ? `${xpLeft.toLocaleString("fa-IR")} XP تا Lv ${nextLevel.toLocaleString("fa-IR")}`
-                : "آماده ارتقا سطح"}
-            </span>
-            <span className="text-[10px] font-bold tabular-nums text-secondary">
-              {xpPct.toLocaleString("fa-IR")}٪
-            </span>
+          <div className="mb-1 text-[11px] font-black text-xp">
+            {xpLeft > 0
+              ? `تا سطح ${nextLevel.toLocaleString("fa-IR")}`
+              : "آماده ارتقا سطح"}
           </div>
-          <div className="h-2 overflow-hidden rounded-full border border-border/70 bg-bg p-0.5">
+          <div
+            className="h-2 overflow-hidden rounded-full border border-border/70 bg-bg p-0.5"
+            aria-label={`پیشرفت سطح ${xpPct} درصد`}
+          >
             <div
               className="h-full rounded-full bg-gradient-to-l from-xp to-[#9F82E8] shadow-[0_0_10px_rgba(196,173,242,0.45)]"
               style={{ width: `${xpPct}%` }}
@@ -313,16 +308,6 @@ export default function ProfilePage() {
         </div>
 
         <div className="relative z-10 mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-primary/35 bg-primary/12 px-2 py-1 text-[10px] font-black text-primary">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-            دوئل {demoPlayer.activeDuels.toLocaleString("fa-IR")}/
-            {demoPlayer.maxDuels.toLocaleString("fa-IR")}
-            {duelSlotsLeft > 0 ? (
-              <span className="font-bold text-primary/70">
-                · {duelSlotsLeft.toLocaleString("fa-IR")} جا
-              </span>
-            ) : null}
-          </span>
           {trophies.map((t) => (
             <span
               key={t.id}
@@ -347,46 +332,44 @@ export default function ProfilePage() {
             href="/prototype/rankings2"
             className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-[11px] font-black text-rating"
           >
-            جایگاه تو در رتبه
+            جدول رتبه
           </Link>
         </div>
 
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {[
-            { label: "برد", value: demoPlayer.wins, color: "text-primary", suffix: "" },
-            { label: "باخت", value: demoPlayer.losses, color: "text-danger", suffix: "" },
-            { label: "برد٪", value: winRate, color: "text-rating", suffix: "٪" },
-            { label: "زنجیره", value: demoPlayer.streakBest, color: "text-fan", suffix: "" },
+            {
+              label: "نتیجه",
+              value: `${demoPlayer.wins.toLocaleString("fa-IR")}–${demoPlayer.losses.toLocaleString("fa-IR")}`,
+              color: "text-text",
+            },
+            {
+              label: "برد",
+              value: `${winRate.toLocaleString("fa-IR")}٪`,
+              color: "text-primary",
+            },
+            {
+              label: "رکورد",
+              value: view.soloBestScore.toLocaleString("fa-IR"),
+              color: "text-coin",
+            },
           ].map((stat) => (
             <div key={stat.label} className="rounded-xl bg-bg/50 px-1 py-2 text-center">
               <div className={`text-sm font-black tabular-nums leading-none ${stat.color}`}>
-                {stat.value.toLocaleString("fa-IR")}
-                {stat.suffix}
+                {stat.value}
               </div>
               <div className="mt-1 text-[10px] font-bold text-secondary">{stat.label}</div>
             </div>
           ))}
         </div>
-
-        <div className="mt-2 flex items-center justify-between px-0.5">
-          <span className="text-[10px] font-bold text-secondary">رکورد کلاسیک</span>
-          <span className="text-xs font-black tabular-nums text-coin">
-            {view.soloBestScore.toLocaleString("fa-IR")}
-          </span>
-        </div>
       </section>
 
-      <div className="flex items-center gap-2">
-        <span className="shrink-0 text-[10px] font-bold text-secondary">
-          {demoPlayer.maxDuels.toLocaleString("fa-IR")} دوئل · ۲۴س
-        </span>
-        <DarkButton
-          onClick={logout}
-          className="h-9 flex-1 border-danger/25 text-xs text-danger/80"
-        >
-          خروج از حساب
-        </DarkButton>
-      </div>
+      <DarkButton
+        onClick={logout}
+        className="h-9 w-full border-danger/25 text-xs text-danger/80"
+      >
+        خروج از حساب
+      </DarkButton>
 
       <ProfileEditSheet
         open={editOpen}

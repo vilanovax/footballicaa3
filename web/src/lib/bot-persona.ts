@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
 import {
   botDisplayName,
   isBotTierId,
@@ -16,6 +17,7 @@ export type BotPersonaPick = {
   weight: number;
 };
 
+/** Sample pack keys only — never emoji (PlayerAvatar needs /avatars/NN.png). */
 const SEED_PERSONAS: Array<{
   slug: string;
   displayName: string;
@@ -28,7 +30,7 @@ const SEED_PERSONAS: Array<{
   {
     slug: "rookie-reza",
     displayName: "رضا تازه‌کار",
-    avatarKey: "🌱",
+    avatarKey: "20",
     tier: "EASY",
     weight: 100,
     notes: "seed",
@@ -36,7 +38,7 @@ const SEED_PERSONAS: Array<{
   {
     slug: "fan-sara",
     displayName: "سارا هوادار",
-    avatarKey: "📣",
+    avatarKey: "19",
     tier: "EASY",
     weight: 80,
     notes: "seed",
@@ -44,7 +46,7 @@ const SEED_PERSONAS: Array<{
   {
     slug: "mid-nima",
     displayName: "نیما هم‌سطح",
-    avatarKey: "⚽",
+    avatarKey: "02",
     tier: "FAIR",
     weight: 100,
     notes: "seed",
@@ -52,7 +54,7 @@ const SEED_PERSONAS: Array<{
   {
     slug: "analyst-mina",
     displayName: "مینا آنالیزور",
-    avatarKey: "📊",
+    avatarKey: "21",
     tier: "FAIR",
     weight: 90,
     notes: "seed",
@@ -60,7 +62,7 @@ const SEED_PERSONAS: Array<{
   {
     slug: "coach-karim",
     displayName: "کریم سرسخت",
-    avatarKey: "🧠",
+    avatarKey: "11",
     tier: "HARD",
     weight: 100,
     notes: "seed",
@@ -68,7 +70,7 @@ const SEED_PERSONAS: Array<{
   {
     slug: "legend-ali",
     displayName: "علی افسانه",
-    avatarKey: "🏆",
+    avatarKey: "04",
     tier: "HARD",
     accuracyPct: 90,
     weight: 70,
@@ -105,11 +107,14 @@ function toPick(row: {
   weight: number;
 }): BotPersonaPick | null {
   if (!isBotTierId(row.tier)) return null;
+  const avatarKey = isValidAvatarKey(row.avatarKey)
+    ? row.avatarKey
+    : pickSampleAvatarKey(row.slug || row.displayName || row.id);
   return {
     id: row.id,
     slug: row.slug,
     displayName: row.displayName,
-    avatarKey: row.avatarKey,
+    avatarKey,
     avatarUrl: row.avatarUrl,
     tier: row.tier,
     accuracyPct: row.accuracyPct,
@@ -190,6 +195,21 @@ export async function ensureSeedBotPersonas() {
         avatarKey: p.avatarKey,
         tier: p.tier,
         // keep admin edits for accuracy/weight/active — only refresh names/avatar on seed
+      },
+    });
+  }
+
+  // Repair any active personas still on emoji / invalid keys.
+  const broken = await prisma.botPersona.findMany({
+    where: { isActive: true },
+    select: { id: true, slug: true, displayName: true, avatarKey: true },
+  });
+  for (const row of broken) {
+    if (isValidAvatarKey(row.avatarKey)) continue;
+    await prisma.botPersona.update({
+      where: { id: row.id },
+      data: {
+        avatarKey: pickSampleAvatarKey(row.slug || row.displayName || row.id),
       },
     });
   }

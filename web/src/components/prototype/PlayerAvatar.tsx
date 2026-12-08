@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { avatarSrc } from "@/lib/avatars";
+import { avatarSrcResolved, resolveAvatarKey } from "@/lib/avatars";
 
 type Size = "sm" | "md" | "lg" | "xl";
 
@@ -25,8 +25,9 @@ export function PlayerAvatar({
   className?: string;
   ring?: boolean;
 }) {
-  const src = avatarSrc(avatarKey);
-  const initial = name.trim().charAt(0) || "ف";
+  const seed = name.trim() || "player";
+  const resolved = resolveAvatarKey(avatarKey, seed);
+  const src = avatarSrcResolved(resolved, seed);
   const dim = SIZE[size];
 
   return (
@@ -35,20 +36,14 @@ export function PlayerAvatar({
         ring ? "border-primary/55" : "border-border/60"
       } ${dim.box} ${className}`}
     >
-      {src ? (
-        <Image
-          src={src}
-          alt={name}
-          width={dim.img}
-          height={dim.img}
-          className="h-full w-full object-cover"
-          unoptimized
-        />
-      ) : (
-        <span className={`flex h-full w-full items-center justify-center ${dim.text}`}>
-          {initial}
-        </span>
-      )}
+      <Image
+        src={src}
+        alt={name}
+        width={dim.img}
+        height={dim.img}
+        className="h-full w-full object-cover"
+        unoptimized
+      />
     </div>
   );
 }

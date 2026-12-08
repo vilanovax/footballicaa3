@@ -12,6 +12,7 @@ type BoardCache = {
     rank: number;
     userId: string;
     name: string;
+    avatarKey: string | null;
     rating: number;
     xp: number;
     level: number;
@@ -39,6 +40,7 @@ async function loadBoardRows(board: LeaderboardBoard, limit: number) {
     select: {
       id: true,
       displayName: true,
+      avatarKey: true,
       ratingClassic: true,
       xp: true,
       level: true,
@@ -50,6 +52,7 @@ async function loadBoardRows(board: LeaderboardBoard, limit: number) {
     rank: index + 1,
     userId: u.id,
     name: u.displayName,
+    avatarKey: u.avatarKey,
     rating: u.ratingClassic,
     xp: u.xp,
     level: u.level,
@@ -89,6 +92,7 @@ export async function getLeaderboard(opts: {
         xp: number;
         league: string;
         name: string;
+        avatarKey: string | null;
       }
     | null = null;
 
@@ -101,11 +105,12 @@ export async function getLeaderboard(opts: {
         xp: onBoard.xp,
         league: onBoard.league,
         name: onBoard.name,
+        avatarKey: onBoard.avatarKey,
       };
     } else {
       const viewer = await prisma.user.findUnique({
         where: { id: opts.viewerId },
-        select: { displayName: true, ratingClassic: true, xp: true },
+        select: { displayName: true, avatarKey: true, ratingClassic: true, xp: true },
       });
       if (viewer) {
         const better =
@@ -120,6 +125,7 @@ export async function getLeaderboard(opts: {
           xp: viewer.xp,
           league: leagueFromRating(viewer.ratingClassic),
           name: viewer.displayName,
+          avatarKey: viewer.avatarKey,
         };
       }
     }
