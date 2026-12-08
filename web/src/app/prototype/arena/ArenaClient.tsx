@@ -1527,7 +1527,7 @@ export function ArenaClient() {
       roundResult.next === "pick"
         ? "برو انتخاب دسته"
         : roundResult.next === "wait"
-          ? "برو انتظار حریف"
+          ? "منتظر حریف · یا بات"
           : roundResult.next === "done"
             ? "سوت پایان"
             : "ادامه بازی";

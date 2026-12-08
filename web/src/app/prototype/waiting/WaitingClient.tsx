@@ -156,14 +156,21 @@ export function WaitingClient() {
 
   const tacticalMatch = state?.match?.ruleVersion?.startsWith("tactical") ?? false;
   const isFriendly = state?.match?.kind === "FRIENDLY_DUEL";
-  const canFillBot =
-    isFriendly &&
-    Boolean(state?.waitingForOpponent) &&
-    state?.match?.status === "WAITING";
-  const botPending = canFillBot && typeof etaLocal === "number" && etaLocal > 0;
-
   const me = state?.players?.find((p) => p.isYou);
   const opponent = state?.players?.find((p) => !p.isYou);
+  const iAmHost = me?.seat === 0;
+  const seat1Taken = Boolean(state?.players?.some((p) => p.seat === 1));
+  const canFillBot =
+    isFriendly &&
+    iAmHost &&
+    !seat1Taken &&
+    state?.match?.status === "WAITING" &&
+    (Boolean(state?.waitingForOpponent) || tacticalMatch);
+  const botPending =
+    canFillBot &&
+    !state?.match?.isPrivate &&
+    typeof etaLocal === "number" &&
+    etaLocal > 0;
   const opponentReady = Boolean(
     opponent && opponent.displayName && !opponent.displayName.includes("ناشناس"),
   );
@@ -180,7 +187,9 @@ export function WaitingClient() {
   const modeTone =
     state?.match?.kind === "RANKED_DUEL"
       ? "border-rating/45 bg-rating/15 text-rating"
-      : "border-coin/45 bg-coin/15 text-coin";
+      : tacticalMatch
+        ? "border-primary/45 bg-primary/15 text-primary"
+        : "border-coin/45 bg-coin/15 text-coin";
 
   const shareCode = state?.match?.inviteCode || (state ? matchId : "") || "";
 
@@ -241,7 +250,7 @@ export function WaitingClient() {
   }
 
   async function fillBot() {
-    if (!matchId || busy) return;
+    if (!matchId || busy || !canFillBot) return;
     setBusy(true);
     setError("");
     try {
@@ -256,15 +265,17 @@ export function WaitingClient() {
         hostScore?: number;
         status?: string;
         ruleVersion?: string;
+        continued?: boolean;
       };
       if (!res.ok || !data.ok) {
         setError(data.error || "پر کردن با بات ناموفق");
+        await load();
         return;
       }
       const tactical =
         data.ruleVersion?.startsWith("tactical") ||
         state?.match?.ruleVersion?.startsWith("tactical");
-      if (tactical && data.status && data.status !== "COMPLETED") {
+      if (tactical && (data.continued || (data.status && data.status !== "COMPLETED"))) {
         router.replace(`/prototype/arena?mode=tactical&matchId=${matchId}`);
         return;
       }
@@ -370,8 +381,10 @@ export function WaitingClient() {
             {state?.waitingForOpponent ? "منتظر حریف" : "وضعیت دوئل"}
           </h1>
           <p className="mt-1 text-[11px] font-bold text-secondary">
-            {state?.waitingForOpponent
-              ? "کد را بفرست یا با بات شروع کن"
+            {canFillBot
+              ? tacticalMatch
+                ? "حریف نیامد؟ کد را بفرست یا با بات ادامه بده"
+                : "کد را بفرست یا با بات شروع کن"
               : tacticalMatch
                 ? "برد راند = ۱ گل · مساوی = ۰"
                 : "نتیجه تا پایان هر دو طرف مخفی است"}
@@ -432,7 +445,9 @@ export function WaitingClient() {
               {shareCode}
             </div>
             {state?.match?.isPrivate ? (
-              <div className="mt-0.5 text-[9px] font-bold text-secondary">خصوصی · بدون بات خودکار</div>
+              <div className="mt-0.5 text-[9px] font-bold text-secondary">
+                خصوصی · بات خودکار نیست · دستی بزن
+              </div>
             ) : null}
           </div>
           <span className="shrink-0 rounded-lg border border-primary/40 bg-primary/15 px-2.5 py-1.5 text-[11px] font-black text-primary">
@@ -458,13 +473,44 @@ export function WaitingClient() {
 
       <div className="mt-auto space-y-2">
         {canFillBot ? (
-          <EmeraldButton
-            onClick={() => void fillBot()}
-            disabled={busy}
-            className="min-h-12 disabled:opacity-60"
+          <section
+            className={`rounded-2xl border px-3 py-3 ${
+              tacticalMatch
+                ? "border-primary/45 bg-gradient-to-b from-primary/18 to-primary/[0.04]"
+                : "border-coin/40 bg-coin/10"
+            }`}
+            aria-label="ادامه با بات"
           >
-            {busy ? "…" : botPending ? "همین حالا با بات شروع کن" : "ادامه با بات"}
-          </EmeraldButton>
+            <div className="mb-2.5 text-center">
+              <p
+                className={`text-[13px] font-black ${
+                  tacticalMatch ? "text-primary" : "text-coin"
+                }`}
+              >
+                {tacticalMatch ? "ادامه تاکتیک با بات" : "شروع با بات"}
+              </p>
+              <p className="mt-0.5 text-[10px] font-bold text-secondary">
+                {tacticalMatch
+                  ? "بات راند تو را جواب می‌دهد و نوبت انتخاب بعدی می‌آید"
+                  : botPending
+                    ? "اگر حوصله‌ات سر رفت، همین حالا بزن"
+                    : "حریف مجازی فوری می‌نشیند"}
+              </p>
+            </div>
+            <EmeraldButton
+              onClick={() => void fillBot()}
+              disabled={busy}
+              className="min-h-12 w-full disabled:opacity-60"
+            >
+              {busy
+                ? "در حال نشاندن بات…"
+                : botPending
+                  ? "همین حالا با بات شروع کن"
+                  : tacticalMatch
+                    ? "با بات ادامه بده"
+                    : "ادامه با بات"}
+            </EmeraldButton>
+          </section>
         ) : null}
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-0.5">

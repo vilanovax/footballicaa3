@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { fillFriendlyBot } from "@/lib/duel";
 
-/** Friendly host: fill waiting seat with an invisible bot and complete. */
+/** Friendly/tactical host: fill empty seat with a bot (tactical continues rounds). */
 export async function POST(req: Request) {
   try {
     const user = await getSessionUser();
