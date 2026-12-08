@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoldButton } from "@/components/prototype/ui";
+import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import {
   dailyMissions,
   demoPlayer,
@@ -44,6 +45,7 @@ type LiveTurn = {
   id: string;
   type: "Ranked" | "Friendly" | "Tactic";
   opponent: string;
+  opponentAvatarKey: string | null;
   timeLeft: string;
   hoursLeft: number;
   matchStatus: string;
@@ -61,6 +63,7 @@ type MinePayload = {
     yourTurn: boolean;
     waiting: boolean;
     opponentName: string;
+    opponentAvatarKey?: string | null;
     hoursLeft: number;
     timeLeftLabel: string;
   }[];
@@ -76,6 +79,7 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
         id: d.matchId,
         type: (tactical ? "Tactic" : ranked ? "Ranked" : "Friendly") as LiveTurn["type"],
         opponent: d.opponentName,
+        opponentAvatarKey: d.opponentAvatarKey ?? null,
         timeLeft: d.timeLeftLabel,
         hoursLeft: d.hoursLeft,
         matchStatus: tactical
@@ -136,12 +140,6 @@ function ClockIcon() {
       <path d="M12 7v5l3 2" />
     </svg>
   );
-}
-
-function opponentInitial(name: string) {
-  const trimmed = name.trim();
-  if (!trimmed || trimmed.includes("ناشناس")) return "?";
-  return trimmed.charAt(0);
 }
 
 function readClaimedIds(): string[] {
@@ -462,10 +460,14 @@ function DuelHero({
   yourTurn,
   activeDuels,
   maxDuels,
+  meName,
+  meAvatarKey,
 }: {
   yourTurn: LiveTurn[];
   activeDuels: number;
   maxDuels: number;
+  meName: string;
+  meAvatarKey: string | null;
 }) {
   const sorted = useMemo(
     () => yourTurn.slice().sort((a, b) => a.hoursLeft - b.hoursLeft),
@@ -506,77 +508,83 @@ function DuelHero({
         <div className="flex gap-2 overflow-x-auto px-0.5 pb-1 pe-5 no-scrollbar">
           {sorted.map((d, i) => {
             const isRanked = d.type === "Ranked";
+            const isTactic = d.type === "Tactic";
             const urgent = d.hoursLeft <= 6;
             const primary = i === 0;
-            const initial = opponentInitial(d.opponent);
+            const modeLabel = isTactic ? "تاکتیک" : isRanked ? "رتبه‌ای" : "دوستانه";
 
             return (
               <Link
                 key={d.id}
                 href={d.arenaHref}
-                className={`relative shrink-0 overflow-hidden rounded-[24px] border-2 p-4 transition-transform active:scale-[0.98] ${
-                  primary ? "w-[90%] max-w-[330px]" : "w-[70%] max-w-[250px] opacity-80"
-                } ${
-                  primary
-                    ? "border-primary/55 bg-gradient-to-b from-[#27405a] to-[#142232] shadow-[0_14px_32px_rgba(0,0,0,0.5),0_0_28px_rgba(105,221,160,0.22)]"
-                    : "border-border/60 bg-[#182433]"
-                }`}
+                className={`home-duel-card ${primary ? "is-primary" : "is-secondary"} ${
+                  isRanked ? "is-ranked" : isTactic ? "is-tactic" : "is-friendly"
+                } ${urgent ? "is-urgent" : ""}`}
               >
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="text-xs font-black text-text">
-                    {d.type === "Tactic" ? "تاکتیک" : isRanked ? "رتبه‌ای" : "دوستانه"} ·{" "}
-                    {d.type === "Tactic" ? "دسته" : "کلاسیک"}
-                  </span>
+                <div className="home-duel-pitch" aria-hidden />
+                <div className="relative z-10 mb-2.5 flex items-center justify-between gap-2">
+                  <span className="home-duel-mode">{modeLabel}</span>
                   {urgent && primary ? (
-                    <span className="rounded-md bg-danger/20 px-1.5 py-0.5 text-[10px] font-black text-danger">
+                    <span className="rounded-md bg-danger/25 px-1.5 py-0.5 text-[10px] font-black text-danger">
                       فوری
                     </span>
-                  ) : null}
+                  ) : (
+                    <span className="text-[10px] font-bold text-secondary/80">نوبت تو</span>
+                  )}
                 </div>
 
-                <div className="mb-3 flex items-center justify-between rounded-2xl border border-border/45 bg-bg/50 p-2.5">
-                  <div className="flex-1 text-center">
-                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 border-primary bg-primary/15 text-sm font-black text-primary">
-                      {demoPlayer.displayName.charAt(0)}
-                    </div>
-                    <div className="mt-1 text-[10px] font-black text-text">شما</div>
+                <div className="home-duel-vs relative z-10">
+                  <div className="home-duel-fighter">
+                    <PlayerAvatar
+                      name={meName}
+                      avatarKey={meAvatarKey}
+                      size="md"
+                      className="mx-auto !rounded-full"
+                    />
+                    <div className="mt-1.5 text-[10px] font-black text-text">شما</div>
                   </div>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-fan to-danger text-[10px] font-black text-bg shadow-lg">
+                  <div className="waiting-vs-badge shrink-0" aria-hidden>
                     VS
                   </div>
-                  <div className="flex-1 text-center">
-                    <div
-                      className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 bg-elevated text-sm font-black ${
-                        isRanked ? "border-rating/55 text-rating" : "border-coin/55 text-coin"
+                  <div className="home-duel-fighter">
+                    <PlayerAvatar
+                      name={d.opponent}
+                      avatarKey={d.opponentAvatarKey}
+                      size="md"
+                      className={`mx-auto !rounded-full ${
+                        isRanked
+                          ? "!border-rating/60 shadow-[0_0_18px_rgba(145,183,237,0.28)]"
+                          : "!border-coin/60 shadow-[0_0_18px_rgba(232,196,95,0.28)]"
                       }`}
-                    >
-                      {initial}
-                    </div>
-                    <div className="mx-auto mt-1 max-w-[72px] truncate text-[10px] font-bold text-secondary">
+                      ring={false}
+                    />
+                    <div className="mx-auto mt-1.5 max-w-[5.5rem] truncate text-[10px] font-bold text-secondary">
                       {d.opponent}
                     </div>
                   </div>
                 </div>
 
-                <div className="mb-2 text-center text-[11px] font-bold text-secondary">
-                  {d.matchStatus}
-                </div>
-
-                <div
-                  className={`mb-3 flex items-center justify-center gap-1 text-[11px] font-bold ${
-                    urgent ? "text-danger" : "text-secondary"
-                  }`}
-                >
-                  <ClockIcon />
-                  {d.timeLeft}
+                <div className="relative z-10 mt-2.5 flex items-center justify-center gap-2 text-[11px] font-bold">
+                  <span className="text-text/90">{d.matchStatus}</span>
+                  <span className="text-border" aria-hidden>
+                    ·
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 ${
+                      urgent ? "text-danger" : "text-secondary"
+                    }`}
+                  >
+                    <ClockIcon />
+                    {d.timeLeft}
+                  </span>
                 </div>
 
                 {primary ? (
-                  <span className="game-btn-emerald home-cta-pulse flex h-12 w-full items-center justify-center text-sm">
+                  <span className="game-btn-emerald home-cta-pulse relative z-10 mt-3 flex h-12 w-full items-center justify-center text-sm">
                     ادامه دوئل
                   </span>
                 ) : (
-                  <span className="flex h-10 w-full items-center justify-center rounded-xl border border-border/60 bg-elevated text-xs font-black text-secondary">
+                  <span className="relative z-10 mt-3 flex h-10 w-full items-center justify-center rounded-xl border border-border/60 bg-elevated/80 text-xs font-black text-secondary">
                     باز کردن
                   </span>
                 )}
@@ -876,7 +884,13 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       {!mineReady ? (
         <div className="h-44 animate-pulse rounded-[24px] border border-border/40 bg-elevated/40" aria-hidden />
       ) : hasDuels ? (
-        <DuelHero yourTurn={yourTurn} activeDuels={activeDuels} maxDuels={maxDuels} />
+        <DuelHero
+          yourTurn={yourTurn}
+          activeDuels={activeDuels}
+          maxDuels={maxDuels}
+          meName={livePlayer?.displayName?.trim() || demoPlayer.displayName}
+          meAvatarKey={livePlayer?.avatarKey ?? null}
+        />
       ) : (
         <DailyHero daily={daily} pulse />
       )}
