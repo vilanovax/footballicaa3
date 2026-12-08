@@ -16,6 +16,7 @@ import {
 } from "@/components/prototype/ProfileEditSheet";
 import { demoPlayer } from "@/lib/prototype-data";
 import { leagueFromRating } from "@/lib/league";
+import { faNum, faPercent, faRatio } from "@/lib/fa-num";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 
 type ProfileUser = {
@@ -31,6 +32,17 @@ type ProfileUser = {
   coin: number;
   fan: number;
   money: number;
+};
+
+type CategoryStat = {
+  categoryId: string;
+  slug: string;
+  titleFa: string;
+  correctCount: number;
+  attemptCount: number;
+  roundsPlayed: number;
+  roundsWon: number;
+  accuracyPct: number;
 };
 
 const trophies = [
@@ -59,6 +71,7 @@ function fallbackUser(): ProfileUser {
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<ProfileUser | null>(null);
+  const [categoryStats, setCategoryStats] = useState<CategoryStat[]>([]);
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,6 +98,7 @@ export default function ProfilePage() {
           fan: number;
           money: number;
         };
+        categoryStats?: CategoryStat[];
       };
       if (res.status === 401) {
         router.replace("/prototype/login?next=/prototype/profile");
@@ -93,6 +107,7 @@ export default function ProfilePage() {
       if (!res.ok || !data.ok || !data.user) {
         setError(data.error || "بارگذاری پروفایل ناموفق");
         setUser(fallbackUser());
+        setCategoryStats([]);
         return;
       }
       const u = data.user;
@@ -110,10 +125,12 @@ export default function ProfilePage() {
         fan: u.fan,
         money: u.money,
       });
+      setCategoryStats(Array.isArray(data.categoryStats) ? data.categoryStats : []);
       setError("");
     } catch {
       setError("اتصال برقرار نشد");
       setUser(fallbackUser());
+      setCategoryStats([]);
     } finally {
       setLoading(false);
     }
@@ -362,6 +379,102 @@ export default function ProfilePage() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section
+        aria-label="آمار دسته‌ها"
+        className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
+      >
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-black text-text">قدرت دسته‌ها</h2>
+            <p className="mt-0.5 text-[10px] font-bold text-secondary">
+              درست و برد راند تاکتیک
+            </p>
+          </div>
+          <Link
+            href="/prototype/arena?mode=tactical"
+            className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-[11px] font-black text-primary"
+          >
+            تاکتیک
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="space-y-2" aria-hidden>
+            <div className="h-12 animate-pulse rounded-xl bg-elevated/40" />
+            <div className="h-12 animate-pulse rounded-xl bg-elevated/30" />
+          </div>
+        ) : categoryStats.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border/55 bg-bg/30 px-3 py-4 text-center">
+            <p className="text-[12px] font-black text-text">هنوز آمار دسته‌ای نداری</p>
+            <p className="mt-1 text-[10px] font-bold text-secondary">
+              یک دوئل تاکتیک بزن تا پیشرفت اینجا بنشیند
+            </p>
+            <Link
+              href="/prototype/arena?mode=tactical"
+              className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-primary/40 bg-primary/12 px-3 text-[11px] font-black text-primary"
+            >
+              شروع تاکتیک
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            {categoryStats.map((stat) => {
+              const hot = stat.roundsWon > 0 || stat.accuracyPct >= 60;
+              return (
+                <div
+                  key={stat.categoryId}
+                  className={`rounded-xl border px-2.5 py-2 ${
+                    hot
+                      ? "border-primary/35 bg-primary/8"
+                      : "border-border/45 bg-bg/35"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[12px] font-black text-text">
+                        {stat.titleFa}
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-bold text-secondary">
+                        <span className="num-fa text-text">
+                          {stat.attemptCount > 0
+                            ? faRatio(stat.correctCount, stat.attemptCount)
+                            : faNum(stat.correctCount)}
+                        </span>
+                        <span>درست</span>
+                        <span aria-hidden>·</span>
+                        <span className="num-fa text-primary">
+                          {faNum(stat.roundsWon)}
+                        </span>
+                        <span>
+                          برد راند
+                          {stat.roundsPlayed > 0
+                            ? ` از ${faNum(stat.roundsPlayed)}`
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-end">
+                      <div className="num-fa text-[12px] font-black text-coin">
+                        {faPercent(stat.accuracyPct)}
+                      </div>
+                      <div className="text-[9px] font-bold text-secondary">دقت</div>
+                    </div>
+                  </div>
+                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-bg">
+                    <div
+                      className={`h-full rounded-full ${
+                        hot ? "bg-primary" : "bg-secondary/50"
+                      }`}
+                      style={{ width: `${Math.min(100, stat.accuracyPct)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <DarkButton

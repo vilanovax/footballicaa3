@@ -180,17 +180,23 @@ export async function POST(req: Request) {
       });
     }
 
-    let done = false;
-    let rewards = null as Awaited<ReturnType<typeof finishSoloMatch>>["rewards"];
-    let record = null as Awaited<ReturnType<typeof finishSoloMatch>>["record"];
-    let missionsTouched: string[] = [];
-
+    // Last question: return the grade immediately so the arena never freezes
+    // waiting on mission/vault writes. finalize in the background (idempotent).
     if (result.lastQuestion) {
-      const finished = await finishSoloMatch({ userId: user.id, matchId });
-      done = true;
-      rewards = finished.rewards;
-      record = finished.record;
-      missionsTouched = finished.missionsTouched;
+      void finishSoloMatch({ userId: user.id, matchId }).catch((err) => {
+        console.error("[solo/answer] finishSoloMatch", matchId, err);
+      });
+      return NextResponse.json({
+        ok: true,
+        isCorrect,
+        correctKey: question.correctKey,
+        score: result.score,
+        done: true,
+        rewards: null,
+        record: null,
+        missionsTouched: [],
+        finishing: true,
+      });
     }
 
     return NextResponse.json({
@@ -198,10 +204,10 @@ export async function POST(req: Request) {
       isCorrect,
       correctKey: question.correctKey,
       score: result.score,
-      done,
-      rewards,
-      record,
-      missionsTouched,
+      done: false,
+      rewards: null,
+      record: null,
+      missionsTouched: [],
     });
   } catch (error) {
     if (

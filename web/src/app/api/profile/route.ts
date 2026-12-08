@@ -34,6 +34,39 @@ export async function GET() {
   const xpPerLevel = Math.max(1, cfg?.xpPerLevel ?? DEFAULT_XP_PER_LEVEL);
   const xpNext = xpToNextLevel(user.xp, xpPerLevel);
 
+  const categoryRows = await prisma.playerCategoryStat.findMany({
+    where: {
+      userId: user.id,
+      category: { isActive: true },
+      OR: [
+        { attemptCount: { gt: 0 } },
+        { roundsPlayed: { gt: 0 } },
+      ],
+    },
+    include: {
+      category: { select: { id: true, slug: true, titleFa: true, sortOrder: true } },
+    },
+    orderBy: [{ roundsWon: "desc" }, { correctCount: "desc" }, { updatedAt: "desc" }],
+    take: 12,
+  });
+
+  const categoryStats = categoryRows.map((row) => {
+    const accuracyPct =
+      row.attemptCount > 0
+        ? Math.round((row.correctCount / row.attemptCount) * 100)
+        : 0;
+    return {
+      categoryId: row.category.id,
+      slug: row.category.slug,
+      titleFa: row.category.titleFa,
+      correctCount: row.correctCount,
+      attemptCount: row.attemptCount,
+      roundsPlayed: row.roundsPlayed,
+      roundsWon: row.roundsWon,
+      accuracyPct,
+    };
+  });
+
   return NextResponse.json({
     ok: true,
     user: {
@@ -54,6 +87,7 @@ export async function GET() {
       soloBestScore: user.soloBestScore,
       league: leagueFromRating(user.ratingClassic),
     },
+    categoryStats,
   });
 }
 

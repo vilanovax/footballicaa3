@@ -954,6 +954,22 @@ export function ArenaClient() {
     setLocked(false);
   }
 
+  async function fetchJsonWithTimeout(
+    url: string,
+    init: RequestInit,
+    ms = 8_000,
+  ): Promise<{ res: Response; data: Record<string, unknown> }> {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { ...init, signal: ctrl.signal });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      return { res, data };
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
   async function resolveAnswer(selectedIdx: number) {
     if (locked || answerInFlightRef.current) return;
     const q = deck[index];
@@ -967,10 +983,11 @@ export function ArenaClient() {
 
     const selectedKey = selectedIdx < 0 ? "TIMEOUT" : KEY_BY_INDEX[selectedIdx];
     const questionIndex = isTactical ? (q.serverIndex ?? q.index ?? index) : index;
+    const isLastDeckQuestion = index + 1 >= deck.length;
     let isCorrect = false;
     let gradedCorrectIdx: number | null = null;
     let runningScore = score;
-    let soloDone = false;
+    let soloDone = isSolo && isLastDeckQuestion;
     let duelWaitingForOpponent = false;
     let duelSeatDone = false;
     let duelElo: { before: number; delta: number; after: number } | null = null;
@@ -999,7 +1016,8 @@ export function ArenaClient() {
       paintedInstant = true;
 
       if (isCorrect) {
-        if (!isSolo && !isDuel) {
+        // Optimistic score for solo/daily/content — duel/tactical wait on server.
+        if (!isDuel && !isTactical) {
           nextScore += 100;
           runningScore = nextScore;
           setScore(nextScore);
@@ -1041,7 +1059,7 @@ export function ArenaClient() {
 
     try {
       if (isSolo && matchId) {
-        const res = await fetch("/api/solo/answer", {
+        const { res, data } = await fetchJsonWithTimeout("/api/solo/answer", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1054,7 +1072,7 @@ export function ArenaClient() {
                 : Math.max(0, (secondsPerQ - timeLeft) * 1000),
           }),
         });
-        const data = (await res.json()) as {
+        const typed = data as {
           ok?: boolean;
           error?: string;
           isCorrect?: boolean;
@@ -1066,20 +1084,30 @@ export function ArenaClient() {
         // 409 = already graded (double-submit / lost response) — soft-continue.
         if (res.status === 409) {
           setDeckError("");
-          isCorrect = false;
-          gradedCorrectIdx = null;
-        } else if (!res.ok || !data.ok) {
-          setDeckError(data.error || "ثبت پاسخ ناموفق");
-          unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
-          return;
-        } else {
-          isCorrect = Boolean(data.isCorrect);
-          gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
-          if (typeof data.score === "number") {
-            runningScore = data.score;
-            setScore(data.score);
+          if (!paintedInstant) {
+            isCorrect = false;
+            gradedCorrectIdx = null;
           }
-          soloDone = Boolean(data.done || data.timedOutSession);
+          if (isLastDeckQuestion) soloDone = true;
+        } else if (!res.ok || !typed.ok) {
+          setDeckError(typed.error || "ثبت پاسخ ناموفق");
+          // Last Q must still leave the arena — never permanent-lock on timeout/API fail.
+          if (isLastDeckQuestion) {
+            soloDone = true;
+          } else {
+            unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
+            return;
+          }
+        } else {
+          if (!paintedInstant) {
+            isCorrect = Boolean(typed.isCorrect);
+            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+          }
+          if (typeof typed.score === "number") {
+            runningScore = typed.score;
+            setScore(typed.score);
+          }
+          soloDone = Boolean(typed.done || typed.timedOutSession || isLastDeckQuestion);
         }
       } else if (isTactical && matchId) {
         const res = await fetch("/api/duel/answer", {
@@ -1200,12 +1228,12 @@ export function ArenaClient() {
           if (data.elo) duelElo = data.elo;
         }
       } else {
-        const res = await fetch("/api/content/grade", {
+        const { res, data } = await fetchJsonWithTimeout("/api/content/grade", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ questionId: q.id, selectedKey }),
         });
-        const data = (await res.json()) as {
+        const typed = data as {
           ok?: boolean;
           error?: string;
           isCorrect?: boolean;
@@ -1216,18 +1244,30 @@ export function ArenaClient() {
           router.push("/prototype/login");
           return;
         }
-        if (!res.ok || !data.ok) {
-          setDeckError(data.error || "تصحیح سروری ناموفق");
-          unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
-          return;
+        if (!res.ok || !typed.ok) {
+          setDeckError(typed.error || "تصحیح سروری ناموفق");
+          if (isLastDeckQuestion) {
+            /* fall through → result */
+          } else {
+            unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
+            return;
+          }
+        } else {
+          isCorrect = Boolean(typed.isCorrect);
+          gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
         }
-        isCorrect = Boolean(data.isCorrect);
-        gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
       }
     } catch {
       setDeckError("خطای شبکه هنگام ثبت پاسخ");
-      unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
-      return;
+      // Solo last question: never trap the player on a locked 00 timer.
+      if (isSolo && isLastDeckQuestion) {
+        soloDone = true;
+      } else if (isLastDeckQuestion && !isDuel && !isTactical) {
+        /* fall through → result with local totals */
+      } else {
+        unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
+        return;
+      }
     }
 
     if (gradedCorrectIdx != null) setCorrectIdx(gradedCorrectIdx);
@@ -1235,8 +1275,7 @@ export function ArenaClient() {
 
     if (!paintedInstant) {
       if (isCorrect) {
-        // Solo/duel scores come from server; daily still counts client-side.
-        if (!isSolo && !isDuel) {
+        if (!isDuel && !isTactical) {
           nextScore += 100;
           runningScore = nextScore;
           setScore(nextScore);
@@ -1296,7 +1335,7 @@ export function ArenaClient() {
         soloDone ||
         duelSeatDone ||
         livesDead ||
-        index + 1 >= deck.length;
+        isLastDeckQuestion;
       if (last) {
         if (livesDead && !soloDone) {
           answerInFlightRef.current = false;
@@ -1343,6 +1382,17 @@ export function ArenaClient() {
           return;
         }
         answerInFlightRef.current = false;
+        // Safety net: ensure solo rewards/missions land even if answer's
+        // background finishSoloMatch was skipped or still in flight.
+        if (isSolo && matchId) {
+          void fetch("/api/solo/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ matchId }),
+          }).catch(() => {
+            /* result page still shows local score */
+          });
+        }
         finish(isTactical ? tacticalGoals : runningScore, tacticalCorrect ?? nextCorrect, {
           waitingForOpponent: Boolean(isDuel && duelWaitingForOpponent),
           matchId,
