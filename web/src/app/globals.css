@@ -1808,7 +1808,50 @@ button {
   padding: 0.55rem 0.75rem;
   animation: waitingBotPulse 1.4s ease-in-out infinite;
 }
+.waiting-bot-bar.is-intense {
+  border-color: rgba(105, 221, 160, 0.5);
+  background: linear-gradient(90deg, rgba(105, 221, 160, 0.16), rgba(232, 196, 95, 0.08));
+  animation-duration: 0.85s;
+}
 
+.waiting-search-meter {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.waiting-search-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #91b7ed, #69dda0, #e8c45f);
+  background-size: 200% 100%;
+  transition: width 0.7s ease;
+  animation: waitingMeterShine 1.6s linear infinite;
+}
+
+.waiting-radar {
+  overflow: hidden;
+  border-radius: 999px;
+}
+.waiting-radar-sweep {
+  pointer-events: none;
+  position: absolute;
+  inset: -8%;
+  border-radius: 999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(145, 183, 237, 0.35) 50deg,
+    transparent 90deg
+  );
+  animation: waitingSweep 2.2s linear infinite;
+  opacity: 0.85;
+}
+.waiting-radar.is-intense .waiting-radar-sweep {
+  animation-duration: 1.15s;
+  opacity: 1;
+}
 .waiting-radar-ring {
   animation: waitingRadar 2.4s ease-out infinite;
 }
@@ -1817,6 +1860,41 @@ button {
 }
 .waiting-radar-core {
   animation: waitingCorePulse 1.8s ease-in-out infinite;
+}
+.waiting-radar.is-intense .waiting-radar-core {
+  animation-duration: 0.9s;
+}
+
+.waiting-seat-empty.is-scanning {
+  border-style: solid;
+  border-color: rgba(145, 183, 237, 0.55);
+  animation: waitingSeatScan 1.6s ease-in-out infinite;
+}
+
+.waiting-ghost-stack {
+  width: 3rem;
+  height: 3rem;
+}
+.waiting-ghost-chip {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: waitingGhostPop 0.45s ease-out;
+  opacity: 0.55;
+  filter: blur(0.2px) saturate(0.7);
+}
+.waiting-ghost-name {
+  animation: waitingGhostName 0.35s ease-out;
+}
+.waiting-status-blink {
+  animation: waitingStatusBlink 1.1s ease-in-out infinite;
+}
+.waiting-search-dots {
+  letter-spacing: 0.12em;
+  animation: waitingStatusBlink 0.9s ease-in-out infinite;
 }
 
 @keyframes waitingRadar {
@@ -1839,6 +1917,70 @@ button {
   50% {
     transform: scale(1.05);
     box-shadow: 0 0 28px rgba(145, 183, 237, 0.45);
+  }
+}
+
+@keyframes waitingSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes waitingSeatScan {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.32),
+      inset 0 0 0 0 rgba(145, 183, 237, 0);
+  }
+  50% {
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.32),
+      inset 0 0 18px rgba(145, 183, 237, 0.18);
+  }
+}
+
+@keyframes waitingGhostPop {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(4px);
+  }
+  to {
+    opacity: 0.55;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes waitingGhostName {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes waitingStatusBlink {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes waitingMeterShine {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
   }
 }
 
@@ -1866,8 +2008,15 @@ button {
   .waiting-radar-ring,
   .waiting-radar-ring-2,
   .waiting-radar-core,
+  .waiting-radar-sweep,
   .waiting-vs-badge,
-  .waiting-bot-bar {
+  .waiting-bot-bar,
+  .waiting-seat-empty.is-scanning,
+  .waiting-status-blink,
+  .waiting-search-dots,
+  .waiting-search-meter-fill,
+  .waiting-ghost-chip,
+  .waiting-ghost-name {
     animation: none;
   }
 }

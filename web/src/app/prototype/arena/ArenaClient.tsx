@@ -156,6 +156,7 @@ export function ArenaClient() {
   const isCategoryRival = mode === "category-rival";
   const isDuel = mode === "ranked" || mode === "friendly" || isTactical || isCategoryRival;
   const isDaily = mode === "daily";
+  const isWeeklyCup = mode === "weekly-cup";
   const isCareer = mode === "career";
   const isHigher = mode === "higher";
   const isMissing = mode === "missing";
@@ -183,7 +184,8 @@ export function ArenaClient() {
     isSilhouette ||
     isStadium ||
     isVision ||
-    isDaily;
+    isDaily ||
+    isWeeklyCup;
   const soloApiMode = isCareer
     ? "career"
     : isHigher
@@ -214,6 +216,16 @@ export function ArenaClient() {
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
+    if (isWeeklyCup) {
+      return {
+        titleEn: "WEEKLY CUP",
+        titleFa: "کاپ هفتگی",
+        accent: "text-coin border-coin/50 bg-coin/15",
+        badge: "دسته هفته · ۱۰ سؤال · جدول ۷روزه",
+        kickCta: "سوت شروع · کاپ هفته",
+        exitNote: "خروج الان = بدون ثبت در جدول هفته",
+      };
+    }
     if (isCategoryRival) {
       return {
         titleEn: "CATEGORY RIVAL",
@@ -245,7 +257,7 @@ export function ArenaClient() {
         titleEn: "RANKED",
         titleFa: "دوئل رتبه‌ای",
         accent: "text-rating border-rating/50 bg-rating/15",
-        badge: "بدون بات · تأثیر روی Elo",
+        badge: "تأثیر روی Elo",
         kickCta: "سوت شروع · برو سؤال ۱",
         exitNote: "خروج الان = بدون پاداش و بدون ثبت Elo",
       };
@@ -256,8 +268,8 @@ export function ArenaClient() {
         titleFa: wantPrivate ? "دعوت دوست" : "دوئل دوستانه",
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: wantPrivate
-          ? "کد دعوت · بدون صف عمومی · بدون بات خودکار"
-          : "بدون Elo · بات نامحسوس مجاز",
+          ? "کد دعوت · بدون صف عمومی"
+          : "بدون Elo · حریف آنلاین",
         kickCta: "سوت شروع · برو سؤال ۱",
         exitNote: "خروج الان = دوئل ثبت نمی‌شود",
       };
@@ -415,6 +427,7 @@ export function ArenaClient() {
   }, [
     mode,
     wantPrivate,
+    isWeeklyCup,
     isCategoryRival,
     isTactical,
     isTacticalRanked,
@@ -558,6 +571,36 @@ export function ArenaClient() {
         setTimeLeft(secs);
         startIndex = data.nextIndex ?? 0;
         startScore = typeof data.score === "number" ? data.score : 0;
+      } else if (isWeeklyCup) {
+        const res = await fetch("/api/weekly-cup/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          matchId?: string;
+          questions?: ArenaQuestion[];
+          secondsPerQuestion?: number;
+          questionCount?: number;
+          categoryTitle?: string;
+        };
+        if (res.status === 401) {
+          router.push("/prototype/login");
+          return;
+        }
+        if (!res.ok || !data.ok || !data.questions?.length || !data.matchId) {
+          setDeckError(data.error || "کاپ هفتگی در دسترس نیست");
+          return;
+        }
+        setMatchId(data.matchId);
+        setDeck(stampDeck(data.questions));
+        if (data.categoryTitle) setRoundLabel(`کاپ · ${data.categoryTitle}`);
+        const secs = data.secondsPerQuestion ?? TIME_PER_Q;
+        setSecondsPerQ(secs);
+        setTotalQ(data.questionCount ?? data.questions.length);
+        setTimeLeft(secs);
       } else if (isSolo) {
         const body: Record<string, unknown> = {
           mode: soloApiMode,
@@ -1656,7 +1699,7 @@ export function ArenaClient() {
       roundResult.next === "pick"
         ? "برو انتخاب دسته"
         : roundResult.next === "wait"
-          ? "منتظر حریف · یا بات"
+          ? "منتظر حریف"
           : roundResult.next === "done"
             ? "سوت پایان"
             : "ادامه بازی";

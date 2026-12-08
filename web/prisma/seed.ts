@@ -506,6 +506,17 @@ async function main() {
       moneyReward: 600,
     },
     {
+      code: "weekly_category_correct_20",
+      titleFa: "۲۰ پاسخ صحیح دسته‌ای این هفته",
+      period: "weekly",
+      metric: "category_correct",
+      metricValue: 0,
+      target: 20,
+      xpReward: 220,
+      coinReward: 70,
+      moneyReward: 550,
+    },
+    {
       code: "weekly_category_round_wins_5",
       titleFa: "۵ گل راند تاکتیک بزن",
       period: "weekly",

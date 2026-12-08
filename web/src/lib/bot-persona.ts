@@ -27,55 +27,22 @@ const SEED_PERSONAS: Array<{
   weight: number;
   notes?: string;
 }> = [
-  {
-    slug: "rookie-reza",
-    displayName: "رضا تازه‌کار",
-    avatarKey: "20",
-    tier: "EASY",
-    weight: 100,
-    notes: "seed",
-  },
-  {
-    slug: "fan-sara",
-    displayName: "سارا هوادار",
-    avatarKey: "19",
-    tier: "EASY",
-    weight: 80,
-    notes: "seed",
-  },
-  {
-    slug: "mid-nima",
-    displayName: "نیما هم‌سطح",
-    avatarKey: "02",
-    tier: "FAIR",
-    weight: 100,
-    notes: "seed",
-  },
-  {
-    slug: "analyst-mina",
-    displayName: "مینا آنالیزور",
-    avatarKey: "21",
-    tier: "FAIR",
-    weight: 90,
-    notes: "seed",
-  },
-  {
-    slug: "coach-karim",
-    displayName: "کریم سرسخت",
-    avatarKey: "11",
-    tier: "HARD",
-    weight: 100,
-    notes: "seed",
-  },
-  {
-    slug: "legend-ali",
-    displayName: "علی افسانه",
-    avatarKey: "04",
-    tier: "HARD",
-    accuracyPct: 90,
-    weight: 70,
-    notes: "seed · دقت سفارشی",
-  },
+  // EASY
+  { slug: "rookie-reza", displayName: "رضا محمدی", avatarKey: "20", tier: "EASY", weight: 100, notes: "seed" },
+  { slug: "fan-sara", displayName: "سارا احمدی", avatarKey: "19", tier: "EASY", weight: 100, notes: "seed" },
+  { slug: "easy-omid", displayName: "امید جعفری", avatarKey: "07", tier: "EASY", weight: 100, notes: "seed" },
+  { slug: "easy-negah", displayName: "نگاه کاظمی", avatarKey: "15", tier: "EASY", weight: 100, notes: "seed" },
+  // FAIR
+  { slug: "mid-nima", displayName: "نیما کریمی", avatarKey: "02", tier: "FAIR", weight: 100, notes: "seed" },
+  { slug: "analyst-mina", displayName: "مینا حسینی", avatarKey: "21", tier: "FAIR", weight: 100, notes: "seed" },
+  { slug: "fair-pouya", displayName: "پویا رضایی", avatarKey: "08", tier: "FAIR", weight: 100, notes: "seed" },
+  { slug: "fair-hana", displayName: "هانا موسوی", avatarKey: "14", tier: "FAIR", weight: 100, notes: "seed" },
+  { slug: "fair-arash", displayName: "آرش قاسمی", avatarKey: "03", tier: "FAIR", weight: 100, notes: "seed" },
+  // HARD
+  { slug: "coach-karim", displayName: "کریم نوری", avatarKey: "11", tier: "HARD", weight: 100, notes: "seed" },
+  { slug: "legend-ali", displayName: "علی مرادی", avatarKey: "04", tier: "HARD", weight: 100, notes: "seed", accuracyPct: 90 },
+  { slug: "hard-dorsa", displayName: "درسا اکبری", avatarKey: "22", tier: "HARD", weight: 100, notes: "seed" },
+  { slug: "hard-behnam", displayName: "بهنام شریفی", avatarKey: "12", tier: "HARD", weight: 100, notes: "seed" },
 ];
 
 export function seedBotPersonaDefs() {
@@ -94,6 +61,12 @@ function weightedPick<T extends { weight: number }>(
     if (roll <= 0) return row;
   }
   return rows[rows.length - 1] ?? null;
+}
+
+function adjacentTiers(tier: BotTierId): BotTierId[] {
+  if (tier === "FAIR") return ["EASY", "HARD"];
+  if (tier === "EASY") return ["FAIR"];
+  return ["FAIR"];
 }
 
 function toPick(row: {
@@ -122,49 +95,59 @@ function toPick(row: {
   };
 }
 
+const PERSONA_SELECT = {
+  id: true,
+  slug: true,
+  displayName: true,
+  avatarKey: true,
+  avatarUrl: true,
+  tier: true,
+  accuracyPct: true,
+  weight: true,
+} as const;
+
 /**
- * Weighted pick among active personas for tier.
- * Falls back to any active persona (keeps requested tier for sim).
+ * Weighted pick among active personas.
+ * Soft matchmaking: mostly same tier, sometimes adjacent — feels less scripted.
  */
 export async function pickActiveBotPersona(
   tier: BotTierId,
   rng: () => number = Math.random,
+  opts?: { excludePersonaId?: string | null },
 ): Promise<BotPersonaPick | null> {
-  const sameTier = await prisma.botPersona.findMany({
-    where: { isActive: true, tier },
-    select: {
-      id: true,
-      slug: true,
-      displayName: true,
-      avatarKey: true,
-      avatarUrl: true,
-      tier: true,
-      accuracyPct: true,
-      weight: true,
-    },
-  });
-  const pool =
-    sameTier.length > 0
-      ? sameTier
-      : await prisma.botPersona.findMany({
-          where: { isActive: true },
-          select: {
-            id: true,
-            slug: true,
-            displayName: true,
-            avatarKey: true,
-            avatarUrl: true,
-            tier: true,
-            accuracyPct: true,
-            weight: true,
-          },
-        });
+  await ensureSeedBotPersonas();
 
-  const chosen = weightedPick(pool, rng);
+  const roll = rng();
+  const wantTiers: BotTierId[] =
+    roll < 0.62
+      ? [tier]
+      : roll < 0.88
+        ? [tier, ...adjacentTiers(tier)]
+        : ["EASY", "FAIR", "HARD"];
+
+  let pool = await prisma.botPersona.findMany({
+    where: { isActive: true, tier: { in: wantTiers } },
+    select: PERSONA_SELECT,
+  });
+
+  if (opts?.excludePersonaId) {
+    const filtered = pool.filter((p) => p.id !== opts.excludePersonaId);
+    if (filtered.length) pool = filtered;
+  }
+
+  if (!pool.length) {
+    pool = await prisma.botPersona.findMany({
+      where: { isActive: true },
+      select: PERSONA_SELECT,
+    });
+  }
+
+  // Prefer requested tier inside mixed pools (still random among that tier).
+  const preferred = pool.filter((p) => p.tier === tier);
+  const chosen = weightedPick(preferred.length ? preferred : pool, rng);
   if (!chosen) return null;
   const pick = toPick(chosen);
   if (!pick) return null;
-  // Keep matchmaking tier even if fallback persona had another tier label
   return { ...pick, tier };
 }
 
@@ -194,7 +177,9 @@ export async function ensureSeedBotPersonas() {
         displayName: p.displayName,
         avatarKey: p.avatarKey,
         tier: p.tier,
-        // keep admin edits for accuracy/weight/active — only refresh names/avatar on seed
+        weight: p.weight,
+        isActive: true,
+        ...(p.accuracyPct != null ? { accuracyPct: p.accuracyPct } : {}),
       },
     });
   }
@@ -202,7 +187,6 @@ export async function ensureSeedBotPersonas() {
   // Repair any active personas still on emoji / invalid keys.
   const broken = await prisma.botPersona.findMany({
     where: { isActive: true },
-    select: { id: true, slug: true, displayName: true, avatarKey: true },
   });
   for (const row of broken) {
     if (isValidAvatarKey(row.avatarKey)) continue;

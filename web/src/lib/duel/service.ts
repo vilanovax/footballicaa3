@@ -934,7 +934,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
       ruleVersion: match.ruleVersion,
       questionCount: match.questionCount,
       deadlineAt: match.deadlineAt,
-      isBotMatch: match.isBotMatch,
+      isBotMatch: false,
       isPrivate: match.isPrivate,
       inviteCode: match.inviteCode,
       createdAt: match.createdAt,
@@ -974,9 +974,10 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
       const persona = "botPersona" in p ? p.botPersona : null;
       return {
         seat: p.seat,
-        isBot: p.isBot,
-        botTier: tier,
-        botPersonaId: persona?.id ?? p.botPersonaId ?? null,
+        // Never expose bot identity to the client — bots read as regular rivals.
+        isBot: false,
+        botTier: null,
+        botPersonaId: null,
         avatarKey: resolveAvatarKey(
           p.user?.avatarKey ?? persona?.avatarKey ?? null,
           p.userId ?? persona?.slug ?? persona?.displayName ?? `seat-${p.seat}`,
@@ -1311,10 +1312,10 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
     return runTacticalBotFill({ matchId: opts.matchId, hostUserId: opts.hostUserId });
   }
   if (!canUseBot(match.kind, config.rankedBotEnabled)) {
-    throw Object.assign(new Error("این مود بات ندارد"), { status: 400 });
+    throw Object.assign(new Error("این مود جستجوی سریع ندارد"), { status: 400 });
   }
   if (match.status !== "WAITING") {
-    throw Object.assign(new Error("فقط در انتظار حریف می‌توان بات زد"), { status: 400 });
+    throw Object.assign(new Error("فقط در انتظار حریف می‌توان جستجوی سریع زد"), { status: 400 });
   }
   if (match.deadlineAt && match.deadlineAt.getTime() < Date.now()) {
     await expireMatch(match.id, match.status);
@@ -1323,7 +1324,7 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
 
   const host = match.players.find((p) => p.seat === 0);
   if (!host || host.userId !== opts.hostUserId) {
-    throw Object.assign(new Error("فقط میزبان می‌تواند بات بزند"), { status: 403 });
+    throw Object.assign(new Error("فقط میزبان می‌تواند جستجوی سریع بزند"), { status: 403 });
   }
   if (!host.finished) {
     throw Object.assign(new Error("اول باید تلاشت تمام شود"), { status: 400 });

@@ -444,7 +444,7 @@ function RankedClimbHero() {
               دوئل رنکد
             </h1>
             <p className="mt-1 text-xs font-bold text-secondary">
-              کلاسیک · بدون بات · Elo{" "}
+              کلاسیک · تأثیر روی Elo{" "}
               <strong className="tabular-nums text-rating">
                 {demoPlayer.rating.toLocaleString("fa-IR")}
               </strong>
@@ -533,6 +533,17 @@ function KickoffLanes({
           {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
         </Link>
 
+        <Link href="/prototype/weekly-cup" className="play-lane play-lane-solo">
+          <div className="play-lane-orb text-coin">
+            <ClassicEmblem className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-black text-text">کاپ هفتگی</div>
+            <div className="text-[11px] font-bold text-secondary">دسته هفته · جدول ۷روزه</div>
+          </div>
+          <span className="play-lane-go">برو</span>
+        </Link>
+
         <Link
           href="/prototype/arena?mode=tactical-ranked"
           className={`play-lane play-lane-friendly ${
@@ -565,7 +576,7 @@ function KickoffLanes({
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">دوستانه سریع</div>
             <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0 ? "ظرفیت پر" : "صف عمومی · یا بات"}
+              {freeSlots <= 0 ? "ظرفیت پر" : "صف عمومی · جستجوی سریع"}
             </div>
           </div>
           {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
@@ -583,7 +594,7 @@ function KickoffLanes({
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">دعوت دوست</div>
             <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0 ? "ظرفیت پر" : "کد ۶رقمی · بدون بات خودکار"}
+              {freeSlots <= 0 ? "ظرفیت پر" : "کد ۶رقمی · فقط دعوت"}
             </div>
           </div>
           {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}

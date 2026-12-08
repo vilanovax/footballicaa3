@@ -380,6 +380,16 @@ export async function bumpMissions(userId: string, events: MissionEvents) {
     touched.push(def.code);
   }
 
+  // Featured weekly category cup — credit corrects for this week's slug.
+  if (events.categoryCorrectBySlug && Object.keys(events.categoryCorrectBySlug).length) {
+    try {
+      const { creditWeeklyCupFromCategoryEvents } = await import("@/lib/weekly-cup");
+      await creditWeeklyCupFromCategoryEvents(userId, events.categoryCorrectBySlug);
+    } catch {
+      /* cup tables may not be migrated yet */
+    }
+  }
+
   return { touched };
 }
 

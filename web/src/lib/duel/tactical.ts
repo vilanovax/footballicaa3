@@ -1323,7 +1323,7 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
       ruleVersion: match.ruleVersion,
       questionCount: match.questionCount,
       deadlineAt: match.deadlineAt,
-      isBotMatch: match.isBotMatch,
+      isBotMatch: false,
       isPrivate: match.isPrivate,
       inviteCode: match.inviteCode,
       createdAt: match.createdAt,
@@ -1363,9 +1363,9 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
       const tier: BotTierId | null = isBotTierId(p.botTier) ? p.botTier : null;
       return {
         seat: p.seat,
-        isBot: p.isBot,
-        botTier: tier,
-        botPersonaId: p.botPersonaId ?? null,
+        isBot: false,
+        botTier: null,
+        botPersonaId: null,
         avatarKey: resolveAvatarKey(
           p.user?.avatarKey ?? persona?.avatarKey ?? null,
           p.userId ?? persona?.displayName ?? `seat-${p.seat}`,
@@ -1442,7 +1442,7 @@ async function botPick(match: TacticMatch) {
     where: { matchId: match.id, roundIndex },
   });
   const choice = offers[Math.floor(Math.random() * offers.length)];
-  if (!choice) fail("گزینهٔ بات نیست", 500);
+  if (!choice) fail("گزینهٔ حریف آماده نیست", 500);
   const sampled = await sampleRoundQuestions(choice.categoryId, usedQuestionIds(match));
   const { from } = roundSpan(roundIndex);
   await prisma.$transaction(async (tx) => {
@@ -1550,12 +1550,12 @@ export async function runTacticalBotFill(opts: { matchId: string; hostUserId: st
   invalidateMyDuelsCache(opts.hostUserId);
   const match = await loadMatch(opts.matchId);
   const host = match.players.find((p) => p.seat === 0);
-  if (!host || host.userId !== opts.hostUserId) fail("فقط میزبان می‌تواند بات بزند", 403);
+  if (!host || host.userId !== opts.hostUserId) fail("فقط میزبان می‌تواند جستجوی سریع بزند", 403);
   if (match.players.some((p) => p.seat === 1 && !p.isBot)) fail("حریف از قبل نشسته", 409);
 
   if (!match.players.some((p) => p.seat === 1)) {
     if (match.status !== "WAITING" || match.tactic?.actorSeat !== 1) {
-      fail("فقط در انتظار حریف می‌توان بات زد", 400);
+      fail("فقط در انتظار حریف می‌توان جستجوی سریع زد", 400);
     }
     const hostUser = await prisma.user.findUnique({
       where: { id: opts.hostUserId },

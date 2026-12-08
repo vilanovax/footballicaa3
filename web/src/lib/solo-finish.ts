@@ -6,6 +6,7 @@ import {
   syncUserLevel,
   updateSoloBestScore,
 } from "@/lib/missions";
+import { ensureWeeklyCupWeek, isWeeklyCupRule } from "@/lib/weekly-cup";
 import { isPracticeRule, isVisionRule } from "@/lib/vision";
 
 export type SoloFinishResult = {
@@ -132,12 +133,41 @@ export async function finishSoloMatch(opts: {
     });
   }
 
-  if (isClassic && !isDaily) {
+  const isCup = isWeeklyCupRule(rule);
+
+  if ((isClassic && !isDaily) || isCup) {
     record = await updateSoloBestScore(opts.userId, player.score);
   }
 
+  let cupSlugEvents: Record<string, number> | undefined;
+  if (isCup && correctCount > 0) {
+    const week = await ensureWeeklyCupWeek();
+    cupSlugEvents = { [week.categorySlug]: correctCount };
+    const category = await prisma.category.findUnique({
+      where: { slug: week.categorySlug },
+      select: { id: true },
+    });
+    if (category) {
+      await prisma.playerCategoryStat.upsert({
+        where: {
+          userId_categoryId: { userId: opts.userId, categoryId: category.id },
+        },
+        create: {
+          userId: opts.userId,
+          categoryId: category.id,
+          attemptCount: match.questionCount,
+          correctCount,
+        },
+        update: {
+          attemptCount: { increment: match.questionCount },
+          correctCount: { increment: correctCount },
+        },
+      });
+    }
+  }
+
   const bumped = await bumpMissions(opts.userId, {
-    classicMatch: isClassic && !isDaily ? 1 : 0,
+    classicMatch: (isClassic && !isDaily) || isCup ? 1 : 0,
     careerMatch: isCareer && !isDaily ? 1 : 0,
     higherMatch: isHigher && !isDaily ? 1 : 0,
     missingMatch: isMissing && !isDaily ? 1 : 0,
@@ -164,7 +194,9 @@ export async function finishSoloMatch(opts: {
     visionMatch: isVision && !isDaily ? 1 : 0,
     dailyChallenge: isDaily ? 1 : 0,
     correctAnswers: correctCount,
-    soloScore: isClassic && !isDaily ? player.score : undefined,
+    soloScore: (isClassic && !isDaily) || isCup ? player.score : undefined,
+    categoryCorrect: isCup ? correctCount : undefined,
+    categoryCorrectBySlug: cupSlugEvents,
   });
 
   await syncUserLevel(opts.userId);

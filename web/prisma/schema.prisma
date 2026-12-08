@@ -85,6 +85,7 @@ model User {
   questionReports QuestionReport[]
   dailyAttempts DailyAttempt[]
   categoryStats PlayerCategoryStat[]
+  weeklyCupScores WeeklyCupScore[]
 
   @@index([isActive])
   @@index([ratingClassic])
@@ -389,6 +390,35 @@ model DailyAttempt {
 
   @@unique([userId, dayKey])
   @@index([dayKey, status])
+}
+
+/** Featured category for a Tehran ISO week (e.g. 2026-W50). */
+model WeeklyCupWeek {
+  weekKey      String   @id
+  categorySlug String
+  titleFa      String
+  createdAt    DateTime @default(now())
+  scores       WeeklyCupScore[]
+
+  @@index([categorySlug])
+}
+
+/** Per-user aggregate for the weekly category cup. */
+model WeeklyCupScore {
+  id           String        @id @default(cuid())
+  weekKey      String
+  week         WeeklyCupWeek @relation(fields: [weekKey], references: [weekKey], onDelete: Cascade)
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /** Sum of correct answers credited this week in the featured category. */
+  correctCount Int           @default(0)
+  attemptCount Int           @default(0)
+  /** Best single-session correct count. */
+  bestCorrect  Int           @default(0)
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([weekKey, userId])
+  @@index([weekKey, correctCount])
 }
 
 model MissionDefinition {

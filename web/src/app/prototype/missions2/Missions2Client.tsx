@@ -82,7 +82,7 @@ function playHrefFor(mission: MissionItem) {
   if (kind === "ranked") return "/prototype/arena?mode=ranked";
   if (kind === "classic") return "/prototype/arena?mode=solo";
   if (kind === "tactical") return "/prototype/arena?mode=tactical";
-  if (kind === "category") return "/prototype/arena?mode=category-rival";
+  if (kind === "category") return "/prototype/weekly-cup";
   return "/prototype/play";
 }
 

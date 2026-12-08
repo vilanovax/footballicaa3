@@ -18,7 +18,7 @@ const DEFAULTS = {
   maxActiveDuelsBase: 3,
   maxActiveDuelsPer10Levels: 1,
   maxActiveDuelsCap: 10,
-  friendlyBotAfterSeconds: 20,
+  friendlyBotAfterSeconds: 48,
   rankedBotEnabled: false,
   ...BOT_TIER_DEFAULTS,
   otpDevCode: "123456",

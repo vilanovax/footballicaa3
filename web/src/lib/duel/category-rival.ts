@@ -421,7 +421,7 @@ export async function getCategoryRivalPickState(opts: {
       ruleVersion: match.ruleVersion,
       questionCount: match.questionCount,
       deadlineAt: match.deadlineAt,
-      isBotMatch: match.isBotMatch,
+      isBotMatch: false,
       isPrivate: match.isPrivate,
       inviteCode: match.inviteCode,
       createdAt: match.createdAt,
@@ -443,7 +443,7 @@ export async function getCategoryRivalPickState(opts: {
     categorySlug: null as string | null,
     players: match.players.map((p) => ({
       seat: p.seat,
-      isBot: p.isBot,
+      isBot: false,
       isYou: p.userId === opts.userId,
       finished: p.finished,
       displayName: "حریف",

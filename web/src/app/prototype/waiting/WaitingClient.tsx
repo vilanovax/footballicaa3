@@ -64,10 +64,40 @@ function hoursLeftParts(deadlineAt: string | null | undefined, nowMs: number) {
   };
 }
 
-function SeatRadar({ compact = false }: { compact?: boolean }) {
+const SEARCH_GHOSTS = [
+  { name: "کاوه…", key: "05" },
+  { name: "نازنین…", key: "16" },
+  { name: "سینا…", key: "09" },
+  { name: "هانیه…", key: "18" },
+  { name: "مهدی…", key: "01" },
+  { name: "یگانه…", key: "23" },
+  { name: "فرزاد…", key: "06" },
+  { name: "الناز…", key: "13" },
+] as const;
+
+const SEARCH_STATUS = [
+  "اسکن آنلاین‌ها…",
+  "چک سطح هم‌تراز…",
+  "صندلی آزاد پیدا شد…",
+  "در حال اتصال…",
+  "هم‌تیمی در صف…",
+  "تقریباً آماده‌ست…",
+] as const;
+
+function SeatRadar({
+  compact = false,
+  intense = false,
+}: {
+  compact?: boolean;
+  intense?: boolean;
+}) {
   const size = compact ? "h-12 w-12" : "h-16 w-16";
   return (
-    <div className={`waiting-radar relative mx-auto ${size}`} aria-hidden>
+    <div
+      className={`waiting-radar relative mx-auto ${size} ${intense ? "is-intense" : ""}`}
+      aria-hidden
+    >
+      <span className="waiting-radar-sweep" />
       <span className="waiting-radar-ring absolute inset-0 rounded-full border border-rating/30" />
       <span className="waiting-radar-ring waiting-radar-ring-2 absolute inset-1.5 rounded-full border border-rating/25" />
       <span className="waiting-radar-core absolute inset-3 flex items-center justify-center rounded-full border-2 border-rating/55 bg-rating/20 text-rating shadow-[0_0_18px_rgba(145,183,237,0.35)]">
@@ -91,6 +121,9 @@ export function WaitingClient() {
   const [showJoin, setShowJoin] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [etaLocal, setEtaLocal] = useState<number | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [ghostIdx, setGhostIdx] = useState(0);
+  const [statusIdx, setStatusIdx] = useState(0);
 
   const load = useCallback(async () => {
     if (!matchId) return;
@@ -137,12 +170,15 @@ export function WaitingClient() {
     const boot = window.setTimeout(() => {
       void load();
     }, 0);
-    const id = window.setInterval(() => void load(), 8000);
+    // Near ETA zero, poll faster so the seat fill feels connected to the countdown.
+    const nearFill =
+      typeof etaLocal === "number" && etaLocal >= 0 && etaLocal <= 8;
+    const id = window.setInterval(() => void load(), nearFill || searching ? 2200 : 8000);
     return () => {
       window.clearTimeout(boot);
       window.clearInterval(id);
     };
-  }, [load, matchId]);
+  }, [load, matchId, etaLocal, searching]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
@@ -158,6 +194,15 @@ export function WaitingClient() {
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!matchId) return;
+    const id = window.setInterval(() => {
+      setGhostIdx((i) => (i + 1) % SEARCH_GHOSTS.length);
+      setStatusIdx((i) => (i + 1) % SEARCH_STATUS.length);
+    }, searching ? 520 : 900);
+    return () => window.clearInterval(id);
+  }, [matchId, searching]);
 
   const tacticalMatch = state?.match?.ruleVersion?.startsWith("tactical") ?? false;
   const rivalMatch = state?.match?.ruleVersion?.startsWith("category-rival") ?? false;
@@ -182,6 +227,23 @@ export function WaitingClient() {
   const opponentReady = Boolean(
     opponent && opponent.displayName && !opponent.displayName.includes("ناشناس"),
   );
+  const isScanning =
+    !opponentReady &&
+    (searching || canFillBot || (typeof etaLocal === "number" && etaLocal >= 0));
+  const scanIntense =
+    searching || (typeof etaLocal === "number" && etaLocal > 0 && etaLocal <= 12);
+  const ghost = SEARCH_GHOSTS[ghostIdx] ?? SEARCH_GHOSTS[0]!;
+  const searchLine = SEARCH_STATUS[statusIdx] ?? SEARCH_STATUS[0]!;
+  const etaLabel =
+    typeof etaLocal === "number" && etaLocal > 0
+      ? etaLocal > 30
+        ? "جستجو در سرورها…"
+        : etaLocal > 12
+          ? "چند بازیکن نزدیک‌اند…"
+          : "حریف در حال پیوستن…"
+      : searching
+        ? "در حال قفل صندلی…"
+        : "در صف آنلاین…";
   const clock = useMemo(
     () => hoursLeftParts(state?.match?.deadlineAt, nowMs),
     [state?.match?.deadlineAt, nowMs],
@@ -268,7 +330,11 @@ export function WaitingClient() {
   async function fillBot() {
     if (!matchId || busy || !canFillBot) return;
     setBusy(true);
+    setSearching(true);
     setError("");
+    // Natural matchmaking beat before the seat locks — feels like a real search.
+    const dramaMs = 3200 + Math.floor(Math.random() * 2800);
+    await new Promise<void>((r) => window.setTimeout(r, dramaMs));
     try {
       const res = await fetch("/api/duel/fill-bot", {
         method: "POST",
@@ -284,7 +350,8 @@ export function WaitingClient() {
         continued?: boolean;
       };
       if (!res.ok || !data.ok) {
-        setError(data.error || "پر کردن با بات ناموفق");
+        setError(data.error || "پیدا کردن حریف ناموفق");
+        setSearching(false);
         await load();
         return;
       }
@@ -302,6 +369,8 @@ export function WaitingClient() {
             : rival
               ? "category-rival"
               : "friendly";
+      // Short "connected" hold so the find doesn't feel instant after the API.
+      await new Promise<void>((r) => window.setTimeout(r, 700));
       if (tactical && (data.continued || (data.status && data.status !== "COMPLETED"))) {
         router.replace(`/prototype/arena?mode=${arenaMode}&matchId=${matchId}`);
         return;
@@ -311,6 +380,7 @@ export function WaitingClient() {
       );
     } catch {
       setError("خطای شبکه");
+      setSearching(false);
     } finally {
       setBusy(false);
     }
@@ -408,17 +478,19 @@ export function WaitingClient() {
             {state?.waitingForOpponent ? "منتظر حریف" : "وضعیت دوئل"}
           </h1>
           <p className="mt-1 text-[11px] font-bold text-secondary">
-            {canFillBot
-              ? isRankedTactical
-                ? botPending
-                  ? "در صف… اگر کسی نیامد حریف جایگزین می‌نشیند"
-                  : "حریف پیدا نشد؟ همین حالا با جایگزین ادامه بده"
+            {state?.match?.isPrivate
+              ? "کد دعوت را برای دوستت بفرست"
+              : canFillBot
+                ? isRankedTactical
+                  ? botPending
+                    ? "در صف… اگر کسی نیامد حریف پیدا می‌شود"
+                    : "حریف پیدا نشد؟ همین حالا جستجوی سریع بزن"
+                  : botPending
+                    ? "سیستم بین بازیکن‌های آنلاین می‌گردد"
+                    : "اگر حوصله‌ات سر رفت، جستجو را سریع‌تر کن"
                 : tacticalMatch
-                  ? "حریف نیامد؟ کد را بفرست یا با بات ادامه بده"
-                  : "کد را بفرست یا با بات شروع کن"
-              : tacticalMatch
-                ? "برد راند = ۱ گل · مساوی = ۰"
-                : "نتیجه تا پایان هر دو طرف مخفی است"}
+                  ? "برد راند = ۱ گل · مساوی = ۰"
+                  : "نتیجه تا پایان هر دو طرف مخفی است"}
           </p>
         </div>
 
@@ -439,7 +511,11 @@ export function WaitingClient() {
             <div className="waiting-vs-badge">VS</div>
 
             <div
-              className={`waiting-seat ${opponentReady ? "waiting-seat-filled" : "waiting-seat-empty"}`}
+              className={`waiting-seat ${
+                opponentReady
+                  ? "waiting-seat-filled"
+                  : `waiting-seat-empty ${isScanning ? "is-scanning" : ""}`
+              }`}
             >
               {opponentReady ? (
                 <PlayerAvatar
@@ -449,49 +525,112 @@ export function WaitingClient() {
                   className="mx-auto !rounded-full !border-coin/60"
                   ring={false}
                 />
+              ) : isScanning ? (
+                <div className="waiting-ghost-stack relative mx-auto" aria-hidden>
+                  <SeatRadar compact intense={scanIntense} />
+                  <div className="waiting-ghost-chip" key={ghost.name}>
+                    <PlayerAvatar
+                      name={ghost.name}
+                      avatarKey={ghost.key}
+                      size="sm"
+                      className="!h-9 !w-9 !rounded-full opacity-80"
+                      ring={false}
+                    />
+                  </div>
+                </div>
               ) : (
                 <SeatRadar compact />
               )}
-              <p className="max-w-full truncate px-1 text-[11px] font-black text-text">
-                {opponentReady ? opponent!.displayName : "صندلی خالی"}
+              <p className="waiting-ghost-name max-w-full truncate px-1 text-[11px] font-black text-text">
+                {opponentReady
+                  ? opponent!.displayName
+                  : isScanning
+                    ? ghost.name
+                    : "صندلی خالی"}
               </p>
-              <p className="text-[10px] font-bold text-fan">
-                {opponent?.finished ? "تمام کرد" : opponentReady ? "متصل شد" : "جستجو…"}
+              <p
+                className={`text-[10px] font-bold ${
+                  opponentReady ? "text-fan" : "text-rating waiting-status-blink"
+                }`}
+              >
+                {opponent?.finished
+                  ? "تمام کرد"
+                  : opponentReady
+                    ? "متصل شد"
+                    : isScanning
+                      ? searchLine
+                      : "جستجو…"}
               </p>
             </div>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void copyId()}
-          className="waiting-ticket relative z-10 w-full text-start transition active:scale-[0.99]"
-        >
-          <div className="min-w-0">
-            <div className="text-[9px] font-black text-coin">بلیت ورود حریف</div>
-            <div
-              className="mt-0.5 font-display text-[22px] font-black tracking-[0.18em] text-text"
-              dir="ltr"
-            >
-              {shareCode}
-            </div>
-            {state?.match?.isPrivate ? (
-              <div className="mt-0.5 text-[9px] font-bold text-secondary">
-                خصوصی · بات خودکار نیست · دستی بزن
+        {/* Invite code only for private friend invites — public lobbies auto-match. */}
+        {state?.match?.isPrivate ? (
+          <button
+            type="button"
+            onClick={() => void copyId()}
+            className="waiting-ticket relative z-10 w-full text-start transition active:scale-[0.99]"
+          >
+            <div className="min-w-0">
+              <div className="text-[9px] font-black text-coin">کد دعوت دوست</div>
+              <div
+                className="mt-0.5 font-display text-[22px] font-black tracking-[0.18em] text-text"
+                dir="ltr"
+              >
+                {shareCode}
               </div>
-            ) : null}
-          </div>
-          <span className="shrink-0 rounded-lg border border-primary/40 bg-primary/15 px-2.5 py-1.5 text-[11px] font-black text-primary">
-            {copied ? "کپی شد ✓" : "کپی کد"}
-          </span>
-        </button>
-
-        {botPending ? (
-          <div className="waiting-bot-bar relative z-10">
-            <span className="text-[11px] font-black text-coin">بات خودکار نزدیک است</span>
-            <span className="num-fa text-base font-black text-coin" dir="ltr">
-              {faNum(etaLocal ?? 0)}ث
+              <div className="mt-0.5 text-[9px] font-bold text-secondary">
+                خصوصی · فقط با همین کد وارد می‌شود
+              </div>
+            </div>
+            <span className="shrink-0 rounded-lg border border-primary/40 bg-primary/15 px-2.5 py-1.5 text-[11px] font-black text-primary">
+              {copied ? "کپی شد ✓" : "کپی کد"}
             </span>
+          </button>
+        ) : null}
+
+        {isScanning ? (
+          <div
+            className={`waiting-bot-bar relative z-10 ${scanIntense ? "is-intense" : ""}`}
+          >
+            <div className="min-w-0">
+              <div className="text-[11px] font-black text-coin">{etaLabel}</div>
+              <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
+                {searchLine}
+              </div>
+              <div className="waiting-search-meter mt-1.5" aria-hidden>
+                <span
+                  className="waiting-search-meter-fill"
+                  style={{
+                    width: searching
+                      ? "88%"
+                      : typeof etaLocal === "number" &&
+                          typeof state?.friendlyBotAfterSeconds === "number" &&
+                          state.friendlyBotAfterSeconds > 0
+                        ? `${Math.min(
+                            92,
+                            Math.max(
+                              8,
+                              ((state.friendlyBotAfterSeconds - etaLocal) /
+                                state.friendlyBotAfterSeconds) *
+                                100,
+                            ),
+                          )}%`
+                        : "35%",
+                  }}
+                />
+              </div>
+            </div>
+            {typeof etaLocal === "number" && etaLocal > 0 ? (
+              <span className="num-fa shrink-0 text-base font-black text-coin" dir="ltr">
+                {faNum(etaLocal)}ث
+              </span>
+            ) : searching ? (
+              <span className="waiting-search-dots shrink-0 text-sm font-black text-coin">
+                ···
+              </span>
+            ) : null}
           </div>
         ) : null}
       </section>
@@ -510,7 +649,7 @@ export function WaitingClient() {
                 ? "border-primary/45 bg-gradient-to-b from-primary/18 to-primary/[0.04]"
                 : "border-coin/40 bg-coin/10"
             }`}
-            aria-label="ادامه با بات"
+            aria-label="جستجوی سریع حریف"
           >
             <div className="mb-2.5 text-center">
               <p
@@ -523,39 +662,35 @@ export function WaitingClient() {
                 }`}
               >
                 {isRankedTactical
-                  ? "حریف جایگزین"
+                  ? "جستجوی سریع"
                   : tacticalMatch
-                    ? "ادامه تاکتیک با بات"
-                    : "شروع با بات"}
+                    ? "ادامه تاکتیک"
+                    : "حریف آماده"}
               </p>
               <p className="mt-0.5 text-[10px] font-bold text-secondary">
                 {isRankedTactical
-                  ? "مثل حریف واقعی بازی می‌کند · Elo فقط مقابل انسان"
+                  ? "یک بازیکن آنلاین برای همین مچ پیدا می‌شود"
                   : tacticalMatch
-                    ? "بات راند تو را جواب می‌دهد و نوبت انتخاب بعدی می‌آید"
+                    ? "حریف راند را جواب می‌دهد و نوبت انتخاب بعدی می‌آید"
                     : botPending
-                      ? "اگر حوصله‌ات سر رفت، همین حالا بزن"
-                      : "حریف مجازی فوری می‌نشیند"}
+                      ? "اگر حوصله‌ات سر رفت، جستجو را سریع‌تر کن"
+                      : "سیستم بین بازیکن‌های آنلاین می‌گردد"}
               </p>
             </div>
             <EmeraldButton
               onClick={() => void fillBot()}
-              disabled={busy}
+              disabled={busy || searching}
               className="min-h-12 w-full disabled:opacity-60"
             >
-              {busy
-                ? isRankedTactical
-                  ? "در حال یافتن حریف…"
-                  : "در حال نشاندن بات…"
+              {searching || busy
+                ? "در حال جستجوی حریف…"
                 : botPending
-                  ? isRankedTactical
-                    ? "همین حالا با جایگزین ادامه بده"
-                    : "همین حالا با بات شروع کن"
+                  ? "جستجوی سریع‌تر"
                   : isRankedTactical
-                    ? "ادامه با حریف جایگزین"
+                    ? "جستجوی سریع حریف"
                     : tacticalMatch
-                      ? "با بات ادامه بده"
-                      : "ادامه با بات"}
+                      ? "حریف پیدا کن و ادامه بده"
+                      : "شروع جستجو"}
             </EmeraldButton>
           </section>
         ) : null}

@@ -147,6 +147,7 @@ export function ResultClient() {
   const ranked = mode === "ranked" || mode === "tactical-ranked";
   const tactical = mode === "tactical" || mode === "tactical-ranked";
   const categoryRival = mode === "category-rival";
+  const weeklyCup = mode === "weekly-cup";
   const friendly =
     mode === "friendly" ||
     categoryRival ||
@@ -287,9 +288,7 @@ export function ResultClient() {
           ? "باخت رنکد"
           : tactical
             ? "باخت تاکتیک"
-            : duel?.match?.isBotMatch
-              ? "باخت به بات"
-              : "باخت دوستانه"
+            : "باخت دوستانه"
         : outcome === "draw"
           ? "مساوی"
           : waitingFriendly
@@ -431,9 +430,11 @@ export function ResultClient() {
         ? "/prototype/arena?mode=tactical-ranked"
         : categoryRival
           ? "/prototype/arena?mode=category-rival"
-          : tactical
-            ? "/prototype/arena?mode=tactical"
-            : career
+          : weeklyCup
+            ? "/prototype/weekly-cup"
+            : tactical
+              ? "/prototype/arena?mode=tactical"
+              : career
           ? "/prototype/arena?mode=career"
           : higher
             ? "/prototype/arena?mode=higher"
@@ -474,9 +475,11 @@ export function ResultClient() {
         ? "تاکتیک رتبه‌ای دوباره"
         : categoryRival
           ? "دربی دوباره"
-          : tactical
-            ? "تاکتیک دوباره"
-            : mode === "solo"
+          : weeklyCup
+            ? "جدول کاپ هفته"
+            : tactical
+              ? "تاکتیک دوباره"
+              : mode === "solo"
           ? nearMiss || beatRecord
             ? "دوباره برای رکورد"
             : "سولو دوباره"
@@ -617,14 +620,14 @@ export function ResultClient() {
 
                 <div className="min-w-0 rounded-2xl border border-border/55 bg-bg/40 px-2 py-3">
                   <PlayerAvatar
-                    name={opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
+                    name={opponent?.displayName ?? "حریف"}
                     avatarKey={opponent?.avatarKey}
                     size="sm"
                     className="mx-auto !rounded-full"
                     ring={false}
                   />
                   <div className="mt-1 truncate text-[10px] font-bold text-secondary">
-                    {opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
+                    {opponent?.displayName ?? "حریف"}
                   </div>
                   <div className="result-duel-score mt-1 text-text">{faNum(oppScore)}</div>
                 </div>
@@ -807,7 +810,7 @@ export function ResultClient() {
         <section className="rounded-2xl border border-rating/40 bg-rating/10 p-4 text-center">
           <p className="text-sm font-black text-rating">هنوز تمام نشده</p>
           <p className="mt-1 text-[11px] font-bold text-secondary">
-            منتظر نفر دوم باش یا از صفحه انتظار بات را بزن
+            منتظر نفر دوم باش یا از صفحه انتظار جستجوی سریع بزن
           </p>
           <DarkButton
             href={matchId ? `/prototype/waiting?matchId=${matchId}` : "/prototype/waiting"}
@@ -942,18 +945,16 @@ export function ResultClient() {
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
               تاکتیک رتبه‌ای ·{" "}
               {duel?.match?.isBotMatch
-                ? "حریف جایگزین · بدون تغییر Elo"
+                ? "بدون تغییر Elo"
                 : "بدون Elo ثبت‌شده"}
             </p>
           ) : tactical && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
               تاکتیک · گل راند · بدون Elo
-              {duel?.match?.isBotMatch ? " · حریف جایگزین" : ""}
             </p>
           ) : friendly && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
               دوستانه · بدون Elo
-              {duel?.match?.isBotMatch ? " · حریف بات" : ""}
             </p>
           ) : solo && mode === "solo" ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">

@@ -29,9 +29,9 @@ export const BOT_TIER_DEFAULTS: BotTierKnobs = {
 const OPTION_KEYS = ["A", "B", "C", "D"] as const;
 
 const DISPLAY: Record<BotTierId, string> = {
-  EASY: "حریف تازه‌کار",
-  FAIR: "حریف هم‌سطح",
-  HARD: "حریف سرسخت",
+  EASY: "آرش قاسمی",
+  FAIR: "کیان رضایی",
+  HARD: "پویا مرادی",
 };
 
 const TIME_MS: Record<BotTierId, { min: number; span: number }> = {
@@ -46,26 +46,32 @@ export function isBotTierId(v: unknown): v is BotTierId {
 
 export function botDisplayName(tier: BotTierId | null | undefined): string {
   if (tier && isBotTierId(tier)) return DISPLAY[tier];
-  return "بات";
+  return "حریف";
 }
 
-/** HARD if either gate clears; else FAIR; else EASY. */
+/** HARD if either gate clears; else FAIR; else EASY — with soft adjacent jitter. */
 export function selectBotTier(
   host: { level: number; ratingClassic: number },
   knobs: BotTierKnobs,
+  rng: () => number = Math.random,
 ): BotTierId {
   const level = Number.isFinite(host.level) ? Math.max(1, Math.floor(host.level)) : 1;
   const rating = Number.isFinite(host.ratingClassic)
     ? Math.floor(host.ratingClassic)
     : 1000;
 
+  let base: BotTierId = "EASY";
   if (level >= knobs.botHardMinLevel || rating >= knobs.botHardMinRating) {
-    return "HARD";
+    base = "HARD";
+  } else if (level >= knobs.botFairMinLevel || rating >= knobs.botFairMinRating) {
+    base = "FAIR";
   }
-  if (level >= knobs.botFairMinLevel || rating >= knobs.botFairMinRating) {
-    return "FAIR";
-  }
-  return "EASY";
+
+  // ~28% chance of adjacent tier so mid-level hosts don't always meet the same band.
+  if (rng() >= 0.28) return base;
+  if (base === "FAIR") return rng() < 0.5 ? "EASY" : "HARD";
+  if (base === "EASY") return "FAIR";
+  return "FAIR";
 }
 
 export function accuracyPctForTier(tier: BotTierId, knobs: BotTierKnobs): number {
