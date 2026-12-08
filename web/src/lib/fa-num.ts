@@ -29,4 +29,4 @@ export function faSigned(n: number) {
 
 /** className for numeric runs: Vazir tabular + LTR isolate */
 export const NUM_FA_CLASS =
-  "num-fa font-[family-name:var(--font-vazir)] tabular-nums [font-variant-numeric:tabular-nums]";
+  "num-fa font-[family-name:var(--font-dastkhat)] tabular-nums [font-variant-numeric:tabular-nums]";

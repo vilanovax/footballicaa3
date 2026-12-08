@@ -30,7 +30,7 @@ export function pickRandom<T>(items: T[], count: number): T[] {
   return copy.slice(0, count);
 }
 
-/** Lean row for deck building — no correctKey (graded by id later). */
+/** Lean row for deck building. `correctKey` is optional — only loaded when needed for instant client feedback. */
 export type PlayableQuestion = {
   id: string;
   key: string;
@@ -42,6 +42,8 @@ export type PlayableQuestion = {
   difficulty: QuestionDifficulty;
   template: QuestionTemplate;
   payload: Prisma.JsonValue | null;
+  /** Present when pool/loaders opt into instant client grading. */
+  correctKey?: string;
   categories: {
     category: {
       slug: string;
@@ -136,6 +138,7 @@ export async function findPlayableQuestions(opts: {
       difficulty: true,
       template: true,
       payload: true,
+      correctKey: true,
       categories: {
         select: {
           category: {
@@ -163,7 +166,11 @@ export function primaryCategoryTitle(q: PlayableQuestion) {
   return q.categories[0]?.category.titleFa ?? "عمومی";
 }
 
-/** Client-safe question (never includes correctKey or HL numeric answers). */
+/**
+ * Client deck question.
+ * Sends `correctKey` for instant ✓/✕ paint; never sends HL numeric answers in payload.
+ * Server submit remains authoritative for score / rewards.
+ */
 export function toClientQuestion(
   q: PlayableQuestion,
   index: number,
@@ -178,6 +185,7 @@ export function toClientQuestion(
   template: QuestionTemplate;
   options: { key: string; text: string }[];
   payload: unknown;
+  correctKey: string;
 } {
   let payload: unknown = null;
   if (q.template === "CAREER_PATH" && q.payload && typeof q.payload === "object") {
@@ -284,5 +292,6 @@ export function toClientQuestion(
     template: q.template,
     options,
     payload,
+    correctKey: (q.correctKey ?? "A").toUpperCase(),
   };
 }

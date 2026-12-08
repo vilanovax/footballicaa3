@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "crypto";
-import { prisma } from "@/lib/db";
+import { isDbUnreachable, prisma } from "@/lib/db";
 import { TtlCache } from "@/lib/ttl-cache";
 
 export const SESSION_COOKIE = "footballica_session";
@@ -106,28 +106,34 @@ export function invalidateSessionCache(tokenOrHash?: string) {
 
 async function loadSessionUserByToken(token: string): Promise<SessionUser | null> {
   const tokenHash = hashToken(token);
-  return sessionByToken.getOrLoad(tokenHash, async () => {
-    const session = await prisma.authSession.findUnique({
-      where: { token: tokenHash },
-      select: {
-        id: true,
-        userId: true,
-        expiresAt: true,
-        user: { select: SESSION_USER_SELECT },
-      },
-    });
-    if (!session || session.expiresAt.getTime() < Date.now()) {
-      if (session) {
-        await prisma.authSession.delete({ where: { id: session.id } }).catch(() => null);
+  try {
+    return await sessionByToken.getOrLoad(tokenHash, async () => {
+      const session = await prisma.authSession.findUnique({
+        where: { token: tokenHash },
+        select: {
+          id: true,
+          userId: true,
+          expiresAt: true,
+          user: { select: SESSION_USER_SELECT },
+        },
+      });
+      if (!session || session.expiresAt.getTime() < Date.now()) {
+        if (session) {
+          await prisma.authSession.delete({ where: { id: session.id } }).catch(() => null);
+        }
+        return null;
       }
-      return null;
-    }
-    if (session.user.isActive === false) {
-      await prisma.authSession.deleteMany({ where: { userId: session.userId } }).catch(() => null);
-      return null;
-    }
-    return session.user;
-  });
+      if (session.user.isActive === false) {
+        await prisma.authSession.deleteMany({ where: { userId: session.userId } }).catch(() => null);
+        return null;
+      }
+      return session.user;
+    });
+  } catch (error) {
+    // Don't cache "logged out" on a blip — only skip this request.
+    if (isDbUnreachable(error)) return null;
+    throw error;
+  }
 }
 
 /** Request-deduped session lookup (one DB hit per RSC/API request tree when cold). */

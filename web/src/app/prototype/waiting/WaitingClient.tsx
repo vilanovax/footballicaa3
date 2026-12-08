@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
+import { EmeraldButton } from "@/components/prototype/ui";
 import { faNum } from "@/lib/fa-num";
 
 type PlayerRow = {
@@ -332,23 +332,21 @@ export function WaitingClient() {
       : "امتیاز مخفی";
 
   return (
-    <div className="space-y-2.5 pb-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5 pb-3">
       <section className="waiting-lobby" aria-labelledby="waiting-title">
         <div className="waiting-lobby-grid" aria-hidden />
 
         <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <span className="arena-live-dot" aria-hidden />
-            <span className="text-[10px] font-black tracking-[0.12em] text-rating">
-              LOBBY LIVE
-            </span>
+            <span className="text-[10px] font-black text-rating">LOBBY LIVE</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className={`angled-tag rounded-md border px-2 py-0.5 ${modeTone}`}>
               <span className="text-[10px] font-black">{modeLabel}</span>
             </span>
             <span
-              className={`rounded-md border px-2 py-0.5 text-[10px] font-black tabular-nums ${
+              className={`num-fa rounded-md border px-2 py-0.5 text-[10px] font-black ${
                 clock.expired
                   ? "border-danger/45 bg-danger/15 text-danger"
                   : clock.urgent
@@ -364,60 +362,60 @@ export function WaitingClient() {
         </div>
 
         <div className="relative z-10 text-center">
-          <h1 id="waiting-title" className="font-[family-name:var(--font-display)] text-[26px] leading-none tracking-wide text-text">
+          <h1 id="waiting-title" className="font-display text-[26px] font-black leading-none text-text">
             {state?.waitingForOpponent ? "منتظر حریف" : "وضعیت دوئل"}
           </h1>
-          <p className="mt-1.5 text-[11px] font-bold text-secondary">
-            {tacticalMatch
-              ? "برد راند = ۱ گل · مساوی = ۰"
-              : "نتیجه تا پایان هر دو طرف مخفی است"}
+          <p className="mt-1 text-[11px] font-bold text-secondary">
+            {state?.waitingForOpponent
+              ? "کد را بفرست یا با بات شروع کن"
+              : tacticalMatch
+                ? "برد راند = ۱ گل · مساوی = ۰"
+                : "نتیجه تا پایان هر دو طرف مخفی است"}
           </p>
         </div>
 
-        {/* VS — hero of the lobby */}
-        <div
-          className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
-          aria-label="وضعیت طرفین"
-        >
-          <div className="waiting-seat waiting-seat-you">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-primary/20 text-sm font-black text-primary shadow-[0_0_18px_rgba(105,221,160,0.28)]">
-              تو
-            </div>
-            <p className="text-[12px] font-black text-text">{meStatus}</p>
-            <p className="num-fa text-[10px] font-bold text-primary">{meScoreLabel}</p>
-          </div>
-
-          <div className="waiting-vs-badge">VS</div>
-
-          <div
-            className={`waiting-seat ${opponentReady ? "waiting-seat-filled" : "waiting-seat-empty"}`}
-          >
-            {opponentReady ? (
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-coin bg-coin/15 text-sm font-black text-coin">
-                {(opponent?.displayName?.charAt(0) || "ح").slice(0, 1)}
+        {/* VS on pitch */}
+        <div className="waiting-pitch relative z-10" aria-label="وضعیت طرفین">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+            <div className="waiting-seat waiting-seat-you">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-primary/25 text-sm font-black text-primary shadow-[0_0_16px_rgba(105,221,160,0.28)]">
+                تو
               </div>
-            ) : (
-              <SeatRadar compact />
-            )}
-            <p className="max-w-full truncate px-1 text-[12px] font-black text-text">
-              {opponentReady ? opponent!.displayName : "صندلی خالی"}
-            </p>
-            <p className="text-[10px] font-bold text-fan">
-              {opponent?.finished ? "تمام کرد" : opponentReady ? "متصل شد" : "جستجو…"}
-            </p>
+              <p className="text-[11px] font-black text-text">{meStatus}</p>
+              <p className="num-fa text-[10px] font-bold text-primary">{meScoreLabel}</p>
+            </div>
+
+            <div className="waiting-vs-badge">VS</div>
+
+            <div
+              className={`waiting-seat ${opponentReady ? "waiting-seat-filled" : "waiting-seat-empty"}`}
+            >
+              {opponentReady ? (
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-coin bg-coin/15 text-sm font-black text-coin">
+                  {(opponent?.displayName?.charAt(0) || "ح").slice(0, 1)}
+                </div>
+              ) : (
+                <SeatRadar compact />
+              )}
+              <p className="max-w-full truncate px-1 text-[11px] font-black text-text">
+                {opponentReady ? opponent!.displayName : "صندلی خالی"}
+              </p>
+              <p className="text-[10px] font-bold text-fan">
+                {opponent?.finished ? "تمام کرد" : opponentReady ? "متصل شد" : "جستجو…"}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Invite ticket */}
         <button
           type="button"
           onClick={() => void copyId()}
           className="waiting-ticket relative z-10 w-full text-start transition active:scale-[0.99]"
         >
           <div className="min-w-0">
-            <div className="text-[9px] font-black tracking-wide text-coin">بلیت ورود حریف</div>
+            <div className="text-[9px] font-black text-coin">بلیت ورود حریف</div>
             <div
-              className="mt-0.5 font-mono text-[22px] font-black tracking-[0.22em] text-text"
+              className="mt-0.5 font-display text-[22px] font-black tracking-[0.18em] text-text"
               dir="ltr"
             >
               {shareCode}
@@ -430,6 +428,15 @@ export function WaitingClient() {
             {copied ? "کپی شد ✓" : "کپی کد"}
           </span>
         </button>
+
+        {botPending ? (
+          <div className="waiting-bot-bar relative z-10">
+            <span className="text-[11px] font-black text-coin">بات خودکار نزدیک است</span>
+            <span className="num-fa text-base font-black text-coin" dir="ltr">
+              {faNum(etaLocal ?? 0)}ث
+            </span>
+          </div>
+        ) : null}
       </section>
 
       {error ? (
@@ -438,16 +445,7 @@ export function WaitingClient() {
         </p>
       ) : null}
 
-      {botPending ? (
-        <div className="waiting-bot-bar">
-          <span className="text-[11px] font-black text-coin">بات خودکار نزدیک است</span>
-          <span className="num-fa text-base font-black text-coin" dir="ltr">
-            {faNum(etaLocal ?? 0)}ث
-          </span>
-        </div>
-      ) : null}
-
-      <div className="space-y-2">
+      <div className="mt-auto space-y-2">
         {canFillBot ? (
           <EmeraldButton
             onClick={() => void fillBot()}
@@ -458,17 +456,13 @@ export function WaitingClient() {
           </EmeraldButton>
         ) : null}
 
-        <DarkButton href="/prototype/play" className="min-h-11">
-          مرکز بازی
-        </DarkButton>
-
-        <div className="flex items-center justify-center gap-4 pt-0.5">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-0.5">
+          <Link href="/prototype/play" className="text-[12px] font-bold text-secondary">
+            مرکز بازی
+          </Link>
           <Link href="/prototype/home2" className="text-[12px] font-bold text-secondary">
             خانه
           </Link>
-          <span className="text-border" aria-hidden>
-            ·
-          </span>
           <button
             type="button"
             onClick={() => void cancelDuel()}
@@ -477,24 +471,21 @@ export function WaitingClient() {
           >
             لغو دوئل
           </button>
+          <button
+            type="button"
+            onClick={() => setShowJoin((v) => !v)}
+            className="text-[12px] font-bold text-primary"
+          >
+            {showJoin ? "بستن دعوت" : "اکانت دوم"}
+          </button>
         </div>
-      </div>
 
-      <div className="rounded-2xl border border-dashed border-border/45 bg-bg/25">
-        <button
-          type="button"
-          onClick={() => setShowJoin((v) => !v)}
-          className="flex min-h-11 w-full items-center justify-between px-3.5 py-2 text-right"
-        >
-          <span className="text-[11px] font-black text-secondary">اکانت دوم · پذیرش دعوت</span>
-          <span className="text-[10px] font-bold text-primary">{showJoin ? "بستن" : "باز"}</span>
-        </button>
         {showJoin ? (
-          <div className="space-y-2 border-t border-border/40 px-3.5 pb-3.5 pt-2">
+          <div className="space-y-2 rounded-2xl border border-dashed border-border/45 bg-bg/25 px-3.5 py-3">
             <input
               value={joinId}
               onChange={(e) => setJoinId(e.target.value.trim().toUpperCase())}
-              className="min-h-10 w-full rounded-xl border border-border/70 bg-bg px-3 font-mono text-xs font-bold tracking-widest text-text outline-none focus:border-primary"
+              className="min-h-10 w-full rounded-xl border border-border/70 bg-bg px-3 font-display text-xs font-bold tracking-[0.18em] text-text outline-none focus:border-primary"
               dir="ltr"
               placeholder={shareCode || "ABC123"}
             />

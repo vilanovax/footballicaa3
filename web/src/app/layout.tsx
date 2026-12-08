@@ -1,18 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn, Bebas_Neue } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const vazir = Vazirmatn({
-  variable: "--font-vazir",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
+/**
+ * Dastkhat (دستخط) — https://github.com/dastyar-io/dastkhat-font
+ * SIL OFL 1.1 · based on Vazirmatn · geometric dots UI face.
+ * FaNum maps Latin 0-9 glyphs to Persian digits for HUD/stats.
+ */
+const dastkhat = localFont({
+  src: "../fonts/DastkhatFaNum-Variable.woff2",
+  weight: "100 900",
+  variable: "--font-dastkhat",
   display: "swap",
 });
 
-const display = Bebas_Neue({
-  variable: "--font-display",
-  weight: "400",
-  subsets: ["latin"],
+/** Same family, Bar style for brand/display Latin+Persian headlines. */
+const dastkhatDisplay = localFont({
+  src: "../fonts/DastkhatBar-Variable.woff2",
+  weight: "100 900",
+  variable: "--font-dastkhat-display",
   display: "swap",
   preload: false,
 });
@@ -30,8 +36,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fa" dir="rtl" className={`${vazir.variable} ${display.variable} h-full`}>
-      <body className="min-h-full antialiased">{children}</body>
+    <html
+      lang="fa"
+      dir="rtl"
+      className={`${dastkhat.variable} ${dastkhatDisplay.variable} h-full`}
+    >
+      <body className={`${dastkhat.className} min-h-full antialiased`}>{children}</body>
     </html>
   );
 }

@@ -430,176 +430,149 @@ export function ResultClient() {
             ? "text-coin"
             : "text-primary";
 
+  const showDuelBoard = duelCompleted && typeof oppScore === "number";
+  const stampClass =
+    outcome === "win" || beatRecord
+      ? "result-stamp result-stamp-win"
+      : outcome === "loss"
+        ? "result-stamp result-stamp-loss"
+        : outcome === "draw"
+          ? "result-stamp result-stamp-draw"
+          : "result-stamp result-stamp-draw";
+  const stampText =
+    outcome === "win" || beatRecord
+      ? "برد"
+      : outcome === "loss"
+        ? "باخت"
+        : outcome === "draw"
+          ? "مساوی"
+          : "پایان";
+
   return (
-    <div className="relative space-y-3 pb-2">
+    <div className="relative space-y-2.5 pb-2">
       <section
-        className={`result-ft-card relative overflow-hidden p-5 text-center ${toneClass}`}
+        className={`result-board ${toneClass}`}
         aria-labelledby="result-score"
       >
+        <div className="result-board-grid" aria-hidden />
         {celebrate ? <ConfettiBurst /> : null}
-        <div className="pointer-events-none absolute -left-12 -top-10 h-40 w-40 rounded-full bg-current/10 blur-3xl opacity-40" />
 
         <div className="relative z-10">
-          <div className="mb-3 flex items-center justify-center gap-2">
-            <span className="angled-tag rounded-md border border-border/70 bg-bg/70 px-2.5 py-0.5">
-              <span className="text-[10px] font-black tracking-wide text-secondary">FULL TIME</span>
-            </span>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <span className="arena-live-dot" aria-hidden />
+              <span className="text-[10px] font-black tracking-[0.12em] text-secondary">
+                FULL TIME
+              </span>
+            </div>
             <span
-              className={`angled-tag rounded-md border px-2.5 py-0.5 ${
+              className={`angled-tag rounded-md border px-2 py-0.5 ${
                 outcome === "loss"
-                  ? "border-danger/45 bg-danger/15"
+                  ? "border-danger/45 bg-danger/15 text-danger"
                   : outcome === "win" || beatRecord
-                    ? "border-primary/50 bg-primary/15"
+                    ? "border-primary/50 bg-primary/15 text-primary"
                     : daily
-                      ? "border-coin/50 bg-coin/15"
-                      : "border-border/60 bg-bg/60"
+                      ? "border-coin/50 bg-coin/15 text-coin"
+                      : "border-border/60 bg-bg/60 text-secondary"
               }`}
             >
-              <span
-                className={`text-[10px] font-black ${
-                  outcome === "loss"
-                    ? "text-danger"
-                    : outcome === "win" || beatRecord
-                      ? "text-primary"
-                      : daily
-                        ? "text-coin"
-                        : "text-secondary"
-                }`}
-              >
-                {modeChip}
-              </span>
+              <span className="text-[10px] font-black">{modeChip}</span>
             </span>
           </div>
 
-          {/* Outcome badge — not misleading celebration */}
-          <div
-            className={`mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl border-2 text-2xl ${
-              outcome === "win" || beatRecord
-                ? "border-primary/50 bg-primary/15 shadow-[0_0_24px_rgba(105,221,160,0.35)]"
-                : outcome === "loss"
-                  ? "border-danger/45 bg-danger/15"
-                  : outcome === "draw"
-                    ? "border-rating/45 bg-rating/15"
-                    : "border-border/50 bg-bg/50"
-            }`}
-            aria-hidden
-          >
-            {outcome === "win" || beatRecord
-              ? "🏆"
-              : outcome === "loss"
-                ? "✕"
-                : outcome === "draw"
-                  ? "="
-                  : ranked
-                    ? "⚔"
-                    : daily
-                      ? "📅"
-                      : "●"}
-          </div>
+          {showDuelBoard ? (
+            <div className="text-center" aria-label="نتیجه دوئل">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <div className="min-w-0 rounded-2xl border border-primary/35 bg-primary/10 px-2 py-3">
+                  <div className="text-[10px] font-bold text-secondary">تو</div>
+                  <div
+                    id="result-score"
+                    className={`result-duel-score mt-1 ${
+                      outcome === "win"
+                        ? "text-primary"
+                        : outcome === "loss"
+                          ? "text-danger"
+                          : "text-text"
+                    }`}
+                  >
+                    {faNum(myScore)}
+                  </div>
+                </div>
 
-          {(outcome === "win" || beatRecord || (outcome === "solo" && starFill >= 2)) && (
-            <Stars filled={starFill} />
+                <div className={stampClass}>{stampText}</div>
+
+                <div className="min-w-0 rounded-2xl border border-border/55 bg-bg/40 px-2 py-3">
+                  <div className="truncate text-[10px] font-bold text-secondary">
+                    {opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
+                  </div>
+                  <div className="result-duel-score mt-1 text-text">{faNum(oppScore)}</div>
+                </div>
+              </div>
+              <p className="mt-3 text-sm font-black text-text">{statusLabel}</p>
+            </div>
+          ) : (
+            <div className="text-center">
+              <div className={`mb-2 ${stampClass}`}>{stampText}</div>
+              {(outcome === "win" || beatRecord || (outcome === "solo" && starFill >= 2)) && (
+                <Stars filled={starFill} />
+              )}
+              <div
+                id="result-score"
+                className={`num-fa-hero mt-2 text-[56px] ${scoreColor} drop-shadow-[0_0_28px_rgba(105,221,160,0.25)]`}
+              >
+                {faNum(shownScore)}
+              </div>
+              <p className="mt-2 text-sm font-black text-text">{statusLabel}</p>
+
+              {mode === "solo" ? (
+                <div className="mx-auto mt-3 max-w-70">
+                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold">
+                    <span
+                      className={
+                        beatRecord ? "text-coin" : nearMiss ? "text-fan" : "text-secondary"
+                      }
+                    >
+                      {beatRecord
+                        ? "رکورد جدید!"
+                        : nearMiss
+                          ? `${faNum(Math.abs(delta))} تا رکورد`
+                          : "رکورد شخصی"}
+                    </span>
+                    <span className="num-fa text-text">{faNum(record)}</span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full border border-border/60 bg-bg/80 p-0.5">
+                    <div
+                      className={`h-full rounded-full transition-all duration-700 ${
+                        beatRecord
+                          ? "bg-linear-to-l from-coin to-[#B8942E]"
+                          : nearMiss
+                            ? "bg-linear-to-l from-fan to-[#C47A3A]"
+                            : "bg-linear-to-l from-primary to-[#3CB878]"
+                      }`}
+                      style={{ width: `${Math.min(100, recordPct)}%` }}
+                    />
+                  </div>
+                </div>
+              ) : null}
+            </div>
           )}
 
-          <div
-            id="result-score"
-            className={`num-fa-hero mt-2 text-[56px] ${scoreColor} drop-shadow-[0_0_28px_rgba(105,221,160,0.25)]`}
-          >
-            {faNum(shownScore)}
-          </div>
-          <p className="mt-2 text-sm font-black text-text">{statusLabel}</p>
-
-          {mode === "solo" ? (
-            <div className="mx-auto mt-3 max-w-70">
-              <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold">
-                <span
-                  className={
-                    beatRecord ? "text-coin" : nearMiss ? "text-fan" : "text-secondary"
-                  }
-                >
-                  {beatRecord
-                    ? "رکورد جدید!"
-                    : nearMiss
-                      ? `${faNum(Math.abs(delta))} تا رکورد`
-                      : "رکورد شخصی"}
-                </span>
-                <span className="num-fa text-text">{faNum(record)}</span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full border border-border/60 bg-bg/80 p-0.5">
-                <div
-                  className={`h-full rounded-full transition-all duration-700 ${
-                    beatRecord
-                      ? "bg-linear-to-l from-coin to-[#B8942E]"
-                      : nearMiss
-                        ? "bg-linear-to-l from-fan to-[#C47A3A]"
-                        : "bg-linear-to-l from-primary to-[#3CB878]"
-                  }`}
-                  style={{ width: `${Math.min(100, recordPct)}%` }}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-2xl border border-border/55 bg-bg/60 px-3 py-3 text-start">
-              <div className="text-[10px] font-bold text-secondary">صحیح</div>
-              <div className="num-fa mt-1 text-lg font-black text-text">
+          <div className="mt-3 grid grid-cols-2 gap-1.5">
+            <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2 text-center">
+              <div className="text-[9px] font-bold text-secondary">صحیح</div>
+              <div className="num-fa mt-0.5 text-base font-black text-text">
                 {faRatio(correct, total)}
               </div>
             </div>
-            <div className="rounded-2xl border border-border/55 bg-bg/60 px-3 py-3 text-start">
-              <div className="text-[10px] font-bold text-secondary">دقت</div>
-              <div className="num-fa mt-1 text-lg font-black text-text">
+            <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2 text-center">
+              <div className="text-[9px] font-bold text-secondary">دقت</div>
+              <div className="num-fa mt-0.5 text-base font-black text-text">
                 {faPercent(accuracy)}
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Duel scoreboard — outcome clarity */}
-      {duelCompleted && typeof oppScore === "number" ? (
-        <section
-          className={`result-scoreboard grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl border px-3 py-3.5 ${
-            outcome === "win"
-              ? "border-primary/40 bg-primary/10"
-              : outcome === "loss"
-                ? "border-danger/40 bg-danger/10"
-                : "border-rating/35 bg-rating/10"
-          }`}
-          aria-label="نتیجه دوئل"
-        >
-          <div className="text-center">
-            <div className="text-[10px] font-bold text-secondary">تو</div>
-            <div
-              className={`num-fa mt-0.5 text-2xl font-black ${
-                outcome === "win" ? "text-primary" : outcome === "loss" ? "text-danger" : "text-text"
-              }`}
-            >
-              {faNum(myScore)}
-            </div>
-          </div>
-          <div
-            className={`flex h-9 w-9 items-center justify-center rounded-lg text-[10px] font-black ${
-              outcome === "win"
-                ? "bg-primary text-bg"
-                : outcome === "loss"
-                  ? "bg-danger text-bg"
-                  : "bg-rating text-bg"
-            }`}
-          >
-            {outcome === "win" ? "برد" : outcome === "loss" ? "باخت" : "مساوی"}
-          </div>
-          <div className="text-center">
-            <div className="truncate text-[10px] font-bold text-secondary">
-              {opponent?.displayName ?? (opponent?.isBot ? "بات" : "حریف")}
-            </div>
-            <div className="num-fa mt-0.5 text-2xl font-black text-text">
-              {faNum(oppScore)}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       {waitingFriendly ? (
         <section className="rounded-2xl border border-rating/40 bg-rating/10 p-4 text-center">
@@ -616,7 +589,6 @@ export function ResultClient() {
         </section>
       ) : null}
 
-      {/* Loot — secondary strip (hidden economy for Practice) */}
       {!waitingFriendly && practice ? (
         <section className="rounded-2xl border border-dashed border-border/55 bg-bg/30 px-3 py-3 text-center">
           <div className="text-sm font-black text-text">تمرین · بدون جایزه</div>
@@ -625,48 +597,106 @@ export function ResultClient() {
           </p>
         </section>
       ) : null}
+
       {!waitingFriendly && !practice ? (
-        <section aria-labelledby="rewards-title">
-          <div className="mb-2 flex items-center justify-between px-0.5">
+        <section className="result-loot" aria-labelledby="rewards-title">
+          <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
             <h2 id="rewards-title" className="text-sm font-black text-text">
               غنایم
             </h2>
-            <span className="text-[10px] font-bold text-secondary">واریز خودکار</span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-black text-primary">
+              <span aria-hidden>✓</span>
+              واریز شد
+            </span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5">
-            {[
-              { key: "xp", label: "XP", value: shownXp, tone: "text-xp", border: "border-xp/35", glow: "bg-xp/10" },
-              { key: "coin", label: "سکه", value: shownCoin, tone: "text-coin", border: "border-coin/35", glow: "bg-coin/10" },
-              { key: "fan", label: "فن", value: shownFan, tone: "text-fan", border: "border-fan/35", glow: "bg-fan/10" },
-              {
-                key: "money",
-                label: "پول",
-                value: shownMoney,
-                tone: "text-money",
-                border: "border-money/40",
-                glow: "bg-money/10",
-                href: "/prototype/profile",
-              },
-            ].map((loot) => {
+          <div className="result-loot-grid">
+            {(
+              [
+                {
+                  key: "xp",
+                  label: "XP",
+                  icon: "✦",
+                  value: shownXp,
+                  tone: "text-xp",
+                  border: "border-xp/45",
+                  glow: "bg-xp/12",
+                },
+                {
+                  key: "coin",
+                  label: "سکه",
+                  icon: "●",
+                  value: shownCoin,
+                  tone: "text-coin",
+                  border: "border-coin/45",
+                  glow: "bg-coin/12",
+                },
+                {
+                  key: "fan",
+                  label: "فن",
+                  icon: "★",
+                  value: shownFan,
+                  tone: "text-fan",
+                  border: "border-fan/45",
+                  glow: "bg-fan/12",
+                },
+                {
+                  key: "money",
+                  label: "پول",
+                  icon: "◆",
+                  value: shownMoney,
+                  tone: "text-money",
+                  border: "border-money/50",
+                  glow: "bg-money/12",
+                  href: "/prototype/profile",
+                  hint: "گاوصندوق",
+                },
+              ] as const
+            ).map((loot) => {
+              const empty = loot.value <= 0;
+              const hot = loot.value > 0;
               const body = (
                 <>
-                  <div className={`num-fa text-base font-black ${loot.tone}`}>
-                    {faSigned(loot.value)}
+                  <span className={`result-loot-icon ${loot.tone}`} aria-hidden>
+                    {loot.icon}
+                  </span>
+                  <div className={`result-loot-value ${loot.tone}`}>
+                    {empty ? faNum(0) : faSigned(loot.value)}
                   </div>
-                  <div className="mt-0.5 text-[9px] font-bold text-secondary">{loot.label}</div>
+                  <div className="text-[9px] font-bold text-secondary">{loot.label}</div>
+                  {"hint" in loot && loot.hint && hot ? (
+                    <div className="text-[8px] font-bold text-money/80">{loot.hint}</div>
+                  ) : null}
                 </>
               );
-              const cls = `rounded-xl border ${loot.border} ${loot.glow} px-2 py-2.5 text-center animate-fade-pop`;
-              if (loot.href) {
+              const cls = [
+                "result-loot-tile",
+                loot.border,
+                loot.glow,
+                loot.tone,
+                empty ? "is-empty" : "",
+                hot ? "is-hot" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              if ("href" in loot && loot.href) {
                 return (
-                  <Link key={loot.key} href={loot.href} className={`${cls} active:scale-[0.98]`}>
+                  <Link
+                    key={loot.key}
+                    href={loot.href}
+                    className={`${cls} active:scale-[0.98]`}
+                    aria-label={`${loot.label} ${faSigned(loot.value)}`}
+                  >
                     {body}
                   </Link>
                 );
               }
               return (
-                <div key={loot.key} className={cls}>
+                <div
+                  key={loot.key}
+                  className={cls}
+                  aria-label={`${loot.label} ${faSigned(loot.value)}`}
+                >
                   {body}
                 </div>
               );
@@ -692,7 +722,6 @@ export function ResultClient() {
         </section>
       ) : null}
 
-      {/* One primary CTA + quiet secondary */}
       <div className="space-y-2 pt-1">
         {daily ? (
           <GoldButton href={primaryHref} className="min-h-12 text-sm">

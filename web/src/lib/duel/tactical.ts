@@ -33,6 +33,8 @@ export const TACTICAL_ROUNDS = 6;
 export const TACTICAL_Q_PER_ROUND = 5;
 export const TACTICAL_OFFERS = 3;
 export const TACTICAL_MIN_CATEGORIES = 6;
+/** Remote Postgres (feedban) regularly exceeds Prisma's 5s interactive default. */
+const TX_OPTS = { maxWait: 25_000, timeout: 45_000 } as const;
 const KEYS = new Set(["A", "B", "C", "D"]);
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -86,6 +88,8 @@ export type TacticalQuestion = {
   prompt: string;
   category: string;
   options: { key: string; text: string }[];
+  /** Enables instant ✓/✕ on the client; server still authoritative on submit. */
+  correctKey: string;
 };
 
 type RoundCall = "win0" | "win1" | "draw" | null;
@@ -108,6 +112,7 @@ function toQuestions(rows: PlayableQuestion[], startIndex: number): TacticalQues
       { key: "C", text: q.optionC },
       { key: "D", text: q.optionD },
     ],
+    correctKey: (q.correctKey ?? "A").toUpperCase(),
   }));
 }
 
@@ -126,6 +131,7 @@ async function loadQuestionsByIds(ids: string[]): Promise<PlayableQuestion[]> {
       difficulty: true,
       template: true,
       payload: true,
+      correctKey: true,
       categories: {
         select: {
           category: { select: { slug: true, titleFa: true, scope: true, sortOrder: true } },
@@ -301,8 +307,12 @@ async function bumpCategoryAttempt(
   });
 }
 
-async function scoreRoundIfReady(tx: Tx, matchId: string, roundIndex: number): Promise<RoundCall> {
-  const round = await tx.matchRound.findUnique({
+async function scoreRoundIfReady(
+  db: Tx | typeof prisma,
+  matchId: string,
+  roundIndex: number,
+): Promise<RoundCall> {
+  const round = await db.matchRound.findUnique({
     where: { matchId_index: { matchId, index: roundIndex } },
   });
   if (!round) fail("راند پیدا نشد", 500);
@@ -313,7 +323,7 @@ async function scoreRoundIfReady(tx: Tx, matchId: string, roundIndex: number): P
   }
 
   const { from, to } = roundSpan(roundIndex);
-  const turns = await tx.matchTurn.findMany({
+  const turns = await db.matchTurn.findMany({
     where: { matchId, questionIndex: { gte: from, lt: to } },
   });
   const seatTurns = (seat: number) => turns.filter((t) => t.seat === seat && t.answeredAt);
@@ -324,21 +334,21 @@ async function scoreRoundIfReady(tx: Tx, matchId: string, roundIndex: number): P
   const c0 = s0.filter((t) => t.isCorrect).length;
   const c1 = s1.filter((t) => t.isCorrect).length;
   const goalSeat = c0 > c1 ? 0 : c1 > c0 ? 1 : null;
-  await tx.matchRound.update({
+  await db.matchRound.update({
     where: { id: round.id },
     data: { status: "SCORED", correct0: c0, correct1: c1, goalSeat },
   });
 
-  const goals0 = await tx.matchRound.count({ where: { matchId, goalSeat: 0 } });
-  const goals1 = await tx.matchRound.count({ where: { matchId, goalSeat: 1 } });
-  await tx.matchPlayer.updateMany({ where: { matchId, seat: 0 }, data: { score: goals0 } });
-  await tx.matchPlayer.updateMany({ where: { matchId, seat: 1 }, data: { score: goals1 } });
+  const goals0 = await db.matchRound.count({ where: { matchId, goalSeat: 0 } });
+  const goals1 = await db.matchRound.count({ where: { matchId, goalSeat: 1 } });
+  await db.matchPlayer.updateMany({ where: { matchId, seat: 0 }, data: { score: goals0 } });
+  await db.matchPlayer.updateMany({ where: { matchId, seat: 1 }, data: { score: goals1 } });
 
-  const players = await tx.matchPlayer.findMany({ where: { matchId } });
+  const players = await db.matchPlayer.findMany({ where: { matchId } });
   for (const player of players) {
     if (!player.userId || player.isBot) continue;
     const won = goalSeat === player.seat;
-    await tx.playerCategoryStat.upsert({
+    await db.playerCategoryStat.upsert({
       where: { userId_categoryId: { userId: player.userId, categoryId: round.categoryId } },
       create: {
         userId: player.userId,
@@ -358,32 +368,36 @@ async function scoreRoundIfReady(tx: Tx, matchId: string, roundIndex: number): P
   return "draw";
 }
 
-async function finishTacticalMatch(tx: Tx, matchId: string) {
-  const completed = await tx.match.updateMany({
+async function finishTacticalMatch(
+  db: Tx | typeof prisma,
+  matchId: string,
+  balanceIn?: Awaited<ReturnType<typeof loadBalanceConfig>>,
+) {
+  const completed = await db.match.updateMany({
     where: { id: matchId, status: { in: ["PLAYING", "YOUR_TURN", "WAITING"] } },
     data: { status: "COMPLETED" },
   });
   if (completed.count !== 1) return { completed: false as const, rewards: null };
 
-  await tx.matchTactic.update({
+  await db.matchTactic.update({
     where: { matchId },
     data: { phase: "DONE" },
   });
-  await tx.matchPlayer.updateMany({
+  await db.matchPlayer.updateMany({
     where: { matchId },
     data: { finished: true },
   });
 
-  const balance = await loadBalanceConfig();
-  const players = await tx.matchPlayer.findMany({ where: { matchId } });
+  const balance = balanceIn ?? (await loadBalanceConfig());
+  const players = await db.matchPlayer.findMany({ where: { matchId } });
   let rewards: RewardBundle | null = null;
   for (const player of players) {
-    const correctCount = await tx.matchTurn.count({
+    const correctCount = await db.matchTurn.count({
       where: { matchId, seat: player.seat, isCorrect: true },
     });
     const seatRewards = duelSeatRewards(correctCount, balance, { ranked: false });
     if (player.userId && !player.isBot) {
-      await tx.user.update({
+      await db.user.update({
         where: { id: player.userId },
         data: {
           xp: { increment: seatRewards.xp },
@@ -402,46 +416,54 @@ async function handoffDeadline() {
   return new Date(Date.now() + config.secondPlayerDeadlineHours * 60 * 60 * 1000);
 }
 
+type AdvanceOpts = {
+  deadlineAt?: Date;
+  balance?: Awaited<ReturnType<typeof loadBalanceConfig>>;
+};
+
 /**
  * Seat just finished `roundIndex`. Score if both sides are in, then either
  * give this seat the next pick or pass the mirror to the other seat.
+ * Prefer calling with `prisma` (not an interactive tx) — remote DBs time out
+ * when getGameConfig / eligibleCategoryIds nest inside $transaction.
  */
 async function advanceAfterRound(
-  tx: Tx,
+  db: Tx | typeof prisma,
   match: TacticMatch,
   seat: number,
   roundIndex: number,
+  opts: AdvanceOpts = {},
 ): Promise<{ step: "pick" | "wait" | "done"; result: RoundCall }> {
-  const result = await scoreRoundIfReady(tx, match.id, roundIndex);
+  const result = await scoreRoundIfReady(db, match.id, roundIndex);
   const iAmPicker = pickerSeatForRound(roundIndex) === seat;
   const nextRound = roundIndex + 1;
 
   if (!iAmPicker) {
     if (nextRound >= TACTICAL_ROUNDS) {
-      await finishTacticalMatch(tx, match.id);
+      await finishTacticalMatch(db, match.id, opts.balance);
       return { step: "done", result };
     }
     const used = usedCategoryIds(match);
-    await tx.matchTactic.update({
+    await db.matchTactic.update({
       where: { matchId: match.id },
       data: { phase: "PICK", actorSeat: seat, roundIndex: nextRound },
     });
-    await tx.match.update({
+    await db.match.update({
       where: { id: match.id },
       data: { status: "PLAYING" },
     });
-    await ensureOffers(tx, match.id, nextRound, used);
+    await ensureOffers(db, match.id, nextRound, used);
     return { step: "pick", result };
   }
 
   const opponent = 1 - seat;
   const oppPlayer = match.players.find((p) => p.seat === opponent);
-  await tx.matchTactic.update({
+  await db.matchTactic.update({
     where: { matchId: match.id },
     data: { phase: "PLAY", actorSeat: opponent, roundIndex },
   });
-  const deadlineAt = await handoffDeadline();
-  await tx.match.update({
+  const deadlineAt = opts.deadlineAt ?? (await handoffDeadline());
+  await db.match.update({
     where: { id: match.id },
     data: {
       status: oppPlayer ? "YOUR_TURN" : "WAITING",
@@ -608,7 +630,7 @@ export async function pickTacticalCategory(opts: {
       where: { id: match.id },
       data: { status: "PLAYING" },
     });
-  });
+  }, TX_OPTS);
 
   return {
     matchId: match.id,
@@ -695,7 +717,7 @@ export async function acceptTacticalInvite(opts: {
       data: { status: "PLAYING" },
     });
     if (statusUpdate.count !== 1) fail("وضعیت دوئل عوض شد", 409);
-  });
+  }, TX_OPTS);
 
   const questions = await questionsForSeatRound(match.id, 1, round.index);
   const category = await prisma.category.findUnique({
@@ -717,6 +739,50 @@ export async function acceptTacticalInvite(opts: {
   };
 }
 
+async function categoryMissionEventsForSeat(matchId: string, seat: number) {
+  // Attribute corrects to the round's picked category (not multi-tag Q links).
+  const rounds = await prisma.matchRound.findMany({
+    where: { matchId },
+    select: {
+      index: true,
+      status: true,
+      goalSeat: true,
+      category: { select: { slug: true } },
+    },
+    orderBy: { index: "asc" },
+  });
+  const categoryCorrectBySlug: Record<string, number> = {};
+  const categoryRoundWinsBySlug: Record<string, number> = {};
+
+  for (const round of rounds) {
+    const slug = round.category.slug;
+    const { from, to } = roundSpan(round.index);
+    const correct = await prisma.matchTurn.count({
+      where: {
+        matchId,
+        seat,
+        isCorrect: true,
+        questionIndex: { gte: from, lt: to },
+      },
+    });
+    if (correct > 0) {
+      categoryCorrectBySlug[slug] = (categoryCorrectBySlug[slug] ?? 0) + correct;
+    }
+    if (round.status === "SCORED" && round.goalSeat === seat) {
+      categoryRoundWinsBySlug[slug] = (categoryRoundWinsBySlug[slug] ?? 0) + 1;
+    }
+  }
+
+  const categoryCorrect = Object.values(categoryCorrectBySlug).reduce((a, b) => a + b, 0);
+  const categoryRoundWin = Object.values(categoryRoundWinsBySlug).reduce((a, b) => a + b, 0);
+  return {
+    categoryCorrectBySlug,
+    categoryRoundWinsBySlug,
+    categoryCorrect,
+    categoryRoundWin,
+  };
+}
+
 async function missionsAfterComplete(matchId: string, actorUserId: string) {
   const players = await prisma.matchPlayer.findMany({ where: { matchId } });
   let touched: string[] = [];
@@ -725,9 +791,12 @@ async function missionsAfterComplete(matchId: string, actorUserId: string) {
     const correct = await prisma.matchTurn.count({
       where: { matchId, seat: player.seat, isCorrect: true },
     });
+    const categoryEvents = await categoryMissionEventsForSeat(matchId, player.seat);
     const bumped = await bumpMissions(player.userId, {
       classicMatch: 1,
+      tacticalMatch: 1,
       correctAnswers: correct,
+      ...categoryEvents,
     });
     if (player.userId === actorUserId) touched = bumped.touched;
     await syncUserLevel(player.userId);
@@ -746,13 +815,25 @@ export async function submitTacticalAnswer(opts: {
   if (!KEYS.has(selectedKey) && selectedKey !== "TIMEOUT") fail("گزینه نامعتبر", 400);
 
   invalidateMyDuelsCache(opts.userId);
-  const match = await loadMatch(opts.matchId);
+
+  // Answer path skips roundOffers — mid-round feedback must stay snappy.
+  const match = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    include: {
+      tactic: true,
+      players: true,
+      rounds: { orderBy: { index: "asc" as const } },
+    },
+  });
+  if (!match || !isDuelKind(match.kind) || !isTacticalRule(match.ruleVersion) || !match.tactic) {
+    fail("دوئل تاکتیک پیدا نشد", 404);
+  }
   if (match.status !== "PLAYING" && match.status !== "YOUR_TURN") {
     fail("الان نوبت پاسخ این دوئل نیست", 400);
   }
   const me = match.players.find((p) => p.userId === opts.userId && !p.isBot);
   if (!me) fail("دسترسی نداری", 403);
-  if (!match.tactic || match.tactic.phase !== "PLAY" || match.tactic.actorSeat !== me.seat) {
+  if (match.tactic.phase !== "PLAY" || match.tactic.actorSeat !== me.seat) {
     fail("نوبت این راند برای تو نیست", 400);
   }
 
@@ -769,6 +850,7 @@ export async function submitTacticalAnswer(opts: {
         questionIndex: opts.questionIndex,
       },
     },
+    select: { id: true, questionId: true, answeredAt: true },
   });
   if (!turn) fail("سؤال پیدا نشد", 404);
   if (turn.answeredAt) fail("قبلاً پاسخ داده شده", 409);
@@ -784,94 +866,176 @@ export async function submitTacticalAnswer(opts: {
 
   const timedOut = selectedKey === "TIMEOUT";
   const isCorrect = !timedOut && selectedKey === question.correctKey;
+  const goalsYou = me.score;
+  const goalsOpp = match.players.find((p) => p.seat !== me.seat)?.score ?? 0;
 
-  const result = await prisma.$transaction(async (tx) => {
-    const claimed = await tx.matchTurn.updateMany({
-      where: { id: turn.id, answeredAt: null },
-      data: {
-        selectedKey: timedOut ? null : selectedKey,
-        isCorrect,
-        answeredAt: new Date(),
-        timeMs: opts.timeMs,
-      },
-    });
-    if (claimed.count === 0) return { conflict: true as const };
+  // Short interactive tx only — advanceAfterRound hits config/offers and
+  // blows the interactive timeout on remote Postgres.
+  const claimed = await prisma.$transaction(
+    async (tx) => {
+      const updated = await tx.matchTurn.updateMany({
+        where: { id: turn.id, answeredAt: null },
+        data: {
+          selectedKey: timedOut ? null : selectedKey,
+          isCorrect,
+          answeredAt: new Date(),
+          timeMs: opts.timeMs,
+        },
+      });
+      if (updated.count === 0) return { conflict: true as const };
 
-    if (me.userId) {
-      await bumpCategoryAttempt(tx, me.userId, round.categoryId, isCorrect);
-    }
+      const seatTurns = await tx.matchTurn.findMany({
+        where: {
+          matchId: match.id,
+          seat: me.seat,
+          questionIndex: { gte: from, lt: to },
+          answeredAt: { not: null },
+        },
+        select: { isCorrect: true },
+      });
+      const answered = seatTurns.length;
+      const roundCorrect = seatTurns.filter((t) => t.isCorrect).length;
 
-    const answered = await tx.matchTurn.count({
-      where: {
-        matchId: match.id,
-        seat: me.seat,
-        questionIndex: { gte: from, lt: to },
-        answeredAt: { not: null },
-      },
-    });
-    const roundCorrect = await tx.matchTurn.count({
-      where: {
-        matchId: match.id,
-        seat: me.seat,
-        questionIndex: { gte: from, lt: to },
-        isCorrect: true,
-      },
-    });
+      if (me.userId) {
+        await bumpCategoryAttempt(tx, me.userId, round.categoryId, isCorrect);
+      }
 
-    let step: "play" | "pick" | "wait" | "done" = "play";
-    let roundResult: RoundCall = null;
-    let completed = false;
+      return {
+        conflict: false as const,
+        answered,
+        roundCorrect,
+        roundScore: roundCorrect * 100,
+      };
+    },
+    TX_OPTS,
+  );
 
-    if (answered >= TACTICAL_Q_PER_ROUND) {
-      const advanced = await advanceAfterRound(tx, match, me.seat, match.tactic!.roundIndex);
-      step = advanced.step;
-      roundResult = advanced.result;
-      completed = step === "done";
-    }
+  if (claimed.conflict) fail("قبلاً پاسخ داده شده", 409);
 
-    const meRow = await tx.matchPlayer.findUnique({ where: { id: me.id } });
+  const advancedBundle =
+    claimed.answered >= TACTICAL_Q_PER_ROUND
+      ? await (async () => {
+          const [deadlineAt, balance] = await Promise.all([
+            handoffDeadline(),
+            loadBalanceConfig(),
+          ]);
+          const advanced = await advanceAfterRound(
+            prisma,
+            { ...match, roundOffers: [] } as TacticMatch,
+            me.seat,
+            match.tactic!.roundIndex,
+            { deadlineAt, balance },
+          );
+          const meRow = await prisma.matchPlayer.findUnique({
+            where: { id: me.id },
+            select: { score: true },
+          });
+          return {
+            step: advanced.step,
+            roundResult: advanced.result,
+            completed: advanced.step === "done",
+            myGoals: meRow?.score ?? goalsYou,
+          };
+        })()
+      : null;
+
+  const result = {
+    step: (advancedBundle?.step ?? "play") as "play" | "pick" | "wait" | "done",
+    roundResult: advancedBundle?.roundResult ?? null,
+    completed: advancedBundle?.completed ?? false,
+    myGoals: advancedBundle?.myGoals ?? goalsYou,
+    roundScore: claimed.roundScore,
+  };
+
+  // Fast path: mid-round answers skip offers / rematch / reward fan-out.
+  if (result.step === "play") {
     return {
-      conflict: false as const,
-      step,
-      roundResult,
+      isCorrect,
+      correctKey: question.correctKey,
+      score: result.roundScore,
+      myGoals: goalsYou,
+      oppGoals: goalsOpp,
+      seatDone: false,
+      nextStep: "play" as const,
+      roundCall: null,
+      roundCorrectMine: result.roundScore / 100,
+      roundCorrectOpp: null,
+      categoryTitle: null,
+      offers: [],
+      matchStatus: "PLAYING" as const,
+      waitingForOpponent: false,
+      completed: false,
       rewards: null,
-      completed,
-      myGoals: meRow?.score ?? 0,
-      roundScore: roundCorrect * 100,
+      elo: null,
+      missionsTouched: [] as string[],
+      correctCount: undefined,
     };
-  });
+  }
 
-  if (result.conflict) fail("قبلاً پاسخ داده شده", 409);
+  const [tacticNow, players, scoredRound] = await Promise.all([
+    prisma.matchTactic.findUnique({
+      where: { matchId: match.id },
+      select: { roundIndex: true, phase: true },
+    }),
+    prisma.matchPlayer.findMany({
+      where: { matchId: match.id },
+      select: { seat: true, score: true },
+    }),
+    result.roundResult != null
+      ? prisma.matchRound.findUnique({
+          where: {
+            matchId_index: { matchId: match.id, index: match.tactic.roundIndex },
+          },
+          include: { category: { select: { titleFa: true } } },
+        })
+      : Promise.resolve(null),
+  ]);
 
-  let rewards: RewardBundle | null = result.rewards;
+  const offers =
+    result.step === "pick" && tacticNow
+      ? await offersFor(match.id, tacticNow.roundIndex, opts.userId)
+      : [];
+
+  let rewards: RewardBundle | null = null;
   let missionsTouched: string[] = [];
+  let correctCount: number | undefined;
   if (result.completed) {
-    const balance = await loadBalanceConfig();
-    const correctCount = await prisma.matchTurn.count({
-      where: { matchId: match.id, seat: me.seat, isCorrect: true },
-    });
-    rewards = duelSeatRewards(correctCount, balance, { ranked: false });
+    const [balance, counted] = await Promise.all([
+      loadBalanceConfig(),
+      prisma.matchTurn.count({
+        where: { matchId: match.id, seat: me.seat, isCorrect: true },
+      }),
+    ]);
+    correctCount = counted;
+    rewards = duelSeatRewards(counted, balance, { ranked: false });
     missionsTouched = await missionsAfterComplete(match.id, opts.userId);
   }
 
-  const offers =
-    result.step === "pick"
-      ? await offersFor(match.id, match.tactic.roundIndex + 1, opts.userId)
-      : [];
-
-  const myGoalsRow = await prisma.matchPlayer.findUnique({
-    where: { id: me.id },
-    select: { score: true },
-  });
+  const myGoals = players.find((p) => p.seat === me.seat)?.score ?? result.myGoals;
+  const oppGoalsNow = players.find((p) => p.seat !== me.seat)?.score ?? goalsOpp;
 
   return {
     isCorrect,
     correctKey: question.correctKey,
     score: result.roundScore,
-    myGoals: myGoalsRow?.score ?? result.myGoals,
-    seatDone: result.step !== "play",
+    myGoals,
+    oppGoals: oppGoalsNow,
+    seatDone: true,
     nextStep: result.step,
     roundCall: roundCallFor(me.seat, result.roundResult),
+    roundCorrectMine:
+      scoredRound == null
+        ? result.roundScore / 100
+        : me.seat === 0
+          ? (scoredRound.correct0 ?? result.roundScore / 100)
+          : (scoredRound.correct1 ?? result.roundScore / 100),
+    roundCorrectOpp:
+      scoredRound == null
+        ? null
+        : me.seat === 0
+          ? scoredRound.correct1
+          : scoredRound.correct0,
+    categoryTitle: scoredRound?.category.titleFa ?? null,
     offers,
     matchStatus: result.completed ? "COMPLETED" : result.step === "wait" ? "WAITING" : "PLAYING",
     waitingForOpponent: result.step === "wait",
@@ -879,9 +1043,7 @@ export async function submitTacticalAnswer(opts: {
     rewards,
     elo: null,
     missionsTouched,
-    correctCount: await prisma.matchTurn.count({
-      where: { matchId: match.id, seat: me.seat, isCorrect: true },
-    }),
+    correctCount,
   };
 }
 
@@ -952,8 +1114,9 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
         where: { matchId: match.id, seat: me.seat, questionIndex: { gte: from, lt: to } },
       });
       if (have < TACTICAL_Q_PER_ROUND && round.pickerSeat !== me.seat) {
-        await prisma.$transaction((tx) =>
-          mirrorTurns(tx, match.id, me.seat, tactic.roundIndex, round.questionIds),
+        await prisma.$transaction(
+          (tx) => mirrorTurns(tx, match.id, me.seat, tactic.roundIndex, round.questionIds),
+          TX_OPTS,
         );
       }
     }
@@ -1123,7 +1286,7 @@ async function botPick(match: TacticMatch) {
         questionId: q.id,
       })),
     });
-  });
+  }, TX_OPTS);
 }
 
 async function botPlay(match: TacticMatch) {
@@ -1139,7 +1302,10 @@ async function botPlay(match: TacticMatch) {
     },
   });
   if (existing.length < TACTICAL_Q_PER_ROUND) {
-    await prisma.$transaction((tx) => mirrorTurns(tx, match.id, 1, roundIndex, round.questionIds));
+    await prisma.$transaction(
+      (tx) => mirrorTurns(tx, match.id, 1, roundIndex, round.questionIds),
+      TX_OPTS,
+    );
   }
   const turns = await prisma.matchTurn.findMany({
     where: {
@@ -1151,7 +1317,8 @@ async function botPlay(match: TacticMatch) {
   });
   const pending = turns.filter((t) => !t.answeredAt);
   if (!pending.length) {
-    await prisma.$transaction((tx) => advanceAfterRound(tx, match, 1, roundIndex));
+    const [deadlineAt, balance] = await Promise.all([handoffDeadline(), loadBalanceConfig()]);
+    await advanceAfterRound(prisma, match, 1, roundIndex, { deadlineAt, balance });
     return;
   }
 
@@ -1175,22 +1342,26 @@ async function botPlay(match: TacticMatch) {
     accuracyPctOverride: persona?.accuracyPct ?? null,
   });
 
-  await prisma.$transaction(async (tx) => {
-    for (let i = 0; i < pending.length; i++) {
-      const turn = pending[i]!;
-      const answer = sim.answers[i]!;
-      await tx.matchTurn.updateMany({
-        where: { id: turn.id, answeredAt: null },
-        data: {
-          selectedKey: answer.selectedKey,
-          isCorrect: answer.isCorrect,
-          answeredAt: new Date(),
-          timeMs: answer.timeMs,
-        },
-      });
-    }
-    await advanceAfterRound(tx, match, 1, roundIndex);
-  });
+  await prisma.$transaction(
+    async (tx) => {
+      for (let i = 0; i < pending.length; i++) {
+        const turn = pending[i]!;
+        const answer = sim.answers[i]!;
+        await tx.matchTurn.updateMany({
+          where: { id: turn.id, answeredAt: null },
+          data: {
+            selectedKey: answer.selectedKey,
+            isCorrect: answer.isCorrect,
+            answeredAt: new Date(),
+            timeMs: answer.timeMs,
+          },
+        });
+      }
+    },
+    TX_OPTS,
+  );
+  const [deadlineAt, balance] = await Promise.all([handoffDeadline(), loadBalanceConfig()]);
+  await advanceAfterRound(prisma, match, 1, roundIndex, { deadlineAt, balance });
 }
 
 export async function runTacticalBotFill(opts: { matchId: string; hostUserId: string }) {
@@ -1230,7 +1401,7 @@ export async function runTacticalBotFill(opts: { matchId: string; hostUserId: st
         where: { id: match.id, status: "WAITING" },
         data: { isBotMatch: true, status: "YOUR_TURN" },
       });
-    });
+    }, TX_OPTS);
   }
 
   await advanceTacticalBot(match.id);

@@ -20,7 +20,8 @@
     "smoke:vault": "node scripts/smoke-vault.mjs",
     "content:import-sample": "node scripts/content-import-sample.mjs",
     "smoke:bot": "node scripts/smoke-bot-tiers.mjs",
-    "smoke:invite": "node scripts/smoke-invite.mjs"
+    "smoke:invite": "node scripts/smoke-invite.mjs",
+    "smoke:tactical": "node scripts/smoke-tactical.mjs"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

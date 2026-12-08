@@ -85,7 +85,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
           <div className="mb-2 flex items-center justify-between gap-2">
             <Link
               href="/prototype/home2"
-              className="inline-flex min-h-11 items-center font-display text-[15px] tracking-[0.18em] text-primary"
+              className="inline-flex min-h-11 items-center font-display text-[16px] font-black tracking-[0.12em] text-primary"
             >
               FOOTBALLICA
             </Link>

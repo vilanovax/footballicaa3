@@ -121,6 +121,8 @@ export type ClientQuestion = {
   prompt: string;
   category: string;
   options: { key: string; text: string }[];
+  /** Instant client ✓/✕; server remains source of truth on submit. */
+  correctKey: string;
 };
 
 function toClientQuestions(rows: PlayableQuestion[]): ClientQuestion[] {
@@ -136,6 +138,7 @@ function toClientQuestions(rows: PlayableQuestion[]): ClientQuestion[] {
       { key: "C", text: q.optionC },
       { key: "D", text: q.optionD },
     ],
+    correctKey: (q.correctKey ?? "A").toUpperCase(),
   }));
 }
 
@@ -154,6 +157,7 @@ async function loadQuestionsByIds(ids: string[]): Promise<PlayableQuestion[]> {
       difficulty: true,
       template: true,
       payload: true,
+      correctKey: true,
       categories: {
         select: {
           category: {
@@ -1035,7 +1039,7 @@ async function listMyDuelsUncached(userId: string) {
                 userId: true,
                 isBot: true,
                 botTier: true,
-                user: { select: { displayName: true } },
+                user: { select: { displayName: true, avatarKey: true } },
                 botPersona: { select: { displayName: true, avatarKey: true } },
               },
             },
@@ -1098,7 +1102,8 @@ async function listMyDuelsUncached(userId: string) {
                 personaName: opponent.botPersona?.displayName,
               })
             : "در انتظار حریف"),
-        opponentAvatarKey: opponent?.botPersona?.avatarKey ?? null,
+        opponentAvatarKey:
+          opponent?.user?.avatarKey ?? opponent?.botPersona?.avatarKey ?? null,
         deadlineAt: row.match.deadlineAt,
         hoursLeft: Math.round(hoursLeft * 10) / 10,
         timeLeftLabel: formatHoursLeft(hoursLeft),

@@ -26,7 +26,18 @@ const TIME_PER_Q = 15;
 const LETTERS = ["الف", "ب", "ج", "د"];
 const KEY_BY_INDEX = ["A", "B", "C", "D"] as const;
 
-type Phase = "rules" | "pick" | "playing" | "exit";
+type Phase = "rules" | "pick" | "playing" | "roundResult" | "exit";
+
+type TacticRoundResult = {
+  next: "pick" | "wait" | "done" | "play";
+  call: string;
+  myCorrect: number;
+  oppCorrect: number | null;
+  goalsYou: number;
+  goalsOpp: number;
+  categoryTitle: string | null;
+  offers: TacticalOffer[];
+};
 
 type ArenaOption = { key: string; text: string };
 type TacticalOffer = {
@@ -46,6 +57,8 @@ type ArenaQuestion = {
   index?: number;
   serverIndex?: number;
   options: ArenaOption[];
+  /** When present, ✓/✕ paints before the network round-trip. */
+  correctKey?: string;
   template?: string;
   difficulty?: string;
   payload?: {
@@ -136,6 +149,7 @@ export function ArenaClient() {
   const meRating = livePlayer?.ratingClassic ?? 1000;
   const meBest = livePlayer?.soloBestScore ?? 0;
   const answerInFlightRef = useRef(false);
+  const actionGenRef = useRef(0);
   const isTactical = mode === "tactical";
   const isDuel = mode === "ranked" || mode === "friendly" || isTactical;
   const isDaily = mode === "daily";
@@ -431,6 +445,7 @@ export function ArenaClient() {
   const [roundLabel, setRoundLabel] = useState("انتخاب دسته");
   const [roundBanner, setRoundBanner] = useState("");
   const [pickBusy, setPickBusy] = useState(false);
+  const [roundResult, setRoundResult] = useState<TacticRoundResult | null>(null);
 
   function stampDeck(rows: ArenaQuestion[]) {
     return rows.map((q, i) => ({
@@ -447,7 +462,11 @@ export function ArenaClient() {
       void resolveAnswer(-1);
       return;
     }
-    const id = window.setTimeout(() => setTimeLeft((t) => t - 1), 1000);
+    const gen = actionGenRef.current;
+    const id = window.setTimeout(() => {
+      if (gen !== actionGenRef.current) return;
+      setTimeLeft((t) => t - 1);
+    }, 1000);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending]);
@@ -476,6 +495,7 @@ export function ArenaClient() {
   async function startMatch() {
     setDeckError("");
     setDeckLoading(true);
+    actionGenRef.current += 1;
     try {
       let openPick = false;
       let tacticalReady = false;
@@ -941,6 +961,7 @@ export function ArenaClient() {
     answerInFlightRef.current = true;
     setLocked(true);
     setSelected(selectedIdx < 0 ? null : selectedIdx);
+    setCorrectIdx(null);
     setDeckError("");
 
     const selectedKey = selectedIdx < 0 ? "TIMEOUT" : KEY_BY_INDEX[selectedIdx];
@@ -956,7 +977,66 @@ export function ArenaClient() {
     let tacticalOffers: TacticalOffer[] = [];
     let tacticalCall = "";
     let tacticalGoals = 0;
+    let tacticalOppGoals = 0;
     let tacticalCorrect: number | null = null;
+    let tacticalRoundMine = 0;
+    let tacticalRoundOpp: number | null = null;
+    let tacticalCategory: string | null = null;
+    const actionGen = ++actionGenRef.current;
+
+    // Instant ✓/✕ from deck key — do not wait on the network for status paint.
+    const localCorrect = q.correctKey ? q.correctKey.toUpperCase() : null;
+    let paintedInstant = false;
+    let nextScore = score;
+    let nextCorrect = correctCount;
+    let nextStreak = streak;
+    let nextLives = lives;
+    if (localCorrect) {
+      isCorrect = selectedKey !== "TIMEOUT" && selectedKey === localCorrect;
+      gradedCorrectIdx = indexOfKey(localCorrect);
+      setCorrectIdx(gradedCorrectIdx);
+      paintedInstant = true;
+
+      if (isCorrect) {
+        if (!isSolo && !isDuel) {
+          nextScore += 100;
+          runningScore = nextScore;
+          setScore(nextScore);
+        }
+        nextCorrect += 1;
+        nextStreak += 1;
+        setCorrectCount(nextCorrect);
+        setStreak(nextStreak);
+        setFloatText(
+          isDuel
+            ? "درست ✓"
+            : nextStreak >= 2
+              ? `+100 🔥×${nextStreak}`
+              : "+100",
+        );
+        window.setTimeout(() => setFloatText(null), 700);
+      } else {
+        nextStreak = 0;
+        setStreak(0);
+        setShake(true);
+        window.setTimeout(() => setShake(false), 360);
+        if (isDuel) {
+          setFloatText("غلط");
+          window.setTimeout(() => setFloatText(null), 650);
+        }
+      }
+
+      if (isLivesMode && !isCorrect) {
+        nextLives = Math.max(0, lives - 1);
+        setLives(nextLives);
+        setFloatText(
+          isStreak
+            ? "استریک شکست"
+            : `جان ${nextLives.toLocaleString("fa-IR")}`,
+        );
+        window.setTimeout(() => setFloatText(null), 700);
+      }
+    }
 
     try {
       if (isSolo && matchId) {
@@ -1018,8 +1098,12 @@ export function ArenaClient() {
           correctKey?: string;
           score?: number;
           myGoals?: number;
+          oppGoals?: number;
           nextStep?: string;
           roundCall?: string | null;
+          roundCorrectMine?: number;
+          roundCorrectOpp?: number | null;
+          categoryTitle?: string | null;
           offers?: TacticalOffer[];
           waitingForOpponent?: boolean;
           completed?: boolean;
@@ -1045,6 +1129,14 @@ export function ArenaClient() {
         tacticalOffers = data.offers ?? [];
         tacticalCall = data.roundCall ?? "";
         tacticalGoals = data.myGoals ?? 0;
+        tacticalOppGoals = data.oppGoals ?? 0;
+        tacticalRoundMine =
+          typeof data.roundCorrectMine === "number"
+            ? data.roundCorrectMine
+            : Math.round((typeof data.score === "number" ? data.score : 0) / 100);
+        tacticalRoundOpp =
+          typeof data.roundCorrectOpp === "number" ? data.roundCorrectOpp : null;
+        tacticalCategory = data.categoryTitle ?? q.category ?? null;
         tacticalCorrect = typeof data.correctCount === "number" ? data.correctCount : null;
         duelWaitingForOpponent = data.nextStep === "wait" || Boolean(data.waitingForOpponent);
         duelSeatDone = Boolean(
@@ -1126,66 +1218,67 @@ export function ArenaClient() {
       return;
     }
 
-    setCorrectIdx(gradedCorrectIdx);
+    if (gradedCorrectIdx != null) setCorrectIdx(gradedCorrectIdx);
     const nextAnswers = [...answers, { isCorrect }];
-    let nextScore = score;
-    let nextCorrect = correctCount;
-    let nextStreak = streak;
 
-    if (isCorrect) {
-      // Solo/duel scores come from server; daily still counts client-side.
-      if (!isSolo && !isDuel) {
-        nextScore += 100;
-        runningScore = nextScore;
-        setScore(nextScore);
+    if (!paintedInstant) {
+      if (isCorrect) {
+        // Solo/duel scores come from server; daily still counts client-side.
+        if (!isSolo && !isDuel) {
+          nextScore += 100;
+          runningScore = nextScore;
+          setScore(nextScore);
+        }
+        nextCorrect += 1;
+        nextStreak += 1;
+        setCorrectCount(nextCorrect);
+        setStreak(nextStreak);
+        setFloatText(
+          isDuel
+            ? "درست ✓"
+            : nextStreak >= 2
+              ? `+100 🔥×${nextStreak}`
+              : "+100",
+        );
+        window.setTimeout(() => setFloatText(null), 700);
+      } else {
+        nextStreak = 0;
+        setStreak(0);
+        setShake(true);
+        window.setTimeout(() => setShake(false), 360);
+        if (isDuel) {
+          setFloatText("غلط");
+          window.setTimeout(() => setFloatText(null), 650);
+        }
       }
-      nextCorrect += 1;
-      nextStreak += 1;
-      setCorrectCount(nextCorrect);
-      setStreak(nextStreak);
-      setFloatText(
-        isDuel
-          ? "ثبت شد"
-          : nextStreak >= 2
-            ? `+100 🔥×${nextStreak}`
-            : "+100",
-      );
-      window.setTimeout(() => setFloatText(null), 900);
-    } else {
-      nextStreak = 0;
-      setStreak(0);
-      setShake(true);
-      window.setTimeout(() => setShake(false), 360);
-      if (isDuel) {
-        setFloatText("ثبت شد");
+
+      if (isLivesMode && !isCorrect) {
+        nextLives = Math.max(0, lives - 1);
+        setLives(nextLives);
+        setFloatText(
+          isStreak
+            ? "استریک شکست"
+            : `جان ${nextLives.toLocaleString("fa-IR")}`,
+        );
         window.setTimeout(() => setFloatText(null), 700);
       }
-    }
-
-    let nextLives = lives;
-    if (isLivesMode && !isCorrect) {
-      nextLives = Math.max(0, lives - 1);
-      setLives(nextLives);
-      setFloatText(
-        isStreak
-          ? "استریک شکست"
-          : `جان ${nextLives.toLocaleString("fa-IR")}`,
-      );
-      window.setTimeout(() => setFloatText(null), 700);
     }
 
     setAnswers(nextAnswers);
 
     const delayMs = isSpeed
-      ? 280
-      : isDuel
-        ? 520
-        : isStreak
-          ? 480
-          : isSurvival
-            ? 560
-            : 820;
+      ? 220
+      : isTactical
+        ? 320
+        : isDuel
+          ? 380
+          : isStreak
+            ? 360
+            : isSurvival
+              ? 400
+              : 480;
     window.setTimeout(() => {
+      if (actionGen !== actionGenRef.current) return;
       const livesDead = isLivesMode && nextLives <= 0;
       const last =
         soloDone ||
@@ -1198,15 +1291,42 @@ export function ArenaClient() {
           void endMatchEarly();
           return;
         }
-        if (isTactical && tacticalNext === "pick") {
-          setOffers(tacticalOffers);
-          setRoundBanner(tacticalCall);
-          setRoundLabel(`راند بعد · انتخاب تو`);
-          setPhase("pick");
+        if (
+          isTactical &&
+          (tacticalNext === "pick" ||
+            tacticalNext === "wait" ||
+            tacticalNext === "done" ||
+            tacticalNext === "play")
+        ) {
+          actionGenRef.current += 1;
+          setRoundResult({
+            next:
+              tacticalNext === "pick" ||
+              tacticalNext === "wait" ||
+              tacticalNext === "done" ||
+              tacticalNext === "play"
+                ? tacticalNext
+                : "wait",
+            call:
+              tacticalCall ||
+              (tacticalNext === "wait"
+                ? "راند تو تمام شد · منتظر حریف"
+                : "پایان راند"),
+            myCorrect: tacticalRoundMine,
+            oppCorrect: tacticalRoundOpp,
+            goalsYou: tacticalGoals,
+            goalsOpp: tacticalOppGoals,
+            categoryTitle: tacticalCategory,
+            offers: tacticalOffers,
+          });
+          setDeck([]);
+          setAnswers([]);
           setIndex(0);
           setSelected(null);
           setCorrectIdx(null);
-          setLocked(false);
+          setLocked(true);
+          setTimeLeft(secondsPerQ);
+          setPhase("roundResult");
           answerInFlightRef.current = false;
           return;
         }
@@ -1229,10 +1349,48 @@ export function ArenaClient() {
     }, delayMs);
   }
 
+  function continueAfterRoundResult() {
+    if (!roundResult) return;
+    const next = roundResult.next;
+    const nextOffers = roundResult.offers;
+    actionGenRef.current += 1;
+    setLocked(false);
+    setSelected(null);
+    setCorrectIdx(null);
+    setFloatText(null);
+
+    if (next === "pick") {
+      setOffers(nextOffers);
+      setRoundBanner(roundResult.call);
+      setRoundLabel("راند بعد · انتخاب تو");
+      setRoundResult(null);
+      setPhase("pick");
+      return;
+    }
+    if (next === "wait") {
+      setRoundResult(null);
+      finish(roundResult.goalsYou, correctCount, {
+        waitingForOpponent: true,
+        matchId,
+      });
+      return;
+    }
+    if (next === "done") {
+      setRoundResult(null);
+      finish(roundResult.goalsYou, correctCount, { matchId });
+      return;
+    }
+    // next === play — resume current match turn
+    setRoundResult(null);
+    setPhase("rules");
+    void startMatch();
+  }
+
   async function chooseCategory(categoryId: string) {
     if (!matchId || pickBusy) return;
     setPickBusy(true);
     setDeckError("");
+    actionGenRef.current += 1;
     try {
       const res = await fetch("/api/duel/tactical/pick", {
         method: "POST",
@@ -1278,6 +1436,119 @@ export function ArenaClient() {
     }
   }
 
+  if (phase === "roundResult" && roundResult) {
+    const scored = roundResult.oppCorrect != null;
+    const wonRound = scored && roundResult.call.includes("گل برای تو");
+    const lostRound = scored && roundResult.call.includes("گل برای حریف");
+    const drawRound = scored && roundResult.call.includes("مساوی");
+    const title = scored
+      ? roundResult.call
+      : roundResult.next === "wait"
+        ? "راند ثبت شد"
+        : roundResult.call || "پایان راند";
+    const stampText = wonRound
+      ? "برد راند"
+      : lostRound
+        ? "باخت راند"
+        : drawRound
+          ? "مساوی"
+          : roundResult.next === "wait"
+            ? "منتظر"
+            : "پایان راند";
+    const stampClass = wonRound
+      ? "result-stamp result-stamp-win"
+      : lostRound
+        ? "result-stamp result-stamp-loss"
+        : "result-stamp result-stamp-draw";
+    const boardTone = wonRound ? "is-win" : lostRound ? "is-loss" : drawRound ? "is-draw" : "";
+    const cta =
+      roundResult.next === "pick"
+        ? "برو انتخاب دسته"
+        : roundResult.next === "wait"
+          ? "برو انتظار حریف"
+          : roundResult.next === "done"
+            ? "سوت پایان"
+            : "ادامه بازی";
+
+    return (
+      <div className="tactic-pick-stage">
+        <div className="tactic-pick-grid" aria-hidden />
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3">
+          <div className={`tactic-round-board ${boardTone}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="arena-live-dot" aria-hidden />
+                <span className="text-[10px] font-black text-primary">ROUND DONE</span>
+              </div>
+              {roundResult.categoryTitle ? (
+                <span className="angled-tag rounded-md border border-border/55 bg-bg/50 px-2 py-0.5">
+                  <span className="text-[10px] font-black text-secondary">
+                    {roundResult.categoryTitle}
+                  </span>
+                </span>
+              ) : null}
+            </div>
+
+            <div className={stampClass}>{stampText}</div>
+            <h1 className="font-display text-[24px] font-black leading-tight text-text">{title}</h1>
+
+            {/* Goals — hero scoreline */}
+            <div className="tactic-round-scoreline" aria-label="جدول گل">
+              <div className="rounded-2xl border border-primary/40 bg-primary/10 px-2 py-3">
+                <div className="text-[10px] font-bold text-secondary">تو</div>
+                <div
+                  className={`tactic-round-goal mt-1 ${
+                    lostRound ? "text-danger" : wonRound ? "text-primary" : "text-text"
+                  }`}
+                >
+                  {faNum(roundResult.goalsYou)}
+                </div>
+              </div>
+              <div className="waiting-vs-badge">VS</div>
+              <div className="rounded-2xl border border-rating/40 bg-rating/10 px-2 py-3">
+                <div className="text-[10px] font-bold text-secondary">حریف</div>
+                <div className="tactic-round-goal mt-1 text-rating">
+                  {faNum(roundResult.goalsOpp)}
+                </div>
+              </div>
+            </div>
+            <p className="text-[10px] font-bold text-secondary">گل‌های مسابقه</p>
+
+            {/* Round correct counts — secondary */}
+            <div className="grid grid-cols-2 gap-1.5">
+              <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2">
+                <div className="text-[9px] font-bold text-secondary">درست این راند · تو</div>
+                <div className="num-fa mt-0.5 text-lg font-black text-primary">
+                  {faNum(roundResult.myCorrect)}
+                </div>
+              </div>
+              <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2">
+                <div className="text-[9px] font-bold text-secondary">درست این راند · حریف</div>
+                <div className="num-fa mt-0.5 text-lg font-black text-rating">
+                  {scored ? faNum(roundResult.oppCorrect ?? 0) : "؟"}
+                </div>
+              </div>
+            </div>
+
+            {!scored && roundResult.next === "wait" ? (
+              <p className="text-[11px] font-bold text-secondary">
+                گل راند بعد از پاسخ حریف معلوم می‌شود
+              </p>
+            ) : null}
+
+            <EmeraldButton
+              onClick={() => continueAfterRoundResult()}
+              className="home-cta-pulse inline-flex min-h-12 w-full items-center justify-center gap-2 text-base"
+            >
+              <PlayIcon />
+              {cta}
+            </EmeraldButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (phase === "pick") {
     const hotSlug = offers.reduce<{ slug: string; rate: number } | null>((best, offer) => {
       if (offer.attemptCount < 3) return best;
@@ -1290,121 +1561,103 @@ export function ArenaClient() {
       <div className="tactic-pick-stage">
         <div className="tactic-pick-grid" aria-hidden />
 
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3">
-          <div className="arena-broadcast-hud shrink-0 overflow-hidden px-3 py-2.5">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2.5">
+          <div className="tactic-pick-board">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
                 <span className="arena-live-dot" aria-hidden />
-                <span className="text-[10px] font-black tracking-[0.14em] text-primary">
-                  TACTIC LIVE
-                </span>
+                <span className="text-[10px] font-black text-primary">TACTIC LIVE</span>
               </div>
               <span className="angled-tag rounded-md border border-coin/40 bg-coin/15 px-2 py-0.5">
                 <span className="text-[10px] font-black text-coin">{roundLabel}</span>
               </span>
             </div>
-            <h1 className="text-center font-[family-name:var(--font-display)] text-[28px] leading-none tracking-wide text-text">
-              انتخاب زمین
-            </h1>
-            <p className="mt-1.5 text-center text-[11px] font-bold leading-relaxed text-secondary">
-              یکی از سه دسته · برد راند = ۱ گل · مساوی گل ندارد
-            </p>
-          </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
-            {[
-              { k: "pick", t: "انتخاب تو", c: "border-primary/40 bg-primary/10 text-primary" },
-              { k: "win", t: "برد = گل", c: "border-coin/40 bg-coin/10 text-coin" },
-              { k: "draw", t: "مساوی = ۰", c: "border-border/50 bg-bg/40 text-secondary" },
-            ].map((chip) => (
-              <div
-                key={chip.k}
-                className={`rounded-xl border px-1.5 py-2 text-center text-[10px] font-black ${chip.c}`}
-              >
-                {chip.t}
-              </div>
-            ))}
-          </div>
+            <div className="text-center">
+              <h1 className="font-display text-[30px] font-black leading-none text-text">
+                انتخاب زمین
+              </h1>
+              <p className="mt-1.5 text-[11px] font-bold text-secondary">
+                لمس کارت = شروع راند · برد راند یک گل
+              </p>
+            </div>
 
-          {roundBanner ? (
-            <p className="mt-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary animate-fade-pop">
-              {roundBanner}
-            </p>
-          ) : null}
+            {roundBanner ? (
+              <p className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary animate-fade-pop">
+                {roundBanner}
+              </p>
+            ) : null}
 
-          <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2.5">
-            {offers.map((offer, i) => {
-              const mastered =
-                offer.attemptCount > 0
-                  ? Math.round((offer.correctCount / offer.attemptCount) * 100)
-                  : 0;
-              const isHot = hotSlug === offer.slug;
-              return (
-                <button
-                  key={offer.id}
-                  type="button"
-                  disabled={pickBusy}
-                  onClick={() => void chooseCategory(offer.id)}
-                  className={`tactic-pick-card ${isHot ? "is-hot" : ""}`}
-                >
-                  <span className="tactic-pick-num num-fa">{faNum(i + 1)}</span>
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-1.5">
-                      <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg border ${
-                          isHot
-                            ? "border-primary/45 bg-primary/15 text-primary"
-                            : "border-border/50 bg-bg/40 text-coin"
-                        }`}
-                      >
-                        <TacticCatGlyph slug={offer.slug} />
-                      </span>
-                      <span className="truncate text-[15px] font-black text-text">
-                        {offer.titleFa}
-                      </span>
-                      {isHot ? (
-                        <span className="shrink-0 rounded-md bg-primary/20 px-1.5 py-0.5 text-[9px] font-black text-primary">
-                          قوی‌ترین
+            <div className="flex flex-col gap-2">
+              {offers.map((offer, i) => {
+                const mastered =
+                  offer.attemptCount > 0
+                    ? Math.round((offer.correctCount / offer.attemptCount) * 100)
+                    : 0;
+                const isHot = hotSlug === offer.slug;
+                return (
+                  <button
+                    key={offer.id}
+                    type="button"
+                    disabled={pickBusy}
+                    onClick={() => void chooseCategory(offer.id)}
+                    className={`tactic-pick-card ${isHot ? "is-hot" : ""}`}
+                  >
+                    <span className="tactic-pick-num num-fa">{faNum(i + 1)}</span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          className={`flex h-7 w-7 items-center justify-center rounded-lg border ${
+                            isHot
+                              ? "border-primary/45 bg-primary/15 text-primary"
+                              : "border-border/50 bg-bg/40 text-coin"
+                          }`}
+                        >
+                          <TacticCatGlyph slug={offer.slug} />
                         </span>
-                      ) : null}
-                    </span>
-                    <span className="mt-1 block text-[10px] font-bold text-secondary">
-                      {offer.attemptCount > 0
-                        ? `${faNum(offer.correctCount)} درست از ${faNum(offer.attemptCount)} · ${faNum(offer.roundsWon)} گل`
-                        : "زمین تازه · هنوز سابقه‌ای نیست"}
-                    </span>
-                    {offer.attemptCount > 0 ? (
-                      <span className="tactic-pick-meter" aria-hidden>
-                        <span style={{ width: `${Math.min(100, mastered)}%` }} />
+                        <span className="truncate text-[15px] font-black text-text">
+                          {offer.titleFa}
+                        </span>
+                        {isHot ? (
+                          <span className="shrink-0 rounded-md bg-primary/20 px-1.5 py-0.5 text-[9px] font-black text-primary">
+                            قوی‌ترین
+                          </span>
+                        ) : null}
                       </span>
-                    ) : (
-                      <span className="tactic-pick-meter" aria-hidden>
-                        <span style={{ width: "8%", opacity: 0.35 }} />
+                      <span className="mt-1 block text-[10px] font-bold text-secondary">
+                        {offer.attemptCount > 0
+                          ? `${faNum(offer.correctCount)} درست از ${faNum(offer.attemptCount)} · ${faNum(offer.roundsWon)} گل`
+                          : "زمین تازه · هنوز سابقه‌ای نیست"}
                       </span>
-                    )}
-                  </span>
-                  <span className="tactic-pick-cta">
-                    {pickBusy ? (
-                      "…"
-                    ) : (
-                      <>
-                        برو
-                        <PlayIcon className="h-3.5 w-3.5" />
-                      </>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+                      {offer.attemptCount > 0 ? (
+                        <span className="tactic-pick-meter" aria-hidden>
+                          <span style={{ width: `${Math.min(100, mastered)}%` }} />
+                        </span>
+                      ) : (
+                        <span className="tactic-pick-meter" aria-hidden>
+                          <span style={{ width: "8%", opacity: 0.35 }} />
+                        </span>
+                      )}
+                    </span>
+                    <span className="tactic-pick-cta">
+                      {pickBusy ? (
+                        "…"
+                      ) : (
+                        <>
+                          برو
+                          <PlayIcon className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {deckError ? (
-            <p className="mt-2 text-center text-[11px] font-bold text-danger">{deckError}</p>
-          ) : (
-            <p className="mt-2 text-center text-[10px] font-bold text-secondary/80">
-              لمس کارت = شروع راند روی همان دسته
-            </p>
-          )}
+            <p className="mt-auto pt-3 text-center text-[11px] font-bold text-danger">{deckError}</p>
+          ) : null}
         </div>
       </div>
     );
@@ -1415,252 +1668,198 @@ export function ArenaClient() {
     const opponentLabel = isDuel
       ? mode === "ranked"
         ? "حریف ناشناس"
-        : "دوست"
+        : "دوست مخفی"
       : isDaily
         ? "جدول امروز"
         : "رکورد";
-    const opponentGlyph = isDuel ? (mode === "ranked" ? "?" : "👤") : isDaily ? "★" : "🏆";
-    const opponentSub = isDuel ? "مخفی" : isDaily ? "۱ تلاش" : "هدف";
+    const opponentGlyph = isDuel ? "?" : isDaily ? "★" : "🏆";
+    const opponentSub = isDuel ? "جواب مخفی" : isDaily ? "۱ تلاش" : "هدف شخصی";
     const meSub = isDuel
-      ? faNum(meRating)
+      ? `Elo ${faNum(meRating)}`
       : isDaily
         ? "تلاش آزاد"
-        : faNum(meBest);
-    const timerBorder = isDaily
-      ? "border-coin/50 shadow-[0_0_18px_rgba(232,196,95,0.22)]"
-      : "border-primary/45 shadow-[0_0_18px_rgba(105,221,160,0.22)]";
-    const timerColor = isDaily ? "text-coin" : "text-primary";
-    const gateAccent = isDaily
-      ? "border-coin/45 text-coin"
+        : `بهترین ${faNum(meBest)}`;
+    const secsPerQ = isHigher ? 10 : isCareer ? 12 : isTactical ? TIME_PER_Q : TIME_PER_Q;
+    const ruleChips = isTactical
+      ? [
+          { k: "rounds", t: "۶ راند", s: "هر راند ۵ سؤال" },
+          { k: "goal", t: "برد = گل", s: "مساوی صفر" },
+          { k: "pick", t: "۳ دسته", s: "انتخاب هر راند" },
+        ]
       : isDuel
-        ? "border-rating/45 text-rating"
-        : "border-primary/45 text-primary";
+        ? [
+            { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(secsPerQ)}ث هر کدام` },
+            { k: "hide", t: "حریف مخفی", s: "تا سوت پایان" },
+            { k: "pts", t: "درست +۱۰۰", s: "فوری برای تو" },
+          ]
+        : isDaily
+          ? [
+              { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(TIME_PER_Q)}ث` },
+              { k: "try", t: "۱ تلاش", s: "امروز" },
+              { k: "board", t: "جدول", s: "لیدربورد روزانه" },
+            ]
+          : [
+              {
+                k: "q",
+                t: `${faNum(
+                  isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
+                    ? 8
+                    : isHigher
+                      ? 10
+                      : isSpeed
+                        ? 0
+                        : isMarathon
+                          ? 90
+                          : isPenalty
+                            ? 5
+                            : Q_COUNT,
+                )} ${isSpeed ? "ثانیه" : "سؤال"}`,
+                s: isSpeed
+                  ? "هرچه بیشتر"
+                  : isSurvival
+                    ? "۳ جان"
+                    : isStreak
+                      ? "یک اشتباه = پایان"
+                      : isPractice
+                        ? "بدون جایزه"
+                        : `${faNum(secsPerQ)}ث / سؤال`,
+              },
+              {
+                k: "mode",
+                t: modeMeta.titleFa,
+                s: modeMeta.badge,
+              },
+              {
+                k: "goal",
+                t: isSolo ? "رکورد" : "امتیاز",
+                s: isSolo ? faNum(meBest) : "ثبت در کارنامه",
+              },
+            ];
 
     return (
       <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
         {kickFlash ? <div className="arena-kick-flash pointer-events-none absolute inset-0 z-40" /> : null}
 
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
           style={{
             backgroundImage:
               "linear-gradient(#69DDA0 1px, transparent 1px), linear-gradient(90deg, #69DDA0 1px, transparent 1px)",
             backgroundSize: "26px 26px",
           }}
         />
-        <div
-          className={`pointer-events-none absolute inset-x-0 top-0 h-40 ${
-            isDaily
-              ? "bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,196,95,0.22),transparent_70%)]"
-              : "bg-[radial-gradient(ellipse_at_50%_0%,rgba(105,221,160,0.2),transparent_70%)]"
-          }`}
-        />
 
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-          {/* Match briefing HUD — no fake quiz yet */}
-          <div
-            className={`arena-broadcast-hud mb-3 shrink-0 overflow-hidden px-2.5 py-2.5 ${
-              isDaily ? "border-coin/35" : ""
-            }`}
-          >
-            <div className="mb-2 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => router.push(isDaily ? "/prototype/home2" : "/prototype/play")}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-bg/80 text-sm font-black text-secondary active:scale-95"
-                aria-label="بازگشت"
-              >
-                ✕
-              </button>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5">
+          {/* Compact chrome */}
+          <div className="mb-2 flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => router.push(isDaily ? "/prototype/home2" : "/prototype/play")}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-bg/80 text-sm font-black text-secondary active:scale-95"
+              aria-label="بازگشت"
+            >
+              ✕
+            </button>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="arena-kickoff-whistle">
                   <span className="arena-live-dot" aria-hidden />
-                  <span className="text-[10px] font-black text-danger">سوت شروع</span>
-                  <span className={`rounded-md border px-1.5 py-0.5 ${modeMeta.accent}`}>
-                    <span className="text-[9px] font-black">{modeMeta.titleEn}</span>
-                  </span>
-                </div>
-                <div className="mt-0.5 truncate text-[12px] font-extrabold text-text">
-                  {modeMeta.titleFa}
-                  <span className="mx-1 text-secondary">·</span>
-                  <span className="text-secondary">{modeMeta.badge}</span>
-                </div>
-              </div>
-
-              <div
-                className={`arena-timer-ring flex h-[52px] min-w-[58px] shrink-0 flex-col items-center justify-center rounded-2xl border bg-bg ${timerBorder}`}
-                title="زمان هر سؤال"
-              >
-                <div
-                  className={`font-[family-name:var(--font-display)] text-[30px] leading-none tabular-nums ${timerColor}`}
-                >
-                  {String(TIME_PER_Q).padStart(2, "0")}
-                </div>
-                <span className="mt-0.5 text-[8px] font-bold text-secondary">ثانیه</span>
+                  KICKOFF
+                </span>
+                <span className={`rounded-md border px-1.5 py-0.5 ${modeMeta.accent}`}>
+                  <span className="text-[9px] font-black">{modeMeta.titleEn}</span>
+                </span>
               </div>
             </div>
-
             <div
-              className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 ${
-                isDaily ? "border-coin/35 bg-coin/5" : "border-border/45 bg-bg/45"
+              className={`rounded-xl border px-2.5 py-1 text-center ${
+                isDaily
+                  ? "border-coin/45 bg-coin/10 text-coin"
+                  : "border-primary/40 bg-primary/10 text-primary"
               }`}
+              title="زمان هر سؤال"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-base font-black ${
-                    isDaily
-                      ? "border-coin/50 bg-coin/15 text-coin"
-                      : "border-primary/50 bg-primary/15 text-primary"
-                  }`}
-                >
-                  {meInitial}
+              <div className="num-fa text-base font-black leading-none">{faNum(secsPerQ)}</div>
+              <div className="mt-0.5 text-[8px] font-bold text-secondary">ث / سؤال</div>
+            </div>
+          </div>
+
+          {/* One composition: pitch + fighters + rules */}
+          <div className={`arena-kickoff-board ${isDaily ? "is-daily" : ""}`}>
+            <div className="arena-kickoff-pitch" aria-hidden>
+              <span className="arena-kickoff-ball" />
+              <div className="arena-kickoff-fighters">
+                <div className="arena-fighter arena-fighter-you">
+                  <div className="arena-fighter-avatar border-primary bg-primary/25 text-primary">
+                    {meInitial}
+                  </div>
+                  <div className="max-w-full truncate px-0.5 text-[10px] font-black text-text">
+                    {meName}
+                  </div>
+                  <div className="num-fa text-[9px] font-bold text-primary">{meSub}</div>
                 </div>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-black text-text">{meName}</div>
+
+                <div className="waiting-vs-badge">VS</div>
+
+                <div className="arena-fighter arena-fighter-foe">
                   <div
-                    className={`text-[10px] font-bold tabular-nums ${
-                      isDaily ? "text-coin" : "text-primary"
+                    className={`arena-fighter-avatar ${
+                      isDuel
+                        ? "border-rating bg-rating/20 text-rating"
+                        : "border-coin bg-coin/20 text-coin"
                     }`}
                   >
-                    {meSub}
+                    {opponentGlyph}
                   </div>
-                </div>
-              </div>
-              <div className="arena-vs-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-text/20 bg-bg text-[10px] font-black text-text">
-                VS
-              </div>
-              <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
-                <div className="min-w-0 text-left">
-                  <div className="truncate text-xs font-black text-text">{opponentLabel}</div>
+                  <div className="max-w-full truncate px-0.5 text-[10px] font-black text-text">
+                    {opponentLabel}
+                  </div>
                   <div
-                    className={`text-[10px] font-bold ${
+                    className={`text-[9px] font-bold ${
                       isDuel ? "text-rating" : isDaily ? "text-coin" : "text-secondary"
                     }`}
                   >
                     {opponentSub}
                   </div>
                 </div>
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-base font-black ${
-                    isDuel
-                      ? "border-rating/50 bg-rating/15 text-rating"
-                      : "border-coin/50 bg-coin/15 text-coin"
-                  }`}
-                >
-                  {opponentGlyph}
-                </div>
               </div>
             </div>
-          </div>
 
-          {/* Locked gate — no spoiler Q/A (was confusing vs real quiz) */}
-          <div className="relative mb-3 flex min-h-0 flex-1 flex-col justify-center">
-            <div className="arena-jumbotron relative overflow-hidden px-4 py-8 text-center">
-              <div className="pointer-events-none absolute -left-8 top-0 h-28 w-28 rounded-full bg-primary/10 blur-3xl" />
-              <div className="pointer-events-none absolute -right-8 bottom-0 h-28 w-28 rounded-full bg-rating/10 blur-3xl" />
-
-              <div
-                className={`relative z-10 mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border-2 bg-bg/70 text-2xl shadow-lg ${gateAccent}`}
-                aria-hidden
-              >
-                🔒
-              </div>
-              <p className="relative z-10 text-lg font-black text-text">زمین آماده است</p>
-              <p className="relative z-10 mt-1.5 text-xs font-bold leading-relaxed text-secondary">
+            <div className="px-3.5 pb-3.5 pt-3 text-center">
+              <h1 className="font-display text-[28px] font-black leading-none text-text">
+                {isTactical ? "انتخاب زمین" : modeMeta.titleFa}
+              </h1>
+              <p className="mt-1.5 text-[11px] font-bold leading-relaxed text-secondary">
                 {isTactical
-                  ? "۶ راند · هر راند ۵ سؤال · برد راند = ۱ گل · مساوی راند گل ندارد"
-                  : isSpeed
-                  ? "۶۰ ثانیه · هرچه بیشتر"
-                  : isSurvival
-                    ? "۳ جان · تا جایی که بمانی"
-                    : isStreak
-                      ? "یک اشتباه = پایان · زنجیره آتشین"
-                      : isMarathon
-                        ? "تا ۹۰ سؤال · ۱۵ ثانیه هر کدام"
-                        : isPenalty
-                          ? "۵ ضربه پنالتی · ۸ ثانیه"
-                          : isPractice
-                            ? "۱۰ سؤال · ۲۰ ثانیه · بدون جایزه"
-                    : `${(
-                        isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
-                          ? 8
-                          : isHigher
-                            ? 10
-                            : Q_COUNT
-                      ).toLocaleString("fa-IR")} سؤال · هر کدام ${(
-                        isHigher
-                          ? 10
-                          : isLogo
-                            ? 11
-                            : isKit || isCareer || isSilhouette || isStadium
-                              ? 12
-                              : isMissing
-                                ? 14
-                                : TIME_PER_Q
-                      ).toLocaleString("fa-IR")} ثانیه`}
-                {isDuel ? " · جواب حریف مخفی" : ""}
-              </p>
-              <p
-                className={`relative z-10 mt-3 inline-flex rounded-full border bg-bg/80 px-3 py-1 text-[11px] font-black ${gateAccent}`}
-              >
-                سؤال ۱ تا سوت قفل است
+                  ? "سوت بزن · یکی از ۳ دسته را انتخاب کن"
+                  : isDuel
+                    ? "جواب خودت فوری · امتیاز حریف مخفی"
+                    : modeMeta.badge}
               </p>
 
-              {/* Empty option silhouettes — shape only, no spoilers */}
-              <div className="relative z-10 mt-5 space-y-1.5 opacity-35" aria-hidden>
-                {LETTERS.map((letter) => (
-                  <div
-                    key={letter}
-                    className="flex items-center gap-2 rounded-xl border border-border/40 bg-bg/40 px-3 py-2.5"
-                  >
-                    <span className="hex-badge border border-border/50 text-[10px] text-secondary">
-                      {letter}
-                    </span>
-                    <span className="h-2 flex-1 rounded-full bg-border/50" />
+              <div className="mt-3 grid grid-cols-3 gap-1.5">
+                {ruleChips.map((chip) => (
+                  <div key={chip.k} className="arena-rule-chip">
+                    <div className="text-[11px] font-black text-text">{chip.t}</div>
+                    <div className="mt-0.5 text-[9px] font-bold leading-tight text-secondary">
+                      {chip.s}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="shrink-0 space-y-2">
-            <div className="flex flex-wrap justify-center gap-1.5">
-              <span className="rounded-md border border-coin/30 bg-coin/10 px-2 py-0.5 text-[10px] font-black text-coin">
-                درست +۱۰۰
-              </span>
-              <span
-                className={`rounded-md border px-2 py-0.5 text-[10px] font-black ${
-                  isDaily
-                    ? "border-coin/30 bg-coin/10 text-coin"
-                    : "border-primary/30 bg-primary/10 text-primary"
-                }`}
-              >
-                {(isHigher ? 10 : isCareer ? 12 : TIME_PER_Q).toLocaleString("fa-IR")}ث / سؤال
-              </span>
-              {isDuel ? (
-                <span className="rounded-md border border-rating/30 bg-rating/10 px-2 py-0.5 text-[10px] font-black text-rating">
-                  نتیجه مخفی
-                </span>
-              ) : isDaily ? (
-                <span className="rounded-md border border-coin/30 bg-coin/10 px-2 py-0.5 text-[10px] font-black text-coin">
-                  لیدربورد مستقل
-                </span>
-              ) : (
-                <span className="rounded-md border border-border/50 bg-bg/50 px-2 py-0.5 text-[10px] font-black text-secondary">
-                  رکورد رسمی
-                </span>
-              )}
-            </div>
+          <div className="mt-auto shrink-0 space-y-1.5 pt-3">
             {deckError ? (
-              <p className="mb-2 text-center text-[11px] font-bold text-danger">{deckError}</p>
+              <p className="text-center text-[11px] font-bold text-danger">{deckError}</p>
             ) : null}
             {isDaily ? (
               <button
                 type="button"
                 onClick={() => void startMatch()}
                 disabled={deckLoading}
-                className="game-btn-gold home-cta-pulse inline-flex min-h-12 w-full items-center justify-center gap-2 text-base disabled:opacity-60"
+                className="game-btn-gold home-cta-pulse inline-flex min-h-13 w-full items-center justify-center gap-2 text-base disabled:opacity-60"
               >
                 <PlayIcon />
                 {deckLoading ? "در حال بارگذاری…" : modeMeta.kickCta}
@@ -1669,7 +1868,7 @@ export function ArenaClient() {
               <EmeraldButton
                 onClick={() => void startMatch()}
                 disabled={deckLoading}
-                className="home-cta-pulse inline-flex min-h-12 w-full items-center justify-center gap-2 text-base disabled:opacity-60"
+                className="home-cta-pulse inline-flex min-h-13 w-full items-center justify-center gap-2 text-base disabled:opacity-60"
               >
                 <PlayIcon />
                 {deckLoading ? "در حال بارگذاری…" : modeMeta.kickCta}
@@ -1753,7 +1952,13 @@ export function ArenaClient() {
       ) : null}
 
       {floatText ? (
-        <div className="animate-float-score pointer-events-none absolute left-1/2 top-[28%] z-30 -translate-x-1/2 whitespace-nowrap text-3xl font-black text-primary drop-shadow-[0_0_18px_rgba(105,221,160,0.8)]">
+        <div
+          className={`animate-float-score pointer-events-none absolute left-1/2 top-[28%] z-30 -translate-x-1/2 whitespace-nowrap text-3xl font-black ${
+            floatText === "غلط" || floatText.startsWith("جان") || floatText.includes("شکست")
+              ? "text-danger drop-shadow-[0_0_18px_rgba(237,139,145,0.75)]"
+              : "text-primary drop-shadow-[0_0_18px_rgba(105,221,160,0.8)]"
+          }`}
+        >
           {floatText}
         </div>
       ) : null}
@@ -1803,7 +2008,7 @@ export function ArenaClient() {
                   : isSurvival
                     ? "border-fan/35 bg-fan/10"
                     : isDuel
-                      ? "border-rating/35 bg-rating/10"
+                      ? "border-primary/35 bg-primary/10"
                       : "border-coin/35 bg-coin/10"
               }`}
             >
@@ -1834,10 +2039,10 @@ export function ArenaClient() {
                 </>
               ) : isDuel ? (
                 <>
-                  <span className="text-[9px] font-bold text-secondary">ثبت</span>
-                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-rating">
-                    {answers.length.toLocaleString("fa-IR")}
-                    <span className="text-[10px] text-rating/70">
+                  <span className="text-[9px] font-bold text-secondary">درست</span>
+                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-primary">
+                    {correctCount.toLocaleString("fa-IR")}
+                    <span className="text-[10px] text-primary/70">
                       /{liveTotal.toLocaleString("fa-IR")}
                     </span>
                   </span>
@@ -1894,11 +2099,9 @@ export function ArenaClient() {
               const ans = answers[i];
               let cls = "bg-bg/80 border border-border/50";
               if (ans) {
-                cls = isDuel
-                  ? "bg-rating shadow-[0_0_8px_#91B7ED] border-rating/50"
-                  : ans.isCorrect
-                    ? "bg-primary shadow-[0_0_8px_#69DDA0] border-primary/50"
-                    : "bg-danger border-danger/50";
+                cls = ans.isCorrect
+                  ? "bg-primary shadow-[0_0_8px_#69DDA0] border-primary/50"
+                  : "bg-danger border-danger/50";
               } else if (i === index) {
                 cls = "bg-text/75 border-text/40 arena-seg-pulse";
               }
@@ -1990,7 +2193,31 @@ export function ArenaClient() {
             </p>
           ) : null}
           {isDuel && !locked ? (
-            <p className="mt-2 text-[10px] font-bold text-rating/80">یک لمس · نتیجه بعداً باز می‌شود</p>
+            <p className="mt-2 text-[10px] font-bold text-rating/80">
+              درست/غلط همین لحظه · نتیجه حریف مخفی
+            </p>
+          ) : null}
+          {isDuel && locked ? (
+            <p
+              className={`mt-2 text-[11px] font-black ${
+                correctIdx === null
+                  ? "text-rating"
+                  : selected === correctIdx
+                    ? "text-primary"
+                    : "text-danger"
+              }`}
+            >
+              {correctIdx === null
+                ? "در حال ثبت…"
+                : selected === correctIdx
+                  ? "درست"
+                  : selected === null
+                    ? "وقت تمام · غلط"
+                    : "غلط"}
+              {isTactical && correctIdx !== null
+                ? ` · این راند ${correctCount.toLocaleString("fa-IR")}/${liveTotal.toLocaleString("fa-IR")}`
+                : ""}
+            </p>
           ) : null}
           {deckError ? (
             <p className="mt-2 text-[11px] font-bold text-danger">{deckError}</p>
@@ -2064,15 +2291,16 @@ export function ArenaClient() {
           style={{ animationDelay: "40ms" }}
         >
           {q.options.map((opt, idx) => {
+            const graded = locked && correctIdx !== null;
+            const pending = locked && !graded && idx === selected;
             let cls = "arena-option arena-option-fill arena-option-playable";
             if (locked) {
-              if (isDuel) {
-                if (idx === selected) cls += " opt-locked animate-radar";
-                else cls += " opt-dim";
-              } else if (correctIdx !== null && idx === correctIdx) {
+              if (graded && idx === correctIdx) {
                 cls += " opt-correct";
-              } else if (idx === selected) {
+              } else if (graded && idx === selected) {
                 cls += " opt-wrong";
+              } else if (pending) {
+                cls += " opt-locked animate-radar";
               } else {
                 cls += " opt-dim";
               }
@@ -2088,11 +2316,11 @@ export function ArenaClient() {
               >
                 <span
                   className={`hex-badge hex-badge-lg shrink-0 border ${
-                    locked && !isDuel && correctIdx !== null && idx === correctIdx
+                    graded && idx === correctIdx
                       ? "border-primary/60 text-primary"
-                      : locked && !isDuel && idx === selected
+                      : graded && idx === selected
                         ? "border-danger/60 text-danger"
-                        : locked && isDuel && idx === selected
+                        : pending
                           ? "border-rating/60 text-rating"
                           : "border-primary/45 text-primary"
                   }`}
@@ -2100,20 +2328,17 @@ export function ArenaClient() {
                   {LETTERS[idx]}
                 </span>
                 <span className="flex-1 text-[16px] font-black leading-snug text-text">{opt.text}</span>
-                {locked && isDuel && idx === selected ? (
-                  <span className="shrink-0 rounded-lg bg-rating/30 px-2 py-1 text-xs font-black text-rating">
-                    ثبت ✓
+                {pending ? (
+                  <span className="shrink-0 rounded-lg bg-rating/25 px-2 py-1 text-xs font-black text-rating">
+                    …
                   </span>
                 ) : null}
-                {locked && !isDuel && correctIdx !== null && idx === correctIdx ? (
+                {graded && idx === correctIdx ? (
                   <span className="shrink-0 text-lg font-black text-primary" aria-hidden>
                     ✓
                   </span>
                 ) : null}
-                {locked &&
-                !isDuel &&
-                idx === selected &&
-                (correctIdx === null || idx !== correctIdx) ? (
+                {graded && idx === selected && idx !== correctIdx ? (
                   <span className="shrink-0 text-lg font-black text-danger" aria-hidden>
                     ✕
                   </span>

@@ -13,6 +13,7 @@ const missionsListCache = new TtlCache<{
 export function invalidateMissionsListCache(userId?: string) {
   if (!userId) {
     missionsListCache.clear();
+    missionDefsCache.clear();
     return;
   }
   missionsListCache.delete(userId);
@@ -83,7 +84,10 @@ export type MissionMetric =
   | "streak_match"
   | "marathon_match"
   | "penalty_match"
-  | "vision_match";
+  | "vision_match"
+  | "tactical_match"
+  | "category_correct"
+  | "category_round_win";
 
 export type MissionEvents = {
   classicMatch?: number;
@@ -106,6 +110,15 @@ export type MissionEvents = {
   marathonMatch?: number;
   penaltyMatch?: number;
   visionMatch?: number;
+  tacticalMatch?: number;
+  /** Correct answers counted toward a specific category slug. */
+  categoryCorrectBySlug?: Record<string, number>;
+  /** Tactical round wins by category slug. */
+  categoryRoundWinsBySlug?: Record<string, number>;
+  /** Any-category correct answers (sum). */
+  categoryCorrect?: number;
+  /** Any-category tactical round wins. */
+  categoryRoundWin?: number;
 };
 
 const TEHRAN = "Asia/Tehran";
@@ -149,7 +162,27 @@ async function xpPerLevelFromConfig() {
   return cfg.xpPerLevel;
 }
 
+function parseCategoryMetric(metric: string): { kind: "correct" | "round_win"; slug: string } | null {
+  if (metric.startsWith("category_correct:")) {
+    const slug = metric.slice("category_correct:".length).trim();
+    return slug ? { kind: "correct", slug } : null;
+  }
+  if (metric.startsWith("category_round_win:")) {
+    const slug = metric.slice("category_round_win:".length).trim();
+    return slug ? { kind: "round_win", slug } : null;
+  }
+  return null;
+}
+
 function eventDelta(metric: string, events: MissionEvents): number | null {
+  const cat = parseCategoryMetric(metric);
+  if (cat) {
+    if (cat.kind === "correct") {
+      return events.categoryCorrectBySlug?.[cat.slug] ?? 0;
+    }
+    return events.categoryRoundWinsBySlug?.[cat.slug] ?? 0;
+  }
+
   switch (metric as MissionMetric) {
     case "classic_match":
       return events.classicMatch ?? 0;
@@ -189,6 +222,12 @@ function eventDelta(metric: string, events: MissionEvents): number | null {
       return events.penaltyMatch ?? 0;
     case "vision_match":
       return events.visionMatch ?? 0;
+    case "tactical_match":
+      return events.tacticalMatch ?? 0;
+    case "category_correct":
+      return events.categoryCorrect ?? 0;
+    case "category_round_win":
+      return events.categoryRoundWin ?? 0;
     case "solo_score_ge":
       return null; // handled separately
     default:
@@ -261,7 +300,24 @@ export async function listMissionsForUser(userId: string) {
   });
 }
 
+const CATEGORY_TITLE_FA: Record<string, string> = {
+  iran: "فوتبال ایران",
+  "world-cup": "جام جهانی",
+  ucl: "لیگ قهرمانان",
+  legends: "اسطوره‌ها",
+  "premier-league": "پریمیرلیگ",
+  "team-melli": "تیم ملی",
+};
+
 function metricHint(metric: string, metricValue: number) {
+  const cat = parseCategoryMetric(metric);
+  if (cat?.kind === "correct") {
+    return `پاسخ صحیح در ${CATEGORY_TITLE_FA[cat.slug] ?? cat.slug}`;
+  }
+  if (cat?.kind === "round_win") {
+    return `برد راند تاکتیک در ${CATEGORY_TITLE_FA[cat.slug] ?? cat.slug}`;
+  }
+
   switch (metric) {
     case "ranked_match":
       return "دوئل رتبه‌ای معتبر";
@@ -271,6 +327,12 @@ function metricHint(metric: string, metricValue: number) {
       return "پاسخ صحیح در مود رسمی";
     case "solo_score_ge":
       return `سولو رسمی ≥ ${metricValue}`;
+    case "tactical_match":
+      return "دوئل تاکتیک کامل";
+    case "category_correct":
+      return "پاسخ صحیح در هر دسته";
+    case "category_round_win":
+      return "برد راند تاکتیک";
     default:
       return "سولو یا دوئل دوستانه";
   }
