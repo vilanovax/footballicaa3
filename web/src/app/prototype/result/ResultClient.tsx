@@ -144,9 +144,9 @@ export function ResultClient() {
   const [duel, setDuel] = useState<DuelResultState | null>(null);
   const [missionChips, setMissionChips] = useState<MissionChip[]>([]);
 
-  const ranked = mode === "ranked";
-  const tactical = mode === "tactical";
-  const friendly = mode === "friendly" || tactical;
+  const ranked = mode === "ranked" || mode === "tactical-ranked";
+  const tactical = mode === "tactical" || mode === "tactical-ranked";
+  const friendly = mode === "friendly" || (tactical && mode !== "tactical-ranked");
 
   // Solo / content / vision matches are MatchKind.SOLO — /api/duel/[id] 404s them.
   // Query params already carry score/correct/total for those modes.
@@ -236,7 +236,10 @@ export function ResultClient() {
   const correct =
     typeof duel?.correctCount === "number" ? duel.correctCount : correctParam;
   const duelCompleted = duel?.match?.status === "COMPLETED";
-  const waitingFriendly = friendly && !duelCompleted && Boolean(duel?.waitingForOpponent);
+  const waitingFriendly =
+    !duelCompleted &&
+    Boolean(duel?.waitingForOpponent) &&
+    (friendly || ranked || tactical);
 
   const opponent = duel?.players?.find((p) => !p.isYou);
   const myScore = score;
@@ -321,12 +324,14 @@ export function ResultClient() {
 
   const modeChip = daily
     ? "DAILY"
-    : tactical
-      ? "TACTIC"
-      : ranked
-        ? "RANKED"
-        : friendly
-          ? "FRIENDLY"
+    : mode === "tactical-ranked"
+      ? "TACTIC RANKED"
+      : tactical
+        ? "TACTIC"
+        : ranked
+          ? "RANKED"
+          : friendly
+            ? "FRIENDLY"
         : career
           ? "CAREER"
           : higher
@@ -418,9 +423,11 @@ export function ResultClient() {
   const primaryHref =
     mode === "solo"
       ? "/prototype/solo"
-      : tactical
-        ? "/prototype/arena?mode=tactical"
-        : career
+      : mode === "tactical-ranked"
+        ? "/prototype/arena?mode=tactical-ranked"
+        : tactical
+          ? "/prototype/arena?mode=tactical"
+          : career
           ? "/prototype/arena?mode=career"
           : higher
             ? "/prototype/arena?mode=higher"
@@ -457,9 +464,11 @@ export function ResultClient() {
   const primaryLabel =
     daily
       ? "جدول امروز"
-      : tactical
-        ? "تاکتیک دوباره"
-        : mode === "solo"
+      : mode === "tactical-ranked"
+        ? "تاکتیک رتبه‌ای دوباره"
+        : tactical
+          ? "تاکتیک دوباره"
+          : mode === "solo"
           ? nearMiss || beatRecord
             ? "دوباره برای رکورد"
             : "سولو دوباره"
@@ -921,10 +930,17 @@ export function ResultClient() {
                 Elo {faNum(eloBefore)} → {faNum(eloAfter)} ({faSigned(eloDelta)})
               </span>
             </p>
+          ) : mode === "tactical-ranked" && duelCompleted ? (
+            <p className="mt-2 text-center text-[10px] font-bold text-secondary">
+              تاکتیک رتبه‌ای ·{" "}
+              {duel?.match?.isBotMatch
+                ? "حریف جایگزین · بدون تغییر Elo"
+                : "بدون Elo ثبت‌شده"}
+            </p>
           ) : tactical && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
               تاکتیک · گل راند · بدون Elo
-              {duel?.match?.isBotMatch ? " · حریف بات" : ""}
+              {duel?.match?.isBotMatch ? " · حریف جایگزین" : ""}
             </p>
           ) : friendly && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">

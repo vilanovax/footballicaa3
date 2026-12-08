@@ -112,7 +112,9 @@ export function WaitingClient() {
 
     const tactical = data.match?.ruleVersion?.startsWith("tactical");
     const playMode = tactical
-      ? "tactical"
+      ? data.match?.kind === "RANKED_DUEL"
+        ? "tactical-ranked"
+        : "tactical"
       : data.match?.kind === "RANKED_DUEL"
         ? "ranked"
         : "friendly";
@@ -156,12 +158,14 @@ export function WaitingClient() {
 
   const tacticalMatch = state?.match?.ruleVersion?.startsWith("tactical") ?? false;
   const isFriendly = state?.match?.kind === "FRIENDLY_DUEL";
+  const isRankedTactical =
+    tacticalMatch && state?.match?.kind === "RANKED_DUEL";
   const me = state?.players?.find((p) => p.isYou);
   const opponent = state?.players?.find((p) => !p.isYou);
   const iAmHost = me?.seat === 0;
   const seat1Taken = Boolean(state?.players?.some((p) => p.seat === 1));
   const canFillBot =
-    isFriendly &&
+    (isFriendly || isRankedTactical) &&
     iAmHost &&
     !seat1Taken &&
     state?.match?.status === "WAITING" &&
@@ -179,13 +183,15 @@ export function WaitingClient() {
     [state?.match?.deadlineAt, nowMs],
   );
 
-  const modeLabel = tacticalMatch
-    ? "تاکتیک"
-    : state?.match?.kind === "RANKED_DUEL"
-      ? "رنکد"
-      : "دوستانه";
+  const modeLabel = isRankedTactical
+    ? "تاکتیک رتبه‌ای"
+    : tacticalMatch
+      ? "تاکتیک"
+      : state?.match?.kind === "RANKED_DUEL"
+        ? "رنکد"
+        : "دوستانه";
   const modeTone =
-    state?.match?.kind === "RANKED_DUEL"
+    isRankedTactical || state?.match?.kind === "RANKED_DUEL"
       ? "border-rating/45 bg-rating/15 text-rating"
       : tacticalMatch
         ? "border-primary/45 bg-primary/15 text-primary"
@@ -275,12 +281,18 @@ export function WaitingClient() {
       const tactical =
         data.ruleVersion?.startsWith("tactical") ||
         state?.match?.ruleVersion?.startsWith("tactical");
+      const arenaMode =
+        state?.match?.kind === "RANKED_DUEL" && tactical
+          ? "tactical-ranked"
+          : tactical
+            ? "tactical"
+            : "friendly";
       if (tactical && (data.continued || (data.status && data.status !== "COMPLETED"))) {
-        router.replace(`/prototype/arena?mode=tactical&matchId=${matchId}`);
+        router.replace(`/prototype/arena?mode=${arenaMode}&matchId=${matchId}`);
         return;
       }
       router.push(
-        `/prototype/result?mode=${tactical ? "tactical" : "friendly"}&matchId=${matchId}&score=${data.hostScore ?? state?.score ?? 0}&total=${tactical ? 30 : 10}`,
+        `/prototype/result?mode=${arenaMode}&matchId=${matchId}&score=${data.hostScore ?? state?.score ?? 0}&total=${tactical ? 30 : 10}`,
       );
     } catch {
       setError("خطای شبکه");
@@ -382,9 +394,13 @@ export function WaitingClient() {
           </h1>
           <p className="mt-1 text-[11px] font-bold text-secondary">
             {canFillBot
-              ? tacticalMatch
-                ? "حریف نیامد؟ کد را بفرست یا با بات ادامه بده"
-                : "کد را بفرست یا با بات شروع کن"
+              ? isRankedTactical
+                ? botPending
+                  ? "در صف… اگر کسی نیامد حریف جایگزین می‌نشیند"
+                  : "حریف پیدا نشد؟ همین حالا با جایگزین ادامه بده"
+                : tacticalMatch
+                  ? "حریف نیامد؟ کد را بفرست یا با بات ادامه بده"
+                  : "کد را بفرست یا با بات شروع کن"
               : tacticalMatch
                 ? "برد راند = ۱ گل · مساوی = ۰"
                 : "نتیجه تا پایان هر دو طرف مخفی است"}
@@ -484,17 +500,27 @@ export function WaitingClient() {
             <div className="mb-2.5 text-center">
               <p
                 className={`text-[13px] font-black ${
-                  tacticalMatch ? "text-primary" : "text-coin"
+                  isRankedTactical
+                    ? "text-rating"
+                    : tacticalMatch
+                      ? "text-primary"
+                      : "text-coin"
                 }`}
               >
-                {tacticalMatch ? "ادامه تاکتیک با بات" : "شروع با بات"}
+                {isRankedTactical
+                  ? "حریف جایگزین"
+                  : tacticalMatch
+                    ? "ادامه تاکتیک با بات"
+                    : "شروع با بات"}
               </p>
               <p className="mt-0.5 text-[10px] font-bold text-secondary">
-                {tacticalMatch
-                  ? "بات راند تو را جواب می‌دهد و نوبت انتخاب بعدی می‌آید"
-                  : botPending
-                    ? "اگر حوصله‌ات سر رفت، همین حالا بزن"
-                    : "حریف مجازی فوری می‌نشیند"}
+                {isRankedTactical
+                  ? "مثل حریف واقعی بازی می‌کند · Elo فقط مقابل انسان"
+                  : tacticalMatch
+                    ? "بات راند تو را جواب می‌دهد و نوبت انتخاب بعدی می‌آید"
+                    : botPending
+                      ? "اگر حوصله‌ات سر رفت، همین حالا بزن"
+                      : "حریف مجازی فوری می‌نشیند"}
               </p>
             </div>
             <EmeraldButton
@@ -503,12 +529,18 @@ export function WaitingClient() {
               className="min-h-12 w-full disabled:opacity-60"
             >
               {busy
-                ? "در حال نشاندن بات…"
+                ? isRankedTactical
+                  ? "در حال یافتن حریف…"
+                  : "در حال نشاندن بات…"
                 : botPending
-                  ? "همین حالا با بات شروع کن"
-                  : tacticalMatch
-                    ? "با بات ادامه بده"
-                    : "ادامه با بات"}
+                  ? isRankedTactical
+                    ? "همین حالا با جایگزین ادامه بده"
+                    : "همین حالا با بات شروع کن"
+                  : isRankedTactical
+                    ? "ادامه با حریف جایگزین"
+                    : tacticalMatch
+                      ? "با بات ادامه بده"
+                      : "ادامه با بات"}
             </EmeraldButton>
           </section>
         ) : null}

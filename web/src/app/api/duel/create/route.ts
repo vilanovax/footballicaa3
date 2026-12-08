@@ -34,8 +34,14 @@ export async function POST(req: Request) {
     const tactical = body.rule === "tactical" || body.mode === "tactical";
     const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
     if (tactical) {
-      if (kind !== "FRIENDLY_DUEL") {
-        return NextResponse.json({ ok: false, error: "تاکتیک فقط دوستانه است" }, { status: 400 });
+      if (kind !== "FRIENDLY_DUEL" && kind !== "RANKED_DUEL") {
+        return NextResponse.json({ ok: false, error: "نوع تاکتیک نامعتبر" }, { status: 400 });
+      }
+      if (kind === "RANKED_DUEL" && (body.isPrivate === true || body.private === true)) {
+        return NextResponse.json(
+          { ok: false, error: "تاکتیک رتبه‌ای خصوصی نیست" },
+          { status: 400 },
+        );
       }
       const created = await createTacticalDuel({
         hostUserId: user.id,
@@ -43,6 +49,7 @@ export async function POST(req: Request) {
         market: body.market as "IR" | "GLOBAL" | undefined,
         locale: body.locale,
         isPrivate: body.isPrivate === true || body.private === true,
+        kind,
       });
       return NextResponse.json({ ok: true, ...created });
     }

@@ -227,7 +227,8 @@ function isWaitingOpponent(name: string) {
 
 function arenaHref(d: DuelItem) {
   if (d.ruleVersion?.startsWith("tactical")) {
-    return `/prototype/arena?mode=tactical&matchId=${d.matchId}`;
+    const ranked = d.kind === "RANKED_DUEL";
+    return `/prototype/arena?mode=${ranked ? "tactical-ranked" : "tactical"}&matchId=${d.matchId}`;
   }
   const mode = d.kind === "RANKED_DUEL" ? "ranked" : "friendly";
   return `/prototype/arena?mode=${mode}&matchId=${d.matchId}`;
@@ -277,8 +278,14 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
         <div className="relative z-10 mb-4 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/50 bg-bg/40 px-2 py-1 text-[11px] font-black text-text">
             <SwordsIcon className="h-3.5 w-3.5 text-danger" />
-            {tactical ? "تاکتیک" : ranked ? "رتبه‌ای" : "دوستانه"} ·{" "}
-            {tactical ? "دسته" : "کلاسیک"}
+            {tactical && ranked
+              ? "تاکتیک رتبه‌ای"
+              : tactical
+                ? "تاکتیک"
+                : ranked
+                  ? "رتبه‌ای"
+                  : "دوستانه"}{" "}
+            · {tactical ? "دسته" : "کلاسیک"}
           </span>
           <span
             className={`inline-flex items-center gap-1 text-[11px] font-bold ${
@@ -359,6 +366,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
             <ul className="mt-1.5 space-y-1.5" aria-label="نوبت‌های بعدی">
               {rest.map((d) => {
                 const isRanked = d.kind === "RANKED_DUEL";
+                const isTactic = d.ruleVersion?.startsWith("tactical");
                 return (
                   <li key={d.matchId}>
                     <Link
@@ -376,7 +384,13 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs font-black text-text">
-                          {isRanked ? "رتبه" : "دوستانه"}
+                          {isTactic && isRanked
+                            ? "تاکتیک رتبه"
+                            : isTactic
+                              ? "تاکتیک"
+                              : isRanked
+                                ? "رتبه"
+                                : "دوستانه"}
                         </div>
                         <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
                           {d.opponentName}
@@ -487,6 +501,26 @@ function KickoffLanes({
             <div className="text-sm font-black text-text">تاکتیک</div>
             <div className="text-[11px] font-bold text-secondary">
               {freeSlots <= 0 ? "ظرفیت پر" : "انتخاب دسته · گل به‌ازای هر راند"}
+            </div>
+          </div>
+          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
+        </Link>
+
+        <Link
+          href="/prototype/arena?mode=tactical-ranked"
+          className={`play-lane play-lane-friendly ${
+            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
+          }`}
+        >
+          <div className="play-lane-orb text-rating">
+            <HandshakeIcon className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-black text-text">تاکتیک رتبه‌ای</div>
+            <div className="text-[11px] font-bold text-secondary">
+              {freeSlots <= 0
+                ? "ظرفیت پر"
+                : "صف رنکد · Elo با انسان · حریف جایگزین اگر خالی"}
             </div>
           </div>
           {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}

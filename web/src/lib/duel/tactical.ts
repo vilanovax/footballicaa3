@@ -1,10 +1,13 @@
-import { MatchStatus, Prisma } from "@prisma/client";
+import { MatchKind, MatchStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   duelSeatRewards,
   loadBalanceConfig,
+  pairEloK,
+  rankedFanForOutcome,
   type RewardBundle,
 } from "@/lib/balance";
+import { applyEloPair } from "@/lib/elo";
 import {
   isBotTierId,
   pickBotTierKnobs,
@@ -369,16 +372,42 @@ async function scoreRoundIfReady(
   return "draw";
 }
 
+type TacticalElo = {
+  before: number;
+  delta: number;
+  after: number;
+  opponentBefore: number;
+  opponentDelta: number;
+};
+
+async function countCompletedRanked(db: Tx | typeof prisma, userId: string) {
+  return db.matchPlayer.count({
+    where: {
+      userId,
+      isBot: false,
+      finished: true,
+      match: { kind: "RANKED_DUEL", status: "COMPLETED" },
+    },
+  });
+}
+
 async function finishTacticalMatch(
   db: Tx | typeof prisma,
   matchId: string,
   balanceIn?: Awaited<ReturnType<typeof loadBalanceConfig>>,
+  actorUserId?: string,
 ) {
+  const matchMeta = await db.match.findUnique({
+    where: { id: matchId },
+    select: { kind: true, isBotMatch: true },
+  });
+  if (!matchMeta) return { completed: false as const, rewards: null, elo: null };
+
   const completed = await db.match.updateMany({
     where: { id: matchId, status: { in: ["PLAYING", "YOUR_TURN", "WAITING"] } },
     data: { status: "COMPLETED" },
   });
-  if (completed.count !== 1) return { completed: false as const, rewards: null };
+  if (completed.count !== 1) return { completed: false as const, rewards: null, elo: null };
 
   await db.matchTactic.update({
     where: { matchId },
@@ -390,13 +419,14 @@ async function finishTacticalMatch(
   });
 
   const balance = balanceIn ?? (await loadBalanceConfig());
+  const ranked = matchMeta.kind === "RANKED_DUEL";
   const players = await db.matchPlayer.findMany({ where: { matchId } });
   let rewards: RewardBundle | null = null;
   for (const player of players) {
     const correctCount = await db.matchTurn.count({
       where: { matchId, seat: player.seat, isCorrect: true },
     });
-    const seatRewards = duelSeatRewards(correctCount, balance, { ranked: false });
+    const seatRewards = duelSeatRewards(correctCount, balance, { ranked });
     if (player.userId && !player.isBot) {
       await db.user.update({
         where: { id: player.userId },
@@ -406,10 +436,78 @@ async function finishTacticalMatch(
           money: { increment: seatRewards.money },
         },
       });
-      rewards = seatRewards;
+      if (!actorUserId || player.userId === actorUserId) rewards = seatRewards;
     }
   }
-  return { completed: true as const, rewards };
+
+  // Elo only for human vs human ranked — bot fallback does not move rating.
+  let elo: TacticalElo | null = null;
+  if (ranked) {
+    const humans = players.filter((p) => p.userId && !p.isBot);
+    if (humans.length === 2) {
+      const a = humans[0]!;
+      const b = humans[1]!;
+      const users = await db.user.findMany({
+        where: { id: { in: [a.userId!, b.userId!] } },
+        select: { id: true, ratingClassic: true },
+      });
+      const ratingA = users.find((u) => u.id === a.userId)?.ratingClassic ?? 1000;
+      const ratingB = users.find((u) => u.id === b.userId)?.ratingClassic ?? 1000;
+      const gamesA = await countCompletedRanked(db, a.userId!);
+      const gamesB = await countCompletedRanked(db, b.userId!);
+      const k = pairEloK(Math.max(0, gamesA - 1), Math.max(0, gamesB - 1), balance);
+      const pair = applyEloPair({
+        ratingA,
+        ratingB,
+        scoreA: a.score,
+        scoreB: b.score,
+        k,
+      });
+      await db.user.update({
+        where: { id: a.userId! },
+        data: {
+          ratingClassic: pair.afterA,
+          fan: { increment: rankedFanForOutcome(pair.outcomeA, balance) },
+        },
+      });
+      await db.user.update({
+        where: { id: b.userId! },
+        data: {
+          ratingClassic: pair.afterB,
+          fan: {
+            increment: rankedFanForOutcome((1 - pair.outcomeA) as 0 | 0.5 | 1, balance),
+          },
+        },
+      });
+      await db.matchPlayer.update({
+        where: { id: a.id },
+        data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
+      });
+      await db.matchPlayer.update({
+        where: { id: b.id },
+        data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
+      });
+      if (actorUserId === a.userId) {
+        elo = {
+          before: ratingA,
+          delta: pair.deltaA,
+          after: pair.afterA,
+          opponentBefore: ratingB,
+          opponentDelta: pair.deltaB,
+        };
+      } else if (actorUserId === b.userId) {
+        elo = {
+          before: ratingB,
+          delta: pair.deltaB,
+          after: pair.afterB,
+          opponentBefore: ratingA,
+          opponentDelta: pair.deltaA,
+        };
+      }
+    }
+  }
+
+  return { completed: true as const, rewards, elo };
 }
 
 async function handoffDeadline() {
@@ -441,7 +539,8 @@ async function advanceAfterRound(
 
   if (!iAmPicker) {
     if (nextRound >= TACTICAL_ROUNDS) {
-      await finishTacticalMatch(db, match.id, opts.balance);
+      const actorUserId = match.players.find((p) => p.seat === seat)?.userId ?? undefined;
+      await finishTacticalMatch(db, match.id, opts.balance, actorUserId ?? undefined);
       return { step: "done", result };
     }
     const used = usedCategoryIds(match);
@@ -491,6 +590,8 @@ export async function createTacticalDuel(opts: {
   market?: ContentMarket;
   locale?: string;
   isPrivate?: boolean;
+  /** Ranked tactical: open queue, bot fallback, Elo vs humans only. */
+  kind?: MatchKind;
 }) {
   invalidateMyDuelsCache(opts.hostUserId);
   const config = await getGameConfig();
@@ -506,6 +607,10 @@ export async function createTacticalDuel(opts: {
   });
   if (active >= cap) fail(`سقف دوئل فعال (${cap}) پر است`, 400);
 
+  const kind: MatchKind =
+    opts.kind === "RANKED_DUEL" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
+  const privateMatch = kind === "RANKED_DUEL" ? false : opts.isPrivate === true;
+
   const market = parseMarket(opts.market);
   const locale = parseLocale(opts.locale ?? "fa");
   const pool = await eligibleCategoryIds({ market, locale, exclude: [] });
@@ -515,11 +620,10 @@ export async function createTacticalDuel(opts: {
 
   const inviteCode = await allocateInviteCode();
   const deadlineAt = new Date(Date.now() + config.secondPlayerDeadlineHours * 60 * 60 * 1000);
-  const privateMatch = opts.isPrivate === true;
 
   const match = await prisma.match.create({
     data: {
-      kind: "FRIENDLY_DUEL",
+      kind,
       status: "PLAYING",
       ruleVersion: TACTICAL_RULE,
       questionCount: TACTICAL_ROUNDS * TACTICAL_Q_PER_ROUND,
@@ -547,6 +651,7 @@ export async function createTacticalDuel(opts: {
     seat: 0,
     inviteCode,
     isPrivate: privateMatch,
+    ranked: kind === "RANKED_DUEL",
     step: "pick" as const,
     offers,
     questions: [] as TacticalQuestion[],
@@ -785,7 +890,13 @@ async function categoryMissionEventsForSeat(matchId: string, seat: number) {
 }
 
 async function missionsAfterComplete(matchId: string, actorUserId: string) {
+  const match = await prisma.match.findUnique({
+    where: { id: matchId },
+    select: { kind: true },
+  });
+  const ranked = match?.kind === "RANKED_DUEL";
   const players = await prisma.matchPlayer.findMany({ where: { matchId } });
+  const topScore = Math.max(0, ...players.map((p) => p.score));
   let touched: string[] = [];
   for (const player of players) {
     if (!player.userId || player.isBot) continue;
@@ -793,8 +904,14 @@ async function missionsAfterComplete(matchId: string, actorUserId: string) {
       where: { matchId, seat: player.seat, isCorrect: true },
     });
     const categoryEvents = await categoryMissionEventsForSeat(matchId, player.seat);
+    const won =
+      ranked &&
+      player.score === topScore &&
+      players.some((o) => !o.isBot && o.seat !== player.seat && o.score < topScore);
     const bumped = await bumpMissions(player.userId, {
-      classicMatch: 1,
+      classicMatch: ranked ? 0 : 1,
+      rankedMatch: ranked ? 1 : 0,
+      rankedWin: won ? 1 : 0,
       tacticalMatch: 1,
       correctAnswers: correct,
       ...categoryEvents,
@@ -1000,16 +1117,42 @@ export async function submitTacticalAnswer(opts: {
   let rewards: RewardBundle | null = null;
   let missionsTouched: string[] = [];
   let correctCount: number | undefined;
+  let elo: TacticalElo | null = null;
   if (result.completed) {
-    const [balance, counted] = await Promise.all([
+    const ranked = match.kind === "RANKED_DUEL";
+    const [balance, counted, meRated] = await Promise.all([
       loadBalanceConfig(),
       prisma.matchTurn.count({
         where: { matchId: match.id, seat: me.seat, isCorrect: true },
       }),
+      prisma.matchPlayer.findUnique({
+        where: { id: me.id },
+        select: { ratingBefore: true, ratingDelta: true },
+      }),
     ]);
     correctCount = counted;
-    rewards = duelSeatRewards(counted, balance, { ranked: false });
+    rewards = duelSeatRewards(counted, balance, { ranked });
     missionsTouched = await missionsAfterComplete(match.id, opts.userId);
+    if (
+      ranked &&
+      typeof meRated?.ratingBefore === "number" &&
+      typeof meRated.ratingDelta === "number"
+    ) {
+      const oppRated = players.find((p) => p.seat !== me.seat);
+      const oppRow = oppRated
+        ? await prisma.matchPlayer.findUnique({
+            where: { id: oppRated.id },
+            select: { ratingBefore: true, ratingDelta: true },
+          })
+        : null;
+      elo = {
+        before: meRated.ratingBefore,
+        delta: meRated.ratingDelta,
+        after: meRated.ratingBefore + meRated.ratingDelta,
+        opponentBefore: oppRow?.ratingBefore ?? 0,
+        opponentDelta: oppRow?.ratingDelta ?? 0,
+      };
+    }
   }
 
   const myGoals = players.find((p) => p.seat === me.seat)?.score ?? result.myGoals;
@@ -1042,7 +1185,7 @@ export async function submitTacticalAnswer(opts: {
     waitingForOpponent: result.step === "wait",
     completed: result.completed,
     rewards,
-    elo: null,
+    elo,
     missionsTouched,
     correctCount,
   };
@@ -1134,6 +1277,7 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
   const offers = step === "pick" ? await offersFor(match.id, tactic.roundIndex, opts.userId) : [];
   const config = await getGameConfig();
   const waitedSec = Math.floor((Date.now() - match.updatedAt.getTime()) / 1000);
+  // Open tactical (friendly or ranked) gets inconspicuous bot fallback after ETA.
   const botEtaSeconds =
     status === "WAITING" && !match.isPrivate && !match.isBotMatch
       ? Math.max(0, config.friendlyBotAfterSeconds - waitedSec)
@@ -1205,7 +1349,14 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
     botEtaSeconds,
     secondsPerQuestion: 15,
     questions,
-    elo: null,
+    elo:
+      status === "COMPLETED" && match.kind === "RANKED_DUEL" && me.ratingBefore != null && me.ratingDelta != null
+        ? {
+            before: me.ratingBefore,
+            delta: me.ratingDelta,
+            after: me.ratingBefore + me.ratingDelta,
+          }
+        : null,
     rounds,
     players: match.players.map((p) => {
       const persona = p.botPersona;

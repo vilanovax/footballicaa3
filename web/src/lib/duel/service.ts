@@ -1153,27 +1153,40 @@ export async function joinOpenDuel(opts: {
 
   await expireOverdueDuels(20);
 
+  const tactical = opts.rule === "tactical";
   const candidates = await prisma.match.findMany({
     where: {
       kind: opts.kind,
       status: "WAITING",
       isPrivate: false,
-      ...(opts.rule === "tactical"
+      ...(tactical
         ? { ruleVersion: TACTICAL_RULE }
         : { NOT: { ruleVersion: TACTICAL_RULE } }),
       deadlineAt: { gt: new Date() },
-      players: { some: { seat: 0, finished: true } },
+      // Classic: host finished their seat. Tactical: host waiting after round handoff
+      // (MatchPlayer.finished stays false until match COMPLETED).
+      ...(tactical
+        ? { players: { none: { seat: 1 } } }
+        : { players: { some: { seat: 0, finished: true } } }),
     },
-    include: { players: true },
+    include: {
+      players: true,
+      ...(tactical
+        ? { tactic: { select: { actorSeat: true as const, phase: true as const } } }
+        : {}),
+    },
     orderBy: { createdAt: "asc" },
     take: 30,
   });
 
-  const open = candidates.find(
-    (m) =>
-      m.players.length === 1 &&
-      !m.players.some((p) => p.userId === opts.guestUserId),
-  );
+  const open = candidates.find((m) => {
+    if (m.players.some((p) => p.userId === opts.guestUserId)) return false;
+    if (m.players.some((p) => p.seat === 1)) return false;
+    if (!tactical) return m.players.length === 1;
+    const host = m.players.find((p) => p.seat === 0);
+    const tactic = (m as { tactic?: { actorSeat: number; phase: string } | null }).tactic;
+    return Boolean(host && tactic && tactic.actorSeat === 1 && tactic.phase === "PLAY");
+  });
 
   if (!open) {
     throw Object.assign(new Error("حریف در انتظار پیدا نشد — خودت شروع کن"), {

@@ -151,7 +151,8 @@ export function ArenaClient() {
   const meBest = livePlayer?.soloBestScore ?? 0;
   const answerInFlightRef = useRef(false);
   const actionGenRef = useRef(0);
-  const isTactical = mode === "tactical";
+  const isTactical = mode === "tactical" || mode === "tactical-ranked";
+  const isTacticalRanked = mode === "tactical-ranked" || (isTactical && params.get("ranked") === "1");
   const isDuel = mode === "ranked" || mode === "friendly" || isTactical;
   const isDaily = mode === "daily";
   const isCareer = mode === "career";
@@ -212,14 +213,20 @@ export function ArenaClient() {
   const duelKind = mode === "ranked" ? "RANKED_DUEL" : "FRIENDLY_DUEL";
 
   const modeMeta = useMemo(() => {
-    if (mode === "tactical") {
+    if (isTactical) {
       return {
-        titleEn: "TACTIC",
-        titleFa: "تاکتیک",
-        accent: "text-primary border-primary/50 bg-primary/15",
-        badge: "۳ انتخاب دسته · هر برد یک گل",
+        titleEn: isTacticalRanked ? "TACTIC RANKED" : "TACTIC",
+        titleFa: isTacticalRanked ? "تاکتیک رتبه‌ای" : "تاکتیک",
+        accent: isTacticalRanked
+          ? "text-rating border-rating/50 bg-rating/15"
+          : "text-primary border-primary/50 bg-primary/15",
+        badge: isTacticalRanked
+          ? "Elo با انسان · اگر کسی نبود حریف جایگزین"
+          : "۳ انتخاب دسته · هر برد یک گل",
         kickCta: "سوت شروع · انتخاب دسته",
-        exitNote: "خروج الان = این نوبت نیمه‌کاره می‌ماند",
+        exitNote: isTacticalRanked
+          ? "خروج الان = این نوبت نیمه‌کاره می‌ماند"
+          : "خروج الان = این نوبت نیمه‌کاره می‌ماند",
       };
     }
     if (mode === "ranked") {
@@ -397,6 +404,8 @@ export function ArenaClient() {
   }, [
     mode,
     wantPrivate,
+    isTactical,
+    isTacticalRanked,
     isCareer,
     isHigher,
     isMissing,
@@ -651,7 +660,7 @@ export function ArenaClient() {
             return;
           } else if (data.match?.status === "COMPLETED" || data.step === "done") {
             router.replace(
-              `/prototype/result?mode=tactical&matchId=${existingMatchId}&score=${data.score ?? 0}&total=30`,
+              `/prototype/result?mode=${isTacticalRanked ? "tactical-ranked" : "tactical"}&matchId=${existingMatchId}&score=${data.score ?? 0}&total=30`,
             );
             return;
           } else if (data.step === "wait" || data.waitingForOpponent || !data.canPlay) {
@@ -662,11 +671,13 @@ export function ArenaClient() {
           }
         } else {
           let joinedOk = false;
-          if (!wantPrivate) {
+          const duelKindTactical = isTacticalRanked ? "RANKED_DUEL" : "FRIENDLY_DUEL";
+          const arenaMode = isTacticalRanked ? "tactical-ranked" : "tactical";
+          if (!wantPrivate || isTacticalRanked) {
             const joinRes = await fetch("/api/duel/join", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ kind: "FRIENDLY_DUEL", rule: "tactical" }),
+              body: JSON.stringify({ kind: duelKindTactical, rule: "tactical" }),
             });
             const joined = (await joinRes.json()) as TacticPayload;
             if (joinRes.status === 401) {
@@ -675,7 +686,7 @@ export function ArenaClient() {
             }
             if (joinRes.ok && joined.ok && joined.matchId) {
               land(joined);
-              router.replace(`/prototype/arena?mode=tactical&matchId=${joined.matchId}`);
+              router.replace(`/prototype/arena?mode=${arenaMode}&matchId=${joined.matchId}`);
               joinedOk = true;
             }
           }
@@ -684,11 +695,11 @@ export function ArenaClient() {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                kind: "FRIENDLY_DUEL",
+                kind: duelKindTactical,
                 rule: "tactical",
                 market: "IR",
                 locale: "fa",
-                isPrivate: wantPrivate,
+                isPrivate: isTacticalRanked ? false : wantPrivate,
               }),
             });
             const data = (await res.json()) as TacticPayload;
@@ -702,7 +713,9 @@ export function ArenaClient() {
             }
             land(data);
             router.replace(
-              `/prototype/arena?mode=tactical&matchId=${data.matchId}${wantPrivate ? "&private=1" : ""}`,
+              `/prototype/arena?mode=${arenaMode}&matchId=${data.matchId}${
+                !isTacticalRanked && wantPrivate ? "&private=1" : ""
+              }`,
             );
           }
         }
@@ -920,27 +933,17 @@ export function ArenaClient() {
     if (ending) return;
     setEnding(true);
     setLocked(true);
-    let finalScore = score;
-    let finalCorrect = correctCount;
+    const finalScore = score;
+    const finalCorrect = correctCount;
+    // Navigate first — rewards finalize in background (idempotent).
     if (matchId) {
-      try {
-        const res = await fetch("/api/solo/complete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ matchId }),
-        });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          score?: number;
-          correctCount?: number;
-        };
-        if (res.ok && data.ok) {
-          if (typeof data.score === "number") finalScore = data.score;
-          if (typeof data.correctCount === "number") finalCorrect = data.correctCount;
-        }
-      } catch {
-        /* still navigate to result with local totals */
-      }
+      void fetch("/api/solo/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ matchId }),
+      }).catch(() => {
+        /* result still uses local totals */
+      });
     }
     finish(finalScore, finalCorrect, { matchId });
   }
@@ -1057,12 +1060,9 @@ export function ArenaClient() {
       }
     }
 
-    try {
-      if (isSolo && matchId) {
-        const { res, data } = await fetchJsonWithTimeout("/api/solo/answer", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+    const soloAnswerBody =
+      isSolo && matchId
+        ? {
             matchId,
             questionIndex,
             selectedKey,
@@ -1070,8 +1070,81 @@ export function ArenaClient() {
               timerMode === "session"
                 ? (sessionSeconds - sessionLeft) * 1000
                 : Math.max(0, (secondsPerQ - timeLeft) * 1000),
-          }),
+          }
+        : null;
+
+    // Solo with local key: never block the next Q / result on the network.
+    // Submit in background; UI advances after a short feedback beat.
+    if (isSolo && matchId && soloAnswerBody && paintedInstant) {
+      if (isLastDeckQuestion) soloDone = true;
+      setAnswers([...answers, { isCorrect }]);
+
+      void fetchJsonWithTimeout(
+        "/api/solo/answer",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(soloAnswerBody),
+        },
+        6_000,
+      )
+        .then(({ res, data }) => {
+          const typed = data as {
+            ok?: boolean;
+            score?: number;
+            done?: boolean;
+            timedOutSession?: boolean;
+          };
+          if (res.ok && typed.ok && typeof typed.score === "number") {
+            setScore(typed.score);
+          }
+        })
+        .catch(() => {
+          /* advance already scheduled; complete safety on finish */
         });
+
+      const delayMs = isSpeed ? 180 : isStreak ? 280 : isSurvival ? 300 : 320;
+      window.setTimeout(() => {
+        if (actionGen !== actionGenRef.current) return;
+        const livesDead = isLivesMode && nextLives <= 0;
+        const last = soloDone || livesDead || isLastDeckQuestion;
+        if (last) {
+          answerInFlightRef.current = false;
+          if (livesDead && !isLastDeckQuestion) {
+            void endMatchEarly();
+            return;
+          }
+          if (matchId) {
+            void fetch("/api/solo/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ matchId }),
+            }).catch(() => {});
+          }
+          finish(runningScore, nextCorrect, { matchId });
+          return;
+        }
+        setIndex((i) => i + 1);
+        if (timerMode !== "session") setTimeLeft(secondsPerQ);
+        setSelected(null);
+        setCorrectIdx(null);
+        answerInFlightRef.current = false;
+        setLocked(false);
+      }, delayMs);
+      return;
+    }
+
+    try {
+      if (isSolo && matchId && soloAnswerBody) {
+        const { res, data } = await fetchJsonWithTimeout(
+          "/api/solo/answer",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(soloAnswerBody),
+          },
+          6_000,
+        );
         const typed = data as {
           ok?: boolean;
           error?: string;
@@ -1081,17 +1154,11 @@ export function ArenaClient() {
           done?: boolean;
           timedOutSession?: boolean;
         };
-        // 409 = already graded (double-submit / lost response) — soft-continue.
         if (res.status === 409) {
           setDeckError("");
-          if (!paintedInstant) {
-            isCorrect = false;
-            gradedCorrectIdx = null;
-          }
           if (isLastDeckQuestion) soloDone = true;
         } else if (!res.ok || !typed.ok) {
           setDeckError(typed.error || "ثبت پاسخ ناموفق");
-          // Last Q must still leave the arena — never permanent-lock on timeout/API fail.
           if (isLastDeckQuestion) {
             soloDone = true;
           } else {
@@ -1099,10 +1166,8 @@ export function ArenaClient() {
             return;
           }
         } else {
-          if (!paintedInstant) {
-            isCorrect = Boolean(typed.isCorrect);
-            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
-          }
+          isCorrect = Boolean(typed.isCorrect);
+          gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
           if (typeof typed.score === "number") {
             runningScore = typed.score;
             setScore(typed.score);
@@ -1110,17 +1175,25 @@ export function ArenaClient() {
           soloDone = Boolean(typed.done || typed.timedOutSession || isLastDeckQuestion);
         }
       } else if (isTactical && matchId) {
-        const res = await fetch("/api/duel/answer", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            matchId,
-            questionIndex,
-            selectedKey,
-            timeMs: (secondsPerQ - timeLeft) * 1000,
-          }),
-        });
-        const data = (await res.json()) as {
+        const minDelay = new Promise<void>((r) => window.setTimeout(r, 260));
+        const [{ res, data }] = await Promise.all([
+          fetchJsonWithTimeout(
+            "/api/duel/answer",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                matchId,
+                questionIndex,
+                selectedKey,
+                timeMs: (secondsPerQ - timeLeft) * 1000,
+              }),
+            },
+            8_000,
+          ),
+          minDelay,
+        ]);
+        const typed = data as {
           ok?: boolean;
           error?: string;
           isCorrect?: boolean;
@@ -1138,62 +1211,76 @@ export function ArenaClient() {
           completed?: boolean;
           correctCount?: number;
           missionsTouched?: string[];
+          elo?: { before: number; delta: number; after: number } | null;
         };
         if (res.status === 401) {
           answerInFlightRef.current = false;
           router.push("/prototype/login");
           return;
         }
-        if (!res.ok || !data.ok) {
-          setDeckError(data.error || "ثبت پاسخ تاکتیک ناموفق");
+        if (!res.ok || !typed.ok) {
+          setDeckError(typed.error || "ثبت پاسخ تاکتیک ناموفق");
           unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
           return;
         }
-        isCorrect = Boolean(data.isCorrect);
-        gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
-        if (typeof data.score === "number") {
-          runningScore = data.score;
-          setScore(data.score);
+        isCorrect = Boolean(typed.isCorrect);
+        gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+        if (typeof typed.score === "number") {
+          runningScore = typed.score;
+          setScore(typed.score);
         }
-        tacticalNext = data.nextStep ?? null;
-        tacticalOffers = data.offers ?? [];
-        tacticalCall = data.roundCall ?? "";
-        tacticalGoals = data.myGoals ?? 0;
-        tacticalOppGoals = data.oppGoals ?? 0;
+        tacticalNext = typed.nextStep ?? null;
+        tacticalOffers = typed.offers ?? [];
+        tacticalCall = typed.roundCall ?? "";
+        tacticalGoals = typed.myGoals ?? 0;
+        tacticalOppGoals = typed.oppGoals ?? 0;
         tacticalRoundMine =
-          typeof data.roundCorrectMine === "number"
-            ? data.roundCorrectMine
-            : Math.round((typeof data.score === "number" ? data.score : 0) / 100);
+          typeof typed.roundCorrectMine === "number"
+            ? typed.roundCorrectMine
+            : Math.round((typeof typed.score === "number" ? typed.score : 0) / 100);
         tacticalRoundOpp =
-          typeof data.roundCorrectOpp === "number" ? data.roundCorrectOpp : null;
-        tacticalCategory = data.categoryTitle ?? q.category ?? null;
-        tacticalCorrect = typeof data.correctCount === "number" ? data.correctCount : null;
-        duelWaitingForOpponent = data.nextStep === "wait" || Boolean(data.waitingForOpponent);
+          typeof typed.roundCorrectOpp === "number" ? typed.roundCorrectOpp : null;
+        tacticalCategory = typed.categoryTitle ?? q.category ?? null;
+        tacticalCorrect = typeof typed.correctCount === "number" ? typed.correctCount : null;
+        duelWaitingForOpponent =
+          typed.nextStep === "wait" || Boolean(typed.waitingForOpponent);
         duelSeatDone = Boolean(
-          data.completed || data.nextStep === "wait" || data.nextStep === "pick" || data.nextStep === "done",
+          typed.completed ||
+            typed.nextStep === "wait" ||
+            typed.nextStep === "pick" ||
+            typed.nextStep === "done",
         );
-        if (matchId && Array.isArray(data.missionsTouched) && data.missionsTouched.length) {
+        if (matchId && Array.isArray(typed.missionsTouched) && typed.missionsTouched.length) {
           try {
             sessionStorage.setItem(
               `footballica:missionsTouched:${matchId}`,
-              JSON.stringify(data.missionsTouched),
+              JSON.stringify(typed.missionsTouched),
             );
           } catch {
             /* ignore quota */
           }
         }
+        if (typed.elo) duelElo = typed.elo;
       } else if (isDuel && matchId) {
-        const res = await fetch("/api/duel/answer", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            matchId,
-            questionIndex,
-            selectedKey,
-            timeMs: (secondsPerQ - timeLeft) * 1000,
-          }),
-        });
-        const data = (await res.json()) as {
+        const minDelay = new Promise<void>((r) => window.setTimeout(r, 280));
+        const [{ res, data }] = await Promise.all([
+          fetchJsonWithTimeout(
+            "/api/duel/answer",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                matchId,
+                questionIndex,
+                selectedKey,
+                timeMs: (secondsPerQ - timeLeft) * 1000,
+              }),
+            },
+            8_000,
+          ),
+          minDelay,
+        ]);
+        const typed = data as {
           ok?: boolean;
           error?: string;
           isCorrect?: boolean;
@@ -1212,58 +1299,69 @@ export function ArenaClient() {
         if (res.status === 409) {
           setDeckError("");
           duelSeatDone = false;
-        } else if (!res.ok || !data.ok) {
-          setDeckError(data.error || "ثبت پاسخ دوئل ناموفق");
+        } else if (!res.ok || !typed.ok) {
+          setDeckError(typed.error || "ثبت پاسخ دوئل ناموفق");
           unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
           return;
         } else {
-          isCorrect = Boolean(data.isCorrect);
-          gradedCorrectIdx = data.correctKey ? indexOfKey(data.correctKey) : null;
-          if (typeof data.score === "number") {
-            runningScore = data.score;
-            setScore(data.score);
+          if (!paintedInstant) {
+            isCorrect = Boolean(typed.isCorrect);
+            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
           }
-          duelWaitingForOpponent = Boolean(data.waitingForOpponent);
-          duelSeatDone = Boolean(data.seatDone || data.completed || data.waitingForOpponent);
-          if (data.elo) duelElo = data.elo;
+          if (typeof typed.score === "number") {
+            runningScore = typed.score;
+            setScore(typed.score);
+          }
+          duelWaitingForOpponent = Boolean(typed.waitingForOpponent);
+          duelSeatDone = Boolean(
+            typed.seatDone || typed.completed || typed.waitingForOpponent,
+          );
+          if (typed.elo) duelElo = typed.elo;
         }
       } else {
-        const { res, data } = await fetchJsonWithTimeout("/api/content/grade", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ questionId: q.id, selectedKey }),
-        });
-        const typed = data as {
-          ok?: boolean;
-          error?: string;
-          isCorrect?: boolean;
-          correctKey?: string;
-        };
-        if (res.status === 401) {
-          answerInFlightRef.current = false;
-          router.push("/prototype/login");
-          return;
-        }
-        if (!res.ok || !typed.ok) {
-          setDeckError(typed.error || "تصحیح سروری ناموفق");
-          if (isLastDeckQuestion) {
-            /* fall through → result */
-          } else {
-            unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
+        if (!paintedInstant) {
+          const { res, data } = await fetchJsonWithTimeout("/api/content/grade", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ questionId: q.id, selectedKey }),
+          });
+          const typed = data as {
+            ok?: boolean;
+            error?: string;
+            isCorrect?: boolean;
+            correctKey?: string;
+          };
+          if (res.status === 401) {
+            answerInFlightRef.current = false;
+            router.push("/prototype/login");
             return;
           }
+          if (!res.ok || !typed.ok) {
+            setDeckError(typed.error || "تصحیح سروری ناموفق");
+            if (!isLastDeckQuestion) {
+              unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
+              return;
+            }
+          } else {
+            isCorrect = Boolean(typed.isCorrect);
+            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+          }
         } else {
-          isCorrect = Boolean(typed.isCorrect);
-          gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+          void fetchJsonWithTimeout("/api/content/grade", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ questionId: q.id, selectedKey }),
+          }).catch(() => {});
         }
       }
     } catch {
       setDeckError("خطای شبکه هنگام ثبت پاسخ");
-      // Solo last question: never trap the player on a locked 00 timer.
       if (isSolo && isLastDeckQuestion) {
         soloDone = true;
       } else if (isLastDeckQuestion && !isDuel && !isTactical) {
         /* fall through → result with local totals */
+      } else if (paintedInstant && isSolo) {
+        /* local grade already shown — keep going */
       } else {
         unlockAfterAnswerFailure({ keepLockedOnTimeout: true });
         return;
@@ -1317,17 +1415,17 @@ export function ArenaClient() {
 
     setAnswers(nextAnswers);
 
-    const delayMs = isSpeed
-      ? 220
-      : isTactical
-        ? 320
-        : isDuel
-          ? 380
+    // Duel/tactical already waited minDelay in parallel with the API.
+    const delayMs =
+      isTactical || isDuel
+        ? 0
+        : isSpeed
+          ? 180
           : isStreak
-            ? 360
+            ? 280
             : isSurvival
-              ? 400
-              : 480;
+              ? 300
+              : 320;
     window.setTimeout(() => {
       if (actionGen !== actionGenRef.current) return;
       const livesDead = isLivesMode && nextLives <= 0;
@@ -1337,7 +1435,7 @@ export function ArenaClient() {
         livesDead ||
         isLastDeckQuestion;
       if (last) {
-        if (livesDead && !soloDone) {
+        if (livesDead && !soloDone && !isLastDeckQuestion) {
           answerInFlightRef.current = false;
           void endMatchEarly();
           return;
@@ -1382,16 +1480,12 @@ export function ArenaClient() {
           return;
         }
         answerInFlightRef.current = false;
-        // Safety net: ensure solo rewards/missions land even if answer's
-        // background finishSoloMatch was skipped or still in flight.
         if (isSolo && matchId) {
           void fetch("/api/solo/complete", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ matchId }),
-          }).catch(() => {
-            /* result page still shows local score */
-          });
+          }).catch(() => {});
         }
         finish(isTactical ? tacticalGoals : runningScore, tacticalCorrect ?? nextCorrect, {
           waitingForOpponent: Boolean(isDuel && duelWaitingForOpponent),
