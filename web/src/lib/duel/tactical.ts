@@ -1146,6 +1146,31 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
   const correctCount = myTurns.filter((t) => t.isCorrect).length;
   const goals = { you: me.score, opp: match.players.find((p) => p.seat !== me.seat)?.score ?? 0 };
 
+  const scoredRounds =
+    status === "COMPLETED" || tactic.phase === "DONE"
+      ? await prisma.matchRound.findMany({
+          where: { matchId: match.id, status: "SCORED" },
+          include: { category: { select: { titleFa: true, slug: true } } },
+          orderBy: { index: "asc" },
+        })
+      : [];
+  const rounds = scoredRounds.map((row) => {
+    const correct0 = row.correct0 ?? 0;
+    const correct1 = row.correct1 ?? 0;
+    return {
+      index: row.index,
+      categoryTitle: row.category.titleFa,
+      categorySlug: row.category.slug,
+      correct0,
+      correct1,
+      correctYou: me.seat === 0 ? correct0 : correct1,
+      correctOpp: me.seat === 0 ? correct1 : correct0,
+      goalSeat: row.goalSeat,
+      youWon: row.goalSeat === me.seat,
+      draw: row.goalSeat == null,
+    };
+  });
+
   return {
     match: {
       id: match.id,
@@ -1181,9 +1206,10 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
     secondsPerQuestion: 15,
     questions,
     elo: null,
+    rounds,
     players: match.players.map((p) => {
       const persona = p.botPersona;
-      const tier = isBotTierId(p.botTier) ? p.botTier : null;
+      const tier: BotTierId | null = isBotTierId(p.botTier) ? p.botTier : null;
       return {
         seat: p.seat,
         isBot: p.isBot,
@@ -1219,6 +1245,7 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
       goalsYou: goals.you,
       goalsOpp: goals.opp,
       offers,
+      rounds,
     },
   };
 }

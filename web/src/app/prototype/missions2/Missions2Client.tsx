@@ -15,6 +15,7 @@ type MissionItem = {
   title: string;
   hint: string;
   period: "daily" | "weekly";
+  metric?: string;
   progress: number;
   target: number;
   xp: number;
@@ -25,6 +26,7 @@ type MissionItem = {
 };
 
 type MissionState = "claimable" | "active" | "claimed";
+type MissionKind = "ranked" | "classic" | "tactical" | "category" | "play";
 
 /** First screen shows only this many active rows. */
 const ACTIVE_VISIBLE = 3;
@@ -38,14 +40,37 @@ function getState(m: MissionItem): MissionState {
 
 function sortMissions(list: MissionItem[]) {
   const rank: Record<MissionState, number> = { claimable: 0, active: 1, claimed: 2 };
+  const kindBoost = (m: MissionItem) => {
+    const kind = missionKind(m);
+    if (kind === "tactical" || kind === "category") return 1;
+    return 0;
+  };
   return [...list].sort((a, b) => {
     const diff = rank[getState(a)] - rank[getState(b)];
     if (diff !== 0) return diff;
+    const boost = kindBoost(b) - kindBoost(a);
+    if (boost !== 0) return boost;
     return b.progress / Math.max(b.target, 1) - a.progress / Math.max(a.target, 1);
   });
 }
 
-function missionKind(mission: MissionItem): "ranked" | "classic" | "play" {
+function missionKind(mission: MissionItem): MissionKind {
+  const metric = mission.metric ?? "";
+  if (
+    metric === "tactical_match" ||
+    metric === "category_round_win" ||
+    /tactical|تاکتیک/i.test(`${mission.code} ${mission.title}`)
+  ) {
+    return "tactical";
+  }
+  if (
+    metric === "category_correct" ||
+    metric.startsWith("category_correct:") ||
+    metric.startsWith("category_round_win:") ||
+    /category|دسته|جام جهانی|فوتبال ایران/i.test(`${mission.code} ${mission.title} ${mission.hint}`)
+  ) {
+    return "category";
+  }
   const blob = `${mission.code} ${mission.title} ${mission.hint}`;
   if (/ranked|رتبه/i.test(blob)) return "ranked";
   if (/classic|solo|سولو|کلاسیک/i.test(blob)) return "classic";
@@ -56,6 +81,7 @@ function playHrefFor(mission: MissionItem) {
   const kind = missionKind(mission);
   if (kind === "ranked") return "/prototype/arena?mode=ranked";
   if (kind === "classic") return "/prototype/arena?mode=solo";
+  if (kind === "tactical" || kind === "category") return "/prototype/arena?mode=tactical";
   return "/prototype/play";
 }
 
@@ -63,7 +89,17 @@ function playLabelFor(mission: MissionItem) {
   const kind = missionKind(mission);
   if (kind === "ranked") return "دوئل";
   if (kind === "classic") return "سولو";
+  if (kind === "tactical") return "تاکتیک";
+  if (kind === "category") return "دسته";
   return "برو";
+}
+
+function kindBadge(mission: MissionItem) {
+  const kind = missionKind(mission);
+  if (kind === "tactical") return { label: "تاکتیک", className: "border-primary/40 bg-primary/15 text-primary" };
+  if (kind === "category") return { label: "دسته", className: "border-coin/40 bg-coin/15 text-coin" };
+  if (kind === "ranked") return { label: "رنکد", className: "border-rating/40 bg-rating/15 text-rating" };
+  return null;
 }
 
 function rewardLine(m: MissionItem) {
@@ -185,6 +221,8 @@ function ActiveRow({
 }) {
   const pct = Math.min(100, Math.round((mission.progress / Math.max(mission.target, 1)) * 100));
 
+  const badge = kindBadge(mission);
+
   return (
     <Link
       href={playHrefFor(mission)}
@@ -197,13 +235,28 @@ function ActiveRow({
           <h3 className="min-w-0 flex-1 truncate text-[12px] font-black text-text">
             {mission.title}
           </h3>
+          {badge ? (
+            <span
+              className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[9px] font-black ${badge.className}`}
+            >
+              {badge.label}
+            </span>
+          ) : null}
           <span className="shrink-0 text-[10px] font-black tabular-nums text-secondary">
             {mission.progress.toLocaleString("fa-IR")}/{mission.target.toLocaleString("fa-IR")}
           </span>
         </div>
+        {mission.hint ? (
+          <p className="mt-0.5 truncate text-[10px] font-bold text-secondary/85">{mission.hint}</p>
+        ) : null}
         <div className="mt-1.5 flex items-center gap-2">
           <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-bg">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+            <div
+              className={`h-full rounded-full ${
+                missionKind(mission) === "category" ? "bg-coin" : "bg-primary"
+              }`}
+              style={{ width: `${pct}%` }}
+            />
           </div>
           <span className="shrink-0 text-[9px] font-bold text-xp">
             +{mission.xp.toLocaleString("fa-IR")}

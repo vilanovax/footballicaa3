@@ -1109,6 +1109,7 @@ export function ArenaClient() {
           waitingForOpponent?: boolean;
           completed?: boolean;
           correctCount?: number;
+          missionsTouched?: string[];
         };
         if (res.status === 401) {
           answerInFlightRef.current = false;
@@ -1143,6 +1144,16 @@ export function ArenaClient() {
         duelSeatDone = Boolean(
           data.completed || data.nextStep === "wait" || data.nextStep === "pick" || data.nextStep === "done",
         );
+        if (matchId && Array.isArray(data.missionsTouched) && data.missionsTouched.length) {
+          try {
+            sessionStorage.setItem(
+              `footballica:missionsTouched:${matchId}`,
+              JSON.stringify(data.missionsTouched),
+            );
+          } catch {
+            /* ignore quota */
+          }
+        }
       } else if (isDuel && matchId) {
         const res = await fetch("/api/duel/answer", {
           method: "POST",

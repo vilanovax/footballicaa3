@@ -85,14 +85,38 @@ function ConfettiBurst() {
 
 type Outcome = "win" | "loss" | "draw" | "solo" | "pending";
 
+type TacticRoundRow = {
+  index: number;
+  categoryTitle: string;
+  categorySlug?: string;
+  correct0: number;
+  correct1: number;
+  correctYou?: number;
+  correctOpp?: number;
+  goalSeat: number | null;
+  youWon?: boolean;
+  draw?: boolean;
+};
+
+type MissionChip = {
+  code: string;
+  title: string;
+  progress: number;
+  target: number;
+  done: boolean;
+  claimed: boolean;
+};
+
 type DuelResultState = {
   ok?: boolean;
-  match?: { status: string; kind: string; isBotMatch: boolean };
+  match?: { status: string; kind: string; isBotMatch: boolean; ruleVersion?: string };
   score?: number;
   correctCount?: number;
   finished?: boolean;
   waitingForOpponent?: boolean;
   elo?: { before: number; delta: number; after: number } | null;
+  rounds?: TacticRoundRow[];
+  tactical?: { rounds?: TacticRoundRow[]; goalsYou?: number; goalsOpp?: number };
   players?: {
     isYou: boolean;
     isBot: boolean;
@@ -118,6 +142,7 @@ export function ResultClient() {
   const eloAfterParam = params.get("eloAfter");
 
   const [duel, setDuel] = useState<DuelResultState | null>(null);
+  const [missionChips, setMissionChips] = useState<MissionChip[]>([]);
 
   const ranked = mode === "ranked";
   const tactical = mode === "tactical";
@@ -141,6 +166,52 @@ export function ResultClient() {
     }, 0);
     return () => window.clearTimeout(id);
   }, [matchId, ranked, friendly, tactical]);
+
+  useEffect(() => {
+    if (!tactical || !matchId) return;
+    const id = window.setTimeout(() => {
+      void (async () => {
+        let touched: string[] = [];
+        try {
+          const raw = sessionStorage.getItem(`footballica:missionsTouched:${matchId}`);
+          if (raw) touched = JSON.parse(raw) as string[];
+        } catch {
+          touched = [];
+        }
+        try {
+          const res = await fetch("/api/missions");
+          if (!res.ok) return;
+          const data = (await res.json()) as {
+            ok?: boolean;
+            daily?: MissionChip[];
+            weekly?: MissionChip[];
+          };
+          if (!data.ok) return;
+          const all = [...(data.daily ?? []), ...(data.weekly ?? [])];
+          const preferred = touched.length
+            ? all.filter((m) => touched.includes(m.code))
+            : all.filter((m) =>
+                /tactical|category|تاکتیک|دسته|جام جهانی|ایران/i.test(
+                  `${m.code} ${m.title}`,
+                ),
+              );
+          setMissionChips(
+            (preferred.length ? preferred : all.slice(0, 4)).slice(0, 6).map((m) => ({
+              code: m.code,
+              title: m.title,
+              progress: m.progress,
+              target: m.target,
+              done: m.done,
+              claimed: m.claimed,
+            })),
+          );
+        } catch {
+          /* ignore */
+        }
+      })();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [tactical, matchId]);
 
   const daily = mode === "daily";
   const career = mode === "career";
@@ -347,70 +418,86 @@ export function ResultClient() {
   const primaryHref =
     mode === "solo"
       ? "/prototype/solo"
-      : career
-        ? "/prototype/arena?mode=career"
-        : higher
-          ? "/prototype/arena?mode=higher"
-          : missing
-            ? "/prototype/arena?mode=missing"
-            : kit
-              ? "/prototype/arena?mode=kit"
-              : logo
-                ? "/prototype/arena?mode=logo"
-                : silhouette
-                  ? "/prototype/arena?mode=silhouette"
-                  : stadium
-                    ? "/prototype/arena?mode=stadium"
-                    : speed
-                      ? "/prototype/arena?mode=speed"
-                      : survival
-                        ? "/prototype/arena?mode=survival"
-                        : streak
-                          ? "/prototype/arena?mode=streak"
-                          : marathon
-                            ? "/prototype/arena?mode=marathon"
-                            : penalty
-                              ? "/prototype/arena?mode=penalty"
-                              : practice
-                                ? "/prototype/arena?mode=practice"
-                        : daily
-                          ? "/prototype/rankings2"
-                          : "/prototype/play";
+      : tactical
+        ? "/prototype/arena?mode=tactical"
+        : career
+          ? "/prototype/arena?mode=career"
+          : higher
+            ? "/prototype/arena?mode=higher"
+            : missing
+              ? "/prototype/arena?mode=missing"
+              : kit
+                ? "/prototype/arena?mode=kit"
+                : logo
+                  ? "/prototype/arena?mode=logo"
+                  : silhouette
+                    ? "/prototype/arena?mode=silhouette"
+                    : stadium
+                      ? "/prototype/arena?mode=stadium"
+                      : speed
+                        ? "/prototype/arena?mode=speed"
+                        : survival
+                          ? "/prototype/arena?mode=survival"
+                          : streak
+                            ? "/prototype/arena?mode=streak"
+                            : marathon
+                              ? "/prototype/arena?mode=marathon"
+                              : penalty
+                                ? "/prototype/arena?mode=penalty"
+                                : practice
+                                  ? "/prototype/arena?mode=practice"
+                                  : daily
+                                    ? "/prototype/rankings2"
+                                    : ranked
+                                      ? "/prototype/arena?mode=ranked"
+                                      : friendly
+                                        ? "/prototype/play"
+                                        : "/prototype/play";
 
   const primaryLabel =
     daily
       ? "جدول امروز"
-      : mode === "solo"
-        ? nearMiss || beatRecord
-          ? "دوباره برای رکورد"
-          : "سولو دوباره"
-        : career
-          ? "مسیر دوباره"
-          : higher
-            ? "بیشتر/کمتر دوباره"
-            : missing
-              ? "ترکیب دوباره"
-              : kit
-                ? "کیت دوباره"
-                : logo
-                  ? "لوگو دوباره"
-                  : silhouette
-                    ? "سایه دوباره"
-                    : stadium
-                      ? "استادیوم دوباره"
-                      : speed
-                        ? "سرعت دوباره"
-                        : survival
-                          ? "بقا دوباره"
-                          : streak
-                            ? "استریک دوباره"
-                            : marathon
-                              ? "ماراتن دوباره"
-                              : penalty
-                                ? "پنالتی دوباره"
-                                : practice
-                                  ? "تمرین دوباره"
-                          : "مرکز بازی";
+      : tactical
+        ? "تاکتیک دوباره"
+        : mode === "solo"
+          ? nearMiss || beatRecord
+            ? "دوباره برای رکورد"
+            : "سولو دوباره"
+          : career
+            ? "مسیر دوباره"
+            : higher
+              ? "بیشتر/کمتر دوباره"
+              : missing
+                ? "ترکیب دوباره"
+                : kit
+                  ? "کیت دوباره"
+                  : logo
+                    ? "لوگو دوباره"
+                    : silhouette
+                      ? "سایه دوباره"
+                      : stadium
+                        ? "استادیوم دوباره"
+                        : speed
+                          ? "سرعت دوباره"
+                          : survival
+                            ? "بقا دوباره"
+                            : streak
+                              ? "استریک دوباره"
+                              : marathon
+                                ? "ماراتن دوباره"
+                                : penalty
+                                  ? "پنالتی دوباره"
+                                  : practice
+                                    ? "تمرین دوباره"
+                                    : ranked
+                                      ? "رنکد دوباره"
+                                      : "مرکز بازی";
+
+  const tacticRounds = duel?.rounds?.length
+    ? duel.rounds
+    : duel?.tactical?.rounds?.length
+      ? duel.tactical.rounds
+      : [];
 
   const toneClass =
     outcome === "win" || beatRecord
@@ -576,20 +663,128 @@ export function ResultClient() {
 
           <div className="mt-3 grid grid-cols-2 gap-1.5">
             <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2 text-center">
-              <div className="text-[9px] font-bold text-secondary">صحیح</div>
+              <div className="text-[9px] font-bold text-secondary">
+                {tactical ? "درست" : "صحیح"}
+              </div>
               <div className="num-fa mt-0.5 text-base font-black text-text">
                 {faRatio(correct, total)}
               </div>
             </div>
             <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2 text-center">
-              <div className="text-[9px] font-bold text-secondary">دقت</div>
+              <div className="text-[9px] font-bold text-secondary">
+                {tactical ? "گل" : "دقت"}
+              </div>
               <div className="num-fa mt-0.5 text-base font-black text-text">
-                {faPercent(accuracy)}
+                {tactical
+                  ? `${faNum(myScore)}–${faNum(typeof oppScore === "number" ? oppScore : 0)}`
+                  : faPercent(accuracy)}
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {tactical && duelCompleted && tacticRounds.length > 0 ? (
+        <section
+          className="rounded-2xl border border-border/50 bg-bg/35 px-3 py-3"
+          aria-label="خلاصه راندها"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-black text-text">راندها</h2>
+            <span className="text-[10px] font-bold text-secondary">
+              {faNum(tacticRounds.length)} از ۶
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            {tacticRounds.map((row) => {
+              const mine = row.correctYou ?? row.correct0;
+              const theirs = row.correctOpp ?? row.correct1;
+              const label = row.draw
+                ? "مساوی"
+                : row.youWon
+                  ? "گل تو"
+                  : "گل حریف";
+              const tone = row.draw
+                ? "border-border/50 text-secondary"
+                : row.youWon
+                  ? "border-primary/40 text-primary"
+                  : "border-danger/40 text-danger";
+              return (
+                <div
+                  key={row.index}
+                  className={`flex items-center gap-2 rounded-xl border bg-bg/40 px-2.5 py-2 ${tone}`}
+                >
+                  <span className="num-fa shrink-0 text-[11px] font-black text-secondary">
+                    {faNum(row.index + 1)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[12px] font-black text-text">
+                      {row.categoryTitle}
+                    </div>
+                    <div className="num-fa text-[10px] font-bold text-secondary">
+                      {faNum(mine)}–{faNum(theirs)}
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-black">{label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {tactical && duelCompleted && missionChips.length > 0 ? (
+        <section
+          className="rounded-2xl border border-primary/30 bg-primary/8 px-3 py-3"
+          aria-label="پیشرفت مأموریت"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-black text-text">مأموریت‌ها</h2>
+            <Link
+              href="/prototype/missions2"
+              className="text-[10px] font-black text-primary"
+            >
+              همه ←
+            </Link>
+          </div>
+          <div className="space-y-1.5">
+            {missionChips.map((m) => {
+              const pct = Math.min(
+                100,
+                Math.round((m.progress / Math.max(m.target, 1)) * 100),
+              );
+              return (
+                <div
+                  key={m.code}
+                  className="rounded-xl border border-border/45 bg-bg/40 px-2.5 py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1 truncate text-[12px] font-black text-text">
+                      {m.title}
+                    </div>
+                    <span className="num-fa shrink-0 text-[10px] font-black text-secondary">
+                      {faNum(m.progress)}/{faNum(m.target)}
+                    </span>
+                    {m.done && !m.claimed ? (
+                      <span className="shrink-0 rounded-md bg-coin/20 px-1.5 py-0.5 text-[9px] font-black text-coin">
+                        آماده
+                      </span>
+                    ) : m.done ? (
+                      <span className="shrink-0 text-[10px] font-black text-primary">✓</span>
+                    ) : null}
+                  </div>
+                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-bg">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {waitingFriendly ? (
         <section className="rounded-2xl border border-rating/40 bg-rating/10 p-4 text-center">
@@ -725,6 +920,11 @@ export function ResultClient() {
               <span className="num-fa">
                 Elo {faNum(eloBefore)} → {faNum(eloAfter)} ({faSigned(eloDelta)})
               </span>
+            </p>
+          ) : tactical && duelCompleted ? (
+            <p className="mt-2 text-center text-[10px] font-bold text-secondary">
+              تاکتیک · گل راند · بدون Elo
+              {duel?.match?.isBotMatch ? " · حریف بات" : ""}
             </p>
           ) : friendly && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
