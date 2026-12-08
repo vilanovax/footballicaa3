@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Tactical duel smoke: host create → pick → 5 answers → guest mirror →
- * guest pick → host mirror → goals/stats sanity. OTP 123456.
+ * Tactical duel smoke: host create → pick → answers → guest mirror →
+ * alternating picks through rounds. OTP 123456.
+ *
+ * FULL=1 also finishes all 6 rounds and asserts mission bumps.
  * Requires `npm run dev`.
  */
 
@@ -9,6 +11,8 @@ const BASE = (process.env.BASE || "http://localhost:3000").replace(/\/$/, "");
 const HOST = process.env.PHONE || "09123456789";
 const GUEST = process.env.PHONE2 || "09121112233";
 const OTP = process.env.OTP || "123456";
+const FULL = process.env.FULL === "1" || process.env.FULL === "true";
+const ROUNDS = 6;
 
 function makeJar() {
   const jar = new Map();
@@ -134,7 +138,12 @@ async function answerCurrentRound(jar, matchId, label) {
     });
     assert(ans.res.ok && ans.json.ok !== false, `${label} answer ${i}: ${JSON.stringify(ans.json)}`);
     last = ans.json;
-    if (ans.json.seatDone || ans.json.nextStep === "wait" || ans.json.nextStep === "pick" || ans.json.nextStep === "done") {
+    if (
+      ans.json.seatDone ||
+      ans.json.nextStep === "wait" ||
+      ans.json.nextStep === "pick" ||
+      ans.json.nextStep === "done"
+    ) {
       break;
     }
   }
@@ -142,8 +151,62 @@ async function answerCurrentRound(jar, matchId, label) {
   return last;
 }
 
+function missionProgress(payload, code) {
+  const daily = payload.daily || payload.missions?.daily || [];
+  const weekly = payload.weekly || payload.missions?.weekly || [];
+  const hit = [...daily, ...weekly].find((m) => m.code === code);
+  return hit ? { progress: hit.progress ?? 0, done: Boolean(hit.done || hit.completed) } : null;
+}
+
+async function readMissions(jar) {
+  const { res, json } = await api(jar, "/api/missions");
+  assert(res.ok && json.ok !== false, `missions: ${JSON.stringify(json)}`);
+  return json;
+}
+
+async function playRoundPair(host, guest, matchId, roundIndex) {
+  const pickerIsHost = roundIndex % 2 === 0;
+  const picker = pickerIsHost ? host : guest;
+  const mirror = pickerIsHost ? guest : host;
+  const pickerLabel = pickerIsHost ? "host" : "guest";
+  const mirrorLabel = pickerIsHost ? "guest" : "host";
+  const lastRound = roundIndex >= ROUNDS - 1;
+
+  await step(`${pickerLabel}-pick-r${roundIndex}`, async () => {
+    await pickFirstOffer(picker, matchId);
+  });
+
+  await step(`${pickerLabel}-play-r${roundIndex}`, async () => {
+    const last = await answerCurrentRound(picker, matchId, `${pickerLabel}-r${roundIndex}`);
+    assert(
+      last.nextStep === "wait" || last.waitingForOpponent,
+      `${pickerLabel} r${roundIndex} next ${last.nextStep}`,
+    );
+  });
+
+  await step(`${mirrorLabel}-play-r${roundIndex}`, async () => {
+    const play = await api(mirror, `/api/duel/${encodeURIComponent(matchId)}`);
+    assert(play.res.ok && play.json.ok, `${mirrorLabel} r${roundIndex} state ${JSON.stringify(play.json)}`);
+    assert(
+      play.json.step === "play" || play.json.canPlay,
+      `${mirrorLabel} should play r${roundIndex} (${play.json.step})`,
+    );
+    const last = await answerCurrentRound(mirror, matchId, `${mirrorLabel}-r${roundIndex}`);
+    if (lastRound) {
+      assert(
+        last.nextStep === "done" || last.completed === true || last.finished === true,
+        `${mirrorLabel} r${roundIndex} expected done got ${last.nextStep}`,
+      );
+    } else {
+      assert(last.nextStep === "pick", `${mirrorLabel} r${roundIndex} next ${last.nextStep}`);
+    }
+  });
+}
+
 async function main() {
-  console.log(`smoke-tactical → ${BASE} host=${HOST} guest=${GUEST}`);
+  console.log(
+    `smoke-tactical → ${BASE} host=${HOST} guest=${GUEST} mode=${FULL ? "FULL-6" : "partial-2"}`,
+  );
   const host = makeJar();
   const guest = makeJar();
 
@@ -151,6 +214,13 @@ async function main() {
   await step("login-guest", () => login(guest, GUEST));
   await step("clear-host", () => cancelActive(host));
   await step("clear-guest", () => cancelActive(guest));
+
+  let missionsBefore = null;
+  if (FULL) {
+    await step("missions-snapshot", async () => {
+      missionsBefore = await readMissions(host);
+    });
+  }
 
   let matchId = "";
   let inviteCode = "";
@@ -250,8 +320,52 @@ async function main() {
     }
   });
 
+  if (FULL) {
+    for (let roundIndex = 2; roundIndex < ROUNDS; roundIndex++) {
+      await playRoundPair(host, guest, matchId, roundIndex);
+    }
+
+    await step("match-completed", async () => {
+      const play = await api(host, `/api/duel/${encodeURIComponent(matchId)}`);
+      assert(play.res.ok && play.json.ok, `final state ${JSON.stringify(play.json)}`);
+      const status = play.json.match?.status || play.json.status;
+      assert(
+        play.json.finished ||
+          play.json.step === "done" ||
+          status === "COMPLETED" ||
+          play.json.matchStatus === "COMPLETED",
+        `expected completed got step=${play.json.step} status=${status}`,
+      );
+    });
+
+    await step("missions-bumped", async () => {
+      const after = await readMissions(host);
+      const beforeWeekly = missionProgress(missionsBefore, "weekly_tactical_3");
+      const afterWeekly = missionProgress(after, "weekly_tactical_3");
+      assert(afterWeekly, "weekly_tactical_3 missing after");
+      const beforeProg = beforeWeekly?.progress ?? 0;
+      assert(
+        afterWeekly.progress > beforeProg || afterWeekly.done,
+        `weekly_tactical_3 did not bump (${beforeProg}→${afterWeekly.progress})`,
+      );
+
+      const tacticalDaily = missionProgress(after, "daily_tactical_1");
+      assert(tacticalDaily, "daily_tactical_1 missing");
+      assert(
+        tacticalDaily.progress >= 1 || tacticalDaily.done,
+        `daily_tactical_1 progress=${tacticalDaily.progress}`,
+      );
+
+      const cat = missionProgress(after, "daily_category_correct_8");
+      assert(cat, "daily_category_correct_8 missing");
+      console.log(
+        `  missions weekly_tactical ${beforeProg}→${afterWeekly.progress} daily_tactical=${tacticalDaily.progress} category_correct=${cat.progress}`,
+      );
+    });
+  }
+
   console.log(
-    `\nPASS ${steps.length} steps match=${matchId} code=${inviteCode} hostR0=${hostR0?.nextStep} guestR0=${guestR0?.nextStep}`,
+    `\nPASS ${steps.length} steps match=${matchId} code=${inviteCode} hostR0=${hostR0?.nextStep} guestR0=${guestR0?.nextStep} mode=${FULL ? "FULL" : "partial"}`,
   );
 }
 
