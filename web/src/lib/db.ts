@@ -2,15 +2,13 @@ import { Prisma, PrismaClient } from "@prisma/client";
 
 /**
  * Dev HMR keeps `globalThis.prisma` across reloads. After `prisma generate`
- * adds models/fields, that singleton can serve a stale datamodel and blow up
- * selects (vaultStored, avatarKey, tactic, …). Bust when the generated
- * model/field surface changes.
+ * adds models/fields/relations, that singleton can serve a stale datamodel
+ * (vaultStored, avatarKey, gridHand, …). Bust when the full DMMF surface changes.
  */
-const FIELD_STAMP = [
-  ...Object.values(Prisma.ModelName).sort(),
-  ...Object.keys(Prisma.UserScalarFieldEnum).sort(),
-  ...Object.keys(Prisma.MatchScalarFieldEnum).sort(),
-].join("|");
+const FIELD_STAMP = Prisma.dmmf.datamodel.models
+  .map((m) => `${m.name}:${m.fields.map((f) => f.name).sort().join(",")}`)
+  .sort()
+  .join("|");
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;

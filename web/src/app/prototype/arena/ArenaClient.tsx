@@ -7,6 +7,7 @@ import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
+import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPanel";
 
 const VisualAssetPanel = dynamic(
   () =>
@@ -27,7 +28,7 @@ const TIME_PER_Q = 15;
 const LETTERS = ["الف", "ب", "ج", "د"];
 const KEY_BY_INDEX = ["A", "B", "C", "D"] as const;
 
-type Phase = "rules" | "pick" | "playing" | "roundResult" | "exit";
+type Phase = "rules" | "pick" | "playing" | "roundResult" | "exit" | "grid";
 
 type TacticRoundResult = {
   next: "pick" | "wait" | "done" | "play";
@@ -461,6 +462,7 @@ export function ArenaClient() {
   const [ending, setEnding] = useState(false);
 
   const [phase, setPhase] = useState<Phase>("rules");
+  const [gridView, setGridView] = useState<GridView | null>(null);
   const [index, setIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(TIME_PER_Q);
   const [locked, setLocked] = useState(false);
@@ -533,6 +535,7 @@ export function ArenaClient() {
     actionGenRef.current += 1;
     try {
       let openPick = false;
+      let showGrid = false;
       let tacticalReady = false;
       let startIndex = 0;
       let startScore = 0;
@@ -797,6 +800,8 @@ export function ArenaClient() {
             score?: number;
             nextIndex?: number | null;
             questions?: ArenaQuestion[];
+            step?: string;
+            grid?: GridView | null;
             myTurns?: { isCorrect: boolean | null; answeredAt: string | null }[];
           };
 
@@ -834,6 +839,10 @@ export function ArenaClient() {
           } else if (!res.ok || !data.ok) {
             setDeckError(data.error || "بارگذاری دوئل ناموفق");
             return;
+          } else if (data.step === "grid" && data.grid) {
+            setMatchId(existingMatchId);
+            setGridView(data.grid);
+            showGrid = true;
           } else if (data.waitingForOpponent || data.finished) {
             router.replace(`/prototype/waiting?matchId=${existingMatchId}`);
             return;
@@ -934,6 +943,10 @@ export function ArenaClient() {
         setDeck(data.questions);
       }
 
+      if (showGrid) {
+        setPhase("grid");
+        return;
+      }
       if ((isTactical || isCategoryRival) && !openPick && !tacticalReady) return;
       if (openPick) {
         setPhase("pick");
@@ -1668,6 +1681,10 @@ export function ArenaClient() {
     } finally {
       setPickBusy(false);
     }
+  }
+
+  if (phase === "grid" && matchId && gridView) {
+    return <GridHandPanel matchId={matchId} mode={mode} initial={gridView} />;
   }
 
   if (phase === "roundResult" && roundResult) {

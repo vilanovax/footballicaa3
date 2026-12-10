@@ -30,6 +30,7 @@ type Config = {
   maxActiveDuelsCap: number;
   friendlyBotAfterSeconds: number;
   rankedBotEnabled: boolean;
+  gridHandEnabled: boolean;
   botEasyAccuracyPct: number;
   botFairAccuracyPct: number;
   botHardAccuracyPct: number;
@@ -503,6 +504,7 @@ export default function AdminConfigPage() {
     try {
       const payload: Record<string, unknown> = {
         rankedBotEnabled: config.rankedBotEnabled,
+        gridHandEnabled: Boolean(config.gridHandEnabled),
         vaultTiers: config.vaultTiers.map((t) => ({
           level: t.level,
           capacity: t.capacity,
@@ -753,6 +755,27 @@ export default function AdminConfigPage() {
                       <span className="block text-sm font-black text-text">بات در Ranked</span>
                       <span className="text-[10px] font-bold text-secondary">
                         معمولاً خاموش — فقط تست
+                      </span>
+                    </span>
+                  </label>
+                  <label
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 transition ${
+                      config.gridHandEnabled
+                        ? "border-primary/40 bg-primary/10"
+                        : "border-border/50 bg-[#0f1824]/50"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(config.gridHandEnabled)}
+                      onChange={(e) =>
+                        setConfig({ ...config, gridHandEnabled: e.target.checked })
+                      }
+                    />
+                    <span>
+                      <span className="block text-sm font-black text-text">دست جدول در دوئل</span>
+                      <span className="text-[10px] font-bold text-secondary">
+                        خاموش تا جدول منتشرشده آماده شود. کارت جدیدی در Play نیست.
                       </span>
                     </span>
                   </label>

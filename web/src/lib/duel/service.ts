@@ -1,4 +1,4 @@
-import { MatchKind, MatchStatus } from "@prisma/client";
+import { MatchKind, MatchStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   duelSeatRewards,
@@ -18,6 +18,7 @@ import {
 import { resolveAvatarKey } from "@/lib/avatars";
 import { pickActiveBotPersona, resolveBotLabel } from "@/lib/bot-persona";
 import { getGameConfig } from "@/lib/game-config";
+import { attachGridHandIfEnabled, loadGridPublic, openPendingGridHand, skipPendingGridHand } from "@/lib/grid/hand";
 import { applyEloPair } from "@/lib/elo";
 import { bumpMissions, syncUserLevel } from "@/lib/missions";
 import {
@@ -112,8 +113,8 @@ async function allocateInviteCode(tx?: typeof prisma) {
   throw Object.assign(new Error("ساخت کد دعوت ناموفق"), { status: 500 });
 }
 
-async function countCompletedRanked(userId: string) {
-  return prisma.matchPlayer.count({
+async function countCompletedRanked(userId: string, tx: Prisma.TransactionClient = prisma) {
+  return tx.matchPlayer.count({
     where: {
       userId,
       isBot: false,
@@ -121,6 +122,183 @@ async function countCompletedRanked(userId: string) {
       match: { kind: "RANKED_DUEL", status: "COMPLETED" },
     },
   });
+}
+
+type DuelSeat = {
+  id: string;
+  userId: string | null;
+  isBot: boolean;
+  seat: number;
+  score: number;
+};
+
+/** Close a classic duel once both question decks (and any grid hand) are done. Idempotent. */
+export async function finalizeClassicDuel(matchId: string, actorUserId: string) {
+  const match = await prisma.match.findUnique({
+    where: { id: matchId },
+    include: { players: true },
+  });
+  if (!match || match.status === "COMPLETED" || match.status === "EXPIRED" || match.status === "CANCELLED") {
+    return match?.status === "COMPLETED";
+  }
+  const settled = await prisma.$transaction((tx) =>
+    finalizeClassicDuelTx(tx, {
+      matchId,
+      kind: match.kind,
+      actorUserId,
+      players: match.players,
+    }),
+  );
+  if (settled.completed) {
+    await bumpClassicDuelMissions(matchId, match.kind);
+  }
+  return settled.completed;
+}
+
+async function bumpClassicDuelMissions(matchId: string, kind: MatchKind) {
+  const players = await prisma.matchPlayer.findMany({ where: { matchId } });
+  const ranked = kind === "RANKED_DUEL";
+  const humans = players.filter((p) => p.userId && !p.isBot);
+  const topScore = Math.max(...humans.map((p) => p.score), 0);
+  for (const p of humans) {
+    if (!p.userId) continue;
+    const correct = await prisma.matchTurn.count({
+      where: { matchId, seat: p.seat, isCorrect: true },
+    });
+    const won = ranked && p.score === topScore && humans.some((o) => o.score < topScore);
+    await bumpMissions(p.userId, {
+      classicMatch: ranked ? 0 : 1,
+      rankedMatch: ranked ? 1 : 0,
+      rankedWin: won ? 1 : 0,
+      correctAnswers: correct,
+    });
+    await syncUserLevel(p.userId);
+  }
+}
+
+async function finalizeClassicDuelTx(
+  tx: Prisma.TransactionClient,
+  opts: {
+    matchId: string;
+    kind: MatchKind;
+    actorUserId: string;
+    players: DuelSeat[];
+  },
+) {
+  const completedUpdate = await tx.match.updateMany({
+    where: { id: opts.matchId, status: { in: ["PLAYING", "YOUR_TURN", "WAITING"] } },
+    data: { status: "COMPLETED" },
+  });
+  if (completedUpdate.count !== 1) {
+    return {
+      completed: false as const,
+      matchStatus: "COMPLETED" as MatchStatus,
+      rewards: null as RewardBundle | null,
+      elo: null as {
+        before: number;
+        delta: number;
+        after: number;
+        opponentBefore: number;
+        opponentDelta: number;
+      } | null,
+    };
+  }
+
+  const balance: BalanceConfig = await loadBalanceConfig();
+  const ranked = opts.kind === "RANKED_DUEL";
+  const players = await tx.matchPlayer.findMany({ where: { matchId: opts.matchId } });
+  let rewards: RewardBundle | null = null;
+  let elo: {
+    before: number;
+    delta: number;
+    after: number;
+    opponentBefore: number;
+    opponentDelta: number;
+  } | null = null;
+
+  for (const p of players) {
+    if (!p.userId || p.isBot) continue;
+    const seatCorrect = await tx.matchTurn.count({
+      where: { matchId: opts.matchId, seat: p.seat, isCorrect: true },
+    });
+    const seatRewards = duelSeatRewards(seatCorrect, balance, { ranked });
+    if (p.userId === opts.actorUserId) rewards = seatRewards;
+    await tx.user.update({
+      where: { id: p.userId },
+      data: {
+        xp: { increment: seatRewards.xp },
+        coin: { increment: seatRewards.coin },
+        money: { increment: seatRewards.money },
+      },
+    });
+  }
+
+  if (ranked) {
+    const humans = players.filter((p) => p.userId && !p.isBot);
+    if (humans.length === 2) {
+      const a = humans[0]!;
+      const b = humans[1]!;
+      const users = await tx.user.findMany({
+        where: { id: { in: [a.userId!, b.userId!] } },
+        select: { id: true, ratingClassic: true },
+      });
+      const ratingA = users.find((u) => u.id === a.userId)?.ratingClassic ?? 1000;
+      const ratingB = users.find((u) => u.id === b.userId)?.ratingClassic ?? 1000;
+      const gamesA = await countCompletedRanked(a.userId!, tx);
+      const gamesB = await countCompletedRanked(b.userId!, tx);
+      const k = pairEloK(Math.max(0, gamesA - 1), Math.max(0, gamesB - 1), balance);
+      const pair = applyEloPair({
+        ratingA,
+        ratingB,
+        scoreA: a.score,
+        scoreB: b.score,
+        k,
+      });
+      await tx.user.update({
+        where: { id: a.userId! },
+        data: {
+          ratingClassic: pair.afterA,
+          fan: { increment: rankedFanForOutcome(pair.outcomeA, balance) },
+        },
+      });
+      await tx.user.update({
+        where: { id: b.userId! },
+        data: {
+          ratingClassic: pair.afterB,
+          fan: {
+            increment: rankedFanForOutcome((1 - pair.outcomeA) as 0 | 0.5 | 1, balance),
+          },
+        },
+      });
+      await tx.matchPlayer.update({
+        where: { id: a.id },
+        data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
+      });
+      await tx.matchPlayer.update({
+        where: { id: b.id },
+        data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
+      });
+      if (a.userId === opts.actorUserId) {
+        elo = {
+          before: ratingA,
+          delta: pair.deltaA,
+          after: pair.afterA,
+          opponentBefore: ratingB,
+          opponentDelta: pair.deltaB,
+        };
+      } else {
+        elo = {
+          before: ratingB,
+          delta: pair.deltaB,
+          after: pair.afterB,
+          opponentBefore: ratingA,
+          opponentDelta: pair.deltaA,
+        };
+      }
+    }
+  }
+
+  return { completed: true as const, matchStatus: "COMPLETED" as MatchStatus, rewards, elo };
 }
 
 export type ClientQuestion = {
@@ -301,6 +479,8 @@ export async function createDuelInvite(opts: {
     },
     include: { players: true },
   });
+
+  await attachGridHandIfEnabled({ matchId: match.id, locale });
 
   return {
     match,
@@ -593,6 +773,7 @@ export async function submitDuelAnswer(opts: {
     let rewards: RewardBundle | null = null;
     let waitingForOpponent = false;
     let completed = false;
+    let gridOpened = false;
     let elo: {
       before: number;
       delta: number;
@@ -611,108 +792,22 @@ export async function submitDuelAnswer(opts: {
       const bothDone = players.length >= 2 && players.every((p) => p.finished);
 
       if (bothDone) {
-        const completedUpdate = await tx.match.updateMany({
-          where: { id: match.id, status: { in: ["PLAYING", "YOUR_TURN", "WAITING"] } },
-          data: { status: "COMPLETED" },
-        });
-        if (completedUpdate.count === 1) {
-          matchStatus = "COMPLETED";
-          completed = true;
-          const balance: BalanceConfig = await loadBalanceConfig();
-          const ranked = match.kind === "RANKED_DUEL";
-          const correctCount = await tx.matchTurn.count({
-            where: { matchId: opts.matchId, seat: me.seat, isCorrect: true },
+        const opened = await openPendingGridHand(tx, opts.matchId, players);
+        if (opened) {
+          gridOpened = true;
+          matchStatus = "PLAYING";
+          waitingForOpponent = me.seat !== 0;
+        } else {
+          const settled = await finalizeClassicDuelTx(tx, {
+            matchId: opts.matchId,
+            kind: match.kind,
+            actorUserId: opts.userId,
+            players,
           });
-          rewards = duelSeatRewards(correctCount, balance, { ranked });
-
-          for (const p of players) {
-            if (!p.userId || p.isBot) continue;
-            const seatCorrect = await tx.matchTurn.count({
-              where: { matchId: opts.matchId, seat: p.seat, isCorrect: true },
-            });
-            const seatRewards = duelSeatRewards(seatCorrect, balance, { ranked });
-            await tx.user.update({
-              where: { id: p.userId },
-              data: {
-                xp: { increment: seatRewards.xp },
-                coin: { increment: seatRewards.coin },
-                money: { increment: seatRewards.money },
-              },
-            });
-          }
-
-          if (match.kind === "RANKED_DUEL") {
-            const humans = players.filter((p) => p.userId && !p.isBot);
-            if (humans.length === 2) {
-              const a = humans[0]!;
-              const b = humans[1]!;
-              const users = await tx.user.findMany({
-                where: { id: { in: [a.userId!, b.userId!] } },
-                select: { id: true, ratingClassic: true },
-              });
-              const ratingA = users.find((u) => u.id === a.userId)?.ratingClassic ?? 1000;
-              const ratingB = users.find((u) => u.id === b.userId)?.ratingClassic ?? 1000;
-              const gamesA = await countCompletedRanked(a.userId!);
-              const gamesB = await countCompletedRanked(b.userId!);
-              // Exclude current match from provisional count (already finished in txn).
-              const k = pairEloK(Math.max(0, gamesA - 1), Math.max(0, gamesB - 1), balance);
-              const pair = applyEloPair({
-                ratingA,
-                ratingB,
-                scoreA: a.score,
-                scoreB: b.score,
-                k,
-              });
-
-              await tx.user.update({
-                where: { id: a.userId! },
-                data: {
-                  ratingClassic: pair.afterA,
-                  fan: {
-                    increment: rankedFanForOutcome(pair.outcomeA, balance),
-                  },
-                },
-              });
-              await tx.user.update({
-                where: { id: b.userId! },
-                data: {
-                  ratingClassic: pair.afterB,
-                  fan: {
-                    increment: rankedFanForOutcome(
-                      (1 - pair.outcomeA) as 0 | 0.5 | 1,
-                      balance,
-                    ),
-                  },
-                },
-              });
-              await tx.matchPlayer.update({
-                where: { id: a.id },
-                data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
-              });
-              await tx.matchPlayer.update({
-                where: { id: b.id },
-                data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
-              });
-
-              if (a.userId === opts.userId) {
-                elo = {
-                  before: ratingA,
-                  delta: pair.deltaA,
-                  after: pair.afterA,
-                  opponentBefore: ratingB,
-                  opponentDelta: pair.deltaB,
-                };
-              } else {
-                elo = {
-                  before: ratingB,
-                  delta: pair.deltaB,
-                  after: pair.afterB,
-                  opponentBefore: ratingA,
-                  opponentDelta: pair.deltaA,
-                };
-              }
-            }
-          }
+          matchStatus = settled.matchStatus;
+          completed = settled.completed;
+          rewards = settled.rewards;
+          elo = settled.elo;
         }
       } else {
         // Host (or one seat) done → WAITING for opponent (GDD)
@@ -733,6 +828,7 @@ export async function submitDuelAnswer(opts: {
       matchStatus,
       waitingForOpponent,
       completed,
+      gridOpened,
       rewards,
       elo,
     };
@@ -791,6 +887,8 @@ export async function submitDuelAnswer(opts: {
     matchStatus: result.matchStatus,
     waitingForOpponent: result.waitingForOpponent,
     completed: result.completed,
+    gridOpened: result.gridOpened,
+    yourGridTurn: result.gridOpened && me.seat === 0,
     rewards: result.rewards,
     elo: result.elo,
     missionsTouched,
@@ -922,9 +1020,22 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
 
   const nextIndex = myTurns.find((t) => !t.answeredAt)?.questionIndex ?? null;
   const correctCount = myTurns.filter((t) => t.isCorrect).length;
+  const scoredHand = await prisma.gridHand.findFirst({
+    where: { matchId: match.id, status: "SCORED" },
+    select: { id: true },
+  });
+  if (scoredHand && status !== "COMPLETED") {
+    const closed = await finalizeClassicDuel(match.id, opts.userId);
+    if (closed) status = "COMPLETED";
+  }
+
   const rivalMeta = isCategoryRivalRule(match.ruleVersion)
     ? await loadCategoryRivalMeta(match.id)
     : null;
+
+  const grid = await loadGridPublic(match.id, me.seat);
+  const gridOpen = grid?.status === "OPEN";
+  const gridTurn = Boolean(gridOpen && grid?.yourTurn);
 
   return {
     match: {
@@ -945,16 +1056,24 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
     score: me.score,
     correctCount,
     nextIndex,
-    canPlay:
-      !me.finished &&
-      (status === "PLAYING" || status === "YOUR_TURN") &&
-      nextIndex !== null,
-    waitingForOpponent: me.finished && status === "WAITING",
-    step: me.finished
-      ? status === "COMPLETED"
-        ? ("done" as const)
-        : ("wait" as const)
-      : ("play" as const),
+    canPlay: gridTurn
+      ? true
+      : !me.finished &&
+        (status === "PLAYING" || status === "YOUR_TURN") &&
+        nextIndex !== null,
+    waitingForOpponent: gridOpen
+      ? !gridTurn
+      : me.finished && status === "WAITING",
+    step: gridTurn
+      ? ("grid" as const)
+      : gridOpen
+        ? ("wait" as const)
+        : me.finished
+          ? status === "COMPLETED"
+            ? ("done" as const)
+            : ("wait" as const)
+          : ("play" as const),
+    grid: gridTurn ? grid : null,
     categoryTitle: rivalMeta?.categoryTitle ?? null,
     categorySlug: rivalMeta?.categorySlug ?? null,
     friendlyBotAfterSeconds: config.friendlyBotAfterSeconds,
@@ -1077,6 +1196,7 @@ async function listMyDuelsUncached(userId: string) {
             ruleVersion: true,
             deadlineAt: true,
             tactic: { select: { phase: true, actorSeat: true } },
+            gridHand: { select: { status: true, nextSeat: true } },
             players: {
               orderBy: { seat: "asc" },
               select: {
@@ -1117,18 +1237,25 @@ async function listMyDuelsUncached(userId: string) {
         : 24;
       const tactical = isTacticalRule(row.match.ruleVersion);
       const actorSeat = row.match.tactic?.actorSeat;
-      const yourTurn = tactical
-        ? row.match.tactic?.phase !== "DONE" &&
-          actorSeat === row.seat &&
+      const gridOpen = row.match.gridHand?.status === "OPEN";
+      const yourTurn = gridOpen
+        ? row.match.gridHand?.nextSeat === row.seat &&
           (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN")
-        : !row.finished &&
-          (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN");
+        : tactical
+          ? row.match.tactic?.phase !== "DONE" &&
+            actorSeat === row.seat &&
+            (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN")
+          : !row.finished &&
+            (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN");
       // Finished seat still watches until match terminals (WAITING or opponent playing)
-      const waiting = tactical
-        ? row.match.tactic?.phase !== "DONE" &&
-          actorSeat !== row.seat &&
+      const waiting = gridOpen
+        ? row.match.gridHand?.nextSeat !== row.seat &&
           ACTIVE_DUEL_STATUSES.includes(row.match.status)
-        : row.finished && ACTIVE_DUEL_STATUSES.includes(row.match.status);
+        : tactical
+          ? row.match.tactic?.phase !== "DONE" &&
+            actorSeat !== row.seat &&
+            ACTIVE_DUEL_STATUSES.includes(row.match.status)
+          : row.finished && ACTIVE_DUEL_STATUSES.includes(row.match.status);
 
       return {
         matchId: row.match.id,
@@ -1398,6 +1525,7 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
       },
     });
     await tx.matchTurn.createMany({ data: botAnswers });
+    await skipPendingGridHand(tx, match.id);
     const done = await tx.match.updateMany({
       where: { id: match.id, status: "WAITING" },
       data: { status: "COMPLETED", isBotMatch: true },

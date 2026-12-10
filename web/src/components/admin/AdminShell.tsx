@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 const NAV = [
   { href: "/admin", label: "داشبورد", exact: true },
   { href: "/admin/questions", label: "سؤالات" },
+  { href: "/admin/grids", label: "جدول‌ها" },
   { href: "/admin/content", label: "ورود محتوا" },
   { href: "/admin/reports", label: "گزارش سؤال" },
   { href: "/admin/matches", label: "گزارش بازی" },

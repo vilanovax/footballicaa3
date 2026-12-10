@@ -7,6 +7,7 @@ import {
   QuestionDifficulty,
   QuestionTemplate,
 } from "@prisma/client";
+import { compileAnswer } from "../src/lib/grid/names";
 
 const prisma = new PrismaClient();
 const seedDir = join(__dirname, "seed");
@@ -129,6 +130,98 @@ async function upsertQuestions(
         prisma.questionCategory.createMany({ data: slice, skipDuplicates: true }),
       );
     }
+  }
+}
+
+async function seedSampleGrid() {
+  const rows = ["بارسلونا", "رئال مادرید", "یوونتوس"];
+  const cols = ["میلان", "چلسی", "منچستر یونایتد"];
+  const cells: { canonical: string; aliases?: string[] }[][] = [
+    [
+      { canonical: "رونالدینیو", aliases: ["Ronaldinho", "رونالدینهو"] },
+      { canonical: "ریوالدو", aliases: ["Rivaldo"] },
+      { canonical: "رونالدو نازاریو", aliases: ["Ronaldo Nazario"] },
+    ],
+    [
+      { canonical: "دکو", aliases: ["Deco"] },
+      { canonical: "سسک فابرگاس", aliases: ["Cesc Fabregas", "فابرگاس"] },
+      { canonical: "پدرو", aliases: ["Pedro"] },
+    ],
+    [
+      { canonical: "لوران بلان", aliases: ["Laurent Blanc"] },
+      { canonical: "مارک هیوز", aliases: ["Mark Hughes"] },
+      { canonical: "هنریک لارسون", aliases: ["Henrik Larsson"] },
+    ],
+    [
+      { canonical: "کاکا", aliases: ["Kaka"] },
+      { canonical: "سیدورف", aliases: ["Seedorf"] },
+      { canonical: "رونالدو نازاریو", aliases: ["Ronaldo Nazario"] },
+    ],
+    [
+      { canonical: "ادن آزار", aliases: ["Eden Hazard"] },
+      { canonical: "تیبو کورتوا", aliases: ["Thibaut Courtois"] },
+      { canonical: "ماتئو کواچیچ", aliases: ["Mateo Kovacic"] },
+    ],
+    [
+      { canonical: "کریستیانو رونالدو", aliases: ["Cristiano Ronaldo", "رونالدو"] },
+      { canonical: "دیوید بکام", aliases: ["David Beckham"] },
+      { canonical: "رافائل واران", aliases: ["Raphael Varane"] },
+    ],
+    [
+      { canonical: "زلاتان ابراهیموویچ", aliases: ["Zlatan Ibrahimovic", "ابراهیموویچ"] },
+      { canonical: "آندره آ پیرلو", aliases: ["Andrea Pirlo", "پیرلو"] },
+      { canonical: "ادگار داویدس", aliases: ["Edgar Davids"] },
+    ],
+    [
+      { canonical: "آلوارو موراتا", aliases: ["Alvaro Morata"] },
+      { canonical: "جانلوکا ویالی", aliases: ["Gianluca Vialli"] },
+      { canonical: "گونسالو هیگواین", aliases: ["Gonzalo Higuain"] },
+    ],
+    [
+      { canonical: "پل پوگبا", aliases: ["Paul Pogba"] },
+      { canonical: "کریستیانو رونالدو", aliases: ["Cristiano Ronaldo"] },
+      { canonical: "پاتریس اورا", aliases: ["Patrice Evra"] },
+    ],
+  ];
+
+  const board = await prisma.gridBoard.upsert({
+    where: { key: "sample-club-grid" },
+    create: {
+      key: "sample-club-grid",
+      titleFa: "نمونه باشگاه × باشگاه",
+      locale: "fa",
+      isPublished: true,
+      rowLabels: rows,
+      colLabels: cols,
+    },
+    update: {
+      titleFa: "نمونه باشگاه × باشگاه",
+      locale: "fa",
+      isPublished: true,
+      rowLabels: rows,
+      colLabels: cols,
+    },
+  });
+
+  await prisma.gridCell.deleteMany({ where: { boardId: board.id } });
+  for (let index = 0; index < cells.length; index++) {
+    const answers = cells[index]!.map((row) => compileAnswer(row.canonical, row.aliases ?? [])).filter(
+      (row): row is NonNullable<typeof row> => Boolean(row),
+    );
+    await prisma.gridCell.create({
+      data: {
+        boardId: board.id,
+        index,
+        answers: {
+          create: answers.map((a) => ({
+            canonical: a.canonical,
+            normalized: a.normalized,
+            aliases: a.aliases,
+            lookupKeys: a.lookupKeys,
+          })),
+        },
+      },
+    });
   }
 }
 
@@ -539,6 +632,7 @@ async function main() {
 
   const { ensureSeedBotPersonas } = await import("../src/lib/bot-persona");
   await ensureSeedBotPersonas();
+  await seedSampleGrid();
 
   console.log("Seed OK", {
     categories: await prisma.category.count(),

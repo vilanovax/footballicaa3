@@ -117,6 +117,7 @@ model Category {
   rounds         MatchRound[]
   roundOffers    MatchRoundOffer[]
   playerStats    PlayerCategoryStat[]
+  gridBoards     GridBoard[]
   createdAt      DateTime         @default(now())
 }
 
@@ -167,6 +168,89 @@ model QuestionReport {
   @@index([userId, createdAt])
 }
 
+/**
+ * Authored 3×3 club grid. Content team fills accepted names per cell.
+ * A published board can be dealt as one hand inside a two-player duel.
+ */
+model GridBoard {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  titleFa     String
+  locale      String    @default("fa")
+  isPublished Boolean   @default(false)
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  rowLabels   String[]
+  colLabels   String[]
+  cells       GridCell[]
+  hands       GridHand[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, locale])
+}
+
+model GridCell {
+  id      String       @id @default(cuid())
+  boardId String
+  board   GridBoard    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  /** 0..8, row-major. */
+  index   Int
+  answers GridAnswer[]
+
+  @@unique([boardId, index])
+}
+
+model GridAnswer {
+  id          String   @id @default(cuid())
+  cellId      String
+  cell        GridCell @relation(fields: [cellId], references: [id], onDelete: Cascade)
+  canonical   String
+  normalized  String
+  aliases     String[] @default([])
+  /** Normalized forms of the canonical name and every alias. */
+  lookupKeys  String[] @default([])
+
+  @@index([cellId])
+}
+
+/** One grid dealt into a classic duel. Not a separate match. */
+model GridHand {
+  id             String    @id @default(cuid())
+  matchId        String    @unique
+  match          Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  boardId        String
+  board          GridBoard @relation(fields: [boardId], references: [id], onDelete: Restrict)
+  /** PENDING | OPEN | SCORED | SKIPPED */
+  status         String    @default("PENDING")
+  nextSeat       Int       @default(0)
+  /** Nine seats: -1 empty, 0 or 1 owner. */
+  owners         Json
+  /** Display name written on a captured cell. */
+  claimedNames   Json
+  usedNormalized String[]  @default([])
+  dryStreak      Int       @default(0)
+  goalSeat       Int?
+  moves          GridMove[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model GridMove {
+  id        String   @id @default(cuid())
+  handId    String
+  hand      GridHand @relation(fields: [handId], references: [id], onDelete: Cascade)
+  seat      Int
+  cellIndex Int
+  rawName   String
+  accepted  Boolean
+  createdAt DateTime @default(now())
+
+  @@index([handId, createdAt])
+}
+
 model QuestionCategory {
   questionId String
   categoryId String
@@ -185,6 +269,8 @@ model GameConfig {
   maxActiveDuelsCap         Int      @default(10)
   friendlyBotAfterSeconds   Int      @default(20)
   rankedBotEnabled          Boolean  @default(false)
+  /** When true, new classic duels attach one published grid hand. Default off. */
+  gridHandEnabled           Boolean  @default(false)
   /** Friendly bot tier accuracy targets (percent 20–95). */
   botEasyAccuracyPct        Int      @default(55)
   botFairAccuracyPct        Int      @default(70)
@@ -265,6 +351,7 @@ model Match {
   tactic        MatchTactic?
   rounds        MatchRound[]
   roundOffers   MatchRoundOffer[]
+  gridHand      GridHand?
 
   @@index([status, kind, deadlineAt])
   @@index([kind, status, updatedAt])
