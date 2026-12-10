@@ -93,7 +93,7 @@ export function GridHandPanel({
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-3 py-4">
       <div className="text-center">
-        <div className="text-[10px] font-black tracking-wide text-secondary">دست جدول · همان مسابقه</div>
+        <div className="text-[10px] font-black tracking-wide text-secondary">TicTacToe · همان مسابقه</div>
         <h1 className="mt-1 text-lg font-black text-text">
           نوبت تو · {youMark}
         </h1>

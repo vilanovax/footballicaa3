@@ -1020,7 +1020,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
 
   const nextIndex = myTurns.find((t) => !t.answeredAt)?.questionIndex ?? null;
   const correctCount = myTurns.filter((t) => t.isCorrect).length;
-  const scoredHand = await prisma.gridHand.findFirst({
+  const scoredHand = await prisma.ticTacToeHand.findFirst({
     where: { matchId: match.id, status: "SCORED" },
     select: { id: true },
   });
@@ -1196,7 +1196,7 @@ async function listMyDuelsUncached(userId: string) {
             ruleVersion: true,
             deadlineAt: true,
             tactic: { select: { phase: true, actorSeat: true } },
-            gridHand: { select: { status: true, nextSeat: true } },
+            ticTacToeHand: { select: { status: true, nextSeat: true } },
             players: {
               orderBy: { seat: "asc" },
               select: {
@@ -1237,9 +1237,9 @@ async function listMyDuelsUncached(userId: string) {
         : 24;
       const tactical = isTacticalRule(row.match.ruleVersion);
       const actorSeat = row.match.tactic?.actorSeat;
-      const gridOpen = row.match.gridHand?.status === "OPEN";
+      const gridOpen = row.match.ticTacToeHand?.status === "OPEN";
       const yourTurn = gridOpen
-        ? row.match.gridHand?.nextSeat === row.seat &&
+        ? row.match.ticTacToeHand?.nextSeat === row.seat &&
           (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN")
         : tactical
           ? row.match.tactic?.phase !== "DONE" &&
@@ -1249,7 +1249,7 @@ async function listMyDuelsUncached(userId: string) {
             (row.match.status === "PLAYING" || row.match.status === "YOUR_TURN");
       // Finished seat still watches until match terminals (WAITING or opponent playing)
       const waiting = gridOpen
-        ? row.match.gridHand?.nextSeat !== row.seat &&
+        ? row.match.ticTacToeHand?.nextSeat !== row.seat &&
           ACTIVE_DUEL_STATUSES.includes(row.match.status)
         : tactical
           ? row.match.tactic?.phase !== "DONE" &&

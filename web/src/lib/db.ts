@@ -3,7 +3,8 @@ import { Prisma, PrismaClient } from "@prisma/client";
 /**
  * Dev HMR keeps `globalThis.prisma` across reloads. After `prisma generate`
  * adds models/fields/relations, that singleton can serve a stale datamodel
- * (vaultStored, avatarKey, gridHand, …). Bust when the full DMMF surface changes.
+ * (vaultStored, avatarKey, ticTacToeClub, …). Bust when the full DMMF surface
+ * changes, or when the cached client is missing a model delegate.
  */
 const FIELD_STAMP = Prisma.dmmf.datamodel.models
   .map((m) => `${m.name}:${m.fields.map((f) => f.name).sort().join(",")}`)
@@ -45,6 +46,19 @@ export function isDbUnreachable(error: unknown): boolean {
   );
 }
 
+function modelDelegateKey(modelName: string) {
+  return modelName.charAt(0).toLowerCase() + modelName.slice(1);
+}
+
+/** True when HMR kept an old PrismaClient that lacks newly generated models. */
+function clientMissingDelegates(client: PrismaClient) {
+  const bag = client as unknown as Record<string, unknown>;
+  for (const name of Object.values(Prisma.ModelName)) {
+    if (!bag[modelDelegateKey(name)]) return true;
+  }
+  return false;
+}
+
 function createPrisma() {
   const url = databaseUrlWithTimeouts();
   return new PrismaClient({
@@ -56,7 +70,8 @@ function createPrisma() {
 if (
   process.env.NODE_ENV !== "production" &&
   globalForPrisma.prisma &&
-  globalForPrisma.prismaFieldStamp !== FIELD_STAMP
+  (globalForPrisma.prismaFieldStamp !== FIELD_STAMP ||
+    clientMissingDelegates(globalForPrisma.prisma))
 ) {
   void globalForPrisma.prisma.$disconnect().catch(() => undefined);
   globalForPrisma.prisma = undefined;

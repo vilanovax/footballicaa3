@@ -30,7 +30,7 @@ type Config = {
   maxActiveDuelsCap: number;
   friendlyBotAfterSeconds: number;
   rankedBotEnabled: boolean;
-  gridHandEnabled: boolean;
+  ticTacToeEnabled: boolean;
   botEasyAccuracyPct: number;
   botFairAccuracyPct: number;
   botHardAccuracyPct: number;
@@ -504,7 +504,7 @@ export default function AdminConfigPage() {
     try {
       const payload: Record<string, unknown> = {
         rankedBotEnabled: config.rankedBotEnabled,
-        gridHandEnabled: Boolean(config.gridHandEnabled),
+        ticTacToeEnabled: Boolean(config.ticTacToeEnabled),
         vaultTiers: config.vaultTiers.map((t) => ({
           level: t.level,
           capacity: t.capacity,
@@ -760,20 +760,20 @@ export default function AdminConfigPage() {
                   </label>
                   <label
                     className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 transition ${
-                      config.gridHandEnabled
+                      config.ticTacToeEnabled
                         ? "border-primary/40 bg-primary/10"
                         : "border-border/50 bg-[#0f1824]/50"
                     }`}
                   >
                     <input
                       type="checkbox"
-                      checked={Boolean(config.gridHandEnabled)}
+                      checked={Boolean(config.ticTacToeEnabled)}
                       onChange={(e) =>
-                        setConfig({ ...config, gridHandEnabled: e.target.checked })
+                        setConfig({ ...config, ticTacToeEnabled: e.target.checked })
                       }
                     />
                     <span>
-                      <span className="block text-sm font-black text-text">دست جدول در دوئل</span>
+                      <span className="block text-sm font-black text-text">TicTacToe در دوئل</span>
                       <span className="text-[10px] font-bold text-secondary">
                         خاموش تا جدول منتشرشده آماده شود. کارت جدیدی در Play نیست.
                       </span>

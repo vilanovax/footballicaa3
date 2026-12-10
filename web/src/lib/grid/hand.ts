@@ -16,9 +16,9 @@ const EMPTY_NAMES = ["", "", "", "", "", "", "", "", ""];
 
 export async function attachGridHandIfEnabled(opts: { matchId: string; locale: string }) {
   const config = await getGameConfig();
-  if (!config.gridHandEnabled) return null;
+  if (!config.ticTacToeEnabled) return null;
 
-  const boards = await prisma.gridBoard.findMany({
+  const boards = await prisma.ticTacToe.findMany({
     where: { isPublished: true, locale: opts.locale },
     select: { id: true },
     take: 30,
@@ -26,7 +26,7 @@ export async function attachGridHandIfEnabled(opts: { matchId: string; locale: s
   if (!boards.length) return null;
   const board = boards[Math.floor(Math.random() * boards.length)]!;
 
-  return prisma.gridHand.create({
+  return prisma.ticTacToeHand.create({
     data: {
       matchId: opts.matchId,
       boardId: board.id,
@@ -44,13 +44,13 @@ export async function openPendingGridHand(
   matchId: string,
   players: { isBot: boolean }[],
 ): Promise<boolean> {
-  const hand = await tx.gridHand.findUnique({ where: { matchId } });
+  const hand = await tx.ticTacToeHand.findUnique({ where: { matchId } });
   if (!hand || hand.status !== "PENDING") return false;
   if (players.length < 2 || players.some((p) => p.isBot)) {
-    await tx.gridHand.update({ where: { id: hand.id }, data: { status: "SKIPPED" } });
+    await tx.ticTacToeHand.update({ where: { id: hand.id }, data: { status: "SKIPPED" } });
     return false;
   }
-  await tx.gridHand.update({
+  await tx.ticTacToeHand.update({
     where: { id: hand.id },
     data: { status: "OPEN", nextSeat: 0, dryStreak: 0 },
   });
@@ -62,7 +62,7 @@ export async function openPendingGridHand(
 }
 
 export async function skipPendingGridHand(tx: Prisma.TransactionClient, matchId: string) {
-  await tx.gridHand.updateMany({
+  await tx.ticTacToeHand.updateMany({
     where: { matchId, status: "PENDING" },
     data: { status: "SKIPPED" },
   });
@@ -93,7 +93,7 @@ export async function loadGridPublic(
   matchId: string,
   yourSeat: number,
 ): Promise<GridPublicView | null> {
-  const hand = await prisma.gridHand.findUnique({
+  const hand = await prisma.ticTacToeHand.findUnique({
     where: { matchId },
     include: {
       board: { select: { rowLabels: true, colLabels: true } },
@@ -157,14 +157,14 @@ export async function submitGridMove(opts: {
 
   const match = await prisma.match.findUnique({
     where: { id: opts.matchId },
-    include: { players: true, gridHand: true },
+    include: { players: true, ticTacToeHand: true },
   });
   if (!match || (match.kind !== "FRIENDLY_DUEL" && match.kind !== "RANKED_DUEL")) {
     throw Object.assign(new Error("دوئل پیدا نشد"), { status: 404 });
   }
   const me = match.players.find((p) => p.userId === opts.userId);
   if (!me) throw Object.assign(new Error("دسترسی نداری"), { status: 403 });
-  const hand = match.gridHand;
+  const hand = match.ticTacToeHand;
   if (!hand || hand.status !== "OPEN") {
     throw Object.assign(new Error("الان دست جدول باز نیست"), { status: 400 });
   }
@@ -173,7 +173,7 @@ export async function submitGridMove(opts: {
   }
 
   const norm = normalizePlayerName(rawName);
-  const cell = await prisma.gridCell.findUnique({
+  const cell = await prisma.ticTacToeCell.findUnique({
     where: { boardId_index: { boardId: hand.boardId, index: cellIndex } },
     include: { answers: true },
   });
@@ -224,7 +224,7 @@ export async function submitGridMove(opts: {
   }
 
   const claimed = await prisma.$transaction(async (tx) => {
-    const updated = await tx.gridHand.updateMany({
+    const updated = await tx.ticTacToeHand.updateMany({
       where: { id: hand.id, status: "OPEN", nextSeat: me.seat },
       data: {
         owners: nextOwners,
@@ -237,7 +237,7 @@ export async function submitGridMove(opts: {
       },
     });
     if (updated.count === 0) return false;
-    await tx.gridMove.create({
+    await tx.ticTacToeMove.create({
       data: {
         handId: hand.id,
         seat: me.seat,

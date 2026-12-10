@@ -117,7 +117,7 @@ model Category {
   rounds         MatchRound[]
   roundOffers    MatchRoundOffer[]
   playerStats    PlayerCategoryStat[]
-  gridBoards     GridBoard[]
+  ticTacToes     TicTacToe[]
   createdAt      DateTime         @default(now())
 }
 
@@ -168,11 +168,54 @@ model QuestionReport {
   @@index([userId, createdAt])
 }
 
+/** Club used on TicTacToe axes and club×club pairs. */
+model TicTacToeClub {
+  id        String         @id @default(cuid())
+  key       String         @unique
+  titleFa   String
+  locale    String         @default("fa")
+  pairsLow  TicTacToePair[] @relation("PairLow")
+  pairsHigh TicTacToePair[] @relation("PairHigh")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([locale, titleFa])
+}
+
 /**
- * Authored 3×3 club grid. Content team fills accepted names per cell.
- * A published board can be dealt as one hand inside a two-player duel.
+ * Content unit: footballers who played for both clubs.
+ * clubLowId/clubHighId are ordered by id so each unordered pair is unique.
  */
-model GridBoard {
+model TicTacToePair {
+  id         String              @id @default(cuid())
+  clubLowId  String
+  clubHighId String
+  clubLow    TicTacToeClub       @relation("PairLow", fields: [clubLowId], references: [id], onDelete: Cascade)
+  clubHigh   TicTacToeClub       @relation("PairHigh", fields: [clubHighId], references: [id], onDelete: Cascade)
+  answers    TicTacToePairAnswer[]
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@unique([clubLowId, clubHighId])
+  @@index([clubHighId])
+}
+
+model TicTacToePairAnswer {
+  id         String        @id @default(cuid())
+  pairId     String
+  pair       TicTacToePair @relation(fields: [pairId], references: [id], onDelete: Cascade)
+  canonical  String
+  normalized String
+  aliases    String[]      @default([])
+  lookupKeys String[]      @default([])
+
+  @@index([pairId])
+}
+
+/**
+ * Playable 3×3 board. Axes are clubs; cells snapshot pair answers at publish.
+ */
+model TicTacToe {
   id          String    @id @default(cuid())
   key         String    @unique
   titleFa     String
@@ -180,73 +223,77 @@ model GridBoard {
   isPublished Boolean   @default(false)
   categoryId  String?
   category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  /** Three club ids for rows / columns. */
+  rowClubIds  String[]
+  colClubIds  String[]
+  /** Denormalized titles for play UI. */
   rowLabels   String[]
   colLabels   String[]
-  cells       GridCell[]
-  hands       GridHand[]
+  cells       TicTacToeCell[]
+  hands       TicTacToeHand[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   @@index([isPublished, locale])
 }
 
-model GridCell {
-  id      String       @id @default(cuid())
+model TicTacToeCell {
+  id      String          @id @default(cuid())
   boardId String
-  board   GridBoard    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  board   TicTacToe       @relation(fields: [boardId], references: [id], onDelete: Cascade)
   /** 0..8, row-major. */
   index   Int
-  answers GridAnswer[]
+  answers TicTacToeAnswer[]
 
   @@unique([boardId, index])
 }
 
-model GridAnswer {
-  id          String   @id @default(cuid())
+model TicTacToeAnswer {
+  id          String        @id @default(cuid())
   cellId      String
-  cell        GridCell @relation(fields: [cellId], references: [id], onDelete: Cascade)
+  cell        TicTacToeCell @relation(fields: [cellId], references: [id], onDelete: Cascade)
   canonical   String
   normalized  String
-  aliases     String[] @default([])
+  aliases     String[]      @default([])
   /** Normalized forms of the canonical name and every alias. */
-  lookupKeys  String[] @default([])
+  lookupKeys  String[]      @default([])
 
   @@index([cellId])
 }
 
-/** One grid dealt into a classic duel. Not a separate match. */
-model GridHand {
-  id             String    @id @default(cuid())
-  matchId        String    @unique
-  match          Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+/** One TicTacToe dealt into a classic duel. Not a separate match. */
+model TicTacToeHand {
+  id             String           @id @default(cuid())
+  matchId        String           @unique
+  match          Match            @relation(fields: [matchId], references: [id], onDelete: Cascade)
   boardId        String
-  board          GridBoard @relation(fields: [boardId], references: [id], onDelete: Restrict)
+  board          TicTacToe        @relation(fields: [boardId], references: [id], onDelete: Restrict)
   /** PENDING | OPEN | SCORED | SKIPPED */
-  status         String    @default("PENDING")
-  nextSeat       Int       @default(0)
+  status         String           @default("PENDING")
+  nextSeat       Int              @default(0)
   /** Nine seats: -1 empty, 0 or 1 owner. */
   owners         Json
   /** Display name written on a captured cell. */
   claimedNames   Json
-  usedNormalized String[]  @default([])
-  dryStreak      Int       @default(0)
+  usedNormalized String[]         @default([])
+  dryStreak      Int              @default(0)
   goalSeat       Int?
-  moves          GridMove[]
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  moves          TicTacToeMove[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   @@index([status])
 }
 
-model GridMove {
-  id        String   @id @default(cuid())
+model TicTacToeMove {
+  id        String        @id @default(cuid())
   handId    String
-  hand      GridHand @relation(fields: [handId], references: [id], onDelete: Cascade)
+  hand      TicTacToeHand @relation(fields: [handId], references: [id], onDelete: Cascade)
   seat      Int
   cellIndex Int
   rawName   String
   accepted  Boolean
-  createdAt DateTime @default(now())
+  createdAt DateTime      @default(now())
 
   @@index([handId, createdAt])
 }
@@ -269,8 +316,8 @@ model GameConfig {
   maxActiveDuelsCap         Int      @default(10)
   friendlyBotAfterSeconds   Int      @default(20)
   rankedBotEnabled          Boolean  @default(false)
-  /** When true, new classic duels attach one published grid hand. Default off. */
-  gridHandEnabled           Boolean  @default(false)
+  /** When true, new classic duels attach one published TicTacToe. Default off. */
+  ticTacToeEnabled          Boolean  @default(false)
   /** Friendly bot tier accuracy targets (percent 20–95). */
   botEasyAccuracyPct        Int      @default(55)
   botFairAccuracyPct        Int      @default(70)
@@ -351,7 +398,7 @@ model Match {
   tactic        MatchTactic?
   rounds        MatchRound[]
   roundOffers   MatchRoundOffer[]
-  gridHand      GridHand?
+  ticTacToeHand TicTacToeHand?
 
   @@index([status, kind, deadlineAt])
   @@index([kind, status, updatedAt])

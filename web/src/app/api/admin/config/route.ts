@@ -20,7 +20,7 @@ const DEFAULTS = {
   maxActiveDuelsCap: 10,
   friendlyBotAfterSeconds: 48,
   rankedBotEnabled: false,
-  gridHandEnabled: false,
+  ticTacToeEnabled: false,
   ...BOT_TIER_DEFAULTS,
   otpDevCode: "123456",
   xpPerLevel: DEFAULT_XP_PER_LEVEL,
@@ -133,7 +133,7 @@ function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean
       maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
       friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
       rankedBotEnabled: DEFAULTS.rankedBotEnabled,
-      gridHandEnabled: DEFAULTS.gridHandEnabled,
+      ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
       botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
       botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
       botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -177,7 +177,7 @@ export async function PATCH(req: Request) {
           maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
-          gridHandEnabled: DEFAULTS.gridHandEnabled,
+          ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
           botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
           botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
           botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -196,7 +196,7 @@ export async function PATCH(req: Request) {
           maxActiveDuelsCap: DEFAULTS.maxActiveDuelsCap,
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
-          gridHandEnabled: DEFAULTS.gridHandEnabled,
+          ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
           botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
           botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
           botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -235,8 +235,8 @@ export async function PATCH(req: Request) {
     if (typeof body.rankedBotEnabled === "boolean") {
       data.rankedBotEnabled = body.rankedBotEnabled;
     }
-    if (typeof body.gridHandEnabled === "boolean") {
-      data.gridHandEnabled = body.gridHandEnabled;
+    if (typeof body.ticTacToeEnabled === "boolean") {
+      data.ticTacToeEnabled = body.ticTacToeEnabled;
     }
 
     if (body.vaultTiers !== undefined) {

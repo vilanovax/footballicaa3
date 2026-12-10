@@ -134,95 +134,422 @@ async function upsertQuestions(
 }
 
 async function seedSampleGrid() {
-  const rows = ["بارسلونا", "رئال مادرید", "یوونتوس"];
-  const cols = ["میلان", "چلسی", "منچستر یونایتد"];
-  const cells: { canonical: string; aliases?: string[] }[][] = [
-    [
-      { canonical: "رونالدینیو", aliases: ["Ronaldinho", "رونالدینهو"] },
-      { canonical: "ریوالدو", aliases: ["Rivaldo"] },
-      { canonical: "رونالدو نازاریو", aliases: ["Ronaldo Nazario"] },
-    ],
-    [
-      { canonical: "دکو", aliases: ["Deco"] },
-      { canonical: "سسک فابرگاس", aliases: ["Cesc Fabregas", "فابرگاس"] },
-      { canonical: "پدرو", aliases: ["Pedro"] },
-    ],
-    [
-      { canonical: "لوران بلان", aliases: ["Laurent Blanc"] },
-      { canonical: "مارک هیوز", aliases: ["Mark Hughes"] },
-      { canonical: "هنریک لارسون", aliases: ["Henrik Larsson"] },
-    ],
-    [
-      { canonical: "کاکا", aliases: ["Kaka"] },
-      { canonical: "سیدورف", aliases: ["Seedorf"] },
-      { canonical: "رونالدو نازاریو", aliases: ["Ronaldo Nazario"] },
-    ],
-    [
-      { canonical: "ادن آزار", aliases: ["Eden Hazard"] },
-      { canonical: "تیبو کورتوا", aliases: ["Thibaut Courtois"] },
-      { canonical: "ماتئو کواچیچ", aliases: ["Mateo Kovacic"] },
-    ],
-    [
-      { canonical: "کریستیانو رونالدو", aliases: ["Cristiano Ronaldo", "رونالدو"] },
-      { canonical: "دیوید بکام", aliases: ["David Beckham"] },
-      { canonical: "رافائل واران", aliases: ["Raphael Varane"] },
-    ],
-    [
-      { canonical: "زلاتان ابراهیموویچ", aliases: ["Zlatan Ibrahimovic", "ابراهیموویچ"] },
-      { canonical: "آندره آ پیرلو", aliases: ["Andrea Pirlo", "پیرلو"] },
-      { canonical: "ادگار داویدس", aliases: ["Edgar Davids"] },
-    ],
-    [
-      { canonical: "آلوارو موراتا", aliases: ["Alvaro Morata"] },
-      { canonical: "جانلوکا ویالی", aliases: ["Gianluca Vialli"] },
-      { canonical: "گونسالو هیگواین", aliases: ["Gonzalo Higuain"] },
-    ],
-    [
-      { canonical: "پل پوگبا", aliases: ["Paul Pogba"] },
-      { canonical: "کریستیانو رونالدو", aliases: ["Cristiano Ronaldo"] },
-      { canonical: "پاتریس اورا", aliases: ["Patrice Evra"] },
-    ],
+  const { orderedClubIds, writeBoardSnapshot } = await import("../src/lib/grid/pairs");
+
+  const clubDefs = [
+    { key: "barcelona", titleFa: "بارسلونا" },
+    { key: "real-madrid", titleFa: "رئال مادرید" },
+    { key: "juventus", titleFa: "یوونتوس" },
+    { key: "milan", titleFa: "میلان" },
+    { key: "chelsea", titleFa: "چلسی" },
+    { key: "man-utd", titleFa: "منچستر یونایتد" },
+    { key: "inter", titleFa: "اینتر" },
+    { key: "arsenal", titleFa: "آرسنال" },
+    { key: "liverpool", titleFa: "لیورپول" },
+    { key: "psg", titleFa: "پاری سن ژرمن" },
+    { key: "persepolis", titleFa: "پرسپولیس" },
+    { key: "esteghlal", titleFa: "استقلال" },
+    { key: "sepahan", titleFa: "سپاهان" },
+    { key: "tractor", titleFa: "تراکتور" },
+    { key: "foolad", titleFa: "فولاد" },
+    { key: "zobahan", titleFa: "ذوب‌آهن" },
+  ] as const;
+
+  const clubId = new Map<string, string>();
+  for (const def of clubDefs) {
+    const club = await prisma.ticTacToeClub.upsert({
+      where: { key: def.key },
+      create: { key: def.key, titleFa: def.titleFa, locale: "fa" },
+      update: { titleFa: def.titleFa, locale: "fa" },
+    });
+    clubId.set(def.key, club.id);
+  }
+
+  const pairDefs: {
+    a: string;
+    b: string;
+    answers: { canonical: string; aliases?: string[] }[];
+  }[] = [
+    {
+      a: "barcelona",
+      b: "milan",
+      answers: [
+        { canonical: "رونالدینیو", aliases: ["Ronaldinho", "رونالدینهو"] },
+        { canonical: "ریوالدو", aliases: ["Rivaldo"] },
+        { canonical: "رونالدو نازاریو", aliases: ["Ronaldo Nazario"] },
+        { canonical: "ساموئل اتوئو", aliases: ["Samuel Eto'o", "اتوئو"] },
+      ],
+    },
+    {
+      a: "barcelona",
+      b: "chelsea",
+      answers: [
+        { canonical: "دکو", aliases: ["Deco"] },
+        { canonical: "سسک فابرگاس", aliases: ["Cesc Fabregas", "فابرگاس"] },
+        { canonical: "پدرو", aliases: ["Pedro"] },
+        { canonical: "الکساندر هلب", aliases: ["Alexander Hleb"] },
+      ],
+    },
+    {
+      a: "barcelona",
+      b: "man-utd",
+      answers: [
+        { canonical: "لوران بلان", aliases: ["Laurent Blanc"] },
+        { canonical: "مارک هیوز", aliases: ["Mark Hughes"] },
+        { canonical: "هنریک لارسون", aliases: ["Henrik Larsson"] },
+      ],
+    },
+    {
+      a: "real-madrid",
+      b: "milan",
+      answers: [
+        { canonical: "کاکا", aliases: ["Kaka"] },
+        { canonical: "سیدورف", aliases: ["Seedorf"] },
+        { canonical: "رونالدو نازاریو", aliases: ["Ronaldo Nazario"] },
+      ],
+    },
+    {
+      a: "real-madrid",
+      b: "chelsea",
+      answers: [
+        { canonical: "ادن آزار", aliases: ["Eden Hazard"] },
+        { canonical: "تیبو کورتوا", aliases: ["Thibaut Courtois"] },
+        { canonical: "ماتئو کواچیچ", aliases: ["Mateo Kovacic"] },
+      ],
+    },
+    {
+      a: "real-madrid",
+      b: "man-utd",
+      answers: [
+        { canonical: "کریستیانو رونالدو", aliases: ["Cristiano Ronaldo", "رونالدو"] },
+        { canonical: "دیوید بکام", aliases: ["David Beckham"] },
+        { canonical: "رافائل واران", aliases: ["Raphael Varane"] },
+        { canonical: "مایکل اوون", aliases: ["Michael Owen"] },
+      ],
+    },
+    {
+      a: "juventus",
+      b: "milan",
+      answers: [
+        { canonical: "زلاتان ابراهیموویچ", aliases: ["Zlatan Ibrahimovic", "ابراهیموویچ"] },
+        { canonical: "آندره آ پیرلو", aliases: ["Andrea Pirlo", "پیرلو"] },
+        { canonical: "ادگار داویدس", aliases: ["Edgar Davids"] },
+      ],
+    },
+    {
+      a: "juventus",
+      b: "chelsea",
+      answers: [
+        { canonical: "آلوارو موراتا", aliases: ["Alvaro Morata"] },
+        { canonical: "جانلوکا ویالی", aliases: ["Gianluca Vialli"] },
+        { canonical: "گونسالو هیگواین", aliases: ["Gonzalo Higuain"] },
+      ],
+    },
+    {
+      a: "juventus",
+      b: "man-utd",
+      answers: [
+        { canonical: "پل پوگبا", aliases: ["Paul Pogba"] },
+        { canonical: "کریستیانو رونالدو", aliases: ["Cristiano Ronaldo"] },
+        { canonical: "پاتریس اورا", aliases: ["Patrice Evra"] },
+      ],
+    },
+    {
+      a: "arsenal",
+      b: "barcelona",
+      answers: [
+        { canonical: "تیری آنری", aliases: ["Thierry Henry", "آنری"] },
+        { canonical: "سسک فابرگاس", aliases: ["Cesc Fabregas"] },
+        { canonical: "الکساندر هلب", aliases: ["Alexander Hleb"] },
+      ],
+    },
+    {
+      a: "arsenal",
+      b: "chelsea",
+      answers: [
+        { canonical: "ویلیام گالاس", aliases: ["William Gallas"] },
+        { canonical: "اشلی کول", aliases: ["Ashley Cole"] },
+        { canonical: "امانوئل پتی", aliases: ["Emmanuel Petit"] },
+      ],
+    },
+    {
+      a: "arsenal",
+      b: "man-utd",
+      answers: [
+        { canonical: "رابین فن پرسی", aliases: ["Robin van Persie"] },
+        { canonical: "الکسیس سانچز", aliases: ["Alexis Sanchez"] },
+        { canonical: "هنریک لارسون", aliases: ["Henrik Larsson"] },
+      ],
+    },
+    {
+      a: "arsenal",
+      b: "milan",
+      answers: [
+        { canonical: "پاتریک ویرا", aliases: ["Patrick Vieira"] },
+        { canonical: "امانوئل پتی", aliases: ["Emmanuel Petit"] },
+        { canonical: "متیو فلامینی", aliases: ["Mathieu Flamini"] },
+      ],
+    },
+    {
+      a: "liverpool",
+      b: "barcelona",
+      answers: [
+        { canonical: "لوئیس سوارز", aliases: ["Luis Suarez"] },
+        { canonical: "فیلیپ کوتینیو", aliases: ["Philippe Coutinho"] },
+        { canonical: "خاویر ماسچرانو", aliases: ["Javier Mascherano"] },
+      ],
+    },
+    {
+      a: "liverpool",
+      b: "chelsea",
+      answers: [
+        { canonical: "فرناندو تورس", aliases: ["Fernando Torres"] },
+        { canonical: "رائول میرلس", aliases: ["Raul Meireles"] },
+        { canonical: "جو کول", aliases: ["Joe Cole"] },
+      ],
+    },
+    {
+      a: "liverpool",
+      b: "man-utd",
+      answers: [
+        { canonical: "مایکل اوون", aliases: ["Michael Owen"] },
+        { canonical: "پل اینس", aliases: ["Paul Ince"] },
+        { canonical: "فیل چیسنال", aliases: ["Phil Chisnall"] },
+      ],
+    },
+    {
+      a: "inter",
+      b: "barcelona",
+      answers: [
+        { canonical: "ساموئل اتوئو", aliases: ["Samuel Eto'o"] },
+        { canonical: "زلاتان ابراهیموویچ", aliases: ["Zlatan Ibrahimovic"] },
+        { canonical: "ماکسول", aliases: ["Maxwell"] },
+      ],
+    },
+    {
+      a: "inter",
+      b: "chelsea",
+      answers: [
+        { canonical: "ساموئل اتوئو", aliases: ["Samuel Eto'o"] },
+        { canonical: "روملو لوکاکو", aliases: ["Romelu Lukaku"] },
+        { canonical: "ژائو میراندا", aliases: ["Miranda"] },
+      ],
+    },
+    {
+      a: "inter",
+      b: "milan",
+      answers: [
+        { canonical: "آندره آ پیرلو", aliases: ["Andrea Pirlo"] },
+        { canonical: "کلارنس سیدورف", aliases: ["Clarence Seedorf", "سیدورف"] },
+        { canonical: "رونالدو نازاریو", aliases: ["Ronaldo Nazario"] },
+      ],
+    },
+    {
+      a: "psg",
+      b: "barcelona",
+      answers: [
+        { canonical: "نیمار", aliases: ["Neymar"] },
+        { canonical: "رونالدینیو", aliases: ["Ronaldinho"] },
+        { canonical: "ماکسول", aliases: ["Maxwell"] },
+      ],
+    },
+    {
+      a: "psg",
+      b: "chelsea",
+      answers: [
+        { canonical: "ادن آزار", aliases: ["Eden Hazard"] },
+        { canonical: "داوید لوییز", aliases: ["David Luiz"] },
+        { canonical: "نمانیا متیچ", aliases: ["Nemanja Matic"] },
+      ],
+    },
+    {
+      a: "psg",
+      b: "man-utd",
+      answers: [
+        { canonical: "آنگل دی‌ماریا", aliases: ["Angel Di Maria", "دی ماریا"] },
+        { canonical: "زلاتان ابراهیموویچ", aliases: ["Zlatan Ibrahimovic"] },
+        { canonical: "دیوید بکهام", aliases: ["David Beckham", "دیوید بکام"] },
+      ],
+    },
+    // Iran league pairs — Persepolis / Esteghlal / Sepahan × Tractor / Foolad / Zob Ahan
+    {
+      a: "persepolis",
+      b: "tractor",
+      answers: [
+        { canonical: "مهدی طارمی", aliases: ["Mehdi Taremi"] },
+        { canonical: "کمال کامیابی‌نیا", aliases: ["Kamal Kamyabinia"] },
+        { canonical: "سوشا مکانی", aliases: ["Sosha Makani"] },
+      ],
+    },
+    {
+      a: "persepolis",
+      b: "foolad",
+      answers: [
+        { canonical: "جلال حسینی", aliases: ["Jalal Hosseini"] },
+        { canonical: "محسن مسلمان", aliases: ["Mohsen Mosalman"] },
+        { canonical: "علی علیپور", aliases: ["Ali Alipour"] },
+      ],
+    },
+    {
+      a: "persepolis",
+      b: "zobahan",
+      answers: [
+        { canonical: "محرم نویدکیا", aliases: ["Moharram Navidkia"] },
+        { canonical: "حسین کعبی", aliases: ["Hossein Kaebi"] },
+        { canonical: "اسماعیل شریفات", aliases: ["Esmaeil Sharifat"] },
+      ],
+    },
+    {
+      a: "esteghlal",
+      b: "tractor",
+      answers: [
+        { canonical: "آندرانیک تیموریان", aliases: ["Andranik Teymourian"] },
+        { canonical: "مهدی رحمتی", aliases: ["Mehdi Rahmati"] },
+        { canonical: "فرهاد مجیدی", aliases: ["Farhad Majidi"] },
+      ],
+    },
+    {
+      a: "esteghlal",
+      b: "foolad",
+      answers: [
+        { canonical: "پیروز قربانی", aliases: ["Pirouz Ghorbani"] },
+        { canonical: "آرش برهانی", aliases: ["Arash Borhani"] },
+        { canonical: "خسرو حیدری", aliases: ["Khosro Heydari"] },
+      ],
+    },
+    {
+      a: "esteghlal",
+      b: "zobahan",
+      answers: [
+        { canonical: "جواد نکونام", aliases: ["Javad Nekounam"] },
+        { canonical: "امیرحسین صادقی", aliases: ["Amirhossein Sadeghi"] },
+        { canonical: "رضا عنایتی", aliases: ["Reza Enayati"] },
+      ],
+    },
+    {
+      a: "sepahan",
+      b: "tractor",
+      answers: [
+        { canonical: "محرم نویدکیا", aliases: ["Moharram Navidkia"] },
+        { canonical: "احسان حاج‌صفی", aliases: ["Ehsan Hajsafi"] },
+        { canonical: "رسول نوری", aliases: ["Rasoul Nouri"] },
+      ],
+    },
+    {
+      a: "sepahan",
+      b: "foolad",
+      answers: [
+        { canonical: "احسان حاج‌صفی", aliases: ["Ehsan Hajsafi"] },
+        { canonical: "سید جلال حسینی", aliases: ["Jalal Hosseini"] },
+        { canonical: "مهدی رجب‌زاده", aliases: ["Mehdi Rajabzadeh"] },
+      ],
+    },
+    {
+      a: "sepahan",
+      b: "zobahan",
+      answers: [
+        { canonical: "محرم نویدکیا", aliases: ["Moharram Navidkia"] },
+        { canonical: "رسول خطیبی", aliases: ["Rasoul Khatibi"] },
+        { canonical: "مهدی رجب‌زاده", aliases: ["Mehdi Rajabzadeh"] },
+      ],
+    },
   ];
 
-  const board = await prisma.gridBoard.upsert({
-    where: { key: "sample-club-grid" },
-    create: {
-      key: "sample-club-grid",
-      titleFa: "نمونه باشگاه × باشگاه",
-      locale: "fa",
-      isPublished: true,
-      rowLabels: rows,
-      colLabels: cols,
-    },
-    update: {
-      titleFa: "نمونه باشگاه × باشگاه",
-      locale: "fa",
-      isPublished: true,
-      rowLabels: rows,
-      colLabels: cols,
-    },
-  });
+  for (const def of pairDefs) {
+    const a = clubId.get(def.a)!;
+    const b = clubId.get(def.b)!;
+    const [clubLowId, clubHighId] = orderedClubIds(a, b);
+    const pair = await prisma.ticTacToePair.upsert({
+      where: { clubLowId_clubHighId: { clubLowId, clubHighId } },
+      create: { clubLowId, clubHighId },
+      update: {},
+    });
+    await prisma.ticTacToePairAnswer.deleteMany({ where: { pairId: pair.id } });
+    const answers = def.answers
+      .map((row) => compileAnswer(row.canonical, row.aliases ?? []))
+      .filter((row): row is NonNullable<typeof row> => Boolean(row));
+    await prisma.ticTacToePairAnswer.createMany({
+      data: answers.map((ans) => ({
+        pairId: pair.id,
+        canonical: ans.canonical,
+        normalized: ans.normalized,
+        aliases: ans.aliases,
+        lookupKeys: ans.lookupKeys,
+      })),
+    });
+  }
 
-  await prisma.gridCell.deleteMany({ where: { boardId: board.id } });
-  for (let index = 0; index < cells.length; index++) {
-    const answers = cells[index]!.map((row) => compileAnswer(row.canonical, row.aliases ?? [])).filter(
-      (row): row is NonNullable<typeof row> => Boolean(row),
-    );
-    await prisma.gridCell.create({
-      data: {
-        boardId: board.id,
-        index,
-        answers: {
-          create: answers.map((a) => ({
+  async function upsertBoard(opts: {
+    key: string;
+    titleFa: string;
+    rowKeys: string[];
+    colKeys: string[];
+  }) {
+    const rowClubIds = opts.rowKeys.map((k) => clubId.get(k)!);
+    const colClubIds = opts.colKeys.map((k) => clubId.get(k)!);
+    const rowLabels = opts.rowKeys.map((k) => clubDefs.find((c) => c.key === k)!.titleFa);
+    const colLabels = opts.colKeys.map((k) => clubDefs.find((c) => c.key === k)!.titleFa);
+    const board = await prisma.ticTacToe.upsert({
+      where: { key: opts.key },
+      create: {
+        key: opts.key,
+        titleFa: opts.titleFa,
+        locale: "fa",
+        isPublished: true,
+        rowClubIds,
+        colClubIds,
+        rowLabels,
+        colLabels,
+      },
+      update: {
+        titleFa: opts.titleFa,
+        locale: "fa",
+        isPublished: true,
+        rowClubIds,
+        colClubIds,
+        rowLabels,
+        colLabels,
+      },
+    });
+    const cells = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const [clubLowId, clubHighId] = orderedClubIds(rowClubIds[r]!, colClubIds[c]!);
+        const pair = await prisma.ticTacToePair.findUnique({
+          where: { clubLowId_clubHighId: { clubLowId, clubHighId } },
+          include: { answers: true },
+        });
+        cells.push(
+          (pair?.answers ?? []).map((a) => ({
             canonical: a.canonical,
             normalized: a.normalized,
             aliases: a.aliases,
             lookupKeys: a.lookupKeys,
           })),
-        },
-      },
-    });
+        );
+      }
+    }
+    await writeBoardSnapshot(board.id, cells);
   }
+
+  await upsertBoard({
+    key: "sample-club-grid",
+    titleFa: "اروپا · کلاسیک",
+    rowKeys: ["barcelona", "real-madrid", "juventus"],
+    colKeys: ["milan", "chelsea", "man-utd"],
+  });
+  await upsertBoard({
+    key: "sample-europe-2",
+    titleFa: "اروپا · آرسنال و لیورپول",
+    rowKeys: ["arsenal", "liverpool", "psg"],
+    colKeys: ["barcelona", "chelsea", "man-utd"],
+  });
+  await upsertBoard({
+    key: "sample-iran-league",
+    titleFa: "لیگ ایران",
+    rowKeys: ["persepolis", "esteghlal", "sepahan"],
+    colKeys: ["tractor", "foolad", "zobahan"],
+  });
 }
 
 async function main() {
@@ -681,7 +1008,8 @@ async function main() {
   });
 }
 
-main()
+const entry = process.argv.includes("--grid-only") ? seedSampleGrid() : main();
+entry
   .catch((e) => {
     console.error(e);
     process.exit(1);
