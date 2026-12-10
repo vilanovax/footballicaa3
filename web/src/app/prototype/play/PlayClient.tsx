@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * FINAL play hub (Ship) — matchday lobby.
- * One CTA fold: your-turn OR ranked climb. No mode-grid duplication.
+ * Play hub — matchday lobby.
+ * Fold: your-turn OR ranked climb → cup strip → 3 one-tap lanes →
+ * collapsed challenges → capacity. Extras stay as text links.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -60,21 +61,21 @@ const SPOTLIGHT_MODES: SpecialMode[] = [
   {
     href: "/prototype/arena?mode=speed",
     title: "سرعت",
-    blurb: "۶۰ ثانیه · هرچه بیشتر",
+    blurb: "۶۰ث · هرچه بیشتر",
     tone: "play-spot-danger",
     icon: "bolt",
   },
   {
     href: "/prototype/arena?mode=streak",
     title: "استریک",
-    blurb: "یک اشتباه = پایان",
-    tone: "play-spot-danger",
-    icon: "bolt",
+    blurb: "یک غلط = تمام",
+    tone: "play-spot-money",
+    icon: "heart",
   },
   {
     href: "/prototype/arena?mode=penalty",
     title: "پنالتی",
-    blurb: "۵ ضربه · ۸ ثانیه",
+    blurb: "۵ ضربه · ۸۰ث",
     tone: "play-spot-fan",
     icon: "scale",
   },
@@ -468,21 +469,29 @@ function RankedClimbHero() {
   );
 }
 
-/** New-match paths only — never duplicates the hero CTA. */
-function KickoffLanes({
-  hasObligation,
-  freeSlots,
-}: {
-  hasObligation: boolean;
-  freeSlots: number;
-}) {
+/** Core paths: one tap each. Cup is an event strip; extras stay as text. */
+function KickoffLanes({ freeSlots }: { freeSlots: number }) {
+  const duelLocked = freeSlots <= 0;
+
   return (
-    <section aria-label="بازی جدید" className="space-y-2">
+    <section aria-label="بازی جدید" className="space-y-2.5">
+      <Link href="/prototype/weekly-cup" className="play-cup-strip">
+        <span className="play-cup-strip-badge inline-flex items-center gap-1">
+          <TrophyIcon className="h-3.5 w-3.5" />
+          هفته
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-black text-text">کاپ هفته</span>
+          <span className="block text-[10px] font-bold text-secondary">جدول دسته داغ · یک ورود</span>
+        </span>
+        <span className="text-[11px] font-black text-coin">ورود</span>
+      </Link>
+
       <div className="flex items-baseline justify-between px-0.5">
-        <h2 className="font-display text-sm font-black text-text">
-          بازی جدید
-        </h2>
-        <p className="text-[10px] font-bold text-secondary">سولو یا دوستانه</p>
+        <h2 className="font-display text-sm font-black text-text">مسیر اصلی</h2>
+        <p className="text-[10px] font-bold text-secondary">
+          {duelLocked ? "ظرفیت دوئل پر" : "یک ضربه تا شروع"}
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -491,186 +500,111 @@ function KickoffLanes({
             <ClassicEmblem className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">سولو کلاسیک</div>
-            <div className="text-[11px] font-bold text-secondary">فیلتر دسته · رکورد شخصی</div>
+            <div className="text-sm font-black text-text">سولو</div>
+            <div className="text-[11px] font-bold text-secondary">بدون حریف · رکورد شخصی</div>
           </div>
           <span className="play-lane-go">برو</span>
-        </Link>
-
-        <Link
-          href="/prototype/arena?mode=tactical"
-          className={`play-lane play-lane-friendly ${
-            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
-          }`}
-        >
-          <div className="play-lane-orb text-primary">
-            <HandshakeIcon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">تاکتیک</div>
-            <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0 ? "ظرفیت پر" : "انتخاب دسته · گل به‌ازای هر راند"}
-            </div>
-          </div>
-          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
-        </Link>
-
-        <Link
-          href="/prototype/arena?mode=category-rival"
-          className={`play-lane play-lane-friendly ${
-            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
-          }`}
-        >
-          <div className="play-lane-orb text-coin">
-            <HandshakeIcon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">دربی دسته</div>
-            <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0 ? "ظرفیت پر" : "یک دسته · ۱۰ سؤال مشترک"}
-            </div>
-          </div>
-          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
-        </Link>
-
-        <Link href="/prototype/weekly-cup" className="play-lane play-lane-solo">
-          <div className="play-lane-orb text-coin">
-            <ClassicEmblem className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">کاپ هفتگی</div>
-            <div className="text-[11px] font-bold text-secondary">دسته هفته · جدول ۷روزه</div>
-          </div>
-          <span className="play-lane-go">برو</span>
-        </Link>
-
-        <Link
-          href="/prototype/arena?mode=tactical-ranked"
-          className={`play-lane play-lane-friendly ${
-            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
-          }`}
-        >
-          <div className="play-lane-orb text-rating">
-            <HandshakeIcon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">تاکتیک رتبه‌ای</div>
-            <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0
-                ? "ظرفیت پر"
-                : "صف رنکد · Elo با انسان · حریف جایگزین اگر خالی"}
-            </div>
-          </div>
-          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
         </Link>
 
         <Link
           href="/prototype/arena?mode=friendly"
-          className={`play-lane play-lane-friendly ${
-            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
-          }`}
+          className={`play-lane play-lane-friendly ${duelLocked ? "pointer-events-none opacity-45" : ""}`}
         >
           <div className="play-lane-orb text-coin">
             <HandshakeIcon className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">دوستانه سریع</div>
+            <div className="text-sm font-black text-text">با حریف</div>
             <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0 ? "ظرفیت پر" : "صف عمومی · جستجوی سریع"}
+              {duelLocked ? "ظرفیت پر" : "۱۰ سؤال · صف عمومی"}
             </div>
           </div>
-          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
+          {!duelLocked ? <span className="play-lane-go">برو</span> : null}
         </Link>
 
         <Link
-          href="/prototype/arena?mode=friendly&private=1"
-          className={`play-lane play-lane-friendly ${
-            freeSlots <= 0 ? "pointer-events-none opacity-45" : ""
-          }`}
+          href="/prototype/arena?mode=tactical"
+          className={`play-lane play-lane-tactic ${duelLocked ? "pointer-events-none opacity-45" : ""}`}
         >
-          <div className="play-lane-orb text-primary">
-            <HandshakeIcon className="h-5 w-5" />
+          <div className="play-lane-orb text-[#91b7ed]">
+            <SwordsIcon className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-text">دعوت دوست</div>
+            <div className="text-sm font-black text-text">تاکتیک</div>
             <div className="text-[11px] font-bold text-secondary">
-              {freeSlots <= 0 ? "ظرفیت پر" : "کد ۶رقمی · فقط دعوت"}
+              {duelLocked ? "ظرفیت پر" : "انتخاب دسته · گل هر راند"}
             </div>
           </div>
-          {freeSlots > 0 ? <span className="play-lane-go">برو</span> : null}
+          {!duelLocked ? <span className="play-lane-go">برو</span> : null}
         </Link>
       </div>
 
-      {hasObligation && freeSlots > 0 ? (
-        <Link href="/prototype/arena?mode=ranked" className="play-ranked-chip">
-          <TrophyIcon className="h-3.5 w-3.5 text-rating" />
-          <span>رنکد جدید</span>
-          <span className="tabular-nums text-secondary">
-            Elo {demoPlayer.rating.toLocaleString("fa-IR")}
-          </span>
-        </Link>
+      {!duelLocked ? (
+        <nav className="play-more-links" aria-label="حالت‌های بیشتر">
+          <Link href="/prototype/arena?mode=friendly&private=1">دعوت دوست</Link>
+          <span aria-hidden>·</span>
+          <Link href="/prototype/arena?mode=category-rival">دربی دسته</Link>
+          <span aria-hidden>·</span>
+          <Link href="/prototype/arena?mode=tactical-ranked">تاکتیک رنکد</Link>
+        </nav>
       ) : null}
     </section>
   );
 }
 
 function SpotlightModes() {
-  const [showAll, setShowAll] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
-    <section aria-label="زمین‌های ویژه" className="space-y-2.5">
-      <div className="flex items-baseline justify-between px-0.5">
-        <h2 className="font-display text-sm font-black text-text">
-          زمین‌های ویژه
-        </h2>
-        <p className="text-[10px] font-bold text-secondary">Vision · ویژه</p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-2">
-        {SPOTLIGHT_MODES.map((m, i) => (
-          <Link
-            key={m.href}
-            href={m.href}
-            className={`play-spotlight ${m.tone} ${i === 0 ? "play-spotlight-lead" : ""}`}
-          >
-            <span className="play-spotlight-orb" aria-hidden>
-              <ModeGlyph id={m.icon} className="h-6 w-6" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-black text-text">{m.title}</span>
-              <span className="block text-[11px] font-bold text-secondary">{m.blurb}</span>
-            </span>
-            <span className="play-lane-go">برو</span>
-          </Link>
-        ))}
-      </div>
-
+    <section aria-label="چالش‌های سریع" className="space-y-2">
       <button
         type="button"
-        onClick={() => setShowAll((v) => !v)}
+        onClick={() => setOpen((v) => !v)}
         className="play-more-modes"
-        aria-expanded={showAll}
+        aria-expanded={open}
       >
         <span className="text-[12px] font-black text-text">
-          {showAll ? "بستن مودها" : "همه مودها"}
+          {open ? "بستن چالش‌ها" : "چالش‌های سریع"}
         </span>
         <span className="text-[10px] font-bold text-secondary">
-          {MORE_MODES.length.toLocaleString("fa-IR")} حالت
+          {open ? "۳ حالت فشرده" : "سرعت · استریک · پنالتی"}
         </span>
       </button>
 
-      {showAll ? (
-        <div className="play-carousel -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1">
-          {MORE_MODES.map((m) => (
-            <Link key={m.href} href={m.href} className={`play-gate ${m.tone}`}>
-              <span className="play-gate-glyph" aria-hidden>
-                <ModeGlyph id={m.icon} className="h-4 w-4" />
+      {open ? (
+        <>
+          <div className="play-challenge-grid">
+            {SPOTLIGHT_MODES.map((m) => (
+              <Link key={m.href} href={m.href} className={`play-challenge-tile ${m.tone}`}>
+                <span className="play-challenge-glyph" aria-hidden>
+                  <ModeGlyph id={m.icon} className="h-5 w-5" />
+                </span>
+                <span className="mt-1.5 text-[12px] font-black text-text">{m.title}</span>
+                <span className="text-[10px] font-bold leading-tight text-secondary">{m.blurb}</span>
+              </Link>
+            ))}
+          </div>
+
+          <details className="play-all-modes">
+            <summary>
+              <span>همه مودها</span>
+              <span className="text-secondary">
+                {MORE_MODES.length.toLocaleString("fa-IR")} حالت
               </span>
-              <span className="mt-2 text-[12px] font-black text-text">{m.title}</span>
-              <span className="text-[10px] font-bold text-secondary">{m.blurb}</span>
-            </Link>
-          ))}
-        </div>
+            </summary>
+            <div className="play-carousel -mx-1 mt-2 flex gap-2.5 overflow-x-auto px-1 pb-1">
+              {MORE_MODES.map((m) => (
+                <Link key={m.href} href={m.href} className={`play-gate ${m.tone}`}>
+                  <span className="play-gate-glyph" aria-hidden>
+                    <ModeGlyph id={m.icon} className="h-4 w-4" />
+                  </span>
+                  <span className="mt-2 text-[12px] font-black text-text">{m.title}</span>
+                  <span className="text-[10px] font-bold text-secondary">{m.blurb}</span>
+                </Link>
+              ))}
+            </div>
+          </details>
+        </>
       ) : null}
     </section>
   );
@@ -717,60 +651,43 @@ function LobbyFooter({
   maxDuels: number;
   freeSlots: number;
 }) {
-  const [showLocked, setShowLocked] = useState(false);
-
   return (
-    <section className="play-footer space-y-2" aria-label="بیشتر">
-      <div className="play-social-bar">
-        <div className="min-w-0">
-          <div className="text-[12px] font-black text-text">دعوت و ظرفیت</div>
-          <div className="mt-0.5 tabular-nums text-[10px] font-bold text-secondary">
-            {activeDuels.toLocaleString("fa-IR")}/{maxDuels.toLocaleString("fa-IR")} دوئل
-            {freeSlots > 0 ? (
-              <span className="text-primary">
-                {" "}
-                · {freeSlots.toLocaleString("fa-IR")} جا آزاد
-              </span>
-            ) : (
-              <span className="text-fan"> · پر</span>
-            )}
-          </div>
-        </div>
-        <Link
-          href="/prototype/waiting"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-primary/15 px-3 text-[11px] font-black text-primary transition active:scale-[0.98]"
-        >
-          کد دعوت
-        </Link>
+    <section className="play-footer space-y-2" aria-label="ظرفیت">
+      <div className="play-capacity-bar">
+        <span className="text-[11px] font-black text-text">ظرفیت دوئل</span>
+        <span className="tabular-nums text-[11px] font-bold text-secondary">
+          {activeDuels.toLocaleString("fa-IR")}/{maxDuels.toLocaleString("fa-IR")}
+          {freeSlots > 0 ? (
+            <span className="text-primary">
+              {" "}
+              · {freeSlots.toLocaleString("fa-IR")} آزاد
+            </span>
+          ) : (
+            <span className="text-fan"> · پر</span>
+          )}
+        </span>
       </div>
 
       {laterModes.length > 0 ? (
-        <>
-          <button
-            type="button"
-            onClick={() => setShowLocked((v) => !v)}
-            className="play-soon-link"
-          >
-            <span className="flex items-center gap-1.5 text-[11px] font-bold text-secondary/90">
+        <details className="play-all-modes">
+          <summary>
+            <span className="inline-flex items-center gap-1.5">
               به‌زودی
               <FutureBadge />
             </span>
-            <span className="text-[10px] font-bold text-secondary/70">
-              {showLocked ? "بستن" : `${laterModes.length.toLocaleString("fa-IR")} قفل`}
+            <span className="text-secondary">
+              {laterModes.length.toLocaleString("fa-IR")} قفل
             </span>
-          </button>
-
-          {showLocked ? (
-            <div className="grid grid-cols-2 gap-2">
-              {laterModes.map((mode) => (
-                <div key={mode.id} className="play-locked-tile">
-                  <div className="text-[11px] font-black text-secondary">{mode.title}</div>
-                  <div className="text-[10px] font-bold text-secondary/80">{mode.subtitle}</div>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </>
+          </summary>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {laterModes.map((mode) => (
+              <div key={mode.id} className="play-locked-tile">
+                <div className="text-[11px] font-black text-secondary">{mode.title}</div>
+                <div className="text-[10px] font-bold text-secondary/80">{mode.subtitle}</div>
+              </div>
+            ))}
+          </div>
+        </details>
       ) : null}
     </section>
   );
@@ -780,9 +697,12 @@ function LobbySkeleton() {
   return (
     <div className="space-y-3" aria-hidden>
       <div className="play-skel h-48 rounded-[1.35rem]" />
+      <div className="play-skel h-12 rounded-[1rem]" />
       <div className="play-skel h-16 rounded-[1.15rem]" />
       <div className="play-skel h-16 rounded-[1.15rem]" />
-      <div className="play-skel h-28 rounded-[1.15rem]" />
+      <div className="play-skel h-16 rounded-[1.15rem]" />
+      <div className="play-skel h-11 rounded-[0.95rem]" />
+      <div className="play-skel h-10 rounded-[0.9rem]" />
     </div>
   );
 }
@@ -864,7 +784,7 @@ export default function PlayClient({ initial }: { initial: PlayBootstrap }) {
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
-      <KickoffLanes hasObligation={hasObligation} freeSlots={freeSlots} />
+      <KickoffLanes freeSlots={freeSlots} />
       <SpotlightModes />
       <WaitingStrip waiting={waitingTurns} />
       <LobbyFooter activeDuels={activeDuels} maxDuels={maxDuels} freeSlots={freeSlots} />
