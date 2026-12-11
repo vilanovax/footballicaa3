@@ -1,0 +1,201 @@
+{
+  "version": 2,
+  "mode": "upsert",
+  "dryRun": true,
+  "questions": [
+    {
+      "key": "iran-wc1998-first-win-usa",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تیم ملی ایران نخستین پیروزی تاریخ خود در جام جهانی را در سال ۱۹۹۸ مقابل کدام تیم به دست آورد؟",
+      "options": [
+        "یوگسلاوی",
+        "آمریکا",
+        "آلمان",
+        "عربستان سعودی"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "career-ali-daei-europe-years",
+      "template": "CAREER_PATH",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این مسیر باشگاهی مال کدام بازیکن است؟",
+      "options": [
+        "کریم باقری",
+        "علی کریمی",
+        "علی دایی",
+        "مهدی مهدوی‌کیا"
+      ],
+      "correct": "C",
+      "payload": {
+        "hint": "آقای گل سابق تاریخ فوتبال ملی",
+        "clubs": [
+          {
+            "name": "پرسپولیس",
+            "years": "۹۴–۹۶",
+            "flag": "🇮🇷"
+          },
+          {
+            "name": "السد",
+            "years": "۹۶–۹۷",
+            "flag": "🇶🇦"
+          },
+          {
+            "name": "آرمینیا بیله‌فلد",
+            "years": "۹۷–۹۸",
+            "flag": "🇩🇪"
+          },
+          {
+            "name": "بایرن مونیخ",
+            "years": "۹۸–۹۹",
+            "flag": "🇩🇪"
+          },
+          {
+            "name": "هرتا برلین",
+            "years": "۹۹–۰۲",
+            "flag": "🇩🇪"
+          }
+        ]
+      }
+    },
+    {
+      "key": "hl-wc-goals-ronaldo-klose",
+      "template": "HIGHER_LOWER",
+      "categories": [
+        "world-cup",
+        "legends"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گل‌های جام جهانی — چالش نسبت به لنگر بیشتر است یا کمتر؟",
+      "options": [
+        "بیشتر",
+        "کمتر",
+        "—",
+        "—"
+      ],
+      "correct": "A",
+      "payload": {
+        "statLabelFa": "گل در جام جهانی",
+        "anchor": {
+          "name": "رونالدو (برزیل)",
+          "value": 15
+        },
+        "challenge": {
+          "name": "میروسلاو کلوزه",
+          "value": 16
+        }
+      }
+    },
+    {
+      "key": "mxi-barca-2006-final-dm",
+      "template": "MISSING_XI",
+      "categories": [
+        "ucl",
+        "la-liga"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "در ترکیب اصلی بارسلونا در فینال لیگ قهرمانان ۲۰۰۶، جای خالی متعلق به کدام بازیکن است؟",
+      "options": [
+        "ژاوی",
+        "آندرس اینیستا",
+        "هنریک لارسون",
+        "ادمیلسون"
+      ],
+      "correct": "D",
+      "payload": {
+        "teamName": "بارسلونا · فینال لیگ قهرمانان ۲۰۰۶",
+        "formation": "۴-۳-۳",
+        "blankIndex": 5,
+        "slots": [
+          {
+            "pos": "GK",
+            "name": "ویکتور والدس"
+          },
+          {
+            "pos": "RB",
+            "name": "اولگر"
+          },
+          {
+            "pos": "CB",
+            "name": "رافائل مارکز"
+          },
+          {
+            "pos": "CB",
+            "name": "کارلس پویول"
+          },
+          {
+            "pos": "LB",
+            "name": "جووانی فن برونکهورست"
+          },
+          {
+            "pos": "DM",
+            "name": null
+          },
+          {
+            "pos": "CM",
+            "name": "دکو"
+          },
+          {
+            "pos": "CM",
+            "name": "مارک فن بومل"
+          },
+          {
+            "pos": "RW",
+            "name": "لودویک ژیولی"
+          },
+          {
+            "pos": "LW",
+            "name": "رونالدینیو"
+          },
+          {
+            "pos": "CF",
+            "name": "ساموئل اتوئو"
+          }
+        ]
+      }
+    },
+    {
+      "key": "kit-milan-home-2006-07",
+      "template": "VISUAL_ASSET",
+      "categories": [
+        "serie-a",
+        "ucl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این پیراهن خانگی فصل ۲۰۰۶/۰۷ مال کدام باشگاه است؟",
+      "options": [
+        "اینتر میلان",
+        "آث میلان",
+        "یوونتوس",
+        "رم"
+      ],
+      "correct": "B",
+      "payload": {
+        "kind": "kit",
+        "season": "۲۰۰۶/۰۷",
+        "leagueFa": "سری‌آ",
+        "needsSvg": true
+      }
+    }
+  ]
+}

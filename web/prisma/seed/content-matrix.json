@@ -4,10 +4,11 @@
   "minPerCategory": 25,
   "difficultyMixHint": { "EASY": 0.4, "MEDIUM": 0.4, "HARD": 0.2 },
   "maxTagsPerQuestion": 3,
-  "iranOnlySlugs": ["iran", "team-melli"],
+  "iranOnlySlugs": ["iran", "team-melli", "pgpl"],
   "categories": [
     "iran",
     "team-melli",
+    "pgpl",
     "asia",
     "world-cup",
     "ucl",

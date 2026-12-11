@@ -11,7 +11,7 @@ import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPan
 import { TacticFolderPick } from "@/components/prototype/TacticFolderPick";
 
 /** `"folder"` = Farsify experiment; `"list"` = previous card list (rollback). */
-const TACTIC_PICK_UI: "list" | "folder" = "folder";
+const TACTIC_PICK_UI: "list" | "folder" = "list";
 
 const VisualAssetPanel = dynamic(
   () =>

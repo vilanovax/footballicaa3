@@ -3,7 +3,7 @@
 کوییز فوتبال موبایل‌وب با دوئل نوبتی.  
 **فاز فعلی:** موج ۰۸ Daily Challenge روشن — OTP تست هنوز `123456`.
 
-اسناد: `docs/GDD-Ship-MVP-v1.1.md` · `docs/PROTOTYPE.md` · `docs/Modes-Roadmap.md` · `docs/INTERNAL-RELEASE.md`
+اسناد: `docs/GDD-Ship-MVP-v1.1.md` · `docs/PROTOTYPE.md` · `docs/Modes-Roadmap.md` · `docs/CONTENT-SPEC.md` · `docs/INTERNAL-RELEASE.md`
 
 ## ساختار
 
@@ -14,6 +14,7 @@
 │   ├── GDD-CHANGELOG-v1.1.md
 │   ├── PROTOTYPE.md            # قرارداد UI فاز 00
 │   ├── Modes-Roadmap.md        # مودهای پس از Ship
+│   ├── CONTENT-SPEC.md         # فرمت JSON تولید/ایمپورت محتوا برای تیم محتوا
 │   └── INTERNAL-RELEASE.md     # چک‌لیست انتشار داخلی فاز 06
 └── web/                        # Next.js + Prisma
 ```
