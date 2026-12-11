@@ -15,8 +15,10 @@ import { potentialScoreNow, scoreCorrectGuess } from "./scoring";
 import {
   MYSTERY_CATEGORIES,
   MYSTERY_CLUE_COUNT,
+  MYSTERY_PUZZLES_DAILY,
   MYSTERY_PUZZLES_PER_MATCH,
   MYSTERY_RULE,
+  isMysteryDailyRule,
   isMysteryRule,
   type ClientMysteryPuzzleView,
   type MysteryPuzzleState,
@@ -193,6 +195,9 @@ export async function startMysterySolo(opts: {
   userId: string;
   categorySlug?: string;
   difficulty?: string;
+  /** Override rule (e.g. mystery-daily-v1). */
+  ruleVersion?: string;
+  puzzleCount?: number;
 }): Promise<{
   matchId: string;
   handId: string;
@@ -209,7 +214,10 @@ export async function startMysterySolo(opts: {
     throw Object.assign(new Error("معمای منتشرشده‌ای برای این فیلتر نیست"), { status: 400 });
   }
 
-  const count = Math.min(MYSTERY_PUZZLES_PER_MATCH, unique.length);
+  const ruleVersion = opts.ruleVersion ?? MYSTERY_RULE;
+  const targetCount = opts.puzzleCount
+    ?? (isMysteryDailyRule(ruleVersion) ? MYSTERY_PUZZLES_DAILY : MYSTERY_PUZZLES_PER_MATCH);
+  const count = Math.min(targetCount, unique.length);
   const picked = pickRandom(unique, count);
   const seat = freshSeatProgress(picked);
 
@@ -217,7 +225,7 @@ export async function startMysterySolo(opts: {
     data: {
       kind: "SOLO",
       status: "PLAYING",
-      ruleVersion: MYSTERY_RULE,
+      ruleVersion,
       questionCount: count,
       players: {
         create: { userId: opts.userId, seat: 0, isBot: false },
@@ -322,11 +330,20 @@ export async function getMysteryState(opts: { matchId: string; userId: string })
             finished: true,
             isBot: true,
             user: { select: { displayName: true, avatarKey: true } },
+            botPersona: { select: { displayName: true, avatarKey: true } },
           },
         })
       : null;
 
   const revealOpp = match.status === "COMPLETED";
+  const oppName =
+    opponent?.user?.displayName?.trim() ||
+    opponent?.botPersona?.displayName?.trim() ||
+    "حریف";
+  const oppAvatar =
+    opponent?.user?.avatarKey ?? opponent?.botPersona?.avatarKey ?? null;
+  const draw =
+    revealOpp && opponent ? progress.totalScore === opponent.score : false;
   const base = {
     matchId: match.id,
     kind: match.kind,
@@ -344,9 +361,11 @@ export async function getMysteryState(opts: { matchId: string; userId: string })
       progress.status === "COMPLETED" &&
       (!duel || match.status === "COMPLETED"),
     opponentScore: revealOpp && opponent ? opponent.score : null,
+    opponentName: opponent ? oppName : null,
+    draw,
     won:
       revealOpp && opponent
-        ? progress.totalScore === opponent.score
+        ? draw
           ? null
           : progress.totalScore > opponent.score
         : null,
@@ -354,8 +373,8 @@ export async function getMysteryState(opts: { matchId: string; userId: string })
       ? {
           seat: opponent.seat,
           finished: opponent.finished,
-          displayName: opponent.user?.displayName ?? "حریف",
-          avatarKey: opponent.user?.avatarKey ?? null,
+          displayName: oppName,
+          avatarKey: oppAvatar,
           score: revealOpp ? opponent.score : null,
         }
       : null,
@@ -633,6 +652,7 @@ async function finishMysterySeat(opts: {
       progress,
       playerId: ctx.player.id,
       solvedCount,
+      ruleVersion: ctx.match.ruleVersion,
     });
   }
 
@@ -651,8 +671,10 @@ async function finishMysterySolo(opts: {
   progress: MysterySeatProgress;
   playerId: string;
   solvedCount: number;
+  ruleVersion: string;
 }) {
   const totalScore = opts.progress.totalScore;
+  const isDaily = isMysteryDailyRule(opts.ruleVersion);
   const already = await prisma.match.findUnique({ where: { id: opts.matchId } });
   if (already?.status === "COMPLETED") {
     return {
@@ -663,47 +685,66 @@ async function finishMysterySolo(opts: {
       rewards: null as { xp: number; coin: number; money: number; fan: number } | null,
       record: null as { updated: boolean; soloBestScore?: number } | null,
       opponentScore: null as number | null,
+      opponentName: null as string | null,
+      draw: false as boolean,
       won: null as boolean | null,
     };
   }
 
   const rewardUnits = Math.max(opts.solvedCount, Math.round(totalScore / 100));
-  const rewards = soloRewards(rewardUnits, await loadBalanceConfig());
+  const rewards = isDaily
+    ? await (await import("@/lib/daily")).dailyRewardBundle(rewardUnits)
+    : soloRewards(rewardUnits, await loadBalanceConfig());
 
-  await prisma.$transaction(async (tx) => {
-    await tx.mysteryHand.update({
-      where: { id: opts.hand.id },
-      data: {
-        status: "COMPLETED",
-        totalScore,
-        currentIndex: opts.progress.currentIndex,
-        states: opts.progress.states,
-      },
+  await prisma.$transaction(
+    async (tx) => {
+      await tx.mysteryHand.update({
+        where: { id: opts.hand.id },
+        data: {
+          status: "COMPLETED",
+          totalScore,
+          currentIndex: opts.progress.currentIndex,
+          states: opts.progress.states,
+        },
+      });
+      await tx.match.updateMany({
+        where: { id: opts.matchId, status: "PLAYING" },
+        data: { status: "COMPLETED" },
+      });
+      await tx.matchPlayer.update({
+        where: { id: opts.playerId },
+        data: { score: totalScore, finished: true },
+      });
+      await tx.user.update({
+        where: { id: opts.userId },
+        data: {
+          xp: { increment: rewards.xp },
+          coin: { increment: rewards.coin },
+          money: { increment: rewards.money },
+        },
+      });
+    },
+    { timeout: 20_000 },
+  );
+
+  if (isDaily) {
+    const { completeDailyAttempt } = await import("@/lib/daily");
+    await completeDailyAttempt({
+      userId: opts.userId,
+      matchId: opts.matchId,
+      score: totalScore,
+      correctCount: opts.solvedCount,
     });
-    await tx.match.updateMany({
-      where: { id: opts.matchId, status: "PLAYING" },
-      data: { status: "COMPLETED" },
-    });
-    await tx.matchPlayer.update({
-      where: { id: opts.playerId },
-      data: { score: totalScore, finished: true },
-    });
-    await tx.user.update({
-      where: { id: opts.userId },
-      data: {
-        xp: { increment: rewards.xp },
-        coin: { increment: rewards.coin },
-        money: { increment: rewards.money },
-      },
-    });
-  });
+  }
 
   await syncUserLevel(opts.userId);
-  const record = await updateSoloBestScore(opts.userId, totalScore);
+  const record = isDaily ? null : await updateSoloBestScore(opts.userId, totalScore);
   const missionsTouched = await bumpMissions(opts.userId, {
-    classicMatch: 1,
-    contentModeMatch: 1,
-    soloScore: totalScore,
+    classicMatch: isDaily ? 0 : 1,
+    contentModeMatch: isDaily ? 0 : 1,
+    mysteryMatch: isDaily ? 0 : 1,
+    dailyChallenge: isDaily ? 1 : 0,
+    soloScore: isDaily ? undefined : totalScore,
     correctAnswers: opts.solvedCount,
   });
 
@@ -716,6 +757,8 @@ async function finishMysterySolo(opts: {
     record,
     missionsTouched,
     opponentScore: null as number | null,
+    opponentName: null as string | null,
+    draw: false as boolean,
     won: null as boolean | null,
   };
 }
@@ -789,7 +832,9 @@ export async function settleMysteryDuel(opts: {
   const already = await prisma.match.findUnique({ where: { id: opts.matchId } });
   if (already?.status === "COMPLETED") {
     const me = players.find((p) => p.userId === opts.actorUserId);
-    const opp = players.find((p) => p.userId !== opts.actorUserId);
+    const opp = players.find((p) => p.id !== me?.id);
+    const draw = Boolean(me && opp && me.score === opp.score);
+    const opponentName = await resolveMysteryOpponentName(opp?.id ?? null);
     return {
       matchDone: true as const,
       waitingForOpponent: false as const,
@@ -798,7 +843,9 @@ export async function settleMysteryDuel(opts: {
       rewards: null as { xp: number; coin: number; money: number; fan: number } | null,
       record: null,
       opponentScore: opp?.score ?? null,
-      won: me && opp ? me.score > opp.score : null,
+      opponentName,
+      draw,
+      won: me && opp ? (draw ? null : me.score > opp.score) : null,
     };
   }
 
@@ -824,43 +871,60 @@ export async function settleMysteryDuel(opts: {
     });
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.mysteryHand.update({
-      where: { id: opts.handId },
-      data: { status: "COMPLETED" },
-    });
-    const done = await tx.match.updateMany({
-      where: { id: opts.matchId, status: { in: ["PLAYING", "WAITING", "YOUR_TURN"] } },
-      data: { status: "COMPLETED" },
-    });
-    if (done.count === 0) {
-      throw Object.assign(new Error("وضعیت دوئل عوض شد"), { status: 409 });
-    }
-    for (const row of paid) {
-      if (!row.userId) continue;
-      await tx.user.update({
-        where: { id: row.userId },
-        data: {
-          xp: { increment: row.rewards.xp },
-          coin: { increment: row.rewards.coin },
-          money: { increment: row.rewards.money },
-        },
+  await prisma.$transaction(
+    async (tx) => {
+      await tx.mysteryHand.update({
+        where: { id: opts.handId },
+        data: { status: "COMPLETED" },
       });
-    }
-  });
+      const done = await tx.match.updateMany({
+        where: { id: opts.matchId, status: { in: ["PLAYING", "WAITING", "YOUR_TURN"] } },
+        data: { status: "COMPLETED" },
+      });
+      if (done.count === 0) {
+        throw Object.assign(new Error("وضعیت دوئل عوض شد"), { status: 409 });
+      }
+      for (const row of paid) {
+        if (!row.userId) continue;
+        await tx.user.update({
+          where: { id: row.userId },
+          data: {
+            xp: { increment: row.rewards.xp },
+            coin: { increment: row.rewards.coin },
+            money: { increment: row.rewards.money },
+          },
+        });
+      }
+    },
+    { timeout: 20_000 },
+  );
 
   for (const row of paid) {
     if (!row.userId) continue;
     await syncUserLevel(row.userId);
+    const iWon =
+      opts.ranked &&
+      paid.length >= 2 &&
+      row.score > (paid.find((p) => p.playerId !== row.playerId)?.score ?? -1);
     await bumpMissions(row.userId, {
       classicMatch: 1,
       contentModeMatch: 1,
+      mysteryMatch: 1,
+      rankedMatch: opts.ranked ? 1 : 0,
+      rankedWin: opts.ranked && iWon ? 1 : 0,
       correctAnswers: row.solvedUnits,
     });
   }
 
+  if (opts.ranked) {
+    await applyMysteryRankedElo(opts.matchId, players);
+  }
+
   const me = paid.find((p) => p.userId === opts.actorUserId);
-  const opp = paid.find((p) => p.userId !== opts.actorUserId);
+  const oppPaid = paid.find((p) => p.playerId !== me?.playerId);
+  const oppRow = players.find((p) => p.id === oppPaid?.playerId);
+  const oppLabel = await resolveMysteryOpponentName(oppRow?.id ?? null);
+  const draw = Boolean(me && oppPaid && me.score === oppPaid.score);
   return {
     matchDone: true as const,
     waitingForOpponent: false as const,
@@ -868,9 +932,98 @@ export async function settleMysteryDuel(opts: {
     solvedCount: me?.solvedUnits ?? 0,
     rewards: me?.rewards ?? null,
     record: null,
-    opponentScore: opp?.score ?? null,
-    won: me && opp ? me.score > opp.score : null,
+    opponentScore: oppPaid?.score ?? null,
+    opponentName: oppLabel,
+    draw,
+    won: me && oppPaid ? (draw ? null : me.score > oppPaid.score) : null,
   };
+}
+
+async function resolveMysteryOpponentName(playerId: string | null) {
+  if (!playerId) return null;
+  const row = await prisma.matchPlayer.findUnique({
+    where: { id: playerId },
+    select: {
+      user: { select: { displayName: true } },
+      botPersona: { select: { displayName: true } },
+    },
+  });
+  return (
+    row?.user?.displayName?.trim() ||
+    row?.botPersona?.displayName?.trim() ||
+    "حریف"
+  );
+}
+
+async function countCompletedMysteryRanked(userId: string) {
+  return prisma.matchPlayer.count({
+    where: {
+      userId,
+      isBot: false,
+      finished: true,
+      match: { kind: "RANKED_DUEL", ruleVersion: "mystery", status: "COMPLETED" },
+    },
+  });
+}
+
+async function applyMysteryRankedElo(
+  matchId: string,
+  players: { id: string; userId: string | null; score: number; isBot: boolean }[],
+) {
+  const humans = players.filter((p) => p.userId && !p.isBot);
+  if (humans.length < 2) return;
+  const a = humans[0]!;
+  const b = humans[1]!;
+  const { applyEloPair } = await import("@/lib/elo");
+  const {
+    pairEloK,
+    loadBalanceConfig: loadBal,
+    rankedFanForOutcome,
+  } = await import("@/lib/balance");
+  const balance = await loadBal();
+  const users = await prisma.user.findMany({
+    where: { id: { in: [a.userId!, b.userId!] } },
+    select: { id: true, ratingClassic: true },
+  });
+  const ratingA = users.find((u) => u.id === a.userId)?.ratingClassic ?? 1000;
+  const ratingB = users.find((u) => u.id === b.userId)?.ratingClassic ?? 1000;
+  const gamesA = await countCompletedMysteryRanked(a.userId!);
+  const gamesB = await countCompletedMysteryRanked(b.userId!);
+  const k = pairEloK(Math.max(0, gamesA - 1), Math.max(0, gamesB - 1), balance);
+  const pair = applyEloPair({
+    ratingA,
+    ratingB,
+    scoreA: a.score,
+    scoreB: b.score,
+    k,
+  });
+  await prisma.$transaction(async (tx) => {
+    await tx.matchPlayer.update({
+      where: { id: a.id },
+      data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
+    });
+    await tx.matchPlayer.update({
+      where: { id: b.id },
+      data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
+    });
+    await tx.user.update({
+      where: { id: a.userId! },
+      data: {
+        ratingClassic: pair.afterA,
+        fan: { increment: rankedFanForOutcome(pair.outcomeA, balance) },
+      },
+    });
+    await tx.user.update({
+      where: { id: b.userId! },
+      data: {
+        ratingClassic: pair.afterB,
+        fan: {
+          increment: rankedFanForOutcome((1 - pair.outcomeA) as 0 | 0.5 | 1, balance),
+        },
+      },
+    });
+  });
+  void matchId;
 }
 
 /** Offline bot seat simulation for mystery duel. */

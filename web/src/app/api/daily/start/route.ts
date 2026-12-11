@@ -26,6 +26,7 @@ export async function POST(req: Request) {
       resumed: started.resumed,
       dayKey: started.dayKey,
       matchId: started.matchId,
+      playPath: started.playPath ?? started.rotation.playPath ?? null,
       rotation: {
         mode: started.rotation.mode,
         template: started.rotation.template,

@@ -707,6 +707,17 @@ async function main() {
       moneyReward: 150,
     },
     {
+      code: "daily_mystery_1",
+      titleFa: "یک «من کی هستم؟» کامل کن",
+      period: "daily",
+      metric: "mystery_match",
+      metricValue: 0,
+      target: 1,
+      xpReward: 70,
+      coinReward: 22,
+      moneyReward: 180,
+    },
+    {
       code: "daily_missing_1",
       titleFa: "یک ترکیب ناقص کامل کن",
       period: "daily",

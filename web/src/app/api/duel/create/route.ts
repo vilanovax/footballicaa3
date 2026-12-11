@@ -50,9 +50,15 @@ export async function POST(req: Request) {
       body.mode === "rival";
     const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
     if (mystery) {
-      if (kind !== "FRIENDLY_DUEL") {
+      if (kind !== "FRIENDLY_DUEL" && kind !== "RANKED_DUEL") {
         return NextResponse.json(
-          { ok: false, error: "دوئل من کی هستم؟ فعلاً فقط دوستانه است" },
+          { ok: false, error: "نوع دوئل من کی هستم؟ نامعتبر است" },
+          { status: 400 },
+        );
+      }
+      if (kind === "RANKED_DUEL" && (body.isPrivate === true || body.private === true)) {
+        return NextResponse.json(
+          { ok: false, error: "رتبه‌ای خصوصی نیست — دوستانه را انتخاب کن" },
           { status: 400 },
         );
       }

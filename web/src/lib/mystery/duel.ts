@@ -93,8 +93,8 @@ export async function createMysteryDuel(opts: {
   if (!isDuelKind(opts.kind)) {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
   }
-  if (opts.kind === "RANKED_DUEL") {
-    throw Object.assign(new Error("دوئل من کی هستم؟ فعلاً فقط دوستانه است"), {
+  if (opts.kind === "RANKED_DUEL" && opts.isPrivate === true) {
+    throw Object.assign(new Error("رتبه‌ای خصوصی نیست — دوستانه را انتخاب کن"), {
       status: 400,
     });
   }
@@ -109,7 +109,7 @@ export async function createMysteryDuel(opts: {
     throw Object.assign(new Error(`سقف دوئل فعال (${cap}) پر است`), { status: 400 });
   }
 
-  const privateMatch = opts.isPrivate === true;
+  const privateMatch = opts.kind !== "RANKED_DUEL" && opts.isPrivate === true;
   const unique = await pickMysteryPuzzlePool({
     categorySlug: opts.categorySlug,
     difficulty: opts.difficulty,

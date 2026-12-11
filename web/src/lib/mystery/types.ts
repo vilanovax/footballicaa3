@@ -48,13 +48,19 @@ export const MYSTERY_CATEGORIES = [
 export const BASE_SCORES = [100, 80, 60, 40, 20] as const;
 export const MYSTERY_CLUE_COUNT = 5;
 export const MYSTERY_PUZZLES_PER_MATCH = 5;
+export const MYSTERY_PUZZLES_DAILY = 3;
 export const MYSTERY_RULE = "mystery-v1";
+export const MYSTERY_DAILY_RULE = "mystery-daily-v1";
 export const DEFAULT_WRONG_PENALTY = 5;
 export const DEFAULT_MIN_CORRECT_SCORE = 5;
 
 /** True for mystery solo + duel rule versions (prefix match). */
 export function isMysteryRule(ruleVersion: string | null | undefined): boolean {
   return typeof ruleVersion === "string" && ruleVersion.startsWith("mystery");
+}
+
+export function isMysteryDailyRule(ruleVersion: string | null | undefined): boolean {
+  return typeof ruleVersion === "string" && ruleVersion.startsWith("mystery-daily");
 }
 
 export type MysteryClue = {

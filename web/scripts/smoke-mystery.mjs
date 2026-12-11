@@ -15,6 +15,7 @@
 
 const BASE = (process.env.BASE || "http://localhost:3000").replace(/\/$/, "");
 const PHONE = process.env.PHONE || "09123456789";
+const GUEST = process.env.PHONE2 || "09121112233";
 const OTP = process.env.OTP || "123456";
 
 function makeJar() {
@@ -63,10 +64,32 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+async function withRetry(fn, { tries = 4, label = "op" } = {}) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      const msg = String(e?.message || e);
+      const transient =
+        msg.includes("Can't reach database") ||
+        msg.includes("Timed out") ||
+        msg.includes("expired transaction") ||
+        msg.includes("P1001") ||
+        msg.includes("P1017");
+      if (!transient || i === tries - 1) throw e;
+      process.stdout.write(`(retry ${label} ${i + 1}) `);
+      await new Promise((r) => setTimeout(r, 2500 * (i + 1)));
+    }
+  }
+  throw last;
+}
+
 const steps = [];
 async function step(name, fn) {
   process.stdout.write(`· ${name} … `);
-  await fn();
+  await withRetry(fn, { label: name, tries: 3 });
   steps.push(name);
   console.log("ok");
 }
@@ -80,8 +103,73 @@ async function login(jar, phone) {
   assert(v.res.ok && v.json.ok, `verify ${phone}: ${JSON.stringify(v.json)}`);
 }
 
+/** Play through all mystery puzzles for the current seat. */
+async function finishMysterySeat(jar, matchId, { expectWaiting = false } = {}) {
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient();
+  try {
+    let guard = 0;
+    let last = {};
+    while (guard++ < 20) {
+      const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(matchId)}`);
+      assert(st.res.ok && st.json.ok, `seat state: ${JSON.stringify(st.json)}`);
+      if (st.json.finished) {
+        last = { finished: true, ...st.json };
+        return last;
+      }
+      if (st.json.waitingForOpponent || st.json.matchStatus === "WAITING") {
+        if (expectWaiting) return { waiting: true, ...st.json };
+        throw new Error("unexpected WAITING while finishing seat");
+      }
+      if (st.json.puzzle?.status === "ACTIVE") {
+        const footballerId = await withRetry(async () => {
+          const hand = await prisma.mysteryHand.findUnique({ where: { matchId } });
+          assert(hand, "hand");
+          const raw = hand.states;
+          let puzzleId = null;
+          const seatKey = String(st.json.seat ?? 0);
+          if (raw && typeof raw === "object" && raw.v === 2) {
+            const seat = raw.bySeat?.[seatKey];
+            puzzleId = seat?.states?.[seat.currentIndex ?? 0]?.puzzleId;
+          } else if (Array.isArray(raw)) {
+            puzzleId = raw[hand.currentIndex]?.puzzleId;
+          }
+          assert(puzzleId, "current puzzleId");
+          const puzzle = await prisma.mysteryPuzzle.findUnique({
+            where: { id: puzzleId },
+            select: { footballerId: true },
+          });
+          assert(puzzle?.footballerId, "footballerId");
+          return puzzle.footballerId;
+        }, { label: "puzzle-id", tries: 5 });
+        const g = await api(jar, "/api/mystery/guess", {
+          method: "POST",
+          body: { matchId, footballerId },
+        });
+        assert(g.res.ok && g.json.ok && g.json.correct === true, `guess: ${JSON.stringify(g.json)}`);
+      }
+      const adv = await api(jar, "/api/mystery/advance", {
+        method: "POST",
+        body: { matchId },
+      });
+      assert(adv.res.ok && adv.json.ok, `advance: ${JSON.stringify(adv.json)}`);
+      last = adv.json;
+      if (adv.json.waitingForOpponent) {
+        if (expectWaiting) return { waiting: true, ...adv.json };
+        throw new Error("unexpected waitingForOpponent");
+      }
+      if (adv.json.matchDone) {
+        return { matchDone: true, ...adv.json };
+      }
+    }
+    throw new Error("seat did not finish in time");
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
 async function main() {
-  console.log(`smoke-mystery → ${BASE} phone=${PHONE}`);
+  console.log(`smoke-mystery → ${BASE} phone=${PHONE} guest=${GUEST}`);
   const jar = makeJar();
   let matchId = null;
   let firstPotential = null;
@@ -351,58 +439,8 @@ async function main() {
   });
 
   await step("duel-host-finish-seat", async () => {
-    const { PrismaClient } = await import("@prisma/client");
-    const prisma = new PrismaClient();
-    try {
-      let guard = 0;
-      while (guard++ < 16) {
-        const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(duelMatchId)}`);
-        assert(st.res.ok && st.json.ok, `duel mid state: ${JSON.stringify(st.json)}`);
-        if (st.json.waitingForOpponent || st.json.matchStatus === "WAITING") {
-          assert(st.json.waitingForOpponent === true || st.json.seatFinished === true, "waiting");
-          return;
-        }
-        if (st.json.finished) {
-          throw new Error("duel finished before bot — unexpected");
-        }
-        if (st.json.puzzle?.status === "ACTIVE") {
-          const hand = await prisma.mysteryHand.findUnique({ where: { matchId: duelMatchId } });
-          assert(hand, "duel hand");
-          const raw = hand.states;
-          let puzzleId = null;
-          if (raw && typeof raw === "object" && raw.v === 2) {
-            const seat = raw.bySeat?.["0"];
-            puzzleId = seat?.states?.[seat.currentIndex ?? 0]?.puzzleId;
-          } else if (Array.isArray(raw)) {
-            puzzleId = raw[hand.currentIndex]?.puzzleId;
-          }
-          assert(puzzleId, "duel current puzzleId");
-          const puzzle = await prisma.mysteryPuzzle.findUnique({
-            where: { id: puzzleId },
-            select: { footballerId: true },
-          });
-          const g = await api(jar, "/api/mystery/guess", {
-            method: "POST",
-            body: { matchId: duelMatchId, footballerId: puzzle.footballerId },
-          });
-          assert(g.res.ok && g.json.ok && g.json.correct === true, `duel guess: ${JSON.stringify(g.json)}`);
-        }
-        const adv = await api(jar, "/api/mystery/advance", {
-          method: "POST",
-          body: { matchId: duelMatchId },
-        });
-        assert(adv.res.ok && adv.json.ok, `duel advance: ${JSON.stringify(adv.json)}`);
-        if (adv.json.waitingForOpponent) {
-          return;
-        }
-        if (adv.json.matchDone) {
-          throw new Error("host seat settled whole match without opponent");
-        }
-      }
-      throw new Error("duel host seat did not reach WAITING");
-    } finally {
-      await prisma.$disconnect();
-    }
+    const last = await finishMysterySeat(jar, duelMatchId, { expectWaiting: true });
+    assert(last.waiting === true || last.waitingForOpponent === true, "host waiting for bot");
   });
 
   await step("duel-fill-bot", async () => {
@@ -423,6 +461,137 @@ async function main() {
     assert(st.json.finished === true, "duel finished");
     assert(st.json.matchStatus === "COMPLETED", "match COMPLETED");
     assert(typeof st.json.opponentScore === "number", "opponentScore revealed");
+    assert(typeof st.json.opponentName === "string" && st.json.opponentName.length > 0, "opponentName");
+    assert(
+      st.json.draw === true || st.json.won === true || st.json.won === false,
+      "won/draw outcome",
+    );
+  });
+
+  // —— Guest human duel: host seat → accept → guest seat → settle ——
+  const guest = makeJar();
+  let guestMatchId = null;
+
+  await step("login-guest", () => login(guest, GUEST));
+
+  await step("guest-clear-active", async () => {
+    const mine = await api(guest, "/api/duel/mine");
+    if (!mine.res.ok || !mine.json.ok) return;
+    for (const item of mine.json.items || []) {
+      await api(guest, "/api/duel/cancel", {
+        method: "POST",
+        body: { matchId: item.matchId, action: "CANCEL" },
+      });
+    }
+  });
+
+  await step("host-clear-before-guest-duel", async () => {
+    const mine = await api(jar, "/api/duel/mine");
+    if (!mine.res.ok || !mine.json.ok) return;
+    for (const item of mine.json.items || []) {
+      await api(jar, "/api/duel/cancel", {
+        method: "POST",
+        body: { matchId: item.matchId, action: "CANCEL" },
+      });
+    }
+  });
+
+  await step("guest-duel-create", async () => {
+    const c = await api(jar, "/api/duel/create", {
+      method: "POST",
+      body: { kind: "FRIENDLY_DUEL", rule: "mystery" },
+    });
+    assert(c.res.ok && c.json.ok, `guest-duel create: ${JSON.stringify(c.json)}`);
+    guestMatchId = c.json.matchId;
+  });
+
+  await step("guest-duel-host-seat", async () => {
+    await finishMysterySeat(jar, guestMatchId, { expectWaiting: true });
+  });
+
+  await step("guest-duel-accept", async () => {
+    const acc = await api(guest, "/api/duel/accept", {
+      method: "POST",
+      body: { matchId: guestMatchId },
+    });
+    assert(acc.res.ok && acc.json.ok, `accept: ${JSON.stringify(acc.json)}`);
+    assert(acc.json.ruleVersion?.startsWith("mystery"), "guest mystery rule");
+  });
+
+  await step("guest-duel-guest-seat", async () => {
+    const last = await finishMysterySeat(guest, guestMatchId, { expectWaiting: false });
+    assert(last.matchDone === true || last.finished === true, "guest settles match");
+  });
+
+  await step("guest-duel-result-polish", async () => {
+    const hostSt = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(guestMatchId)}`);
+    const guestSt = await api(
+      guest,
+      `/api/mystery/state?matchId=${encodeURIComponent(guestMatchId)}`,
+    );
+    assert(hostSt.res.ok && hostSt.json.ok && hostSt.json.finished, "host finished view");
+    assert(guestSt.res.ok && guestSt.json.ok && guestSt.json.finished, "guest finished view");
+    assert(typeof hostSt.json.opponentName === "string", "host sees opponentName");
+    assert(typeof guestSt.json.opponentName === "string", "guest sees opponentName");
+    assert(typeof hostSt.json.opponentScore === "number", "host opponentScore");
+    assert(
+      hostSt.json.draw === true ||
+        hostSt.json.won === true ||
+        hostSt.json.won === false,
+      "host outcome",
+    );
+  });
+
+  await step("ranked-mystery-create", async () => {
+    const mine = await api(jar, "/api/duel/mine");
+    if (mine.res.ok && mine.json.ok) {
+      for (const item of mine.json.items || []) {
+        await api(jar, "/api/duel/cancel", {
+          method: "POST",
+          body: { matchId: item.matchId, action: "CANCEL" },
+        });
+      }
+    }
+    const c = await api(jar, "/api/duel/create", {
+      method: "POST",
+      body: { kind: "RANKED_DUEL", rule: "mystery" },
+    });
+    assert(c.res.ok && c.json.ok, `ranked create: ${JSON.stringify(c.json)}`);
+    assert(c.json.kind === "RANKED_DUEL", "kind RANKED_DUEL");
+    assert(c.json.ruleVersion?.startsWith("mystery"), "ranked mystery rule");
+    await api(jar, "/api/duel/cancel", {
+      method: "POST",
+      body: { matchId: c.json.matchId, action: "CANCEL" },
+    });
+  });
+
+  await step("mission-mystery-upsert", async () => {
+    const { PrismaClient } = await import("@prisma/client");
+    const prisma = new PrismaClient();
+    try {
+      await prisma.missionDefinition.upsert({
+        where: { code: "daily_mystery_1" },
+        create: {
+          code: "daily_mystery_1",
+          titleFa: "یک «من کی هستم؟» کامل کن",
+          period: "daily",
+          metric: "mystery_match",
+          metricValue: 0,
+          target: 1,
+          xpReward: 70,
+          coinReward: 22,
+          moneyReward: 180,
+          isActive: true,
+        },
+        update: {
+          metric: "mystery_match",
+          titleFa: "یک «من کی هستم؟» کامل کن",
+          isActive: true,
+        },
+      });
+    } finally {
+      await prisma.$disconnect();
+    }
   });
 
   await step("duel-toggle-rejects-create", async () => {

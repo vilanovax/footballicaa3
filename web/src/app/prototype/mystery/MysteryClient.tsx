@@ -22,8 +22,11 @@ type FinishPayload = {
   solvedCount?: number;
   rewards?: { xp: number; coin: number; money: number } | null;
   opponentScore?: number | null;
+  opponentName?: string | null;
   won?: boolean | null;
+  draw?: boolean;
   duel?: boolean;
+  ranked?: boolean;
 };
 
 export default function MysteryClient() {
@@ -31,10 +34,13 @@ export default function MysteryClient() {
   const search = useSearchParams();
   const resumeId = search.get("matchId");
   const wantDuel = search.get("duel") === "1";
+  const wantRanked = search.get("ranked") === "1";
   const wantPrivate = search.get("private") === "1";
+  const wantDaily = search.get("daily") === "1";
 
   const [matchId, setMatchId] = useState<string | null>(resumeId);
   const [duel, setDuel] = useState(wantDuel);
+  const [ranked, setRanked] = useState(wantRanked);
   const [puzzle, setPuzzle] = useState<ClientMysteryPuzzleView | null>(null);
   const [totalScore, setTotalScore] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -66,7 +72,10 @@ export default function MysteryClient() {
           duel?: boolean;
           waitingForOpponent?: boolean;
           opponentScore?: number | null;
+          opponentName?: string | null;
           won?: boolean | null;
+          draw?: boolean;
+          kind?: string;
         };
         if (res.status === 401) {
           router.push(
@@ -77,6 +86,7 @@ export default function MysteryClient() {
         if (!res.ok || !data.ok) throw new Error(data.error || "بارگذاری ناموفق");
         setMatchId(data.matchId ?? resumeId);
         setDuel(Boolean(data.duel));
+        setRanked(data.kind === "RANKED_DUEL");
         setPuzzle(data.puzzle ?? null);
         setTotalScore(data.totalScore ?? 0);
         if (data.waitingForOpponent) {
@@ -87,18 +97,68 @@ export default function MysteryClient() {
           setFinished({
             totalScore: data.totalScore ?? 0,
             opponentScore: data.opponentScore ?? null,
+            opponentName: data.opponentName ?? null,
             won: data.won ?? null,
+            draw: Boolean(data.draw),
             duel: Boolean(data.duel),
+            ranked: data.kind === "RANKED_DUEL",
           });
         }
-      } else if (wantDuel) {
+      } else if (wantDaily) {
+        const res = await fetch("/api/daily/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          matchId?: string;
+          playPath?: string | null;
+          rotation?: { mode?: string };
+        };
+        if (res.status === 401) {
+          router.push("/prototype/login?next=/prototype/mystery?daily=1");
+          return;
+        }
+        if (!res.ok || !data.ok || !data.matchId) {
+          throw new Error(data.error || "چالش امروز در دسترس نیست");
+        }
+        if (data.rotation?.mode !== "mystery" && !data.playPath?.includes("mystery")) {
+          router.replace(`/prototype/arena?mode=daily&matchId=${data.matchId}`);
+          return;
+        }
+        setMatchId(data.matchId);
+        router.replace(`/prototype/mystery?matchId=${data.matchId}&daily=1`);
+        const stateRes = await fetch(
+          `/api/mystery/state?matchId=${encodeURIComponent(data.matchId)}`,
+        );
+        const stateData = (await stateRes.json()) as {
+          ok?: boolean;
+          error?: string;
+          puzzle?: ClientMysteryPuzzleView | null;
+          totalScore?: number;
+          finished?: boolean;
+        };
+        if (!stateRes.ok || !stateData.ok) {
+          throw new Error(stateData.error || "بارگذاری معما ناموفق");
+        }
+        setPuzzle(stateData.puzzle ?? null);
+        setTotalScore(stateData.totalScore ?? 0);
+        if (stateData.finished) {
+          setFinished({
+            totalScore: stateData.totalScore ?? 0,
+            duel: false,
+          });
+        }
+      } else if (wantDuel || wantRanked) {
         const res = await fetch("/api/duel/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            kind: "FRIENDLY_DUEL",
+            kind: wantRanked ? "RANKED_DUEL" : "FRIENDLY_DUEL",
             rule: "mystery",
-            private: wantPrivate,
+            private: wantRanked ? false : wantPrivate,
           }),
         });
         const data = (await res.json()) as {
@@ -107,15 +167,22 @@ export default function MysteryClient() {
           matchId?: string;
         };
         if (res.status === 401) {
-          router.push("/prototype/login?next=/prototype/mystery?duel=1");
+          router.push(
+            `/prototype/login?next=${encodeURIComponent(
+              wantRanked ? "/prototype/mystery?ranked=1" : "/prototype/mystery?duel=1",
+            )}`,
+          );
           return;
         }
         if (!res.ok || !data.ok || !data.matchId) {
           throw new Error(data.error || "شروع دوئل ناموفق");
         }
         setDuel(true);
+        setRanked(wantRanked);
         setMatchId(data.matchId);
-        router.replace(`/prototype/mystery?matchId=${data.matchId}`);
+        router.replace(
+          `/prototype/mystery?matchId=${data.matchId}${wantRanked ? "&ranked=1" : ""}`,
+        );
         const stateRes = await fetch(
           `/api/mystery/state?matchId=${encodeURIComponent(data.matchId)}`,
         );
@@ -159,7 +226,7 @@ export default function MysteryClient() {
     } finally {
       setLoading(false);
     }
-  }, [resumeId, router, wantDuel, wantPrivate]);
+  }, [resumeId, router, wantDuel, wantRanked, wantPrivate, wantDaily]);
 
   useEffect(() => {
     void boot();
@@ -307,7 +374,9 @@ export default function MysteryClient() {
         solvedCount?: number;
         rewards?: { xp: number; coin: number; money: number } | null;
         opponentScore?: number | null;
+        opponentName?: string | null;
         won?: boolean | null;
+        draw?: boolean;
       };
       if (!res.ok || !data.ok) throw new Error(data.error || "خطا");
       setReveal(null);
@@ -323,8 +392,11 @@ export default function MysteryClient() {
           solvedCount: data.solvedCount,
           rewards: data.rewards,
           opponentScore: data.opponentScore ?? null,
+          opponentName: data.opponentName ?? null,
           won: data.won ?? null,
+          draw: Boolean(data.draw),
           duel,
+          ranked,
         });
         setPuzzle(null);
       } else if (data.puzzle) {
@@ -355,26 +427,53 @@ export default function MysteryClient() {
   }
 
   if (finished) {
+    const duelTitle = finished.draw
+      ? "تساوی"
+      : finished.won === true
+        ? "برد!"
+        : finished.won === false
+          ? "باخت"
+          : "پایان دوئل";
+    const modeLabel = finished.duel
+      ? finished.ranked
+        ? "من کی هستم؟ · رتبه‌ای"
+        : "من کی هستم؟ · دوئل"
+      : wantDaily || search.get("daily") === "1"
+        ? "من کی هستم؟ · چالش امروز"
+        : "من کی هستم؟";
+    const replayHref = finished.duel
+      ? finished.ranked
+        ? "/prototype/mystery?ranked=1"
+        : "/prototype/mystery?duel=1"
+      : "/prototype/mystery";
     return (
       <div className="space-y-4 pb-6">
-        <p className="text-[11px] font-bold text-primary">
-          {finished.duel ? "من کی هستم؟ · دوئل" : "من کی هستم؟"}
-        </p>
+        <p className="text-[11px] font-bold text-primary">{modeLabel}</p>
         <h1 className="text-2xl font-black text-text">
-          {finished.duel
-            ? finished.won === true
-              ? "برد!"
-              : finished.won === false
-                ? "باخت"
-                : "پایان دوئل"
-            : "پایان مسابقه"}
+          {finished.duel ? duelTitle : "پایان مسابقه"}
         </h1>
-        <div className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-center">
+        {finished.duel && finished.opponentName ? (
+          <p className="text-sm font-bold text-secondary">
+            مقابل {finished.opponentName}
+          </p>
+        ) : null}
+        <div
+          className={`rounded-2xl border p-4 text-center ${
+            finished.duel && finished.won === true
+              ? "border-emerald-500/50 bg-emerald-500/10"
+              : finished.duel && finished.won === false
+                ? "border-rose-500/45 bg-rose-500/10"
+                : finished.duel && finished.draw
+                  ? "border-coin/45 bg-coin/10"
+                  : "border-primary/40 bg-primary/10"
+          }`}
+        >
           <p className="text-[11px] font-bold text-secondary">امتیاز تو</p>
           <p className="text-4xl font-black text-primary">{faNum(finished.totalScore)}</p>
           {typeof finished.opponentScore === "number" ? (
             <p className="mt-2 text-xs font-bold text-secondary">
-              حریف: {faNum(finished.opponentScore)}
+              {finished.opponentName ? `${finished.opponentName}: ` : "حریف: "}
+              {faNum(finished.opponentScore)}
             </p>
           ) : null}
           {typeof finished.solvedCount === "number" ? (
@@ -397,7 +496,7 @@ export default function MysteryClient() {
           </div>
         ) : null}
         <Link
-          href={finished.duel ? "/prototype/mystery?duel=1" : "/prototype/mystery"}
+          href={replayHref}
           className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center"
           onClick={() => {
             setFinished(null);

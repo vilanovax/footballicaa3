@@ -10,6 +10,8 @@ import {
 import { periodKeyFor } from "@/lib/missions";
 import { soloRewards, loadBalanceConfig } from "@/lib/balance";
 import { getGameConfig } from "@/lib/game-config";
+import { startMysterySolo } from "@/lib/mystery/engine";
+import { MYSTERY_DAILY_RULE, MYSTERY_PUZZLES_DAILY } from "@/lib/mystery/types";
 
 export type DailyRotation = {
   template: QuestionTemplate;
@@ -21,7 +23,8 @@ export type DailyRotation = {
     | "kit"
     | "logo"
     | "silhouette"
-    | "stadium";
+    | "stadium"
+    | "mystery";
   titleFa: string;
   titleEn: string;
   blurbFa: string;
@@ -30,6 +33,8 @@ export type DailyRotation = {
   questionCount: number;
   secondsPerQuestion: number;
   ruleVersion: string;
+  /** Client path when daily is not Arena MCQ (e.g. mystery). */
+  playPath?: string;
 };
 
 const CLASSIC_THEMES = [
@@ -50,7 +55,7 @@ const CLASSIC_THEMES = [
 /** Deterministic daily rotation from Tehran day key. */
 export function dailyRotationForDay(dayKey: string): DailyRotation {
   const seed = [...dayKey].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const lane = seed % 8;
+  const lane = seed % 9;
 
   if (lane === 0) {
     return {
@@ -138,6 +143,20 @@ export function dailyRotationForDay(dayKey: string): DailyRotation {
       questionCount: 8,
       secondsPerQuestion: 12,
       ruleVersion: "daily-stadium-v1",
+    };
+  }
+  if (lane === 7) {
+    return {
+      // DailyAttempt.template is required; mystery uses its own match hand.
+      template: "CLASSIC_MCQ",
+      mode: "mystery",
+      titleFa: "چالش امروز · من کی هستم؟",
+      titleEn: "DAILY · MYSTERY",
+      blurbFa: "۳ معما · سرنخ‌ها را باز کن و بازیکن را حدس بزن",
+      questionCount: MYSTERY_PUZZLES_DAILY,
+      secondsPerQuestion: 0,
+      ruleVersion: MYSTERY_DAILY_RULE,
+      playPath: "/prototype/mystery?daily=1",
     };
   }
 
@@ -252,6 +271,7 @@ export async function getDailyStatus(userId: string) {
       categorySlug: rotation.categorySlug ?? null,
       questionCount: rotation.questionCount,
       secondsPerQuestion: rotation.secondsPerQuestion,
+      playPath: rotation.playPath ?? null,
     },
     attempt: attempt
       ? {
@@ -288,8 +308,28 @@ export async function startDailyChallenge(userId: string) {
       include: {
         turns: { where: { seat: 0 }, orderBy: { questionIndex: "asc" } },
         players: { where: { userId, seat: 0 } },
+        mysteryHand: true,
       },
     });
+    if (
+      rotation.mode === "mystery" &&
+      match &&
+      match.status === "PLAYING" &&
+      match.mysteryHand
+    ) {
+      return {
+        resumed: true as const,
+        dayKey,
+        rotation,
+        matchId: match.id,
+        questionCount: match.questionCount,
+        secondsPerQuestion: 0,
+        nextIndex: 0,
+        score: match.players[0]?.score ?? 0,
+        questions: [] as ReturnType<typeof toClientQuestion>[],
+        playPath: `/prototype/mystery?matchId=${match.id}&daily=1`,
+      };
+    }
     if (match && match.status === "PLAYING" && match.turns.length) {
       const playable = await loadQuestionsByIds(match.turns.map((t) => t.questionId));
       const answered = match.turns.filter((t) => t.answeredAt).length;
@@ -305,8 +345,50 @@ export async function startDailyChallenge(userId: string) {
         questions: playable.map((q, index) =>
           toClientQuestion(q, index, { includeSvg: index === 0 }),
         ),
+        playPath: null as string | null,
       };
     }
+  }
+
+  if (rotation.mode === "mystery") {
+    const started = await startMysterySolo({
+      userId,
+      ruleVersion: MYSTERY_DAILY_RULE,
+      puzzleCount: MYSTERY_PUZZLES_DAILY,
+    });
+    const attempt = await prisma.dailyAttempt.upsert({
+      where: { userId_dayKey: { userId, dayKey } },
+      create: {
+        userId,
+        dayKey,
+        template: rotation.template,
+        categorySlug: rotation.categorySlug,
+        matchId: started.matchId,
+        status: "PLAYING",
+      },
+      update: {
+        template: rotation.template,
+        categorySlug: rotation.categorySlug,
+        matchId: started.matchId,
+        status: "PLAYING",
+        score: 0,
+        correctCount: 0,
+        completedAt: null,
+      },
+    });
+    return {
+      resumed: false as const,
+      dayKey,
+      attemptId: attempt.id,
+      rotation,
+      matchId: started.matchId,
+      questionCount: started.puzzleCount,
+      secondsPerQuestion: 0,
+      nextIndex: 0,
+      score: 0,
+      questions: [] as ReturnType<typeof toClientQuestion>[],
+      playPath: `/prototype/mystery?matchId=${started.matchId}&daily=1`,
+    };
   }
 
   const pool = await findPlayableQuestions({
@@ -394,6 +476,7 @@ export async function startDailyChallenge(userId: string) {
     questions: picked.map((q, index) =>
       toClientQuestion(q, index, { includeSvg: index === 0 }),
     ),
+    playPath: null as string | null,
   };
 }
 

@@ -689,12 +689,28 @@ export function ArenaClient() {
           nextIndex?: number;
           score?: number;
           resumed?: boolean;
+          playPath?: string | null;
+          rotation?: { mode?: string };
         };
         if (res.status === 401) {
           router.push("/prototype/login");
           return;
         }
-        if (!res.ok || !data.ok || !data.questions?.length || !data.matchId) {
+        if (!res.ok || !data.ok || !data.matchId) {
+          setDeckError(data.error || "چالش امروز در دسترس نیست");
+          return;
+        }
+        if (
+          data.rotation?.mode === "mystery" ||
+          (typeof data.playPath === "string" && data.playPath.includes("mystery"))
+        ) {
+          router.replace(
+            data.playPath ||
+              `/prototype/mystery?matchId=${data.matchId}&daily=1`,
+          );
+          return;
+        }
+        if (!data.questions?.length) {
           setDeckError(data.error || "چالش امروز در دسترس نیست");
           return;
         }

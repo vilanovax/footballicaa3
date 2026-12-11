@@ -72,6 +72,7 @@ export type MissionMetric =
   | "solo_score_ge"
   | "career_match"
   | "higher_match"
+  | "mystery_match"
   | "content_mode_match"
   | "daily_challenge"
   | "missing_match"
@@ -97,6 +98,7 @@ export type MissionEvents = {
   soloScore?: number;
   careerMatch?: number;
   higherMatch?: number;
+  mysteryMatch?: number;
   contentModeMatch?: number;
   dailyChallenge?: number;
   missingMatch?: number;
@@ -196,6 +198,8 @@ function eventDelta(metric: string, events: MissionEvents): number | null {
       return events.careerMatch ?? 0;
     case "higher_match":
       return events.higherMatch ?? 0;
+    case "mystery_match":
+      return events.mysteryMatch ?? 0;
     case "content_mode_match":
       return events.contentModeMatch ?? 0;
     case "daily_challenge":
@@ -327,6 +331,8 @@ function metricHint(metric: string, metricValue: number) {
       return "پاسخ صحیح در مود رسمی";
     case "solo_score_ge":
       return `سولو رسمی ≥ ${metricValue}`;
+    case "mystery_match":
+      return "من کی هستم؟ کامل";
     case "tactical_match":
       return "دوئل تاکتیک کامل";
     case "category_correct":

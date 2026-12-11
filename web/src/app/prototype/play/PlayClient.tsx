@@ -85,6 +85,7 @@ const MORE_MODES: SpecialMode[] = [
   { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "سولو · یک غلط = تمام", tone: "play-gate-fan", icon: "scale" },
   { href: "/prototype/arena?mode=higher-duel", title: "بیشتر · حریف", blurb: "زنجیره مشترک", tone: "play-gate-money", icon: "scale" },
   { href: "/prototype/mystery?duel=1", title: "من کی‌ام؟ · حریف", blurb: "۵ معما · صندلی مستقل", tone: "play-gate-primary", icon: "shadow" },
+  { href: "/prototype/mystery?ranked=1", title: "من کی‌ام؟ · رنکد", blurb: "Elo · بدون بات مگر فعال", tone: "play-gate-rating", icon: "shadow" },
   { href: "/prototype/arena?mode=practice", title: "تمرین", blurb: "بدون جایزه", tone: "play-gate-primary", icon: "path" },
   { href: "/prototype/arena?mode=survival", title: "بقا", blurb: "۳ جان", tone: "play-gate-fan", icon: "heart" },
   { href: "/prototype/arena?mode=marathon", title: "ماراتن", blurb: "تا ۹۰ سؤال", tone: "play-gate-rating", icon: "path" },
@@ -680,7 +681,12 @@ function SpotlightModes({
     if (!higherLowerEnabled && (m.href.includes("mode=higher") || m.href.includes("mode=higher-duel"))) {
       return false;
     }
-    if (!mysteryPlayerDuelEnabled && m.href.includes("mystery?duel=1")) return false;
+    if (
+      !mysteryPlayerDuelEnabled &&
+      (m.href.includes("mystery?duel=1") || m.href.includes("mystery?ranked=1"))
+    ) {
+      return false;
+    }
     return true;
   });
 
