@@ -2420,14 +2420,25 @@ export function ArenaClient() {
             </div>
             <div
               className={`rounded-xl border px-2.5 py-1 text-center ${
-                isDaily
-                  ? "border-coin/45 bg-coin/10 text-coin"
-                  : "border-primary/40 bg-primary/10 text-primary"
+                isHigher
+                  ? "border-fan/45 bg-fan/10 text-fan"
+                  : isDaily
+                    ? "border-coin/45 bg-coin/10 text-coin"
+                    : "border-primary/40 bg-primary/10 text-primary"
               }`}
-              title="زمان هر سؤال"
+              title={isHigher ? "بدون زمان" : "زمان هر سؤال"}
             >
-              <div className="num-fa text-base font-black leading-none">{faNum(secsPerQ)}</div>
-              <div className="mt-0.5 text-[8px] font-bold text-secondary">ث / سؤال</div>
+              {isHigher ? (
+                <>
+                  <div className="text-base font-black leading-none">∞</div>
+                  <div className="mt-0.5 text-[8px] font-bold text-secondary">بدون زمان</div>
+                </>
+              ) : (
+                <>
+                  <div className="num-fa text-base font-black leading-none">{faNum(secsPerQ)}</div>
+                  <div className="mt-0.5 text-[8px] font-bold text-secondary">ث / سؤال</div>
+                </>
+              )}
             </div>
           </div>
 

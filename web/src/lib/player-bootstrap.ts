@@ -117,3 +117,5 @@ export async function loadRankingsBootstrap(
   const data = await settled(getLeaderboard({ board, limit: 20, viewerId: user.id }));
   return { authed: true, board, data };
 }
+
+export type { LeaderboardBoard };

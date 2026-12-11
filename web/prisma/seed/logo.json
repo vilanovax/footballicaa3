@@ -537,5 +537,272 @@
       "hardZoom": false,
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#0B6E4F' stroke='#fff' stroke-width='5'/><path d='M30 70 Q60 40 90 70' fill='none' stroke='#fff' stroke-width='5'/><text x='60' y='88' text-anchor='middle' font-size='16' font-weight='900' fill='#fff'>م</text></svg>"
     }
+  },
+  {
+    "key": "logo-benfica",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان عقاب بنفیکا؟",
+    "options": [
+      "بنفیکا",
+      "اسپورتینگ",
+      "پورتو",
+      "براگا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لیگا پرتغال",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#E03C31' stroke='#fff' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#fff'>B</text></svg>"
+    }
+  },
+  {
+    "key": "logo-porto",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان آبی پورتو؟",
+    "options": [
+      "پورتو",
+      "بنفیکا",
+      "چلسی",
+      "پورتو ویتوریا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لیگا پرتغال",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#003893' stroke='#fff' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#fff'>P</text></svg>"
+    }
+  },
+  {
+    "key": "logo-roma",
+    "categories": [
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان گرگ رما؟",
+    "options": [
+      "رما",
+      "لاتزیو",
+      "تورینو",
+      "جنوا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "سری آ",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#8E1F2F' stroke='#F0BC42' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#F0BC42'>R</text></svg>"
+    }
+  },
+  {
+    "key": "logo-lazio",
+    "categories": [
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان عقاب لاتزیو؟",
+    "options": [
+      "لاتزیو",
+      "رما",
+      "لازیو ویرتوس",
+      "ناپولی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "سری آ",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#87D8F7' stroke='#0A2A5C' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#0A2A5C'>L</text></svg>"
+    }
+  },
+  {
+    "key": "logo-leverkusen",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان صلیب لورکوزن؟",
+    "options": [
+      "لورکوزن",
+      "بایرن",
+      "لایپزیگ",
+      "کلن"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "بوندس‌لیگا",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#E32219' stroke='#000' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#fff'>04</text></svg>"
+    }
+  },
+  {
+    "key": "logo-leipzig",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان قرمز لایپزیگ؟",
+    "options": [
+      "لایپزیگ",
+      "اشتوتگارت",
+      "فرایبورگ",
+      "آوگسبورگ"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "بوندس‌لیگا",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#DD0747' stroke='#fff' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#fff'>R</text></svg>"
+    }
+  },
+  {
+    "key": "logo-newcastle",
+    "categories": [
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان سیاه‌وسفید نیوکاسل؟",
+    "options": [
+      "نیوکاسل",
+      "یوونتوس",
+      "اورتون",
+      "سوانزی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "پریمیرلیگ",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#000' stroke='#fff' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#fff'>N</text></svg>"
+    }
+  },
+  {
+    "key": "logo-al-nassr",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "نشان زرد النصر؟",
+    "options": [
+      "النصر",
+      "الهلال",
+      "الاتحاد",
+      "الشباب"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لیگ عربستان",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#FFD100' stroke='#0B6E4F' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#0B6E4F'>N</text></svg>"
+    }
+  },
+  {
+    "key": "logo-athletic",
+    "categories": [
+      "la-liga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "نشان سرخ‌وسفید بیلبائو؟",
+    "options": [
+      "اتلتیک بیلبائو",
+      "اتلتیکو",
+      "اوساسونا",
+      "سوسیداد"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لالیگا",
+      "hardZoom": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#EE2523' stroke='#fff' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#fff'>A</text></svg>"
+    }
+  },
+  {
+    "key": "logo-villarreal",
+    "categories": [
+      "la-liga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "نشان زرد ویارئال؟",
+    "options": [
+      "ویارئال",
+      "کادیز",
+      "لاس‌پالماس",
+      "گیرونا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "لالیگا",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#FFE14D' stroke='#005187' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#005187'>V</text></svg>"
+    }
+  },
+  {
+    "key": "logo-feyenoord",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "نشان سرخ‌وسفید فاینورد؟",
+    "options": [
+      "فاینورد",
+      "آژاکس",
+      "آیندهوون",
+      "اوترخت"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "اردیویسه",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#E03C31' stroke='#fff' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#fff'>F</text></svg>"
+    }
+  },
+  {
+    "key": "logo-galatasaray",
+    "categories": [
+      "euro-leagues",
+      "derbies"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نشان زردقرمز گالاتاسرای؟",
+    "options": [
+      "گالاتاسرای",
+      "فنرباغچه",
+      "بشیکتاش",
+      "ترابزون"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "logo",
+      "leagueFa": "سوپرلیگ ترکیه",
+      "hardZoom": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='54' fill='#A90432' stroke='#FDB912' stroke-width='6'/><text x='60' y='74' text-anchor='middle' font-size='32' font-weight='900' fill='#FDB912'>G</text></svg>"
+    }
   }
 ]

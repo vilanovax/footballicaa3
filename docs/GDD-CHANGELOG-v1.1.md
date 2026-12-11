@@ -122,3 +122,8 @@
 ### Content Import v2 (۶ دسامبر ۲۰۲۶)
 - `/api/admin/content/import` · dry-run · upsert با `key` · template/payload
 - UI `/admin/content` · نمونه‌ها در `web/content-samples/` · `npm run content:import-sample`
+
+### Content Hub (۱۱ دسامبر ۲۰۲۶)
+- کنسول یکپارچه `/admin/content`: نمای کلی · بک‌آپ · ایمپورت · حذف · مودها
+- `GameConfig.disabledSoloModes` · export/purge با محدوده دسته/مود
+- غیرفعال‌سازی دسته (`isActive`) و مود از همان پنل

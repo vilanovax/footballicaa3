@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { parseLeaderboardBoard } from "@/lib/leaderboard";
 import { loadRankingsBootstrap } from "@/lib/player-bootstrap";
 import Rankings2Client from "./Rankings2Client";
 
@@ -12,15 +13,25 @@ function RankingsFallback() {
   );
 }
 
-async function RankingsLoader() {
-  const initial = await loadRankingsBootstrap("rating");
+async function RankingsLoader({
+  searchParams,
+}: {
+  searchParams: Promise<{ board?: string }>;
+}) {
+  const sp = await searchParams;
+  const board = parseLeaderboardBoard(sp.board);
+  const initial = await loadRankingsBootstrap(board);
   return <Rankings2Client initial={initial} />;
 }
 
-export default function Rankings2Page() {
+export default function Rankings2Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ board?: string }>;
+}) {
   return (
     <Suspense fallback={<RankingsFallback />}>
-      <RankingsLoader />
+      <RankingsLoader searchParams={searchParams} />
     </Suspense>
   );
 }

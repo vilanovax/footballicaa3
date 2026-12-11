@@ -1,0 +1,121 @@
+{
+  "footballers": [
+    {
+      "key": "thierry-henry",
+      "nameFa": "تیری آنری",
+      "nameEn": "Thierry Henry",
+      "aliases": ["هنری", "Thierry Henry", "Titi"],
+      "nationalityFa": "فرانسه",
+      "positionFa": "مهاجم",
+      "blurbFa": "اسطوره آرسنال و قهرمان جام جهانی ۱۹۹۸"
+    },
+    {
+      "key": "ali-daei",
+      "nameFa": "علی دایی",
+      "nameEn": "Ali Daei",
+      "aliases": ["دایی", "شهریار", "Ali Daei"],
+      "nationalityFa": "ایران",
+      "positionFa": "مهاجم",
+      "blurbFa": "اسطوره گلزنی تیم ملی ایران"
+    },
+    {
+      "key": "zlatan-ibrahimovic",
+      "nameFa": "زلاتان ابراهیموویچ",
+      "nameEn": "Zlatan Ibrahimović",
+      "aliases": ["زلاتان", "Ibra", "Zlatan"],
+      "nationalityFa": "سوئد",
+      "positionFa": "مهاجم",
+      "blurbFa": "ستاره سوئدی با کارنامه سراسر اروپا"
+    },
+    {
+      "key": "ronaldinho",
+      "nameFa": "رونالدینیو",
+      "nameEn": "Ronaldinho",
+      "aliases": ["رونالدینیو گااچو", "Ronaldinho Gaúcho", "R10"],
+      "nationalityFa": "برزیل",
+      "positionFa": "هافبک هجومی",
+      "blurbFa": "برنده توپ طلای ۲۰۰۵"
+    },
+    {
+      "key": "cristiano-ronaldo",
+      "nameFa": "کریستیانو رونالدو",
+      "nameEn": "Cristiano Ronaldo",
+      "aliases": ["رونالدو", "CR7", "Cristiano"],
+      "nationalityFa": "پرتغال",
+      "positionFa": "مهاجم",
+      "blurbFa": "یکی از گلزن‌ترین بازیکنان تاریخ"
+    }
+  ],
+  "puzzles": [
+    {
+      "key": "mystery-henry-classic",
+      "footballerKey": "thierry-henry",
+      "categorySlug": "world_football",
+      "difficulty": "MEDIUM",
+      "titleFa": "آنری کلاسیک",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من فرانسوی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "در پست مهاجم بازی کرده‌ام.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "سابقه بازی در یوونتوس را دارم.", "baseScore": 60 },
+        { "order": 4, "type": "award", "textFa": "آقای گل لیگ برتر انگلیس در فصل ۰۴–۲۰۰۳ بوده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "coach", "textFa": "در آرسنال زیر نظر آرسن ونگر بازی کرده‌ام.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-daei-iran",
+      "footballerKey": "ali-daei",
+      "categorySlug": "iran_football",
+      "difficulty": "EASY",
+      "titleFa": "شهریار",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایرانی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "در پست مهاجم بازی کرده‌ام.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "سابقه بازی در فوتبال آلمان را دارم.", "baseScore": 60 },
+        { "order": 4, "type": "record", "textFa": "برای سال‌ها رکورد بیشترین گل ملی جهان را داشتم.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "لقب من شهریار است.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-zlatan",
+      "footballerKey": "zlatan-ibrahimovic",
+      "categorySlug": "legends",
+      "difficulty": "MEDIUM",
+      "titleFa": "زلاتان",
+      "clues": [
+        { "order": 1, "type": "era", "textFa": "فوتبالیستی اروپایی هستم.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "در پست مهاجم بازی کرده‌ام.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "سابقه بازی در آژاکس و یوونتوس را دارم.", "baseScore": 60 },
+        { "order": 4, "type": "clubs", "textFa": "برای هر دو باشگاه میلان و اینتر بازی کرده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "nationality", "textFa": "ملیت من سوئدی است.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-ronaldinho",
+      "footballerKey": "ronaldinho",
+      "categorySlug": "world_football",
+      "difficulty": "EASY",
+      "titleFa": "جادوگر برزیلی",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من برزیلی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "هافبک هجومی و وینگر بوده‌ام.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای پاری‌سن‌ژرمن و میلان بازی کرده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "teammate", "textFa": "در بارسلونا با مسی هم‌تیمی بوده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "award", "textFa": "برنده توپ طلای سال ۲۰۰۵ شدم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-cr7",
+      "footballerKey": "cristiano-ronaldo",
+      "categorySlug": "current_stars",
+      "difficulty": "EASY",
+      "titleFa": "CR7",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من پرتغالی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "سابقه بازی در منچستریونایتد را دارم.", "baseScore": 80 },
+        { "order": 3, "type": "award", "textFa": "چندین بار آقای گل لیگ قهرمانان اروپا شده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "record", "textFa": "بیشترین گل تاریخ تیم ملی پرتغال را زده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "با شماره ۷ و لقب CR7 شناخته می‌شوم.", "baseScore": 20 }
+      ]
+    }
+  ]
+}

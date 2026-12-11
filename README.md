@@ -85,11 +85,12 @@ OTP تست (فقط وقتی `ALLOW_OTP_HINT=true` / غیر production): معمو
 - فاز 06: بالانس GameConfig · امنیت (origin/rate/headers) · گزارش سؤال · Elo provisional · `npm run smoke:phase06` · `docs/INTERNAL-RELEASE.md`
 - موج ۰۷: `QuestionTemplate` + payload · فیلتر دسته/سختی Solo (`/prototype/solo`) · Career Path · Higher/Lower · میشن‌های content · `npm run smoke:phase07`
 - موج ۰۸: Daily Challenge (۱ تلاش/روز تهران) · چرخش Career/Higher/Missing/Classic · کارت Home · `DailyAttempt` · `npm run smoke:phase08`
-- Missing XI: ترکیب ناقص · `mode=missing` · seed ۱۲ ترکیب · میشن `missing_match`
-- موج ۰۹ Kit Quiz: پیراهن SVG · `mode=kit` · seed ۲۴ کیت · میشن `kit_match` · چرخش Daily
-- Logo Quiz: نشان SVG · `mode=logo` · seed ۲۴ لوگو · زوم سخت · میشن `logo_match`
-- Silhouette: سایه بازیکن · `mode=silhouette` · seed ۲۳ · میشن `silhouette_match`
-- Stadium: نمای هوایی · `mode=stadium` · seed ۲۲ · میشن `stadium_match` · Visual Pack کامل
+- Missing XI: ترکیب ناقص · `mode=missing` · seed ≈۳۰ ترکیب · میشن `missing_match`
+- موج ۰۹ Kit Quiz: پیراهن SVG · `mode=kit` · seed ≈۳۶ کیت · میشن `kit_match` · چرخش Daily
+- Logo Quiz: نشان SVG · `mode=logo` · seed ≈۳۶ لوگو · زوم سخت · میشن `logo_match`
+- Silhouette: سایه بازیکن · `mode=silhouette` · seed ≈۳۵ · میشن `silhouette_match`
+- Stadium: نمای هوایی · `mode=stadium` · seed ≈۳۴ · میشن `stadium_match` · Visual Pack کامل
+- Career / Higher sample: هر کدام ≈۳۶ · sync سبک: `npx tsx scripts/sync-mode-samples.mjs`
 - موج ۱۰ Vision: Speed / Survival / Streak / Marathon / Penalty / Practice · Classic seed + ماتریس دسته (`content-matrix.json` · کف ۲۵/دسته · چندتگ بدون تکرار) · `npm run smoke:phase10`
 
 ادمین: `/admin` · گزارش‌ها: `/admin/reports` · تنظیم بالانس: `/admin/config`  
@@ -104,7 +105,8 @@ npm run smoke:phase08
 
 ## ورود محتوای تیمی
 
-- UI: `/admin/content` · API: `/api/admin/content/import` (`?dryRun=1`)
+- هاب یکپارچه: `/admin/content` (بک‌آپ / ایمپورت / حذف / مود و دسته)
+- API: `/api/admin/content` · `…/export` · `…/import` · `…/purge` · `…/modes`
 - نمونه‌ها: `web/content-samples/` · دمو: `cd web && npm run content:import-sample`
 
 ## قدم پیشنهادی بعدی

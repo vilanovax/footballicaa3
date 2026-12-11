@@ -537,5 +537,271 @@
       "leagueFa": "اردیویسه",
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#140808'/><path d='M28 28h64l8 18v70H20V46z' fill='#fff'/><path d='M54 46h12v70H54z' fill='#D2122E'/><path d='M28 28h64l-6 14H34z' fill='#D2122E'/><text x='60' y='92' text-anchor='middle' font-size='14' font-weight='900' fill='#D2122E'>A</text></svg>"
     }
+  },
+  {
+    "key": "kit-benfica-home",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن قرمز بنفیکا؟",
+    "options": [
+      "بنفیکا",
+      "اسپورتینگ",
+      "پورتو",
+      "براگا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "لیگا پرتغال",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#160808'/><path d='M28 28h64l8 18v70H20V46z' fill='#E03C31'/><path d='M28 28h64l-6 14H34z' fill='#fff'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#fff'>SLB</text></svg>"
+    }
+  },
+  {
+    "key": "kit-porto-home",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن آبی‌وسفید پورتو؟",
+    "options": [
+      "پورتو",
+      "بنفیکا",
+      "چلسی",
+      "پورتو ویتوریا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "لیگا پرتغال",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#0a1424'/><path d='M28 28h64l8 18v70H20V46z' fill='#003893'/><path d='M28 28h64l-6 14H34z' fill='#fff'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#fff'>FCP</text></svg>"
+    }
+  },
+  {
+    "key": "kit-lyon-home",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن سفید لیون؟",
+    "options": [
+      "لیون",
+      "مارسی",
+      "لیل",
+      "رن"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۲/۲۳",
+      "leagueFa": "لیگ ۱",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#101018'/><path d='M28 28h64l8 18v70H20V46z' fill='#fff'/><path d='M28 28h64l-6 14H34z' fill='#DA291C'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#003A70'>OL</text></svg>"
+    }
+  },
+  {
+    "key": "kit-marseille-home",
+    "categories": [
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن سفید با نوار آبی مارسی؟",
+    "options": [
+      "مارسی",
+      "لیون",
+      "لازیو",
+      "آلکمار"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "لیگ ۱",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#0a1424'/><path d='M28 28h64l8 18v70H20V46z' fill='#fff'/><path d='M28 28h64l-6 14H34z' fill='#2FAEE0'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#2FAEE0'>OM</text></svg>"
+    }
+  },
+  {
+    "key": "kit-leverkusen-home",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن قرمشاهی لورکوزن؟",
+    "options": [
+      "لورکوزن",
+      "بایرن",
+      "لایپزیگ",
+      "فرانکفورت"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "بوندس‌لیگا",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#160808'/><path d='M28 28h64l8 18v70H20V46z' fill='#E32219'/><path d='M28 28h64l-6 14H34z' fill='#000'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#fff'>B04</text></svg>"
+    }
+  },
+  {
+    "key": "kit-leipzig-home",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن سفید-قرمز لایپزیگ؟",
+    "options": [
+      "لایپزیگ",
+      "اشتوتگارت",
+      "کلن",
+      "فرایبورگ"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "بوندس‌لیگا",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#140808'/><path d='M28 28h64l8 18v70H20V46z' fill='#fff'/><path d='M28 28h64l-6 14H34z' fill='#DD0747'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#DD0747'>RBL</text></svg>"
+    }
+  },
+  {
+    "key": "kit-roma-home",
+    "categories": [
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن زرشکی رما؟",
+    "options": [
+      "رما",
+      "تورینو",
+      "جنوا",
+      "کالیاری"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "سری آ",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#1a0808'/><path d='M28 28h64l8 18v70H20V46z' fill='#8E1F2F'/><path d='M28 28h64l-6 14H34z' fill='#F0BC42'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#F0BC42'>ASR</text></svg>"
+    }
+  },
+  {
+    "key": "kit-lazio-home",
+    "categories": [
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پیراهن آبی آسمانی لاتزیو؟",
+    "options": [
+      "لاتزیو",
+      "ناپولی",
+      "مارسی",
+      "ملوان"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "سری آ",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#0a1828'/><path d='M28 28h64l8 18v70H20V46z' fill='#87D8F7'/><path d='M28 28h64l-6 14H34z' fill='#fff'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#0A2A5C'>SSL</text></svg>"
+    }
+  },
+  {
+    "key": "kit-athletic-home",
+    "categories": [
+      "la-liga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "راه‌راه قرمزوسفید بیلبائو؟",
+    "options": [
+      "اتلتیک بیلبائو",
+      "اتلتیکو مادرید",
+      "سویا",
+      "اوساسونا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "لالیگا",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#160808'/><path d='M28 28h64l8 18v70H20V46z' fill='#EE2523'/><path d='M28 28h64l-6 14H34z' fill='#fff'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#fff'>ATH</text></svg>"
+    }
+  },
+  {
+    "key": "kit-villarreal-home",
+    "categories": [
+      "la-liga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "پیراهن زرد زیر دریایی زرد؟",
+    "options": [
+      "ویارئال",
+      "کادیز",
+      "لاس‌پالماس",
+      "دورتموند"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "لالیگا",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#1a1600'/><path d='M28 28h64l8 18v70H20V46z' fill='#FFE14D'/><path d='M28 28h64l-6 14H34z' fill='#005187'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#005187'>VIL</text></svg>"
+    }
+  },
+  {
+    "key": "kit-newcastle-home",
+    "categories": [
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "راه‌راه سیاه‌وسفید نیوکاسل؟",
+    "options": [
+      "نیوکاسل",
+      "یوونتوس",
+      "اورتون",
+      "اودینزه"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "پریمیرلیگ",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#111'/><path d='M28 28h64l8 18v70H20V46z' fill='#fff'/><path d='M28 28h64l-6 14H34z' fill='#000'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#000'>NUFC</text></svg>"
+    }
+  },
+  {
+    "key": "kit-al-nassr-home",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پیراهن زرد النصر؟",
+    "options": [
+      "النصر",
+      "الهلال",
+      "الاتحاد",
+      "الاهلی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "kit",
+      "season": "۲۰۲۳/۲۴",
+      "leagueFa": "لیگ عربستان",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><rect width='120' height='140' rx='10' fill='#1a1600'/><path d='M28 28h64l8 18v70H20V46z' fill='#FFD100'/><path d='M28 28h64l-6 14H34z' fill='#0B6E4F'/><text x='60' y='88' text-anchor='middle' font-size='14' font-weight='900' fill='#0B6E4F'>NSR</text></svg>"
+    }
   }
 ]

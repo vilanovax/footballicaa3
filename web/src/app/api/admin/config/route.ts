@@ -22,6 +22,9 @@ const DEFAULTS = {
   rankedBotEnabled: false,
   ticTacToeEnabled: false,
   higherLowerEnabled: true,
+  mysteryPlayerSoloEnabled: true,
+  mysteryPlayerDuelEnabled: false,
+  mysteryWrongPenalty: 5,
   ...BOT_TIER_DEFAULTS,
   otpDevCode: "123456",
   xpPerLevel: DEFAULT_XP_PER_LEVEL,
@@ -63,6 +66,7 @@ const INT_RULES: Record<string, { min: number; max: number }> = {
   eloProvisionalK: { min: 8, max: 80 },
   eloProvisionalGames: { min: 0, max: 100 },
   xpPerLevel: { min: 1, max: 100_000 },
+  mysteryWrongPenalty: { min: 0, max: 50 },
 };
 
 const BALANCE_KEYS = Object.keys(BALANCE_DEFAULTS) as (keyof typeof BALANCE_DEFAULTS)[];
@@ -136,6 +140,9 @@ function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean
       rankedBotEnabled: DEFAULTS.rankedBotEnabled,
       ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
       higherLowerEnabled: DEFAULTS.higherLowerEnabled,
+      mysteryPlayerSoloEnabled: DEFAULTS.mysteryPlayerSoloEnabled,
+      mysteryPlayerDuelEnabled: DEFAULTS.mysteryPlayerDuelEnabled,
+      mysteryWrongPenalty: DEFAULTS.mysteryWrongPenalty,
       botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
       botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
       botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -181,6 +188,9 @@ export async function PATCH(req: Request) {
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
           ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
           higherLowerEnabled: DEFAULTS.higherLowerEnabled,
+          mysteryPlayerSoloEnabled: DEFAULTS.mysteryPlayerSoloEnabled,
+          mysteryPlayerDuelEnabled: DEFAULTS.mysteryPlayerDuelEnabled,
+          mysteryWrongPenalty: DEFAULTS.mysteryWrongPenalty,
           botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
           botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
           botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -201,6 +211,9 @@ export async function PATCH(req: Request) {
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
           ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
           higherLowerEnabled: DEFAULTS.higherLowerEnabled,
+          mysteryPlayerSoloEnabled: DEFAULTS.mysteryPlayerSoloEnabled,
+          mysteryPlayerDuelEnabled: DEFAULTS.mysteryPlayerDuelEnabled,
+          mysteryWrongPenalty: DEFAULTS.mysteryWrongPenalty,
           botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
           botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
           botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -244,6 +257,12 @@ export async function PATCH(req: Request) {
     }
     if (typeof body.higherLowerEnabled === "boolean") {
       data.higherLowerEnabled = body.higherLowerEnabled;
+    }
+    if (typeof body.mysteryPlayerSoloEnabled === "boolean") {
+      data.mysteryPlayerSoloEnabled = body.mysteryPlayerSoloEnabled;
+    }
+    if (typeof body.mysteryPlayerDuelEnabled === "boolean") {
+      data.mysteryPlayerDuelEnabled = body.mysteryPlayerDuelEnabled;
     }
 
     if (body.vaultTiers !== undefined) {

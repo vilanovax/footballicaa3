@@ -21,5 +21,14 @@
     "awards",
     "goalkeepers",
     "derbies"
-  ]
+  ],
+  "modeFloors": {
+    "CAREER_PATH": 30,
+    "HIGHER_LOWER": 30,
+    "MISSING_XI": 24,
+    "VISUAL_kit": 30,
+    "VISUAL_logo": 30,
+    "VISUAL_silhouette": 30,
+    "VISUAL_stadium": 30
+  }
 }

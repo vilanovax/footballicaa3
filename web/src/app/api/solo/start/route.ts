@@ -51,14 +51,21 @@ export async function POST(req: Request) {
     };
 
     const mode = parseSoloMode(body.mode);
-    if (mode === "higher") {
-      const gameConfig = await getGameConfig();
-      if (!gameConfig.higherLowerEnabled) {
-        return NextResponse.json(
-          { ok: false, error: "مود بیشتر یا کمتر الان خاموش است" },
-          { status: 403 },
-        );
-      }
+    const gameConfig = await getGameConfig();
+    const disabled = Array.isArray(gameConfig.disabledSoloModes)
+      ? gameConfig.disabledSoloModes.map((m) => String(m).toLowerCase())
+      : [];
+    if (mode === "higher" && gameConfig.higherLowerEnabled === false) {
+      return NextResponse.json(
+        { ok: false, error: "مود بیشتر یا کمتر الان خاموش است" },
+        { status: 403 },
+      );
+    }
+    if (disabled.includes(mode)) {
+      return NextResponse.json(
+        { ok: false, error: "این مود الان غیرفعال است" },
+        { status: 403 },
+      );
     }
     const meta = SOLO_MODE_META[mode];
     const vision = VISION_MODE_META[mode as VisionMode];

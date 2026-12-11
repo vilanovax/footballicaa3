@@ -16,6 +16,11 @@ export async function GET() {
       xpPerLevel: Math.max(1, row.xpPerLevel || DEFAULT_XP_PER_LEVEL),
       vaultTiers: mergeVaultTiers(vaultNumbers),
       higherLowerEnabled: row.higherLowerEnabled,
+      mysteryPlayerSoloEnabled: row.mysteryPlayerSoloEnabled,
+      mysteryPlayerDuelEnabled: row.mysteryPlayerDuelEnabled,
+      disabledSoloModes: Array.isArray(row.disabledSoloModes)
+        ? row.disabledSoloModes
+        : [],
     });
   } catch {
     return NextResponse.json(
@@ -24,6 +29,9 @@ export async function GET() {
         xpPerLevel: DEFAULT_XP_PER_LEVEL,
         vaultTiers: mergeVaultTiers(null),
         higherLowerEnabled: true,
+        mysteryPlayerSoloEnabled: true,
+        mysteryPlayerDuelEnabled: false,
+        disabledSoloModes: [],
       },
       { status: 200 },
     );

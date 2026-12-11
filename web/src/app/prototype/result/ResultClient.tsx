@@ -996,7 +996,15 @@ export function ResultClient() {
             {primaryLabel}
           </EmeraldButton>
         )}
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {higher ? (
+            <Link
+              href="/prototype/rankings2?board=higher"
+              className="text-[12px] font-bold text-fan"
+            >
+              جدول زنجیره
+            </Link>
+          ) : null}
           {primaryHref !== "/prototype/play" ? (
             <Link href="/prototype/play" className="text-[12px] font-bold text-secondary">
               مرکز بازی

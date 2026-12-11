@@ -5163,5 +5163,393 @@
       "لیگ ۱"
     ],
     "correct": "A"
+  },
+  {
+    "key": "derby-bursa-istanbul",
+    "categories": [
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "دربی بین‌قاره‌ای استانبول معمولاً بین گالاتاسرای و کدام تیم است؟",
+    "options": [
+      "ترابزون",
+      "فنرباغچه",
+      "باشاک‌شهر",
+      "سیواس"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-porto-sporting",
+    "categories": [
+      "derbies",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "رقابت بزرگ لیسبون بین بنفیکا و کدام تیم است؟",
+    "options": [
+      "پورتو",
+      "اسپورتینگ",
+      "براگا",
+      "بوآویستا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-milan-inter-name",
+    "categories": [
+      "derbies",
+      "serie-a"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دربی میلان چه نام دیگری دارد؟",
+    "options": [
+      "دلا کاپیتاله",
+      "دلا مادونینا",
+      "اولد فرم",
+      "ال‌کلاسیکو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "derby-sevilla-name",
+    "categories": [
+      "derbies",
+      "la-liga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی سویا بین سویا و بتیس چه نامیده می‌شود؟",
+    "options": [
+      "ال‌کلاسیکو",
+      "گران‌دربی",
+      "دربی سویِیانا",
+      "سوپرکلاسیکو"
+    ],
+    "correct": "C"
+  },
+  {
+    "key": "derby-north-london-stadiums",
+    "categories": [
+      "derbies",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دربی شمال لندن بین آرسنال و تاتنهام در کدام دو استادیوم مدرن برگزار می‌شود؟",
+    "options": [
+      "امارات و هاتسپر",
+      "استمفورد و امارات",
+      "آنفیلد و امارات",
+      "ومبلی و اتیحاد"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "derby-tehran-colors-blue",
+    "categories": [
+      "derbies",
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "در دربی تهران، تیم آبی کدام است؟",
+    "options": [
+      "پرسپولیس",
+      "استقلال",
+      "پیکان",
+      "راه‌آهن"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-freiburg-home",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "فرایبورگ در کدام لیگ ملی بازی می‌کند؟",
+    "options": [
+      "بوندس‌لیگا",
+      "ارِدیویسه",
+      "سری‌آ",
+      "لیگ ۱"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "bl-koln-goats",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "لقب باشگاه کلن؟",
+    "options": [
+      "گرگ‌ها",
+      "بزها",
+      "عقاب‌ها",
+      "شیرها"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-frankfurt-eagle",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آینتراخت فرانکفورت در کدام لیگ بازی می‌کند؟",
+    "options": [
+      "بوندس‌لیگا",
+      "سری‌آ",
+      "پریمیرلیگ",
+      "لالیگا"
+    ],
+    "correct": "A"
+  },
+  {
+    "key": "bl-kane-bayern",
+    "categories": [
+      "bundesliga",
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "هری کین از ۲۰۲۳ مهاجم کدام باشگاه آلمانی است؟",
+    "options": [
+      "دورتموند",
+      "بایرن مونیخ",
+      "لورکوزن",
+      "لایپزیگ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "bl-musiala-bayern",
+    "categories": [
+      "bundesliga",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "جمال موسیالا محصول آکادمی کدام باشگاه است؟",
+    "options": [
+      "چلسی فقط",
+      "بایرن مونیخ",
+      "دورتموند",
+      "آرسنال"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-ederson-pass",
+    "categories": [
+      "goalkeepers",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام دروازه‌بان سیتی به پاس‌های بلند معروف است؟",
+    "options": [
+      "آلیسون",
+      "ادرسون",
+      "اورتگا",
+      "کارسون"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-loris-france",
+    "categories": [
+      "goalkeepers",
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کاپیتان و دروازه‌بان فرانسه در جام ۲۰۱۸؟",
+    "options": [
+      "مانداندی",
+      "لوریس",
+      "ماینان",
+      "آره‌ولا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-navas-psg",
+    "categories": [
+      "goalkeepers",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کیه‌لور ناواس پس از رئال به کدام باشگاه فرانسوی رفت؟",
+    "options": [
+      "مارسی",
+      "پاری‌سن‌ژرمن",
+      "لیون",
+      "موناکو"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "gk-oblak-clean",
+    "categories": [
+      "goalkeepers",
+      "la-liga",
+      "awards"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "اوبلاک چندین‌بار برنده جایزه زامورا شده با کدام باشگاه؟",
+    "options": [
+      "رئال",
+      "اتلتیکو مادرید",
+      "بارسا",
+      "سویا"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-the-best-2023",
+    "categories": [
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "برنده The Best فیفا ۲۰۲۳؟",
+    "options": [
+      "هالند",
+      "مسی",
+      "امباپه",
+      "رودری"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-golden-boot-haaland",
+    "categories": [
+      "awards",
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کفش طلای اروپا پس از فصل ۲۲–۲۳ بیشتر با نام کدام مهاجم گره خورد؟",
+    "options": [
+      "امباپه",
+      "هالند",
+      "کین",
+      "اوبامه‌یانگ"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "award-ballon-2021-messi",
+    "categories": [
+      "awards",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "برنده توپ طلای ۲۰۲۱؟",
+    "options": [
+      "لواندوفسکی",
+      "مسی",
+      "بنزما",
+      "صلاح"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-ghafouri",
+    "categories": [
+      "team-melli",
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "وحید امیری معمولاً در کدام پست‌های تیم ملی دیده می‌شود؟",
+    "options": [
+      "دروازه‌بان",
+      "وینگر / هافبک همه فن حریف",
+      "مدافع میانی فقط",
+      "پیوت فقط"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-pouraliganji",
+    "categories": [
+      "team-melli",
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مرتضی پورعلی‌گنجی معمولاً در کدام پست بازی می‌کند؟",
+    "options": [
+      "مهاجم",
+      "مدافع میانی",
+      "دروازه‌بان",
+      "وینگر"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-ezzatollahi",
+    "categories": [
+      "team-melli",
+      "euro-leagues"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سعید عزت‌اللهی بیشتر با کدام نقش شناخته می‌شود؟",
+    "options": [
+      "دروازه‌بان",
+      "هافبک دفاعی",
+      "مهاجم نوک",
+      "بک راست"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-ansari-fard",
+    "categories": [
+      "team-melli",
+      "iran"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کریم انصاری‌فرد معمولاً در کدام پست بازی می‌کند؟",
+    "options": [
+      "دروازه‌بان",
+      "مهاجم",
+      "مدافع چپ",
+      "پیوت"
+    ],
+    "correct": "B"
+  },
+  {
+    "key": "tm-wc-1998-group",
+    "categories": [
+      "team-melli",
+      "world-cup"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "ایران در جام جهانی ۱۹۹۸ در گروهی با آمریکا و کدام تیم بزرگ اروپا بود؟",
+    "options": [
+      "آلمان",
+      "یوگسلاوی",
+      "ایتالیا",
+      "هلند"
+    ],
+    "correct": "B"
   }
 ]

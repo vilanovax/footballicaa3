@@ -1,170 +1,999 @@
 [
   {
     "key": "hl-wc-goals-ronaldo-messi",
-    "categories": ["world-cup", "legends"],
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "گل در جام‌های جهانی — چالش نسبت به لنگر بیشتر است یا کمتر؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "گل جام جهانی",
-      "anchor": { "name": "رونالدو برزیلی", "value": 15 },
-      "challenge": { "name": "لیونل مسی", "value": 13 }
+      "anchor": {
+        "name": "رونالدو برزیلی",
+        "value": 15
+      },
+      "challenge": {
+        "name": "لیونل مسی",
+        "value": 13
+      }
     }
   },
   {
     "key": "hl-daeii-vs-ronaldo-intl",
-    "categories": ["team-melli", "legends"],
+    "categories": [
+      "team-melli",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "گل ملی — چالش نسبت به لنگر؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "A",
     "payload": {
       "statLabelFa": "گل ملی",
-      "anchor": { "name": "علی دایی", "value": 109 },
-      "challenge": { "name": "کریستیانو رونالدو", "value": 130 }
+      "anchor": {
+        "name": "علی دایی",
+        "value": 109
+      },
+      "challenge": {
+        "name": "کریستیانو رونالدو",
+        "value": 130
+      }
     }
   },
   {
     "key": "hl-ucl-messi-ronaldo",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "گل لیگ قهرمانان — چالش نسبت به لنگر؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "A",
     "payload": {
       "statLabelFa": "گل UCL",
-      "anchor": { "name": "لیونل مسی", "value": 129 },
-      "challenge": { "name": "کریستیانو رونالدو", "value": 140 }
+      "anchor": {
+        "name": "لیونل مسی",
+        "value": 129
+      },
+      "challenge": {
+        "name": "کریستیانو رونالدو",
+        "value": 140
+      }
     }
   },
   {
     "key": "hl-ballon-messi-ronaldo",
-    "categories": ["awards", "legends"],
+    "categories": [
+      "awards",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "تعداد توپ طلا — چالش نسبت به لنگر؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "توپ طلا",
-      "anchor": { "name": "لیونل مسی", "value": 8 },
-      "challenge": { "name": "کریستیانو رونالدو", "value": 5 }
+      "anchor": {
+        "name": "لیونل مسی",
+        "value": 8
+      },
+      "challenge": {
+        "name": "کریستیانو رونالدو",
+        "value": 5
+      }
     }
   },
   {
     "key": "hl-wc-titles-brazil-germany",
-    "categories": ["world-cup"],
+    "categories": [
+      "world-cup"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "قهرمانی جام جهانی — چالش نسبت به لنگر؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "قهرمانی جام جهانی",
-      "anchor": { "name": "برزیل", "value": 5 },
-      "challenge": { "name": "آلمان", "value": 4 }
+      "anchor": {
+        "name": "برزیل",
+        "value": 5
+      },
+      "challenge": {
+        "name": "آلمان",
+        "value": 4
+      }
     }
   },
   {
     "key": "hl-premier-invincible",
-    "categories": ["euro-leagues"],
+    "categories": [
+      "euro-leagues"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "امتیاز فصل شکست‌ناپذیر آرسنال ۰۳–۰۴ نسبت به ۱۰۰؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "امتیاز لیگ",
-      "anchor": { "name": "آستانه ۱۰۰", "value": 100 },
-      "challenge": { "name": "آرسنال ۰۳–۰۴", "value": 90 }
+      "anchor": {
+        "name": "آستانه ۱۰۰",
+        "value": 100
+      },
+      "challenge": {
+        "name": "آرسنال ۰۳–۰۴",
+        "value": 90
+      }
     }
   },
   {
     "key": "hl-iran-wc-appearances",
-    "categories": ["team-melli", "world-cup"],
+    "categories": [
+      "team-melli",
+      "world-cup"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "حضور ایران در جام جهانی تا ۲۰۲۲ نسبت به ۸؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "حضور در جام جهانی",
-      "anchor": { "name": "آستانه ۸", "value": 8 },
-      "challenge": { "name": "ایران تا ۲۰۲۲", "value": 6 }
+      "anchor": {
+        "name": "آستانه ۸",
+        "value": 8
+      },
+      "challenge": {
+        "name": "ایران تا ۲۰۲۲",
+        "value": 6
+      }
     }
   },
   {
     "key": "hl-pele-wc-goals",
-    "categories": ["world-cup", "legends"],
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "گل پله در جام‌های جهانی نسبت به ۱۰؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "A",
     "payload": {
       "statLabelFa": "گل جام جهانی",
-      "anchor": { "name": "آستانه ۱۰", "value": 10 },
-      "challenge": { "name": "پله", "value": 12 }
+      "anchor": {
+        "name": "آستانه ۱۰",
+        "value": 10
+      },
+      "challenge": {
+        "name": "پله",
+        "value": 12
+      }
     }
   },
   {
     "key": "hl-bayern-ucl",
-    "categories": ["ucl", "euro-leagues"],
+    "categories": [
+      "ucl",
+      "euro-leagues"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "قهرمانی UCL بایرن نسبت به رئال؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "قهرمانی لیگ قهرمانان",
-      "anchor": { "name": "رئال مادرید", "value": 15 },
-      "challenge": { "name": "بایرن مونیخ", "value": 6 }
+      "anchor": {
+        "name": "رئال مادرید",
+        "value": 15
+      },
+      "challenge": {
+        "name": "بایرن مونیخ",
+        "value": 6
+      }
     }
   },
   {
     "key": "hl-maradona-wc",
-    "categories": ["world-cup", "legends"],
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "قهرمانی جام جهانی مارادونا به‌عنوان بازیکن نسبت به ۲؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "قهرمانی جام جهانی",
-      "anchor": { "name": "آستانه ۲", "value": 2 },
-      "challenge": { "name": "دیه‌گو مارادونا", "value": 1 }
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "دیه‌گو مارادونا",
+        "value": 1
+      }
     }
   },
   {
     "key": "hl-perspolis-acl",
-    "categories": ["iran", "asia"],
+    "categories": [
+      "iran",
+      "asia"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "قهرمانی لیگ قهرمانان آسیا پرسپولیس نسبت به ۲؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "B",
     "payload": {
       "statLabelFa": "قهرمانی ACL",
-      "anchor": { "name": "آستانه ۲", "value": 2 },
-      "challenge": { "name": "پرسپولیس", "value": 0 }
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "پرسپولیس",
+        "value": 0
+      }
     }
   },
   {
     "key": "hl-mbappe-wc2022",
-    "categories": ["world-cup"],
+    "categories": [
+      "world-cup"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "گل امباپه در جام ۲۰۲۲ نسبت به ۵؟",
-    "options": ["بیشتر", "کمتر", "—", "—"],
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
     "correct": "A",
     "payload": {
       "statLabelFa": "گل جام جهانی ۲۰۲۲",
-      "anchor": { "name": "آستانه ۵", "value": 5 },
-      "challenge": { "name": "کیلیان امباپه", "value": 8 }
+      "anchor": {
+        "name": "آستانه ۵",
+        "value": 5
+      },
+      "challenge": {
+        "name": "کیلیان امباپه",
+        "value": 8
+      }
+    }
+  },
+  {
+    "key": "hl-haaland-pl-2223",
+    "categories": [
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل هالند در پریمیرلیگ ۲۲–۲۳ نسبت به ۳۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل پریمیرلیگ",
+      "anchor": {
+        "name": "آستانه ۳۰",
+        "value": 30
+      },
+      "challenge": {
+        "name": "هالند ۲۲–۲۳",
+        "value": 36
+      }
+    }
+  },
+  {
+    "key": "hl-salah-pl-goals",
+    "categories": [
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گل صلاح در فصل ۱۷–۱۸ پریمیرلیگ نسبت به ۳۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل پریمیرلیگ",
+      "anchor": {
+        "name": "آستانه ۳۰",
+        "value": 30
+      },
+      "challenge": {
+        "name": "صلاح ۱۷–۱۸",
+        "value": 32
+      }
+    }
+  },
+  {
+    "key": "hl-messi-laliga-goals",
+    "categories": [
+      "la-liga",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گل مسی در لالیگا (کل دوران بارسا) نسبت به ۴۰۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل لالیگا",
+      "anchor": {
+        "name": "آستانه ۴۰۰",
+        "value": 400
+      },
+      "challenge": {
+        "name": "مسی",
+        "value": 474
+      }
+    }
+  },
+  {
+    "key": "hl-ronaldo-ucl-finals",
+    "categories": [
+      "ucl",
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قهرمانی UCL رونالدو نسبت به ۵؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی لیگ قهرمانان",
+      "anchor": {
+        "name": "آستانه ۵",
+        "value": 5
+      },
+      "challenge": {
+        "name": "سی‌رونالدو",
+        "value": 5
+      }
+    }
+  },
+  {
+    "key": "hl-real-ucl-titles",
+    "categories": [
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمانی اروپا رئال نسبت به ۱۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی اروپا",
+      "anchor": {
+        "name": "آستانه ۱۰",
+        "value": 10
+      },
+      "challenge": {
+        "name": "رئال مادرید",
+        "value": 15
+      }
+    }
+  },
+  {
+    "key": "hl-bayern-bundes-streak",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی متوالی بایرن (۱۲–۱۳ تا ۲۲–۲۳) نسبت به ۱۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی متوالی",
+      "anchor": {
+        "name": "آستانه ۱۰",
+        "value": 10
+      },
+      "challenge": {
+        "name": "بایرن",
+        "value": 11
+      }
+    }
+  },
+  {
+    "key": "hl-juve-scudetto-decade",
+    "categories": [
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی‌های متوالی یووه ۲۰۱۲–۲۰۲۰ نسبت به ۸؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "اسکودتو متوالی",
+      "anchor": {
+        "name": "آستانه ۸",
+        "value": 8
+      },
+      "challenge": {
+        "name": "یوونتوس",
+        "value": 9
+      }
+    }
+  },
+  {
+    "key": "hl-buffon-caps",
+    "categories": [
+      "goalkeepers",
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "بازی ملی بوفون نسبت به ۱۵۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "بازی ملی",
+      "anchor": {
+        "name": "آستانه ۱۵۰",
+        "value": 150
+      },
+      "challenge": {
+        "name": "بوفون",
+        "value": 176
+      }
+    }
+  },
+  {
+    "key": "hl-neuer-wc",
+    "categories": [
+      "goalkeepers",
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی جام جهانی نویر به‌عنوان دروازه‌بان اصلی نسبت به ۲؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی جام جهانی",
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "نویر",
+        "value": 1
+      }
+    }
+  },
+  {
+    "key": "hl-iran-afc-titles",
+    "categories": [
+      "team-melli",
+      "asia"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمانی آسیای ایران نسبت به ۲؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی جام ملت‌ها",
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "ایران",
+        "value": 3
+      }
+    }
+  },
+  {
+    "key": "hl-daeii-intl-goals",
+    "categories": [
+      "team-melli",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "گل ملی دایی نسبت به ۱۰۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل ملی",
+      "anchor": {
+        "name": "آستانه ۱۰۰",
+        "value": 100
+      },
+      "challenge": {
+        "name": "علی دایی",
+        "value": 109
+      }
+    }
+  },
+  {
+    "key": "hl-klose-wc",
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گل کلوزه در جام‌های جهانی نسبت به ۱۵؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "گل جام جهانی",
+      "anchor": {
+        "name": "آستانه ۱۵",
+        "value": 15
+      },
+      "challenge": {
+        "name": "کلوزه",
+        "value": 16
+      }
+    }
+  },
+  {
+    "key": "hl-city-pl-points-1718",
+    "categories": [
+      "premier-league"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "امتیاز سیتی ۱۷–۱۸ نسبت به ۱۰۰؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "امتیاز لیگ",
+      "anchor": {
+        "name": "آستانه ۱۰۰",
+        "value": 100
+      },
+      "challenge": {
+        "name": "سیتی ۱۷–۱۸",
+        "value": 100
+      }
+    }
+  },
+  {
+    "key": "hl-liverpool-ucl-titles",
+    "categories": [
+      "ucl",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی اروپا لیورپول نسبت به ۵؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی اروپا",
+      "anchor": {
+        "name": "آستانه ۵",
+        "value": 5
+      },
+      "challenge": {
+        "name": "لیورپول",
+        "value": 6
+      }
+    }
+  },
+  {
+    "key": "hl-milan-ucl",
+    "categories": [
+      "ucl",
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی اروپا میلان نسبت به ۶؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی اروپا",
+      "anchor": {
+        "name": "آستانه ۶",
+        "value": 6
+      },
+      "challenge": {
+        "name": "آث میلان",
+        "value": 7
+      }
+    }
+  },
+  {
+    "key": "hl-alhilal-acl",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قهرمانی ACL الهلال نسبت به ۳؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی آسیا",
+      "anchor": {
+        "name": "آستانه ۳",
+        "value": 3
+      },
+      "challenge": {
+        "name": "الهلال",
+        "value": 4
+      }
+    }
+  },
+  {
+    "key": "hl-esteghlal-acl-finals",
+    "categories": [
+      "iran",
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "فینال‌های ACL استقلال نسبت به ۲؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "فینال آسیا",
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "استقلال",
+        "value": 2
+      }
+    }
+  },
+  {
+    "key": "hl-pep-ucl-titles",
+    "categories": [
+      "coaches",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "قهرمانی UCL گواردیولا به‌عنوان سرمربی نسبت به ۳؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی لیگ قهرمانان",
+      "anchor": {
+        "name": "آستانه ۳",
+        "value": 3
+      },
+      "challenge": {
+        "name": "پپ",
+        "value": 3
+      }
+    }
+  },
+  {
+    "key": "hl-ancelotti-ucl",
+    "categories": [
+      "coaches",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمانی UCL آنچلوتی به‌عنوان سرمربی نسبت به ۴؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی لیگ قهرمانان",
+      "anchor": {
+        "name": "آستانه ۴",
+        "value": 4
+      },
+      "challenge": {
+        "name": "آنچلوتی",
+        "value": 5
+      }
+    }
+  },
+  {
+    "key": "hl-modric-ballon",
+    "categories": [
+      "awards",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "توپ طلای مودریچ نسبت به ۲؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "توپ طلا",
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "مودریچ",
+        "value": 1
+      }
+    }
+  },
+  {
+    "key": "hl-yashin-ballon",
+    "categories": [
+      "awards",
+      "goalkeepers"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "توپ طلای یاشین نسبت به ۱؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "توپ طلا",
+      "anchor": {
+        "name": "آستانه ۱",
+        "value": 1
+      },
+      "challenge": {
+        "name": "یاشین",
+        "value": 1
+      }
+    }
+  },
+  {
+    "key": "hl-argentina-wc",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمانی جام جهانی آرژانتین نسبت به ۲؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "A",
+    "payload": {
+      "statLabelFa": "قهرمانی جام جهانی",
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "آرژانتین",
+        "value": 3
+      }
+    }
+  },
+  {
+    "key": "hl-france-wc",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "قهرمانی جام جهانی فرانسه نسبت به ۳؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی جام جهانی",
+      "anchor": {
+        "name": "آستانه ۳",
+        "value": 3
+      },
+      "challenge": {
+        "name": "فرانسه",
+        "value": 2
+      }
+    }
+  },
+  {
+    "key": "hl-dortmund-ucl",
+    "categories": [
+      "bundesliga",
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "قهرمانی UCL دورتموند نسبت به ۲؟",
+    "options": [
+      "بیشتر",
+      "کمتر",
+      "—",
+      "—"
+    ],
+    "correct": "B",
+    "payload": {
+      "statLabelFa": "قهرمانی لیگ قهرمانان",
+      "anchor": {
+        "name": "آستانه ۲",
+        "value": 2
+      },
+      "challenge": {
+        "name": "دورتموند",
+        "value": 1
+      }
     }
   }
 ]

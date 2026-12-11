@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AdminBadge,
@@ -8,34 +9,57 @@ import {
   AdminGuide,
   AdminPageHeader,
   AdminPanel,
+  AdminSelect,
+  AdminSkeleton,
   AdminSuccess,
   AdminTextarea,
   faNum,
 } from "@/components/admin/adminUi";
 
-type ImportTotals = {
-  categoriesUpserted: number;
-  created: number;
-  updated: number;
-  skipped: number;
-  errors: number;
-  total: number;
+type CatRow = {
+  id: string;
+  slug: string;
+  titleFa: string;
+  isActive: boolean;
+  questionLinks: number;
+  scope: string;
 };
 
-type ImportRow = {
-  key: string;
-  action: "create" | "update" | "skip" | "error";
-  message?: string;
+type PackRow = {
+  id: string;
+  titleFa: string;
+  total: number;
+  published: number;
+  enabled: boolean;
+  note?: string;
+  soloMode: string;
 };
+
+type TabId = "overview" | "backup" | "import" | "purge" | "modes";
 
 type ImportResult = {
   ok?: boolean;
   error?: string;
   dryRun?: boolean;
-  totals?: ImportTotals;
-  rows?: ImportRow[];
+  totals?: {
+    categoriesUpserted: number;
+    created: number;
+    updated: number;
+    skipped: number;
+    errors: number;
+    total: number;
+  };
+  rows?: { key: string; action: string; message?: string }[];
   errorSummary?: string[];
 };
+
+const TABS: { id: TabId; label: string }[] = [
+  { id: "overview", label: "نمای کلی" },
+  { id: "backup", label: "بک‌آپ" },
+  { id: "import", label: "ایمپورت" },
+  { id: "purge", label: "حذف" },
+  { id: "modes", label: "مودها" },
+];
 
 const SAMPLE_HINT = `{
   "version": 2,
@@ -56,62 +80,148 @@ const SAMPLE_HINT = `{
   ]
 }`;
 
-export default function AdminContentImportPage() {
-  const [text, setText] = useState("");
+function downloadJson(filename: string, text: string) {
+  const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export default function AdminContentHubPage() {
+  const [tab, setTab] = useState<TabId>("overview");
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
-  const [result, setResult] = useState<ImportResult | null>(null);
-  const [schemaNote, setSchemaNote] = useState("");
+  const [categories, setCategories] = useState<CatRow[]>([]);
+  const [packs, setPacks] = useState<PackRow[]>([]);
+
+  const [scopeCategory, setScopeCategory] = useState("");
+  const [scopePack, setScopePack] = useState("");
+  const [scopePublished, setScopePublished] = useState<"" | "true" | "false">("");
+
+  const [importText, setImportText] = useState("");
+  const [importResult, setImportResult] = useState<ImportResult | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    void (async () => {
-      try {
-        const res = await fetch("/api/admin/content/import");
-        const data = (await res.json()) as {
-          ok?: boolean;
-          schema?: { maxQuestions?: number; version?: number };
-        };
-        if (res.ok && data.ok && data.schema) {
-          setSchemaNote(
-            `v${data.schema.version ?? 2} · حداکثر ${faNum(data.schema.maxQuestions ?? 500)} سؤال در هر درخواست`,
-          );
-        }
-      } catch {
-        /* ignore */
+  const [purgePreview, setPurgePreview] = useState<number | null>(null);
+
+  const load = useCallback(async (soft?: boolean) => {
+    if (!soft) setLoading(true);
+    try {
+      const res = await fetch("/api/admin/content");
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        categories?: CatRow[];
+        packs?: PackRow[];
+      };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "بارگذاری ناموفق");
+        return;
       }
-    })();
+      setCategories(data.categories ?? []);
+      setPacks(data.packs ?? []);
+      setError("");
+    } catch {
+      setError("اتصال برقرار نشد");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const questionCount = useMemo(() => {
-    try {
-      const parsed = JSON.parse(text || "null") as unknown;
-      if (!parsed || typeof parsed !== "object") return null;
-      const root = parsed as Record<string, unknown>;
-      if (Array.isArray(root.questions)) return root.questions.length;
-      if (Array.isArray(root.categories)) {
-        return (root.categories as { questions?: unknown[] }[]).reduce(
-          (n, c) => n + (Array.isArray(c.questions) ? c.questions.length : 0),
-          0,
-        );
-      }
-      if (Array.isArray(parsed)) return parsed.length;
-      return null;
-    } catch {
-      return null;
-    }
-  }, [text]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const run = useCallback(async (dryRun: boolean) => {
+  const scopeReady = Boolean(scopeCategory || scopePack);
+
+  const scopeQuery = useMemo(() => {
+    const p = new URLSearchParams();
+    if (scopeCategory) p.set("category", scopeCategory);
+    if (scopePack) p.set("pack", scopePack);
+    if (scopePublished) p.set("published", scopePublished);
+    return p.toString();
+  }, [scopeCategory, scopePack, scopePublished]);
+
+  async function toggleCategory(cat: CatRow) {
+    setBusy(true);
+    setOkMsg("");
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: cat.id, isActive: !cat.isActive }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "تغییر دسته ناموفق");
+        return;
+      }
+      setOkMsg(cat.isActive ? `${cat.titleFa} خاموش شد` : `${cat.titleFa} روشن شد`);
+      await load(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function togglePack(pack: PackRow) {
+    setBusy(true);
+    setOkMsg("");
+    try {
+      const res = await fetch("/api/admin/content/modes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: pack.soloMode, enabled: !pack.enabled }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "تغییر مود ناموفق");
+        return;
+      }
+      setOkMsg(pack.enabled ? `${pack.titleFa} غیرفعال شد` : `${pack.titleFa} فعال شد`);
+      await load(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function doExport() {
+    if (!scopeReady) {
+      setError("دسته یا مود را انتخاب کن");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/content/export?${scopeQuery}`);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error || "بک‌آپ ناموفق");
+        return;
+      }
+      const text = await res.text();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const match = /filename="([^"]+)"/.exec(cd);
+      downloadJson(match?.[1] || `content-${Date.now()}.json`, text);
+      setOkMsg("فایل بک‌آپ دانلود شد");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runImport(dryRun: boolean) {
     setBusy(true);
     setError("");
     setOkMsg("");
-    setResult(null);
+    setImportResult(null);
     try {
       let body: unknown;
       try {
-        body = JSON.parse(text);
+        body = JSON.parse(importText);
       } catch {
         setError("JSON نامعتبر است");
         return;
@@ -119,239 +229,411 @@ export default function AdminContentImportPage() {
       if (body && typeof body === "object" && !Array.isArray(body)) {
         (body as Record<string, unknown>).dryRun = dryRun;
       }
-      const res = await fetch(
-        `/api/admin/content/import${dryRun ? "?dryRun=1" : ""}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-      );
+      const res = await fetch(`/api/admin/content/import${dryRun ? "?dryRun=1" : ""}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
       const data = (await res.json()) as ImportResult;
+      setImportResult(data);
       if (!res.ok && !data.totals) {
         setError(data.error || "ایمپورت ناموفق");
         return;
       }
-      setResult(data);
-      if (data.error && !data.totals) {
-        setError(data.error);
-        return;
-      }
       const t = data.totals;
-      if (!t) {
-        setError(data.error || "پاسخ ناقص");
-        return;
-      }
-      const label = dryRun ? "بررسی (dry-run)" : "ذخیره";
-      setOkMsg(
-        `${label}: ${faNum(t.created)} جدید · ${faNum(t.updated)} به‌روز · ${faNum(t.errors)} خطا از ${faNum(t.total)}`,
-      );
-      if (t.errors > 0) {
-        setError(data.errorSummary?.slice(0, 3).join(" · ") || `${t.errors} ردیف خطا`);
+      if (t) {
+        setOkMsg(
+          `${dryRun ? "بررسی" : "ذخیره"}: ${faNum(t.created)} جدید · ${faNum(t.updated)} به‌روز · ${faNum(t.errors)} خطا`,
+        );
+        if (!dryRun) await load(true);
       }
     } catch {
       setError("اتصال برقرار نشد");
     } finally {
       setBusy(false);
     }
-  }, [text]);
+  }
 
-  function onFile(file: File | null) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const raw = String(reader.result ?? "");
-      setText(raw);
-      setResult(null);
-      setOkMsg(`فایل ${file.name} بارگذاری شد`);
-      setError("");
-    };
-    reader.onerror = () => setError("خواندن فایل ناموفق");
-    reader.readAsText(file, "utf-8");
+  async function runPurge(dryRun: boolean) {
+    if (!scopeReady) {
+      setError("دسته یا مود را انتخاب کن");
+      return;
+    }
+    if (!dryRun) {
+      const ok = window.confirm(
+        "حذف واقعی و غیرقابل‌بازگشت است. مطمئنی؟ بهتر است اول بک‌آپ بگیری.",
+      );
+      if (!ok) return;
+    }
+    setBusy(true);
+    setError("");
+    setOkMsg("");
+    try {
+      const res = await fetch("/api/admin/content/purge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: scopeCategory || undefined,
+          pack: scopePack || undefined,
+          published:
+            scopePublished === "true" ? true : scopePublished === "false" ? false : null,
+          dryRun,
+          confirm: dryRun ? undefined : "DELETE",
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        matched?: number;
+        deleted?: number;
+        dryRun?: boolean;
+        warning?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "حذف ناموفق");
+        return;
+      }
+      setPurgePreview(data.matched ?? 0);
+      if (data.dryRun) {
+        setOkMsg(`${faNum(data.matched ?? 0)} سؤال با این محدوده جور است`);
+      } else {
+        setOkMsg(`${faNum(data.deleted ?? 0)} سؤال حذف شد`);
+        await load(true);
+      }
+      if (data.warning) setError(data.warning);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function ScopePickers() {
+    return (
+      <div className="grid gap-2 sm:grid-cols-3">
+        <AdminSelect
+          value={scopeCategory}
+          onChange={(e) => setScopeCategory(e.target.value)}
+          aria-label="دسته"
+        >
+          <option value="">همه دسته‌ها / بدون فیلتر دسته</option>
+          {categories.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.titleFa} ({faNum(c.questionLinks)})
+              {!c.isActive ? " · خاموش" : ""}
+            </option>
+          ))}
+        </AdminSelect>
+        <AdminSelect
+          value={scopePack}
+          onChange={(e) => setScopePack(e.target.value)}
+          aria-label="مود"
+        >
+          <option value="">همه مودها / بدون فیلتر مود</option>
+          {packs.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.titleFa} ({faNum(p.total)})
+            </option>
+          ))}
+        </AdminSelect>
+        <AdminSelect
+          value={scopePublished}
+          onChange={(e) => setScopePublished(e.target.value as "" | "true" | "false")}
+          aria-label="انتشار"
+        >
+          <option value="">منتشر + پیش‌نویس</option>
+          <option value="true">فقط منتشر</option>
+          <option value="false">فقط پیش‌نویس</option>
+        </AdminSelect>
+      </div>
+    );
+  }
+
+  if (loading && !categories.length) {
+    return (
+      <div className="space-y-3">
+        <AdminPageHeader title="ورود محتوا" subtitle="بارگذاری…" />
+        <AdminSkeleton rows={4} />
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-4 pb-16">
+    <div className="space-y-3 pb-10">
       <AdminPageHeader
-        title="ورود محتوا"
-        subtitle="ایمپورت JSON دسته‌ای · upsert با key"
+        title="محتوا"
+        subtitle="بک‌آپ · ایمپورت · حذف · فعال/غیرفعال دسته و مود"
         action={
-          schemaNote ? (
-            <span className="text-[11px] font-bold text-secondary">{schemaNote}</span>
-          ) : null
+          <Link
+            href="/admin/questions"
+            className="rounded-xl border border-border/50 px-3 py-1.5 text-[11px] font-black text-secondary hover:text-primary"
+          >
+            لیست سؤالات
+          </Link>
         }
       />
 
       <AdminGuide
-        summary="تیم محتوا فایل JSON می‌سازد؛ اول dry-run، بعد ذخیره. انتشار جداگانه با isPublished."
+        defaultOpen={false}
+        summary="یک کنسول برای بانک سؤال: محدوده (دسته/مود) را بگذار، بعد بک‌آپ یا حذف یا ایمپورت بزن."
         steps={[
-          "قالب: version 2 + آرایه questions (یا بک‌آپ دسته‌ها).",
-          "هر سؤال key یکتا، چهار گزینه، correct A–D، categories[].",
-          "نمونه در web/content-samples/ · حداکثر حدود ۵۰۰ سؤال در هر بار.",
-          "اول «بررسی» بزن؛ اگر خطا صفر بود «ذخیره».",
+          "نمای کلی: وضعیت دسته و مود + تعداد سؤال.",
+          "بک‌آپ: JSON محدود به دسته و/یا مود دانلود می‌شود.",
+          "ایمپورت: همان قرارداد v2 · اول dry-run.",
+          "حذف: فقط با محدوده مشخص · اول شمارش، بعد تأیید DELETE.",
         ]}
       />
+
+      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-border/50 bg-[#121c2a] p-1">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => {
+              setTab(t.id);
+              setError("");
+              setOkMsg("");
+            }}
+            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+              tab === t.id
+                ? "bg-primary text-bg"
+                : "text-secondary hover:bg-elevated/40 hover:text-text"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
       <AdminError message={error} />
       <AdminSuccess message={okMsg} />
 
-      <AdminPanel className="space-y-3 !p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <AdminButton
-            variant="ghost"
-            disabled={busy}
-            onClick={() => fileRef.current?.click()}
-          >
-            انتخاب فایل JSON
-          </AdminButton>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            className="hidden"
-            onChange={(e) => onFile(e.target.files?.[0] ?? null)}
-          />
-          <AdminButton
-            variant="ghost"
-            disabled={busy}
-            onClick={() => {
-              setText(SAMPLE_HINT);
-              setResult(null);
-              setOkMsg("نمونه در ویرایشگر قرار گرفت");
-            }}
-          >
-            قرار دادن نمونه
-          </AdminButton>
-          {questionCount !== null ? (
-            <AdminBadge tone="info">{faNum(questionCount)} سؤال در JSON</AdminBadge>
-          ) : text.trim() ? (
-            <AdminBadge tone="warn">JSON ناقص / نامعتبر</AdminBadge>
-          ) : null}
+      {tab === "overview" ? (
+        <div className="space-y-3">
+          <AdminPanel className="space-y-2.5 !p-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-black text-text">دسته‌ها</h2>
+              <Link href="/admin/categories" className="text-[10px] font-black text-primary">
+                مدیریت کامل
+              </Link>
+            </div>
+            <div className="divide-y divide-border/30 overflow-hidden rounded-xl border border-border/40">
+              {categories.map((c) => (
+                <div
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-2 bg-[#0f1824]/40 px-3 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-black text-text">{c.titleFa}</div>
+                    <div className="text-[10px] font-bold text-secondary" dir="ltr">
+                      {c.slug} · {faNum(c.questionLinks)} سؤال · {c.scope}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <AdminBadge tone={c.isActive ? "ok" : "muted"}>
+                      {c.isActive ? "فعال" : "خاموش"}
+                    </AdminBadge>
+                    <AdminButton
+                      variant="ghost"
+                      disabled={busy}
+                      className="px-2.5 py-1 text-[11px]"
+                      onClick={() => void toggleCategory(c)}
+                    >
+                      {c.isActive ? "غیرفعال" : "فعال"}
+                    </AdminButton>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </AdminPanel>
+
+          <AdminPanel className="space-y-2.5 !p-3">
+            <h2 className="text-sm font-black text-text">مودهای محتوا</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {packs.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border/40 bg-[#0f1824]/50 px-3 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-black text-text">{p.titleFa}</div>
+                    <div className="text-[10px] font-bold text-secondary">
+                      {faNum(p.published)}/{faNum(p.total)} منتشر
+                      {p.note ? ` · ${p.note}` : ""}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <AdminBadge tone={p.enabled ? "ok" : "danger"}>
+                      {p.enabled ? "روشن" : "خاموش"}
+                    </AdminBadge>
+                    <AdminButton
+                      variant="ghost"
+                      disabled={busy}
+                      className="px-2 py-1 text-[11px]"
+                      onClick={() => void togglePack(p)}
+                    >
+                      {p.enabled ? "قطع" : "وصل"}
+                    </AdminButton>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </AdminPanel>
         </div>
+      ) : null}
 
-        <AdminTextarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={16}
-          dir="ltr"
-          className="font-mono text-xs"
-          placeholder="JSON را اینجا بچسبان یا فایل انتخاب کن…"
-        />
-
-        <div className="flex flex-wrap items-center gap-2">
-          <AdminButton disabled={busy || !text.trim()} onClick={() => void run(true)}>
-            بررسی (dry-run)
-          </AdminButton>
-          <AdminButton
-            disabled={busy || !text.trim()}
-            onClick={() => {
-              if (!window.confirm("ذخیره واقعی روی دیتابیس؟ بهتر است اول dry-run زده باشی.")) {
-                return;
-              }
-              void run(false);
-            }}
-          >
-            ذخیره
-          </AdminButton>
-          <AdminButton
-            variant="ghost"
-            disabled={busy || !text.trim()}
-            onClick={() => {
-              setText("");
-              setResult(null);
-              setOkMsg("");
-              setError("");
-            }}
-          >
-            پاک کردن
-          </AdminButton>
-        </div>
-      </AdminPanel>
-
-      {result?.totals ? (
-        <AdminPanel className="space-y-3 !p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-black text-text">گزارش</h2>
-            {result.dryRun ? (
-              <AdminBadge tone="info">dry-run</AdminBadge>
-            ) : (
-              <AdminBadge tone="ok">نوشته شد</AdminBadge>
-            )}
-            {result.ok ? (
-              <AdminBadge tone="ok">بدون خطا</AdminBadge>
-            ) : (
-              <AdminBadge tone="danger">با خطا</AdminBadge>
-            )}
+      {tab === "backup" ? (
+        <AdminPanel className="space-y-3 !p-3.5">
+          <div>
+            <h2 className="text-sm font-black text-text">بک‌آپ JSON</h2>
+            <p className="mt-0.5 text-[10px] font-bold text-secondary">
+              حداقل یک دسته یا یک مود را انتخاب کن · خروجی با قرارداد ایمپورت v2 سازگار است
+            </p>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {(
-              [
-                ["کل", result.totals.total],
-                ["جدید", result.totals.created],
-                ["به‌روز", result.totals.updated],
-                ["خطا", result.totals.errors],
-                ["دسته", result.totals.categoriesUpserted],
-                ["ردشده", result.totals.skipped],
-              ] as const
-            ).map(([label, n]) => (
+          <ScopePickers />
+          <AdminButton disabled={busy || !scopeReady} onClick={() => void doExport()}>
+            دانلود بک‌آپ
+          </AdminButton>
+        </AdminPanel>
+      ) : null}
+
+      {tab === "import" ? (
+        <AdminPanel className="space-y-3 !p-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-black text-text">ایمپورت JSON</h2>
+            <AdminButton
+              variant="ghost"
+              disabled={busy}
+              className="text-xs"
+              onClick={() => fileRef.current?.click()}
+            >
+              انتخاب فایل
+            </AdminButton>
+            <AdminButton
+              variant="ghost"
+              disabled={busy}
+              className="text-xs"
+              onClick={() => setImportText(SAMPLE_HINT)}
+            >
+              نمونه
+            </AdminButton>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  setImportText(String(reader.result ?? ""));
+                  setOkMsg(`فایل ${file.name} بارگذاری شد`);
+                };
+                reader.readAsText(file, "utf-8");
+              }}
+            />
+          </div>
+          <AdminTextarea
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            rows={12}
+            dir="ltr"
+            className="font-mono text-xs"
+            placeholder="JSON را بچسبان…"
+          />
+          <div className="flex flex-wrap gap-2">
+            <AdminButton
+              disabled={busy || !importText.trim()}
+              onClick={() => void runImport(true)}
+            >
+              بررسی (dry-run)
+            </AdminButton>
+            <AdminButton
+              disabled={busy || !importText.trim()}
+              onClick={() => {
+                if (!window.confirm("ذخیره واقعی روی دیتابیس؟")) return;
+                void runImport(false);
+              }}
+            >
+              ذخیره
+            </AdminButton>
+          </div>
+          {importResult?.totals ? (
+            <div className="rounded-xl border border-border/40 bg-[#0f1824]/70 px-3 py-2 text-[11px] font-bold text-secondary">
+              {importResult.dryRun ? "dry-run · " : ""}
+              جدید {faNum(importResult.totals.created)} · به‌روز {faNum(importResult.totals.updated)} ·
+              خطا {faNum(importResult.totals.errors)} از {faNum(importResult.totals.total)}
+              {importResult.errorSummary?.length ? (
+                <div className="mt-1 text-danger">
+                  {importResult.errorSummary.slice(0, 5).join(" · ")}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </AdminPanel>
+      ) : null}
+
+      {tab === "purge" ? (
+        <AdminPanel className="space-y-3 !p-3.5">
+          <div>
+            <h2 className="text-sm font-black text-danger">حذف جمعی</h2>
+            <p className="mt-0.5 text-[10px] font-bold text-secondary">
+              غیرقابل‌بازگشت · اول شمارش بگیر · قبلش بک‌آپ توصیه می‌شود
+            </p>
+          </div>
+          <ScopePickers />
+          {purgePreview !== null ? (
+            <AdminBadge tone="warn">{faNum(purgePreview)} سؤال در محدوده</AdminBadge>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <AdminButton
+              disabled={busy || !scopeReady}
+              variant="ghost"
+              onClick={() => void runPurge(true)}
+            >
+              شمارش (dry-run)
+            </AdminButton>
+            <AdminButton
+              disabled={busy || !scopeReady}
+              onClick={() => void runPurge(false)}
+              className="!bg-danger/90"
+            >
+              حذف واقعی
+            </AdminButton>
+          </div>
+        </AdminPanel>
+      ) : null}
+
+      {tab === "modes" ? (
+        <AdminPanel className="space-y-3 !p-3.5">
+          <div>
+            <h2 className="text-sm font-black text-text">روشن / خاموش مودها</h2>
+            <p className="mt-0.5 text-[10px] font-bold text-secondary">
+              مود خاموش از Solo و start API حذف می‌شود · بانک سؤال پاک نمی‌شود
+            </p>
+          </div>
+          <div className="space-y-2">
+            {packs.map((p) => (
               <div
-                key={label}
-                className="rounded-xl border border-border/40 bg-[#0f1824] px-3 py-2 text-center"
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/40 px-3 py-2.5"
               >
-                <div className="text-[10px] font-bold text-secondary">{label}</div>
-                <div className="text-sm font-black tabular-nums text-text">{faNum(n)}</div>
+                <div>
+                  <div className="text-sm font-black text-text">{p.titleFa}</div>
+                  <div className="text-[10px] font-bold text-secondary" dir="ltr">
+                    {p.id}
+                    {p.note ? ` · ${p.note}` : ""}
+                  </div>
+                </div>
+                <AdminButton
+                  disabled={busy}
+                  variant={p.enabled ? "ghost" : "soft"}
+                  onClick={() => void togglePack(p)}
+                >
+                  {p.enabled ? "غیرفعال کردن" : "فعال کردن"}
+                </AdminButton>
               </div>
             ))}
           </div>
-
-          {result.errorSummary && result.errorSummary.length > 0 ? (
-            <div className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-[11px] font-bold text-danger">
-              {result.errorSummary.slice(0, 12).map((line) => (
-                <div key={line}>{line}</div>
-              ))}
-            </div>
-          ) : null}
-
-          {result.rows && result.rows.length > 0 ? (
-            <div className="max-h-64 overflow-auto rounded-xl border border-border/40">
-              <table className="w-full min-w-[28rem] border-collapse text-xs">
-                <thead>
-                  <tr className="bg-[#0f1824] text-[10px] font-black text-secondary">
-                    <th className="px-2 py-2 text-right">key</th>
-                    <th className="px-2 py-2 text-center">عمل</th>
-                    <th className="px-2 py-2 text-right">پیام</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.rows.slice(0, 100).map((r) => (
-                    <tr key={`${r.key}-${r.action}`} className="border-t border-border/30">
-                      <td className="px-2 py-1.5 font-mono text-[11px] text-text" dir="ltr">
-                        {r.key}
-                      </td>
-                      <td className="px-2 py-1.5 text-center">
-                        <AdminBadge
-                          tone={
-                            r.action === "error"
-                              ? "danger"
-                              : r.action === "create"
-                                ? "ok"
-                                : r.action === "update"
-                                  ? "info"
-                                  : "muted"
-                          }
-                        >
-                          {r.action}
-                        </AdminBadge>
-                      </td>
-                      <td className="px-2 py-1.5 text-[10px] font-bold text-secondary">
-                        {r.message || "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : null}
         </AdminPanel>
       ) : null}
     </div>

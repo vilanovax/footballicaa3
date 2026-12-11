@@ -513,5 +513,285 @@
       "showCity": false,
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1424'/><ellipse cx='80' cy='58' rx='68' ry='40' fill='#2FAEE0' opacity='.45'/><ellipse cx='80' cy='58' rx='42' ry='22' fill='#2d6b45'/></svg>"
     }
+  },
+  {
+    "key": "std-emirates",
+    "categories": [
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "خانه آرسنال؟",
+    "options": [
+      "امارات",
+      "استمفورد بریج",
+      "تاتنهام هاتسپر",
+      "سلهرست"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "لندن",
+      "eraFa": "۲۰۰۶",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#EF0107' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-metropolitano",
+    "categories": [
+      "la-liga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خانه اتلتیکو مادرید؟",
+    "options": [
+      "واندا متروپولیتانو",
+      "برنابئو",
+      "نوکمپ",
+      "مه‌ستایا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "مادرید",
+      "eraFa": "۲۰۱۷",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#CB3524' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-allianz-juve",
+    "categories": [
+      "serie-a"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خانه یوونتوس؟",
+    "options": [
+      "آلیانز استادیوم",
+      "سن سیرو",
+      "الیامپیکو",
+      "فرنت‌اِند"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "تورین",
+      "eraFa": "۲۰۱۱",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#111' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-signal-keep2",
+    "categories": [
+      "bundesliga"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دیگ زرد دورتموند؟",
+    "options": [
+      "سیگنال ایدونا پارک",
+      "آلیانز آرنا",
+      "ولدکنس",
+      "مرسدس بنز"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "دورتموند",
+      "eraFa": "۱۹۷۴",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#FDE100' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-stad-de-france",
+    "categories": [
+      "world-cup",
+      "euro-leagues"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استادیوم ملی فرانسه؟",
+    "options": [
+      "استاد دو فرانس",
+      "پارک دو پرنس",
+      "ولودروم",
+      "ژرلان"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "سن‌دنی",
+      "eraFa": "۱۹۹۸",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#002395' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-maracana-keep",
+    "categories": [
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "معروف‌ترین استادیوم ریو؟",
+    "options": [
+      "ماراکانا",
+      "مینهیراو",
+      "مورومبی",
+      "آرنا دا آمازونیا"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "ریودوژانیرو",
+      "eraFa": "۱۹۵۰",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#009C3B' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-king-fahd",
+    "categories": [
+      "asia"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "استادیوم بزرگ ریاض بدون شهر؟",
+    "options": [
+      "ملک فهد",
+      "الجوهرا",
+      "الثمامه",
+      "لوسیل"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "ریاض",
+      "eraFa": "۱۹۸۷",
+      "showCity": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#006C35' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-lusail",
+    "categories": [
+      "world-cup",
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "میزبان فینال جام جهانی ۲۰۲۲؟",
+    "options": [
+      "لوسیل",
+      "الثمامه",
+      "الخور",
+      "البیان"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "لوسیل",
+      "eraFa": "۲۰۲۱",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#8A1538' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-naqsh-keep",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "خانه سپاهان؟",
+    "options": [
+      "نقش جهان",
+      "آزادی",
+      "یادگار امام",
+      "ثامن"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "اصفهان",
+      "eraFa": "۲۰۰۳",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#F5C518' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-ghadir",
+    "categories": [
+      "iran"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "استادیوم اهواز بدون شهر؟",
+    "options": [
+      "غدیر",
+      "فولاد آرنا",
+      "آزادی",
+      "نقش جهان"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "اهواز",
+      "eraFa": "۲۰۱۲",
+      "showCity": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#1E6BB8' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-celtic-park",
+    "categories": [
+      "euro-leagues",
+      "derbies"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "خانه سلتیک؟",
+    "options": [
+      "سلتیک پارک",
+      "آیبرکس",
+      "همپدن",
+      "پیتودری"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "گلاسگو",
+      "eraFa": "۱۸۹۲",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#018749' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
+  },
+  {
+    "key": "std-olimpico-rome",
+    "categories": [
+      "serie-a",
+      "derbies"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "خانه مشترک رما و لاتزیو؟",
+    "options": [
+      "استادیو اولیمپیکو",
+      "سن سیرو",
+      "آلیانز",
+      "دیه‌گو آرماندو"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "stadium",
+      "cityFa": "رم",
+      "eraFa": "۱۹۵۳",
+      "showCity": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><rect width='160' height='110' rx='10' fill='#0a1420'/><ellipse cx='80' cy='58' rx='66' ry='38' fill='#8E1F2F' opacity='.75'/><ellipse cx='80' cy='58' rx='40' ry='20' fill='#2d6b45'/></svg>"
+    }
   }
 ]

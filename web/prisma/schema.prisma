@@ -363,6 +363,8 @@ model GameConfig {
   xpPerLevel                Int      @default(500)
   /// [{ level, capacity, upgradeCost }, ...] — names/accents stay in code
   vaultTiers                Json?
+  /// Solo content modes turned off in Play (classic|career|higher|…).
+  disabledSoloModes         String[] @default([])
   updatedAt                 DateTime @updatedAt
 }
 

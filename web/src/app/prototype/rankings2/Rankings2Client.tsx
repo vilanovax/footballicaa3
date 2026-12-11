@@ -9,20 +9,36 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import type { LeaderboardBoard } from "@/lib/leaderboard";
 import type { RankingsBootstrap } from "@/lib/player-bootstrap";
 
-type Board = "rating" | "xp";
+type Board = LeaderboardBoard;
 type BoardRow = {
   rank: number;
   name: string;
   avatarKey?: string | null;
   rating: number;
   xp: number;
+  streak: number;
   league: string;
   delta: string;
   me?: boolean;
   displayRank: number;
 };
+
+function isHigherBoard(board: Board) {
+  return board === "higher" || board === "higher-week";
+}
+
+function boardValue(row: { rating: number; xp: number; streak?: number }, board: Board) {
+  if (isHigherBoard(board)) return row.streak ?? 0;
+  return board === "rating" ? row.rating : row.xp;
+}
+
+function boardUnit(board: Board) {
+  if (isHigherBoard(board)) return "زنجیره";
+  return board === "rating" ? "امتیاز" : "XP";
+}
 
 const NEIGHBOR_RADIUS = 2;
 const BOARD_PREVIEW = 5;
@@ -85,7 +101,7 @@ function PodiumStep({
   board: Board;
   stepH: number;
 }) {
-  const value = board === "rating" ? player.rating : player.xp;
+  const value = boardValue(player, board);
   const isChamp = player.displayRank === 1;
   const stepBg =
     player.displayRank === 1
@@ -93,6 +109,11 @@ function PodiumStep({
       : player.displayRank === 2
         ? "bg-linear-to-b from-[#C8D6E8]/35 to-[#6B7F99]/25 border-secondary/40"
         : "bg-linear-to-b from-[#E8A57A]/40 to-[#9A5A32]/30 border-fan/45";
+  const valueTone = isHigherBoard(board)
+    ? "text-fan"
+    : board === "rating"
+      ? "text-rating"
+      : "text-xp";
 
   return (
     <div className="flex h-full flex-col items-center justify-end">
@@ -109,11 +130,7 @@ function PodiumStep({
         <div className={`mt-1 max-w-18 truncate text-center font-black text-text ${isChamp ? "text-[11px]" : "text-[10px]"}`}>
           {player.me ? "تو" : player.name}
         </div>
-        <div
-          className={`tabular-nums font-black text-[10px] ${
-            board === "rating" ? "text-rating" : "text-xp"
-          }`}
-        >
+        <div className={`tabular-nums font-black text-[10px] ${valueTone}`}>
           {value.toLocaleString("fa-IR")}
         </div>
       </div>
@@ -146,10 +163,15 @@ function BoardList({
   board: Board;
 }) {
   if (rows.length === 0) return null;
+  const valueTone = isHigherBoard(board)
+    ? "text-fan"
+    : board === "rating"
+      ? "text-rating"
+      : "text-xp";
   return (
     <ul className="rank-board-list overflow-hidden rounded-2xl border border-border/50">
       {rows.map((row, idx) => {
-        const value = board === "rating" ? row.rating : row.xp;
+        const value = boardValue(row, board);
         return (
           <li
             key={`${row.name}-${row.displayRank}`}
@@ -177,11 +199,7 @@ function BoardList({
                 </div>
               ) : null}
             </div>
-            <p
-              className={`shrink-0 text-[13px] font-black tabular-nums ${
-                board === "rating" ? "text-rating" : "text-xp"
-              }`}
-            >
+            <p className={`shrink-0 text-[13px] font-black tabular-nums ${valueTone}`}>
               {value.toLocaleString("fa-IR")}
             </p>
           </li>
@@ -224,6 +242,7 @@ function rowsFromBootstrap(initial: RankingsBootstrap): BoardRow[] {
     avatarKey: "avatarKey" in row ? (row.avatarKey as string | null) : null,
     rating: row.rating,
     xp: row.xp,
+    streak: "streak" in row ? Number(row.streak) || 0 : 0,
     league: row.league,
     delta: row.delta ?? "0",
     me: row.me,
@@ -240,10 +259,18 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
     rank: number;
     rating: number;
     xp: number;
+    streak: number;
     league: string;
     name: string;
     avatarKey?: string | null;
-  } | null>(() => initial.data?.me ?? null);
+  } | null>(() =>
+    initial.data?.me
+      ? {
+          ...initial.data.me,
+          streak: "streak" in initial.data.me ? Number(initial.data.me.streak) || 0 : 0,
+        }
+      : null,
+  );
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!seeded);
   const [showFullBoard, setShowFullBoard] = useState(false);
@@ -266,6 +293,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           rank: number;
           rating: number;
           xp: number;
+          streak?: number;
           league: string;
           name: string;
           avatarKey?: string | null;
@@ -283,11 +311,16 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       setRows(
         (data.rows ?? []).map((row) => ({
           ...row,
+          streak: row.streak ?? 0,
           displayRank: row.rank,
           delta: row.delta ?? "0",
         })),
       );
-      setMeMeta(data.me ?? null);
+      setMeMeta(
+        data.me
+          ? { ...data.me, streak: data.me.streak ?? 0 }
+          : null,
+      );
     } catch {
       setError("اتصال برقرار نشد");
     } finally {
@@ -321,6 +354,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         avatarKey: meMeta.avatarKey ?? null,
         rating: meMeta.rating,
         xp: meMeta.xp,
+        streak: meMeta.streak,
         league: meMeta.league,
         delta: "0",
         me: true,
@@ -330,29 +364,35 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   }, [rows, meMeta]);
 
   const podium = rows.slice(0, 3);
-  const meValue = me ? (board === "rating" ? me.rating : me.xp) : 0;
+  const meValue = me ? boardValue(me, board) : 0;
   const nearAbove = me
     ? rows.find((r) => r.displayRank === me.displayRank - 1)
     : undefined;
   const gapToNext =
-    me && nearAbove && board === "rating"
-      ? nearAbove.rating - me.rating
-      : me && nearAbove
-        ? nearAbove.xp - me.xp
-        : 0;
+    me && nearAbove ? boardValue(nearAbove, board) - boardValue(me, board) : 0;
 
   const gapPct =
     me && nearAbove && gapToNext > 0
       ? Math.min(
           96,
-          Math.round(
-            (meValue / (board === "rating" ? nearAbove.rating : nearAbove.xp)) * 100,
-          ),
+          Math.round((meValue / Math.max(1, boardValue(nearAbove, board))) * 100),
         )
       : 100;
 
-  const playHref = board === "rating" ? "/prototype/arena?mode=ranked" : "/prototype/arena?mode=solo";
-  const playLabel = board === "rating" ? "دوئل رتبه‌ای" : "سولو کلاسیک";
+  const playHref = isHigherBoard(board)
+    ? board === "higher-week"
+      ? "/prototype/arena?mode=higher-duel"
+      : "/prototype/arena?mode=higher"
+    : board === "rating"
+      ? "/prototype/arena?mode=ranked"
+      : "/prototype/arena?mode=solo";
+  const playLabel = isHigherBoard(board)
+    ? board === "higher-week"
+      ? "دوئل بیشتر/کمتر"
+      : "بیشتر/کمتر"
+    : board === "rating"
+      ? "دوئل رتبه‌ای"
+      : "سولو کلاسیک";
   const restRows = rows.filter((r) => r.displayRank > 3);
   const meOnPodium = Boolean(me && me.displayRank <= 3);
 
@@ -378,29 +418,35 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             {loading ? "بارگذاری…" : "زنده"}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-0.5 rounded-lg border border-border/50 bg-bg/50 p-0.5" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={board === "rating"}
-            onClick={() => setBoard("rating")}
-            className={`min-h-8 rounded-md px-2.5 text-[11px] font-black ${
-              board === "rating" ? "bg-rating text-bg" : "text-secondary"
-            }`}
-          >
-            امتیاز
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={board === "xp"}
-            onClick={() => setBoard("xp")}
-            className={`min-h-8 rounded-md px-2.5 text-[11px] font-black ${
-              board === "xp" ? "bg-xp text-bg" : "text-secondary"
-            }`}
-          >
-            تجربه
-          </button>
+        <div
+          className="grid grid-cols-4 gap-0.5 rounded-lg border border-border/50 bg-bg/50 p-0.5"
+          role="tablist"
+          aria-label="جدول‌ها"
+        >
+          {(
+            [
+              ["rating", "امتیاز", "bg-rating text-bg"],
+              ["xp", "تجربه", "bg-xp text-bg"],
+              ["higher", "زنجیره", "bg-fan text-bg"],
+              ["higher-week", "هفته", "bg-fan text-bg"],
+            ] as const
+          ).map(([id, label, active]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={board === id}
+              onClick={() => {
+                setBoard(id);
+                router.replace(`/prototype/rankings2?board=${id}`, { scroll: false });
+              }}
+              className={`min-h-8 rounded-md px-1.5 text-[10px] font-black ${
+                board === id ? active : "text-secondary"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -436,7 +482,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             <div className="mb-1.5 flex items-center justify-between gap-2 text-[12px] font-black">
               <span className="text-text">تا رتبه بالاتر</span>
               <span className="tabular-nums text-fan">
-                {gapToNext.toLocaleString("fa-IR")} {board === "rating" ? "امتیاز" : "XP"}
+                {gapToNext.toLocaleString("fa-IR")} {boardUnit(board)}
               </span>
             </div>
             <div className="mb-3 h-2.5 overflow-hidden rounded-full bg-bg/80">

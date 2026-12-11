@@ -1,36 +1,65 @@
 import { prisma } from "@/lib/db";
 import { leagueFromRating } from "@/lib/league";
+import { periodKeyFor } from "@/lib/missions";
 
-export type LeaderboardBoard = "rating" | "xp";
+export type LeaderboardBoard = "rating" | "xp" | "higher" | "higher-week";
 export { leagueFromRating };
 
 const BOARD_CACHE_TTL_MS = 30_000;
 const TOTAL_CACHE_TTL_MS = 60_000;
 
+export type LeaderboardRow = {
+  rank: number;
+  userId: string;
+  name: string;
+  avatarKey: string | null;
+  rating: number;
+  xp: number;
+  /** Higher boards: streak length. Classic boards mirror rating/xp. */
+  streak: number;
+  level: number;
+  fan: number;
+  league: string;
+  delta: string;
+};
+
 type BoardCache = {
-  rows: {
-    rank: number;
-    userId: string;
-    name: string;
-    avatarKey: string | null;
-    rating: number;
-    xp: number;
-    level: number;
-    fan: number;
-    league: string;
-    delta: string;
-  }[];
+  rows: LeaderboardRow[];
   expiresAt: number;
 };
 
 const boardCache = new Map<string, BoardCache>();
 let totalCache: { value: number; expiresAt: number } | null = null;
 
-async function loadBoardRows(board: LeaderboardBoard, limit: number) {
-  const key = `${board}:${limit}`;
-  const hit = boardCache.get(key);
-  if (hit && hit.expiresAt > performance.now()) return hit.rows;
+export function parseLeaderboardBoard(raw: unknown): LeaderboardBoard {
+  if (raw === "xp") return "xp";
+  if (raw === "higher" || raw === "higher-all" || raw === "hl") return "higher";
+  if (raw === "higher-week" || raw === "higher_week" || raw === "hl-week") return "higher-week";
+  return "rating";
+}
 
+export function isHigherBoard(board: LeaderboardBoard) {
+  return board === "higher" || board === "higher-week";
+}
+
+/** Monday 00:00 of the current Tehran week, as a UTC Date suitable for DB filters. */
+export function tehranWeekStart(now = new Date()) {
+  const key = periodKeyFor("weekly", now);
+  // Walk backward until week key changes, then step forward one day.
+  for (let i = 0; i <= 8; i++) {
+    const probe = new Date(now.getTime() - i * 86_400_000);
+    if (periodKeyFor("weekly", probe) !== key) {
+      const start = new Date(probe.getTime() + 86_400_000);
+      start.setUTCHours(0, 0, 0, 0);
+      return start;
+    }
+  }
+  const fallback = new Date(now);
+  fallback.setUTCHours(0, 0, 0, 0);
+  return fallback;
+}
+
+async function loadClassicBoardRows(board: "rating" | "xp", limit: number) {
   const orderBy =
     board === "xp" ? ({ xp: "desc" as const }) : ({ ratingClassic: "desc" as const });
 
@@ -45,21 +74,134 @@ async function loadBoardRows(board: LeaderboardBoard, limit: number) {
       xp: true,
       level: true,
       fan: true,
+      higherBestStreak: true,
     },
   });
 
-  const rows = users.map((u, index) => ({
+  return users.map((u, index) => ({
     rank: index + 1,
     userId: u.id,
     name: u.displayName,
     avatarKey: u.avatarKey,
     rating: u.ratingClassic,
     xp: u.xp,
+    streak: u.higherBestStreak,
     level: u.level,
     fan: u.fan,
     league: leagueFromRating(u.ratingClassic),
     delta: "0",
   }));
+}
+
+async function loadHigherAllTimeRows(limit: number) {
+  const users = await prisma.user.findMany({
+    where: { higherBestStreak: { gt: 0 } },
+    orderBy: [{ higherBestStreak: "desc" }, { id: "asc" }],
+    take: limit,
+    select: {
+      id: true,
+      displayName: true,
+      avatarKey: true,
+      ratingClassic: true,
+      xp: true,
+      level: true,
+      fan: true,
+      higherBestStreak: true,
+    },
+  });
+
+  return users.map((u, index) => ({
+    rank: index + 1,
+    userId: u.id,
+    name: u.displayName,
+    avatarKey: u.avatarKey,
+    rating: u.ratingClassic,
+    xp: u.xp,
+    streak: u.higherBestStreak,
+    level: u.level,
+    fan: u.fan,
+    league: leagueFromRating(u.ratingClassic),
+    delta: "0",
+  }));
+}
+
+async function loadHigherWeekRows(limit: number) {
+  const weekStart = tehranWeekStart();
+
+  const grouped = await prisma.matchPlayer.groupBy({
+    by: ["userId"],
+    where: {
+      userId: { not: null },
+      finished: true,
+      score: { gt: 0 },
+      match: {
+        status: "COMPLETED",
+        ruleVersion: { startsWith: "higher" },
+        updatedAt: { gte: weekStart },
+      },
+    },
+    _max: { score: true },
+  });
+
+  const ranked = grouped
+    .filter((g): g is typeof g & { userId: string } => Boolean(g.userId))
+    .map((g) => ({
+      userId: g.userId,
+      streak: g._max.score ?? 0,
+    }))
+    .filter((g) => g.streak > 0)
+    .sort((a, b) => b.streak - a.streak || a.userId.localeCompare(b.userId))
+    .slice(0, limit);
+
+  if (ranked.length === 0) return [] as LeaderboardRow[];
+
+  const users = await prisma.user.findMany({
+    where: { id: { in: ranked.map((r) => r.userId) } },
+    select: {
+      id: true,
+      displayName: true,
+      avatarKey: true,
+      ratingClassic: true,
+      xp: true,
+      level: true,
+      fan: true,
+      higherBestStreak: true,
+    },
+  });
+  const byId = new Map(users.map((u) => [u.id, u]));
+
+  return ranked.flatMap((r, index) => {
+    const u = byId.get(r.userId);
+    if (!u) return [];
+    return [
+      {
+        rank: index + 1,
+        userId: u.id,
+        name: u.displayName,
+        avatarKey: u.avatarKey,
+        rating: u.ratingClassic,
+        xp: u.xp,
+        streak: r.streak,
+        level: u.level,
+        fan: u.fan,
+        league: leagueFromRating(u.ratingClassic),
+        delta: "0",
+      },
+    ];
+  });
+}
+
+async function loadBoardRows(board: LeaderboardBoard, limit: number) {
+  const key = `${board}:${limit}`;
+  const hit = boardCache.get(key);
+  if (hit && hit.expiresAt > performance.now()) return hit.rows;
+
+  const rows =
+    board === "higher"
+      ? await loadHigherAllTimeRows(limit)
+      : board === "higher-week"
+        ? await loadHigherWeekRows(limit)
+        : await loadClassicBoardRows(board, limit);
 
   boardCache.set(key, { rows, expiresAt: performance.now() + BOARD_CACHE_TTL_MS });
   return rows;
@@ -70,6 +212,27 @@ async function loadUserTotal() {
   const total = await prisma.user.count();
   totalCache = { value: total, expiresAt: performance.now() + TOTAL_CACHE_TTL_MS };
   return total;
+}
+
+async function viewerRankForHigherWeek(viewerId: string, streak: number) {
+  if (streak <= 0) return { rank: 0, streak: 0 };
+  const weekStart = tehranWeekStart();
+  const grouped = await prisma.matchPlayer.groupBy({
+    by: ["userId"],
+    where: {
+      userId: { not: null },
+      finished: true,
+      score: { gt: 0 },
+      match: {
+        status: "COMPLETED",
+        ruleVersion: { startsWith: "higher" },
+        updatedAt: { gte: weekStart },
+      },
+    },
+    _max: { score: true },
+  });
+  const better = grouped.filter((g) => (g._max.score ?? 0) > streak).length;
+  return { rank: better + 1, streak };
 }
 
 export async function getLeaderboard(opts: {
@@ -90,6 +253,7 @@ export async function getLeaderboard(opts: {
         rank: number;
         rating: number;
         xp: number;
+        streak: number;
         league: string;
         name: string;
         avatarKey: string | null;
@@ -103,6 +267,7 @@ export async function getLeaderboard(opts: {
         rank: onBoard.rank,
         rating: onBoard.rating,
         xp: onBoard.xp,
+        streak: onBoard.streak,
         league: onBoard.league,
         name: onBoard.name,
         avatarKey: onBoard.avatarKey,
@@ -110,26 +275,81 @@ export async function getLeaderboard(opts: {
     } else {
       const viewer = await prisma.user.findUnique({
         where: { id: opts.viewerId },
-        select: { displayName: true, avatarKey: true, ratingClassic: true, xp: true },
+        select: {
+          displayName: true,
+          avatarKey: true,
+          ratingClassic: true,
+          xp: true,
+          higherBestStreak: true,
+        },
       });
       if (viewer) {
-        const better =
-          opts.board === "xp"
-            ? await prisma.user.count({ where: { xp: { gt: viewer.xp } } })
-            : await prisma.user.count({
-                where: { ratingClassic: { gt: viewer.ratingClassic } },
-              });
-        me = {
-          rank: better + 1,
-          rating: viewer.ratingClassic,
-          xp: viewer.xp,
-          league: leagueFromRating(viewer.ratingClassic),
-          name: viewer.displayName,
-          avatarKey: viewer.avatarKey,
-        };
+        if (opts.board === "higher") {
+          const streak = viewer.higherBestStreak;
+          const better =
+            streak > 0
+              ? await prisma.user.count({ where: { higherBestStreak: { gt: streak } } })
+              : await prisma.user.count({ where: { higherBestStreak: { gt: 0 } } });
+          me = {
+            rank: streak > 0 ? better + 1 : 0,
+            rating: viewer.ratingClassic,
+            xp: viewer.xp,
+            streak,
+            league: leagueFromRating(viewer.ratingClassic),
+            name: viewer.displayName,
+            avatarKey: viewer.avatarKey,
+          };
+        } else if (opts.board === "higher-week") {
+          const weekStart = tehranWeekStart();
+          const mine = await prisma.matchPlayer.aggregate({
+            where: {
+              userId: opts.viewerId,
+              finished: true,
+              match: {
+                status: "COMPLETED",
+                ruleVersion: { startsWith: "higher" },
+                updatedAt: { gte: weekStart },
+              },
+            },
+            _max: { score: true },
+          });
+          const streak = mine._max.score ?? 0;
+          const placed = await viewerRankForHigherWeek(opts.viewerId, streak);
+          me = {
+            rank: placed.rank,
+            rating: viewer.ratingClassic,
+            xp: viewer.xp,
+            streak,
+            league: leagueFromRating(viewer.ratingClassic),
+            name: viewer.displayName,
+            avatarKey: viewer.avatarKey,
+          };
+        } else {
+          const better =
+            opts.board === "xp"
+              ? await prisma.user.count({ where: { xp: { gt: viewer.xp } } })
+              : await prisma.user.count({
+                  where: { ratingClassic: { gt: viewer.ratingClassic } },
+                });
+          me = {
+            rank: better + 1,
+            rating: viewer.ratingClassic,
+            xp: viewer.xp,
+            streak: viewer.higherBestStreak,
+            league: leagueFromRating(viewer.ratingClassic),
+            name: viewer.displayName,
+            avatarKey: viewer.avatarKey,
+          };
+        }
       }
     }
   }
 
-  return { board: opts.board, rows, me, total: await loadUserTotal() };
+  return {
+    board: opts.board,
+    weekKey: opts.board === "higher-week" ? periodKeyFor("weekly") : null,
+    rows,
+    me,
+    total: await loadUserTotal(),
+  };
 }

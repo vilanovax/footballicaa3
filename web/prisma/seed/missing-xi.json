@@ -1,325 +1,2041 @@
 [
   {
     "key": "mxi-iran-2018-st",
-    "categories": ["team-melli", "world-cup"],
+    "categories": [
+      "team-melli",
+      "world-cup"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "جای خالی ترکیب ایران در جام جهانی ۲۰۱۸ کیست؟",
-    "options": ["سردار آزمون", "کریم انصاری‌فرد", "مهدی طارمی", "رضا قوچان‌نژاد"],
+    "options": [
+      "سردار آزمون",
+      "کریم انصاری‌فرد",
+      "مهدی طارمی",
+      "رضا قوچان‌نژاد"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "ایران · روسیه ۲۰۱۸",
       "formation": "۴-۱-۴-۱",
       "blankIndex": 10,
       "slots": [
-        { "pos": "GK", "name": "بیرانوند" },
-        { "pos": "RB", "name": "رضاییان" },
-        { "pos": "CB", "name": "پورعلی‌گنجی" },
-        { "pos": "CB", "name": "حسامی" },
-        { "pos": "LB", "name": "حاج‌صفی" },
-        { "pos": "CDM", "name": "حکان" },
-        { "pos": "RM", "name": "امیری" },
-        { "pos": "CM", "name": "اژه‌ای" },
-        { "pos": "CM", "name": "کریمی" },
-        { "pos": "LM", "name": "جهانبخش" },
-        { "pos": "ST", "name": null }
+        {
+          "pos": "GK",
+          "name": "بیرانوند"
+        },
+        {
+          "pos": "RB",
+          "name": "رضاییان"
+        },
+        {
+          "pos": "CB",
+          "name": "پورعلی‌گنجی"
+        },
+        {
+          "pos": "CB",
+          "name": "حسامی"
+        },
+        {
+          "pos": "LB",
+          "name": "حاج‌صفی"
+        },
+        {
+          "pos": "CDM",
+          "name": "حکان"
+        },
+        {
+          "pos": "RM",
+          "name": "امیری"
+        },
+        {
+          "pos": "CM",
+          "name": "اژه‌ای"
+        },
+        {
+          "pos": "CM",
+          "name": "کریمی"
+        },
+        {
+          "pos": "LM",
+          "name": "جهانبخش"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
       ]
     }
   },
   {
     "key": "mxi-barca-2009-cam",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "مغز متفکر خط حمله این بارسا کیست؟",
-    "options": ["لیونل مسی", "آندرس اینیستا", "ژاوی", "پدرو"],
+    "options": [
+      "لیونل مسی",
+      "آندرس اینیستا",
+      "ژاوی",
+      "پدرو"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "بارسلونا · ۲۰۰۹",
       "formation": "۴-۳-۳",
       "blankIndex": 10,
       "slots": [
-        { "pos": "GK", "name": "والدیس" },
-        { "pos": "RB", "name": "آلوس" },
-        { "pos": "CB", "name": "پیکه" },
-        { "pos": "CB", "name": "پویول" },
-        { "pos": "LB", "name": "آبی‌دال" },
-        { "pos": "CM", "name": "بوسکتس" },
-        { "pos": "CM", "name": "ژاوی" },
-        { "pos": "CM", "name": "اینیستا" },
-        { "pos": "RW", "name": "پدرو" },
-        { "pos": "LW", "name": "هنری" },
-        { "pos": "ST", "name": null }
+        {
+          "pos": "GK",
+          "name": "والدیس"
+        },
+        {
+          "pos": "RB",
+          "name": "آلوس"
+        },
+        {
+          "pos": "CB",
+          "name": "پیکه"
+        },
+        {
+          "pos": "CB",
+          "name": "پویول"
+        },
+        {
+          "pos": "LB",
+          "name": "آبی‌دال"
+        },
+        {
+          "pos": "CM",
+          "name": "بوسکتس"
+        },
+        {
+          "pos": "CM",
+          "name": "ژاوی"
+        },
+        {
+          "pos": "CM",
+          "name": "اینیستا"
+        },
+        {
+          "pos": "RW",
+          "name": "پدرو"
+        },
+        {
+          "pos": "LW",
+          "name": "هنری"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
       ]
     }
   },
   {
     "key": "mxi-real-2017-st",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "مهاجم اصلی رئال در فینال ۲۰۱۷؟",
-    "options": ["کریستیانو رونالدو", "بنزما", "موراتا", "آسنسیو"],
+    "options": [
+      "کریستیانو رونالدو",
+      "بنزما",
+      "موراتا",
+      "آسنسیو"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "رئال مادرید · ۲۰۱۷",
       "formation": "۴-۳-۳",
       "blankIndex": 10,
       "slots": [
-        { "pos": "GK", "name": "ناواس" },
-        { "pos": "RB", "name": "کارواخال" },
-        { "pos": "CB", "name": "راموس" },
-        { "pos": "CB", "name": "واران" },
-        { "pos": "LB", "name": "مارسلو" },
-        { "pos": "CM", "name": "کاسه‌میرو" },
-        { "pos": "CM", "name": "مودریچ" },
-        { "pos": "CM", "name": "کروس" },
-        { "pos": "RW", "name": "بِیل" },
-        { "pos": "LW", "name": "بنزما" },
-        { "pos": "ST", "name": null }
+        {
+          "pos": "GK",
+          "name": "ناواس"
+        },
+        {
+          "pos": "RB",
+          "name": "کارواخال"
+        },
+        {
+          "pos": "CB",
+          "name": "راموس"
+        },
+        {
+          "pos": "CB",
+          "name": "واران"
+        },
+        {
+          "pos": "LB",
+          "name": "مارسلو"
+        },
+        {
+          "pos": "CM",
+          "name": "کاسه‌میرو"
+        },
+        {
+          "pos": "CM",
+          "name": "مودریچ"
+        },
+        {
+          "pos": "CM",
+          "name": "کروس"
+        },
+        {
+          "pos": "RW",
+          "name": "بِیل"
+        },
+        {
+          "pos": "LW",
+          "name": "بنزما"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
       ]
     }
   },
   {
     "key": "mxi-brazil-2002-cam",
-    "categories": ["world-cup", "legends"],
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "۱۰ شماره برزیل ۲۰۰۲ کیست؟",
-    "options": ["رونالدینیو", "ریوالدو", "رونالدو", "کاکا"],
+    "options": [
+      "رونالدینیو",
+      "ریوالدو",
+      "رونالدو",
+      "کاکا"
+    ],
     "correct": "B",
     "payload": {
       "teamName": "برزیل · ۲۰۰۲",
       "formation": "۳-۴-۳",
       "blankIndex": 8,
       "slots": [
-        { "pos": "GK", "name": "مارکوس" },
-        { "pos": "CB", "name": "لوسینو" },
-        { "pos": "CB", "name": "ادمیلتون" },
-        { "pos": "CB", "name": "روبرتو کارلوس" },
-        { "pos": "RM", "name": "کافو" },
-        { "pos": "CM", "name": "ژیلبرتو سیلوا" },
-        { "pos": "CM", "name": "کلبسون" },
-        { "pos": "LM", "name": "رونالدینیو" },
-        { "pos": "CAM", "name": null },
-        { "pos": "ST", "name": "رونالدو" },
-        { "pos": "RW", "name": "رونالدینیو" }
+        {
+          "pos": "GK",
+          "name": "مارکوس"
+        },
+        {
+          "pos": "CB",
+          "name": "لوسینو"
+        },
+        {
+          "pos": "CB",
+          "name": "ادمیلتون"
+        },
+        {
+          "pos": "CB",
+          "name": "روبرتو کارلوس"
+        },
+        {
+          "pos": "RM",
+          "name": "کافو"
+        },
+        {
+          "pos": "CM",
+          "name": "ژیلبرتو سیلوا"
+        },
+        {
+          "pos": "CM",
+          "name": "کلبسون"
+        },
+        {
+          "pos": "LM",
+          "name": "رونالدینیو"
+        },
+        {
+          "pos": "CAM",
+          "name": null
+        },
+        {
+          "pos": "ST",
+          "name": "رونالدو"
+        },
+        {
+          "pos": "RW",
+          "name": "رونالدینیو"
+        }
       ]
     }
   },
   {
     "key": "mxi-persepolis-acl-gk",
-    "categories": ["iran", "asia"],
+    "categories": [
+      "iran",
+      "asia"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "دروازه‌بان ترکیب پرسپولیس در فینال آسیا؟",
-    "options": ["بیرانوند", "رشید مظاهری", "حسینی", "لک"],
+    "options": [
+      "بیرانوند",
+      "رشید مظاهری",
+      "حسینی",
+      "لک"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "پرسپولیس · ACL",
       "formation": "۴-۲-۳-۱",
       "blankIndex": 0,
       "slots": [
-        { "pos": "GK", "name": null },
-        { "pos": "RB", "name": "شجاعی" },
-        { "pos": "CB", "name": "کنعانی" },
-        { "pos": "CB", "name": "خلیل‌زاده" },
-        { "pos": "LB", "name": "ماهینی" },
-        { "pos": "CDM", "name": "نوراللهی" },
-        { "pos": "CDM", "name": "کامیابی‌نیا" },
-        { "pos": "RW", "name": "علیپور" },
-        { "pos": "CAM", "name": "امیری" },
-        { "pos": "LW", "name": "نعمتی" },
-        { "pos": "ST", "name": "طارمی" }
+        {
+          "pos": "GK",
+          "name": null
+        },
+        {
+          "pos": "RB",
+          "name": "شجاعی"
+        },
+        {
+          "pos": "CB",
+          "name": "کنعانی"
+        },
+        {
+          "pos": "CB",
+          "name": "خلیل‌زاده"
+        },
+        {
+          "pos": "LB",
+          "name": "ماهینی"
+        },
+        {
+          "pos": "CDM",
+          "name": "نوراللهی"
+        },
+        {
+          "pos": "CDM",
+          "name": "کامیابی‌نیا"
+        },
+        {
+          "pos": "RW",
+          "name": "علیپور"
+        },
+        {
+          "pos": "CAM",
+          "name": "امیری"
+        },
+        {
+          "pos": "LW",
+          "name": "نعمتی"
+        },
+        {
+          "pos": "ST",
+          "name": "طارمی"
+        }
       ]
     }
   },
   {
     "key": "mxi-manutd-99-st",
-    "categories": ["euro-leagues", "legends"],
+    "categories": [
+      "euro-leagues",
+      "legends"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "مهاجم زوج یورک در فینال ۹۹؟",
-    "options": ["کول کول", "اندی کول", "سولسشر", "شرینگهام"],
+    "options": [
+      "کول کول",
+      "اندی کول",
+      "سولسشر",
+      "شرینگهام"
+    ],
     "correct": "B",
     "payload": {
       "teamName": "منچستریونایتد · ۱۹۹۹",
       "formation": "۴-۴-۲",
       "blankIndex": 10,
       "slots": [
-        { "pos": "GK", "name": "شمایکل" },
-        { "pos": "RB", "name": "جی‌نویل" },
-        { "pos": "CB", "name": "استام" },
-        { "pos": "CB", "name": "جانسن" },
-        { "pos": "LB", "name": "ایروین" },
-        { "pos": "RM", "name": "بکهام" },
-        { "pos": "CM", "name": "کیون" },
-        { "pos": "CM", "name": "اسکولز" },
-        { "pos": "LM", "name": "گیگز" },
-        { "pos": "ST", "name": "یورک" },
-        { "pos": "ST", "name": null }
+        {
+          "pos": "GK",
+          "name": "شمایکل"
+        },
+        {
+          "pos": "RB",
+          "name": "جی‌نویل"
+        },
+        {
+          "pos": "CB",
+          "name": "استام"
+        },
+        {
+          "pos": "CB",
+          "name": "جانسن"
+        },
+        {
+          "pos": "LB",
+          "name": "ایروین"
+        },
+        {
+          "pos": "RM",
+          "name": "بکهام"
+        },
+        {
+          "pos": "CM",
+          "name": "کیون"
+        },
+        {
+          "pos": "CM",
+          "name": "اسکولز"
+        },
+        {
+          "pos": "LM",
+          "name": "گیگز"
+        },
+        {
+          "pos": "ST",
+          "name": "یورک"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
       ]
     }
   },
   {
     "key": "mxi-france-98-st",
-    "categories": ["world-cup", "legends"],
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "مهاجم فرانسوی فینال ۹۸؟",
-    "options": ["استفان گیشا", "دیوید ترزگه", "تیری آنری", "نیکولا آنلکا"],
+    "options": [
+      "استفان گیشا",
+      "دیوید ترزگه",
+      "تیری آنری",
+      "نیکولا آنلکا"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "فرانسه · ۱۹۹۸",
       "formation": "۴-۳-۲-۱",
       "blankIndex": 10,
       "slots": [
-        { "pos": "GK", "name": "بارتز" },
-        { "pos": "RB", "name": "تورا" },
-        { "pos": "CB", "name": "بلان" },
-        { "pos": "CB", "name": "دشام" },
-        { "pos": "LB", "name": "لیزارازو" },
-        { "pos": "CM", "name": "دشام" },
-        { "pos": "CM", "name": "پتی" },
-        { "pos": "CM", "name": "زیدان" },
-        { "pos": "RW", "name": "جیرود" },
-        { "pos": "LW", "name": "آنری" },
-        { "pos": "ST", "name": null }
+        {
+          "pos": "GK",
+          "name": "بارتز"
+        },
+        {
+          "pos": "RB",
+          "name": "تورا"
+        },
+        {
+          "pos": "CB",
+          "name": "بلان"
+        },
+        {
+          "pos": "CB",
+          "name": "دشام"
+        },
+        {
+          "pos": "LB",
+          "name": "لیزارازو"
+        },
+        {
+          "pos": "CM",
+          "name": "دشام"
+        },
+        {
+          "pos": "CM",
+          "name": "پتی"
+        },
+        {
+          "pos": "CM",
+          "name": "زیدان"
+        },
+        {
+          "pos": "RW",
+          "name": "جیرود"
+        },
+        {
+          "pos": "LW",
+          "name": "آنری"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
       ]
     }
   },
   {
     "key": "mxi-italy-2006-cb",
-    "categories": ["world-cup", "legends"],
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "مدافع میانی ایتالیا در فینال ۲۰۰۶؟",
-    "options": ["فابیو کاناوارو", "آلساندرو نستا", "ماتراتزی", "زامبروتا"],
+    "options": [
+      "فابیو کاناوارو",
+      "آلساندرو نستا",
+      "ماتراتزی",
+      "زامبروتا"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "ایتالیا · ۲۰۰۶",
       "formation": "۴-۴-۱-۱",
       "blankIndex": 2,
       "slots": [
-        { "pos": "GK", "name": "بوفون" },
-        { "pos": "RB", "name": "زامبروتا" },
-        { "pos": "CB", "name": null },
-        { "pos": "CB", "name": "ماتراتزی" },
-        { "pos": "LB", "name": "گروسو" },
-        { "pos": "RM", "name": "کامورازی" },
-        { "pos": "CM", "name": "پیرلو" },
-        { "pos": "CM", "name": "گاتوزو" },
-        { "pos": "LM", "name": "پروتی" },
-        { "pos": "CAM", "name": "توتی" },
-        { "pos": "ST", "name": "تونی" }
+        {
+          "pos": "GK",
+          "name": "بوفون"
+        },
+        {
+          "pos": "RB",
+          "name": "زامبروتا"
+        },
+        {
+          "pos": "CB",
+          "name": null
+        },
+        {
+          "pos": "CB",
+          "name": "ماتراتزی"
+        },
+        {
+          "pos": "LB",
+          "name": "گروسو"
+        },
+        {
+          "pos": "RM",
+          "name": "کامورازی"
+        },
+        {
+          "pos": "CM",
+          "name": "پیرلو"
+        },
+        {
+          "pos": "CM",
+          "name": "گاتوزو"
+        },
+        {
+          "pos": "LM",
+          "name": "پروتی"
+        },
+        {
+          "pos": "CAM",
+          "name": "توتی"
+        },
+        {
+          "pos": "ST",
+          "name": "تونی"
+        }
       ]
     }
   },
   {
     "key": "mxi-arsenal-inv-st",
-    "categories": ["euro-leagues", "legends"],
+    "categories": [
+      "euro-leagues",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "مهاجم شکست‌ناپذیران آرسنال؟",
-    "options": ["تیری آنری", "برگکمپ", "پیارس", "ویلتورد"],
+    "options": [
+      "تیری آنری",
+      "برگکمپ",
+      "پیارس",
+      "ویلتورد"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "آرسنال · ۰۳–۰۴",
       "formation": "۴-۴-۲",
       "blankIndex": 9,
       "slots": [
-        { "pos": "GK", "name": "لمان" },
-        { "pos": "RB", "name": "لورن" },
-        { "pos": "CB", "name": "کمپبل" },
-        { "pos": "CB", "name": "توره" },
-        { "pos": "LB", "name": "کولو" },
-        { "pos": "RM", "name": "لجونبرگ" },
-        { "pos": "CM", "name": "ویرا" },
-        { "pos": "CM", "name": "ژیلبرتو" },
-        { "pos": "LM", "name": "پیارس" },
-        { "pos": "ST", "name": null },
-        { "pos": "ST", "name": "برگکمپ" }
+        {
+          "pos": "GK",
+          "name": "لمان"
+        },
+        {
+          "pos": "RB",
+          "name": "لورن"
+        },
+        {
+          "pos": "CB",
+          "name": "کمپبل"
+        },
+        {
+          "pos": "CB",
+          "name": "توره"
+        },
+        {
+          "pos": "LB",
+          "name": "کولو"
+        },
+        {
+          "pos": "RM",
+          "name": "لجونبرگ"
+        },
+        {
+          "pos": "CM",
+          "name": "ویرا"
+        },
+        {
+          "pos": "CM",
+          "name": "ژیلبرتو"
+        },
+        {
+          "pos": "LM",
+          "name": "پیارس"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        },
+        {
+          "pos": "ST",
+          "name": "برگکمپ"
+        }
       ]
     }
   },
   {
     "key": "mxi-germany-2014-cam",
-    "categories": ["world-cup", "legends"],
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
     "difficulty": "MEDIUM",
     "locale": "fa",
     "prompt": "شماره ۱۰ آلمان در فینال ۲۰۱۴؟",
-    "options": ["مسوت اوزیل", "توماس مولر", "کروس", "شواینشتایگر"],
+    "options": [
+      "مسوت اوزیل",
+      "توماس مولر",
+      "کروس",
+      "شواینشتایگر"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "آلمان · ۲۰۱۴",
       "formation": "۴-۳-۳",
       "blankIndex": 7,
       "slots": [
-        { "pos": "GK", "name": "نویر" },
-        { "pos": "RB", "name": "لاهم" },
-        { "pos": "CB", "name": "بوآتنگ" },
-        { "pos": "CB", "name": "هوملس" },
-        { "pos": "LB", "name": "هودس" },
-        { "pos": "CM", "name": "کروس" },
-        { "pos": "CM", "name": "شواینشتایگر" },
-        { "pos": "CAM", "name": null },
-        { "pos": "RW", "name": "مولر" },
-        { "pos": "LW", "name": "کروس" },
-        { "pos": "ST", "name": "کلوزه" }
+        {
+          "pos": "GK",
+          "name": "نویر"
+        },
+        {
+          "pos": "RB",
+          "name": "لاهم"
+        },
+        {
+          "pos": "CB",
+          "name": "بوآتنگ"
+        },
+        {
+          "pos": "CB",
+          "name": "هوملس"
+        },
+        {
+          "pos": "LB",
+          "name": "هودس"
+        },
+        {
+          "pos": "CM",
+          "name": "کروس"
+        },
+        {
+          "pos": "CM",
+          "name": "شواینشتایگر"
+        },
+        {
+          "pos": "CAM",
+          "name": null
+        },
+        {
+          "pos": "RW",
+          "name": "مولر"
+        },
+        {
+          "pos": "LW",
+          "name": "کروس"
+        },
+        {
+          "pos": "ST",
+          "name": "کلوزه"
+        }
       ]
     }
   },
   {
     "key": "mxi-liverpool-2019-fw",
-    "categories": ["ucl", "euro-leagues"],
+    "categories": [
+      "ucl",
+      "euro-leagues"
+    ],
     "difficulty": "EASY",
     "locale": "fa",
     "prompt": "مهاجم وسط سه‌گانه لیورپول ۲۰۱۹؟",
-    "options": ["محمد صلاح", "روبرتو فیرمینو", "سادیو مانه", "اوریگی"],
+    "options": [
+      "محمد صلاح",
+      "روبرتو فیرمینو",
+      "سادیو مانه",
+      "اوریگی"
+    ],
     "correct": "B",
     "payload": {
       "teamName": "لیورپول · ۲۰۱۹",
       "formation": "۴-۳-۳",
       "blankIndex": 10,
       "slots": [
-        { "pos": "GK", "name": "آلیسون" },
-        { "pos": "RB", "name": "آرنولد" },
-        { "pos": "CB", "name": "فن‌دایک" },
-        { "pos": "CB", "name": "ماتیپ" },
-        { "pos": "LB", "name": "رابرتسون" },
-        { "pos": "CM", "name": "هیندرسون" },
-        { "pos": "CM", "name": "فابینیو" },
-        { "pos": "CM", "name": "وای‌نالدوم" },
-        { "pos": "RW", "name": "صلاح" },
-        { "pos": "LW", "name": "مانه" },
-        { "pos": "ST", "name": null }
+        {
+          "pos": "GK",
+          "name": "آلیسون"
+        },
+        {
+          "pos": "RB",
+          "name": "آرنولد"
+        },
+        {
+          "pos": "CB",
+          "name": "فن‌دایک"
+        },
+        {
+          "pos": "CB",
+          "name": "ماتیپ"
+        },
+        {
+          "pos": "LB",
+          "name": "رابرتسون"
+        },
+        {
+          "pos": "CM",
+          "name": "هیندرسون"
+        },
+        {
+          "pos": "CM",
+          "name": "فابینیو"
+        },
+        {
+          "pos": "CM",
+          "name": "وای‌نالدوم"
+        },
+        {
+          "pos": "RW",
+          "name": "صلاح"
+        },
+        {
+          "pos": "LW",
+          "name": "مانه"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
       ]
     }
   },
   {
     "key": "mxi-ajax-95-st",
-    "categories": ["ucl", "legends"],
+    "categories": [
+      "ucl",
+      "legends"
+    ],
     "difficulty": "HARD",
     "locale": "fa",
     "prompt": "مهاجم آژاکس قهرمان ۹۵؟",
-    "options": ["کلوی‌فرت", "لیتمار", "دبوئر", "سی‌دورف"],
+    "options": [
+      "کلوی‌فرت",
+      "لیتمار",
+      "دبوئر",
+      "سی‌دورف"
+    ],
     "correct": "A",
     "payload": {
       "teamName": "آژاکس · ۱۹۹۵",
       "formation": "۳-۴-۳",
       "blankIndex": 10,
       "slots": [
-        { "pos": "GK", "name": "فان‌در‌سار" },
-        { "pos": "CB", "name": "رایزایگر" },
-        { "pos": "CB", "name": "بلیند" },
-        { "pos": "CB", "name": "ف‌بوئر" },
-        { "pos": "RM", "name": "ر‌کلارنس" },
-        { "pos": "CM", "name": "ریج‌کارد" },
-        { "pos": "CM", "name": "داویدز" },
-        { "pos": "LM", "name": "سی‌دورف" },
-        { "pos": "RW", "name": "لیتمار" },
-        { "pos": "LW", "name": "اُورمارس" },
-        { "pos": "ST", "name": null }
+        {
+          "pos": "GK",
+          "name": "فان‌در‌سار"
+        },
+        {
+          "pos": "CB",
+          "name": "رایزایگر"
+        },
+        {
+          "pos": "CB",
+          "name": "بلیند"
+        },
+        {
+          "pos": "CB",
+          "name": "ف‌بوئر"
+        },
+        {
+          "pos": "RM",
+          "name": "ر‌کلارنس"
+        },
+        {
+          "pos": "CM",
+          "name": "ریج‌کارد"
+        },
+        {
+          "pos": "CM",
+          "name": "داویدز"
+        },
+        {
+          "pos": "LM",
+          "name": "سی‌دورف"
+        },
+        {
+          "pos": "RW",
+          "name": "لیتمار"
+        },
+        {
+          "pos": "LW",
+          "name": "اُورمارس"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-france-2018-st",
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جای خالی حمله فرانسه ۲۰۱۸؟",
+    "options": [
+      "ژیرو",
+      "امباپه",
+      "گریزمان",
+      "دِمبله"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "فرانسه · روسیه ۲۰۱۸",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "لوریس"
+        },
+        {
+          "pos": "RB",
+          "name": "پاوارد"
+        },
+        {
+          "pos": "CB",
+          "name": "واریون"
+        },
+        {
+          "pos": "CB",
+          "name": "اومتیتي"
+        },
+        {
+          "pos": "LB",
+          "name": "هرناندز"
+        },
+        {
+          "pos": "CDM",
+          "name": "کانته"
+        },
+        {
+          "pos": "CDM",
+          "name": "پوگبا"
+        },
+        {
+          "pos": "RW",
+          "name": "امباپه"
+        },
+        {
+          "pos": "CAM",
+          "name": "گریزمان"
+        },
+        {
+          "pos": "LW",
+          "name": "ماتوئیدی"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-city-2023-st",
+    "categories": [
+      "premier-league",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جای خالی حمله سیتی سه‌گانه؟",
+    "options": [
+      "هالند",
+      "آلوارز",
+      "گرلیش",
+      "فوودن"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "منچسترسیتی · ۲۲–۲۳",
+      "formation": "۴-۳-۳",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "ادرسون"
+        },
+        {
+          "pos": "RB",
+          "name": "واکر"
+        },
+        {
+          "pos": "CB",
+          "name": "دیاس"
+        },
+        {
+          "pos": "CB",
+          "name": "آکه"
+        },
+        {
+          "pos": "LB",
+          "name": "آکانجی"
+        },
+        {
+          "pos": "CM",
+          "name": "رودری"
+        },
+        {
+          "pos": "CM",
+          "name": "دی‌بروینه"
+        },
+        {
+          "pos": "CM",
+          "name": "گوندوعان"
+        },
+        {
+          "pos": "RW",
+          "name": "محرز"
+        },
+        {
+          "pos": "LW",
+          "name": "گرلیش"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-real-2022-cam",
+    "categories": [
+      "ucl",
+      "la-liga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مغز خط هافبک رئال در مسیر قهرمانی ۲۲؟",
+    "options": [
+      "مودریچ",
+      "کروس",
+      "کاماوینگا",
+      "والورده"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "رئال مادرید · ۲۱–۲۲",
+      "formation": "۴-۳-۳",
+      "blankIndex": 7,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "کورتوا"
+        },
+        {
+          "pos": "RB",
+          "name": "کارواخال"
+        },
+        {
+          "pos": "CB",
+          "name": "میلیتاو"
+        },
+        {
+          "pos": "CB",
+          "name": "آلابا"
+        },
+        {
+          "pos": "LB",
+          "name": "مندی"
+        },
+        {
+          "pos": "CM",
+          "name": "کاسه‌میرو"
+        },
+        {
+          "pos": "CM",
+          "name": "کروس"
+        },
+        {
+          "pos": "CM",
+          "name": null
+        },
+        {
+          "pos": "RW",
+          "name": "والورده"
+        },
+        {
+          "pos": "ST",
+          "name": "بنزما"
+        },
+        {
+          "pos": "LW",
+          "name": "وینوسیوس"
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-bayern-2020-st",
+    "categories": [
+      "bundesliga",
+      "ucl"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مهاجم نوک بایرن در سه‌گانه ۲۰۲۰؟",
+    "options": [
+      "لواندوفسکی",
+      "مولر",
+      "گنابری",
+      "کومان"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "بایرن · ۱۹–۲۰",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "نویر"
+        },
+        {
+          "pos": "RB",
+          "name": "پاوارد"
+        },
+        {
+          "pos": "CB",
+          "name": "بواتنگ"
+        },
+        {
+          "pos": "CB",
+          "name": "آلابا"
+        },
+        {
+          "pos": "LB",
+          "name": "دیویس"
+        },
+        {
+          "pos": "CDM",
+          "name": "تیاگو"
+        },
+        {
+          "pos": "CDM",
+          "name": "کیمیچ"
+        },
+        {
+          "pos": "RW",
+          "name": "گنابری"
+        },
+        {
+          "pos": "CAM",
+          "name": "مولر"
+        },
+        {
+          "pos": "LW",
+          "name": "کومان"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-inter-2010-st",
+    "categories": [
+      "serie-a",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مهاجم اینتر سه‌گانه مورینیو؟",
+    "options": [
+      "میلیتو",
+      "اتو",
+      "اِتو",
+      "اسنجا"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "اینتر · ۰۹–۱۰",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "جولیو سزار"
+        },
+        {
+          "pos": "RB",
+          "name": "مایکون"
+        },
+        {
+          "pos": "CB",
+          "name": "لوچیو"
+        },
+        {
+          "pos": "CB",
+          "name": "ساموئل"
+        },
+        {
+          "pos": "LB",
+          "name": "چیوو"
+        },
+        {
+          "pos": "CDM",
+          "name": "کامبیاسو"
+        },
+        {
+          "pos": "CDM",
+          "name": "زانتتی"
+        },
+        {
+          "pos": "RW",
+          "name": "اسنجا"
+        },
+        {
+          "pos": "CAM",
+          "name": "سنایدر"
+        },
+        {
+          "pos": "LW",
+          "name": "اتو"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-argentina-2022-st",
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "جای خالی حمله آرژانتین ۲۰۲۲؟",
+    "options": [
+      "مسی",
+      "آلوارز",
+      "دی‌ماریا",
+      "لاوتارو"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "آرژانتین · قطر ۲۰۲۲",
+      "formation": "۴-۳-۳",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "مارتینز"
+        },
+        {
+          "pos": "RB",
+          "name": "مولینا"
+        },
+        {
+          "pos": "CB",
+          "name": "رومرو"
+        },
+        {
+          "pos": "CB",
+          "name": "اوتامندی"
+        },
+        {
+          "pos": "LB",
+          "name": "تاگلیافیکو"
+        },
+        {
+          "pos": "CM",
+          "name": "دی‌پائول"
+        },
+        {
+          "pos": "CM",
+          "name": "فرناندز"
+        },
+        {
+          "pos": "CM",
+          "name": "مک‌آلیستر"
+        },
+        {
+          "pos": "RW",
+          "name": "دی‌ماریا"
+        },
+        {
+          "pos": "LW",
+          "name": "آلوارز"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-chelsea-2012-st",
+    "categories": [
+      "premier-league",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مهاجم قهرمانی چلسی در مونیخ ۲۰۱۲؟",
+    "options": [
+      "دروگبا",
+      "تورس",
+      "لامپارد",
+      "کالوها"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "چلسی · ۱۱–۱۲",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "چِک"
+        },
+        {
+          "pos": "RB",
+          "name": "بوزینگوا"
+        },
+        {
+          "pos": "CB",
+          "name": "تری"
+        },
+        {
+          "pos": "CB",
+          "name": "کاهیل"
+        },
+        {
+          "pos": "LB",
+          "name": "کول"
+        },
+        {
+          "pos": "CDM",
+          "name": "ملِی‌تو"
+        },
+        {
+          "pos": "CDM",
+          "name": "رمیرز"
+        },
+        {
+          "pos": "RW",
+          "name": "کالوها"
+        },
+        {
+          "pos": "CAM",
+          "name": "ماتا"
+        },
+        {
+          "pos": "LW",
+          "name": "هازارد"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-spain-2010-cam",
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "گلزن فینال ۲۰۱۰ در خط هافبک اسپانیا؟",
+    "options": [
+      "اینیستا",
+      "ژاوی",
+      "ویا",
+      "تورس"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "اسپانیا · ۲۰۱۰",
+      "formation": "۴-۳-۳",
+      "blankIndex": 7,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "کاسياس"
+        },
+        {
+          "pos": "RB",
+          "name": "راמוס"
+        },
+        {
+          "pos": "CB",
+          "name": "پیکه"
+        },
+        {
+          "pos": "CB",
+          "name": "پویول"
+        },
+        {
+          "pos": "LB",
+          "name": "کاپدویلا"
+        },
+        {
+          "pos": "CM",
+          "name": "بوسکتس"
+        },
+        {
+          "pos": "CM",
+          "name": "ژاوی"
+        },
+        {
+          "pos": "CM",
+          "name": null
+        },
+        {
+          "pos": "RW",
+          "name": "پدرو"
+        },
+        {
+          "pos": "ST",
+          "name": "ویا"
+        },
+        {
+          "pos": "LW",
+          "name": "تورس"
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-dortmund-2013-st",
+    "categories": [
+      "bundesliga",
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "مهاجم دورتموند فینالیست ۲۰۱۳؟",
+    "options": [
+      "لواندوفسکی",
+      "رویس",
+      "گوتزه",
+      "اوبامه‌یانگ"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "دورتموند · ۱۲–۱۳",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "وایدن‌فلر"
+        },
+        {
+          "pos": "RB",
+          "name": "پیزچِک"
+        },
+        {
+          "pos": "CB",
+          "name": "سوبوتیچ"
+        },
+        {
+          "pos": "CB",
+          "name": "هوملس"
+        },
+        {
+          "pos": "LB",
+          "name": "اشملتسر"
+        },
+        {
+          "pos": "CDM",
+          "name": "بِندر"
+        },
+        {
+          "pos": "CDM",
+          "name": "گوندوعان"
+        },
+        {
+          "pos": "RW",
+          "name": "بلامشیچ"
+        },
+        {
+          "pos": "CAM",
+          "name": "گوتزه"
+        },
+        {
+          "pos": "LW",
+          "name": "رویس"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-napoli-maradona-st",
+    "categories": [
+      "serie-a",
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "ستاره ناپولی اسکودتو ۸۷؟",
+    "options": [
+      "مارادونا",
+      "کاره‌کا",
+      "جیوردانو",
+      "فرناندو دِ ناپولی"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "ناپولی · ۱۹۸۶–۸۷",
+      "formation": "۴-۳-۳",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "گارت"
+        },
+        {
+          "pos": "RB",
+          "name": "فراری"
+        },
+        {
+          "pos": "CB",
+          "name": "باگِس"
+        },
+        {
+          "pos": "CB",
+          "name": "فِرارا"
+        },
+        {
+          "pos": "LB",
+          "name": "رِنیکا"
+        },
+        {
+          "pos": "CM",
+          "name": "بِردی"
+        },
+        {
+          "pos": "CM",
+          "name": "دِ ناپولی"
+        },
+        {
+          "pos": "CM",
+          "name": "آلِمانو"
+        },
+        {
+          "pos": "RW",
+          "name": "کاره‌کا"
+        },
+        {
+          "pos": "LW",
+          "name": "جیوردانو"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-iran-2022-gk",
+    "categories": [
+      "team-melli",
+      "world-cup"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "دروازه‌بان ایران در قطر ۲۰۲۲؟",
+    "options": [
+      "بیرانوند",
+      "نی‌سیف",
+      "حجازی",
+      "عابدزاده"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "ایران · قطر ۲۰۲۲",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 0,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": null
+        },
+        {
+          "pos": "RB",
+          "name": "محرم"
+        },
+        {
+          "pos": "CB",
+          "name": "کنعانی"
+        },
+        {
+          "pos": "CB",
+          "name": "حکان"
+        },
+        {
+          "pos": "LB",
+          "name": "حاج‌صفی"
+        },
+        {
+          "pos": "CDM",
+          "name": "نوراللهی"
+        },
+        {
+          "pos": "CDM",
+          "name": "اژه‌ای"
+        },
+        {
+          "pos": "RW",
+          "name": "جهانبخش"
+        },
+        {
+          "pos": "CAM",
+          "name": "قدوس"
+        },
+        {
+          "pos": "LW",
+          "name": "امیری"
+        },
+        {
+          "pos": "ST",
+          "name": "طارمی"
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-psg-2020-st",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مهاجم نوک پاریس در فینال ۲۰۲۰؟",
+    "options": [
+      "امباپه",
+      "نیمار",
+      "ایکاردی",
+      "دی‌ماریا"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "پاری‌سن‌ژرمن · ۱۹–۲۰",
+      "formation": "۴-۳-۳",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "ناواس"
+        },
+        {
+          "pos": "RB",
+          "name": "مه‌ر"
+        },
+        {
+          "pos": "CB",
+          "name": "تیلو"
+        },
+        {
+          "pos": "CB",
+          "name": "کیمپمبه"
+        },
+        {
+          "pos": "LB",
+          "name": "برنات"
+        },
+        {
+          "pos": "CM",
+          "name": "مارکینیوس"
+        },
+        {
+          "pos": "CM",
+          "name": "پاردس"
+        },
+        {
+          "pos": "CM",
+          "name": "وراتی"
+        },
+        {
+          "pos": "RW",
+          "name": "دی‌ماریا"
+        },
+        {
+          "pos": "LW",
+          "name": "نیمار"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-tottenham-2019-st",
+    "categories": [
+      "premier-league",
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "مهاجم اسپرز فینالیست ۲۰۱۹؟",
+    "options": [
+      "کین",
+      "سون",
+      "آلی",
+      "لوکاس"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "تاتنهام · ۱۸–۱۹",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "لوریس"
+        },
+        {
+          "pos": "RB",
+          "name": "تریپیر"
+        },
+        {
+          "pos": "CB",
+          "name": "آلدروایرلد"
+        },
+        {
+          "pos": "CB",
+          "name": "ورتونخن"
+        },
+        {
+          "pos": "LB",
+          "name": "روز"
+        },
+        {
+          "pos": "CDM",
+          "name": "وانکنسلاار"
+        },
+        {
+          "pos": "CDM",
+          "name": "سیسوکو"
+        },
+        {
+          "pos": "RW",
+          "name": "لوکاس"
+        },
+        {
+          "pos": "CAM",
+          "name": "اریکسن"
+        },
+        {
+          "pos": "LW",
+          "name": "سون"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-esteghlal-acl-st",
+    "categories": [
+      "iran",
+      "asia"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مهاجم کلاسیک استقلال در نسل آسیایی؟",
+    "options": [
+      "علی‌رضا اکبرپور",
+      "پرویز مظلومی",
+      "فرهاد مجیدی",
+      "آرش برهانی"
+    ],
+    "correct": "C",
+    "payload": {
+      "teamName": "استقلال · نسل آسیا",
+      "formation": "۴-۴-۲",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "حجازی"
+        },
+        {
+          "pos": "RB",
+          "name": "نیکبخت"
+        },
+        {
+          "pos": "CB",
+          "name": "نکونام"
+        },
+        {
+          "pos": "CB",
+          "name": "آیتک"
+        },
+        {
+          "pos": "LB",
+          "name": "منصوریان"
+        },
+        {
+          "pos": "RM",
+          "name": "برهانی"
+        },
+        {
+          "pos": "CM",
+          "name": "باقری"
+        },
+        {
+          "pos": "CM",
+          "name": "کریمی"
+        },
+        {
+          "pos": "LM",
+          "name": "مجیدی"
+        },
+        {
+          "pos": "ST",
+          "name": "دایی"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-ajax-2019-cam",
+    "categories": [
+      "euro-leagues",
+      "ucl"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "مغز حمله آژاکس ۲۰۱۹؟",
+    "options": [
+      "دی‌یونگ",
+      "زیه‌خ",
+      "ون‌دِبیک",
+      "تادیچ"
+    ],
+    "correct": "D",
+    "payload": {
+      "teamName": "آژاکس · ۱۸–۱۹",
+      "formation": "۴-۲-۳-۱",
+      "blankIndex": 8,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "اونانا"
+        },
+        {
+          "pos": "RB",
+          "name": "مازور"
+        },
+        {
+          "pos": "CB",
+          "name": "دی‌لیخت"
+        },
+        {
+          "pos": "CB",
+          "name": "بلیاند"
+        },
+        {
+          "pos": "LB",
+          "name": "تگلم"
+        },
+        {
+          "pos": "CDM",
+          "name": "اسخونه"
+        },
+        {
+          "pos": "CDM",
+          "name": "دی‌یونگ"
+        },
+        {
+          "pos": "RW",
+          "name": "زیه‌خ"
+        },
+        {
+          "pos": "CAM",
+          "name": null
+        },
+        {
+          "pos": "LW",
+          "name": "نِرِس"
+        },
+        {
+          "pos": "ST",
+          "name": "هانتلار"
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-brazil-1970-st",
+    "categories": [
+      "world-cup",
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "مهاجم نوک برزیل ۱۹۷۰؟",
+    "options": [
+      "پله",
+      "ژایرزینیو",
+      "توستائو",
+      "ریولینو"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "برزیل · ۱۹۷۰",
+      "formation": "۴-۳-۳",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "فلیکس"
+        },
+        {
+          "pos": "RB",
+          "name": "کارلوس آلبرتو"
+        },
+        {
+          "pos": "CB",
+          "name": "بریتو"
+        },
+        {
+          "pos": "CB",
+          "name": "پیتزا"
+        },
+        {
+          "pos": "LB",
+          "name": "اِدِر"
+        },
+        {
+          "pos": "CM",
+          "name": "کلوادوآدو"
+        },
+        {
+          "pos": "CM",
+          "name": "ژرسون"
+        },
+        {
+          "pos": "CM",
+          "name": "ریولینو"
+        },
+        {
+          "pos": "RW",
+          "name": "ژایرزینیو"
+        },
+        {
+          "pos": "LW",
+          "name": "توستائو"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-arsenal-2004-st",
+    "categories": [
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مهاجم شکست‌ناپذیر آرسنال ۰۳–۰۴؟",
+    "options": [
+      "آنری",
+      "برگکمپ",
+      "پیرس",
+      "ویلتورد"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "آرسنال · ۰۳–۰۴",
+      "formation": "۴-۴-۲",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "لِمان"
+        },
+        {
+          "pos": "RB",
+          "name": "لورن"
+        },
+        {
+          "pos": "CB",
+          "name": "کمبل"
+        },
+        {
+          "pos": "CB",
+          "name": "توره"
+        },
+        {
+          "pos": "LB",
+          "name": "کولو"
+        },
+        {
+          "pos": "RM",
+          "name": "لِیونگبرگ"
+        },
+        {
+          "pos": "CM",
+          "name": "ویرا"
+        },
+        {
+          "pos": "CM",
+          "name": "ژیلبرتو"
+        },
+        {
+          "pos": "LM",
+          "name": "پیرس"
+        },
+        {
+          "pos": "ST",
+          "name": "برگکمپ"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
+      ]
+    }
+  },
+  {
+    "key": "mxi-juve-2015-st",
+    "categories": [
+      "serie-a",
+      "ucl"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "مهاجم یووه فینالیست ۲۰۱۵؟",
+    "options": [
+      "موراتا",
+      "تِوِز",
+      "مانجوکیچ",
+      "لورنتِه"
+    ],
+    "correct": "A",
+    "payload": {
+      "teamName": "یوونتوس · ۱۴–۱۵",
+      "formation": "۳-۵-۲",
+      "blankIndex": 10,
+      "slots": [
+        {
+          "pos": "GK",
+          "name": "بوفون"
+        },
+        {
+          "pos": "CB",
+          "name": "بارزاگلی"
+        },
+        {
+          "pos": "CB",
+          "name": "بونوچی"
+        },
+        {
+          "pos": "CB",
+          "name": "کیه‌لینی"
+        },
+        {
+          "pos": "RWB",
+          "name": "لیخت‌اشتاینر"
+        },
+        {
+          "pos": "LWB",
+          "name": "اِورا"
+        },
+        {
+          "pos": "CM",
+          "name": "پوگبا"
+        },
+        {
+          "pos": "CM",
+          "name": "پیرلو"
+        },
+        {
+          "pos": "CM",
+          "name": "ویدال"
+        },
+        {
+          "pos": "ST",
+          "name": "تِوِز"
+        },
+        {
+          "pos": "ST",
+          "name": null
+        }
       ]
     }
   }

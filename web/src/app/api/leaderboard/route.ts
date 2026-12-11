@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { getLeaderboard, type LeaderboardBoard } from "@/lib/leaderboard";
+import { getLeaderboard, parseLeaderboardBoard } from "@/lib/leaderboard";
 
-/** Public classic leaderboard (rating or xp). Viewer rank when logged in. */
+/** Public leaderboards: rating | xp | higher | higher-week. Viewer rank when logged in. */
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
-    const boardParam = url.searchParams.get("board");
-    const board: LeaderboardBoard = boardParam === "xp" ? "xp" : "rating";
+    const board = parseLeaderboardBoard(url.searchParams.get("board"));
     const limitRaw = Number(url.searchParams.get("limit") ?? "20");
     const limit = Number.isFinite(limitRaw) ? limitRaw : 20;
 

@@ -25,6 +25,12 @@ export default function SoloPickerPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [higherOn, setHigherOn] = useState(true);
+  const [mysteryOn, setMysteryOn] = useState(true);
+  const [disabledModes, setDisabledModes] = useState<string[]>([]);
+
+  function modeOn(id: string) {
+    return !disabledModes.includes(id);
+  }
 
   useEffect(() => {
     void (async () => {
@@ -36,9 +42,19 @@ export default function SoloPickerPage() {
           categories?: Cat[];
         };
         const econ = await fetch("/api/economy");
-        const econData = (await econ.json()) as { higherLowerEnabled?: boolean };
+        const econData = (await econ.json()) as {
+          higherLowerEnabled?: boolean;
+          mysteryPlayerSoloEnabled?: boolean;
+          disabledSoloModes?: string[];
+        };
         if (typeof econData.higherLowerEnabled === "boolean") {
           setHigherOn(econData.higherLowerEnabled);
+        }
+        if (typeof econData.mysteryPlayerSoloEnabled === "boolean") {
+          setMysteryOn(econData.mysteryPlayerSoloEnabled);
+        }
+        if (Array.isArray(econData.disabledSoloModes)) {
+          setDisabledModes(econData.disabledSoloModes.map((m) => String(m).toLowerCase()));
         }
         if (res.status === 401) {
           router.push("/prototype/login?next=/prototype/solo");
@@ -139,71 +155,98 @@ export default function SoloPickerPage() {
       </Link>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link
-          href="/prototype/arena?mode=career"
-          className="rounded-xl border border-xp/40 bg-xp/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">مسیر</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Career</div>
-        </Link>
-        {higherOn ? (
-        <Link
-          href="/prototype/arena?mode=higher"
-          className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">بیشتر</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">H / L</div>
-        </Link>
+        {mysteryOn ? (
+          <Link
+            href="/prototype/mystery"
+            className="col-span-2 rounded-xl border border-coin/45 bg-coin/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">من کی هستم؟</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">
+              Mystery Player · سرنخ تدریجی
+            </div>
+          </Link>
         ) : null}
-        <Link
-          href="/prototype/arena?mode=missing"
-          className="rounded-xl border border-money/40 bg-money/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">ترکیب</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Missing XI</div>
-        </Link>
-        <Link
-          href="/prototype/arena?mode=kit"
-          className="rounded-xl border border-coin/40 bg-coin/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">کیت</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Kit Quiz</div>
-        </Link>
-        <Link
-          href="/prototype/arena?mode=logo"
-          className="rounded-xl border border-rating/40 bg-rating/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">لوگو</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Logo Quiz</div>
-        </Link>
-        <Link
-          href="/prototype/arena?mode=silhouette"
-          className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">سایه</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Who&apos;s That?</div>
-        </Link>
-        <Link
-          href="/prototype/arena?mode=stadium"
-          className="rounded-xl border border-primary/40 bg-primary/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">استادیوم</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Stadium</div>
-        </Link>
-        <Link
-          href="/prototype/arena?mode=speed"
-          className="rounded-xl border border-danger/40 bg-danger/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">سرعت</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Speed 60s</div>
-        </Link>
-        <Link
-          href="/prototype/arena?mode=survival"
-          className="col-span-2 rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
-        >
-          <div className="text-[11px] font-black text-text">بقا</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">Survival · ۳ جان</div>
-        </Link>
+        {modeOn("career") ? (
+          <Link
+            href="/prototype/arena?mode=career"
+            className="rounded-xl border border-xp/40 bg-xp/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">مسیر</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Career</div>
+          </Link>
+        ) : null}
+        {higherOn && modeOn("higher") ? (
+          <Link
+            href="/prototype/arena?mode=higher"
+            className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">بیشتر</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">H / L</div>
+          </Link>
+        ) : null}
+        {modeOn("missing") ? (
+          <Link
+            href="/prototype/arena?mode=missing"
+            className="rounded-xl border border-money/40 bg-money/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">ترکیب</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Missing XI</div>
+          </Link>
+        ) : null}
+        {modeOn("kit") ? (
+          <Link
+            href="/prototype/arena?mode=kit"
+            className="rounded-xl border border-coin/40 bg-coin/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">کیت</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Kit Quiz</div>
+          </Link>
+        ) : null}
+        {modeOn("logo") ? (
+          <Link
+            href="/prototype/arena?mode=logo"
+            className="rounded-xl border border-rating/40 bg-rating/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">لوگو</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Logo Quiz</div>
+          </Link>
+        ) : null}
+        {modeOn("silhouette") ? (
+          <Link
+            href="/prototype/arena?mode=silhouette"
+            className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">سایه</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Who&apos;s That?</div>
+          </Link>
+        ) : null}
+        {modeOn("stadium") ? (
+          <Link
+            href="/prototype/arena?mode=stadium"
+            className="rounded-xl border border-primary/40 bg-primary/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">استادیوم</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Stadium</div>
+          </Link>
+        ) : null}
+        {modeOn("speed") ? (
+          <Link
+            href="/prototype/arena?mode=speed"
+            className="rounded-xl border border-danger/40 bg-danger/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">سرعت</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Speed 60s</div>
+          </Link>
+        ) : null}
+        {modeOn("survival") ? (
+          <Link
+            href="/prototype/arena?mode=survival"
+            className="col-span-2 rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
+          >
+            <div className="text-[11px] font-black text-text">بقا</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">Survival · ۳ جان</div>
+          </Link>
+        ) : null}
       </div>
 
       <Link href="/prototype/play" className="block text-center text-[11px] font-bold text-secondary">

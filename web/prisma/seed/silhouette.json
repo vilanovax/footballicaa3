@@ -522,5 +522,280 @@
       "showHint": false,
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='13' ry='14' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M86 60 L116 38 L122 48 L92 74z' fill='#111'/><path d='M40 76 L14 92 L22 102 L48 84z' fill='#111'/></svg>"
     }
+  },
+  {
+    "key": "sil-de-bruyne",
+    "categories": [
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سایه هافبک بلژیکی سیتی؟",
+    "options": [
+      "دی‌بروینه",
+      "هازارد",
+      "لوکاکو",
+      "کاراسکو"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "بلژیک · پلی‌میکر",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-van-dijk",
+    "categories": [
+      "premier-league",
+      "legends"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سایه مدافع هلندی لیورپول؟",
+    "options": [
+      "فن‌دایک",
+      "ماتپی",
+      "دی‌لیخت",
+      "آکه"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "هلند · دفاع میانی",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-lewandowski",
+    "categories": [
+      "legends",
+      "bundesliga"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سایه مهاجم لهستانی؟",
+    "options": [
+      "لواندوفسکی",
+      "میلک",
+      "پیاتک",
+      "ژرودکی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "لهستان · مهاجم نوک",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-vinicius",
+    "categories": [
+      "la-liga",
+      "legends"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه وینگر برزیلی رئال؟",
+    "options": [
+      "وینوسیوس",
+      "رودریگو",
+      "نیمار",
+      "ویینی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "برزیل · وینگر چپ",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-rodri",
+    "categories": [
+      "premier-league",
+      "awards"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه هافبک دفاعی توپ طلا ۲۰۲۴؟",
+    "options": [
+      "رودری",
+      "کاسه‌میرو",
+      "بوشکتس",
+      "رایس"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "اسپانیا · هافبک دفاعی",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-courtois",
+    "categories": [
+      "goalkeepers",
+      "la-liga"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه دروازه‌بان بلژیکی رئال؟",
+    "options": [
+      "کورتوا",
+      "اوبلاک",
+      "مینیان",
+      "آلیسون"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "بلژیک · دروازه‌بان",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-alisson",
+    "categories": [
+      "goalkeepers",
+      "premier-league"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه دروازه‌بان برزیلی لیورپول؟",
+    "options": [
+      "آلیسون",
+      "ادرسون",
+      "ناواس",
+      "لوریس"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "برزیل · دروازه‌بان",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-griezmann",
+    "categories": [
+      "la-liga",
+      "world-cup"
+    ],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "سایه مهاجم فرانسوی اتلتیکو؟",
+    "options": [
+      "گریزمان",
+      "امباپه",
+      "ژیرو",
+      "لاکازت"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "فرانسه · مهاجم دوم",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-kane",
+    "categories": [
+      "bundesliga",
+      "premier-league"
+    ],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سایه مهاجم انگلیسی بایرن؟",
+    "options": [
+      "کین",
+      "رشفورد",
+      "استرلینگ",
+      "ووتونز"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "انگلیس · مهاجم نوک",
+      "showHint": true,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-odygaard",
+    "categories": [
+      "premier-league"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سایه هافبک نروژی آرسنال — بدون راهنما؟",
+    "options": [
+      "اوده‌گار",
+      "اسمیت‌رو",
+      "ساکا",
+      "مارتینلی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "نروژ · هافبک هجومی",
+      "showHint": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-ghoddos",
+    "categories": [
+      "team-melli",
+      "premier-league"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سایه هافبک ایرانی برنتفورد؟",
+    "options": [
+      "قدوس",
+      "جهانبخش",
+      "امیری",
+      "نوراللهی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "ایران · هافبک",
+      "showHint": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
+  },
+  {
+    "key": "sil-pirlo-nohint",
+    "categories": [
+      "serie-a",
+      "legends"
+    ],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سایه پلی‌میکر ایتالیایی — بدون راهنما؟",
+    "options": [
+      "پیرلو",
+      "توتی",
+      "دل‌پیرو",
+      "مالدینی"
+    ],
+    "correct": "A",
+    "payload": {
+      "kind": "silhouette",
+      "hintFa": "ایتالیا · هافبک عمیق",
+      "showHint": false,
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'><rect width='120' height='160' rx='12' fill='#0d141c'/><ellipse cx='60' cy='28' rx='14' ry='15' fill='#111'/><path d='M48 42c0 18 4 38 8 52l-10 42h14l8-32 6 32h14l-8-44c6-14 8-32 4-50z' fill='#111'/><path d='M40 70 L16 54 L10 64 L44 84z' fill='#111'/><path d='M82 68 L108 84 L100 94 L74 80z' fill='#111'/></svg>"
+    }
   }
 ]

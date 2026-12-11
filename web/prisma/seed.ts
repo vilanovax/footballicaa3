@@ -8,6 +8,7 @@ import {
   QuestionTemplate,
 } from "@prisma/client";
 import { compileAnswer } from "../src/lib/grid/names";
+import { buildFootballerLookupKeys, parseClues } from "../src/lib/mystery";
 
 const prisma = new PrismaClient();
 const seedDir = join(__dirname, "seed");
@@ -960,6 +961,7 @@ async function main() {
   const { ensureSeedBotPersonas } = await import("../src/lib/bot-persona");
   await ensureSeedBotPersonas();
   await seedSampleGrid();
+  await seedMysteryPlayer();
 
   console.log("Seed OK", {
     categories: await prisma.category.count(),
@@ -1005,7 +1007,101 @@ async function main() {
     }),
     links: await prisma.questionCategory.count(),
     botPersonas: await prisma.botPersona.count(),
+    footballers: await prisma.footballer.count(),
+    mysteryPuzzles: await prisma.mysteryPuzzle.count({ where: { isPublished: true } }),
   });
+}
+
+async function seedMysteryPlayer() {
+  type FbRow = {
+    key: string;
+    nameFa: string;
+    nameEn?: string;
+    aliases?: string[];
+    nationalityFa?: string;
+    positionFa?: string;
+    blurbFa?: string;
+  };
+  type PzRow = {
+    key: string;
+    footballerKey: string;
+    categorySlug: string;
+    difficulty: keyof typeof QuestionDifficulty;
+    titleFa?: string;
+    clues: unknown;
+  };
+  const pack = loadJson<{ footballers: FbRow[]; puzzles: PzRow[] }>("mystery.json");
+  const idByKey = new Map<string, string>();
+
+  for (const fb of pack.footballers) {
+    const aliases = fb.aliases ?? [];
+    const lookupKeys = buildFootballerLookupKeys({
+      nameFa: fb.nameFa,
+      nameEn: fb.nameEn,
+      aliases,
+    });
+    const row = await prisma.footballer.upsert({
+      where: { key: fb.key },
+      create: {
+        key: fb.key,
+        nameFa: fb.nameFa,
+        nameEn: fb.nameEn ?? null,
+        aliases,
+        lookupKeys,
+        nationalityFa: fb.nationalityFa ?? null,
+        positionFa: fb.positionFa ?? null,
+        blurbFa: fb.blurbFa ?? null,
+        isActive: true,
+      },
+      update: {
+        nameFa: fb.nameFa,
+        nameEn: fb.nameEn ?? null,
+        aliases,
+        lookupKeys,
+        nationalityFa: fb.nationalityFa ?? null,
+        positionFa: fb.positionFa ?? null,
+        blurbFa: fb.blurbFa ?? null,
+        isActive: true,
+      },
+    });
+    idByKey.set(fb.key, row.id);
+  }
+
+  for (const pz of pack.puzzles) {
+    const footballerId = idByKey.get(pz.footballerKey);
+    if (!footballerId) {
+      throw new Error(`Mystery puzzle ${pz.key}: unknown footballer ${pz.footballerKey}`);
+    }
+    const parsed = parseClues(pz.clues);
+    if (!parsed.ok) {
+      throw new Error(`Mystery puzzle ${pz.key}: ${parsed.error}`);
+    }
+    await prisma.mysteryPuzzle.upsert({
+      where: { key: pz.key },
+      create: {
+        key: pz.key,
+        footballerId,
+        titleFa: pz.titleFa ?? null,
+        categorySlug: pz.categorySlug,
+        difficulty: QuestionDifficulty[pz.difficulty],
+        clues: parsed.clues,
+        status: "PUBLISHED",
+        isPublished: true,
+        version: 1,
+        locale: "fa",
+      },
+      update: {
+        footballerId,
+        titleFa: pz.titleFa ?? null,
+        categorySlug: pz.categorySlug,
+        difficulty: QuestionDifficulty[pz.difficulty],
+        clues: parsed.clues,
+        status: "PUBLISHED",
+        isPublished: true,
+        locale: "fa",
+      },
+    });
+  }
 }
 
 const entry = process.argv.includes("--grid-only") ? seedSampleGrid() : main();

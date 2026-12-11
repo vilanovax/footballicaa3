@@ -32,6 +32,9 @@ type Config = {
   rankedBotEnabled: boolean;
   ticTacToeEnabled: boolean;
   higherLowerEnabled: boolean;
+  mysteryPlayerSoloEnabled: boolean;
+  mysteryPlayerDuelEnabled: boolean;
+  mysteryWrongPenalty: number;
   botEasyAccuracyPct: number;
   botFairAccuracyPct: number;
   botHardAccuracyPct: number;
@@ -83,6 +86,7 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
       "friendlyBotAfterSeconds",
       "rankedBotEnabled",
       "ticTacToeEnabled",
+      "mysteryPlayerDuelEnabled",
       "botEasyAccuracyPct",
       "botFairAccuracyPct",
       "botHardAccuracyPct",
@@ -98,6 +102,8 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
     hint: "پاداش انفرادی",
     keys: [
       "higherLowerEnabled",
+      "mysteryPlayerSoloEnabled",
+      "mysteryWrongPenalty",
       "soloXpBase",
       "soloXpPerCorrect",
       "soloCoinBase",
@@ -563,6 +569,9 @@ export default function AdminConfigPage() {
       const payload: Record<string, unknown> = {
         rankedBotEnabled: config.rankedBotEnabled,
         ticTacToeEnabled: Boolean(config.ticTacToeEnabled),
+        higherLowerEnabled: Boolean(config.higherLowerEnabled),
+        mysteryPlayerSoloEnabled: Boolean(config.mysteryPlayerSoloEnabled),
+        mysteryPlayerDuelEnabled: Boolean(config.mysteryPlayerDuelEnabled),
         vaultTiers: config.vaultTiers.map((t) => ({
           level: t.level,
           capacity: t.capacity,
@@ -855,6 +864,14 @@ export default function AdminConfigPage() {
                     tone="primary"
                     onChange={(v) => setConfig({ ...config, ticTacToeEnabled: v })}
                   />
+                  <ToggleCard
+                    checked={Boolean(config.mysteryPlayerDuelEnabled)}
+                    dirty={dirtyKeys.has("mysteryPlayerDuelEnabled")}
+                    title="من کی هستم؟ · دوئل"
+                    subtitle="فعلاً خاموش — موتور دوئل هنوز آماده نیست"
+                    tone="coin"
+                    onChange={(v) => setConfig({ ...config, mysteryPlayerDuelEnabled: v })}
+                  />
                 </div>
 
                 <div className="rounded-2xl border border-border/40 bg-[#0f1824]/70 p-3">
@@ -975,6 +992,24 @@ export default function AdminConfigPage() {
                   tone="primary"
                   onChange={(v) => setConfig({ ...config, higherLowerEnabled: v })}
                 />
+                <ToggleCard
+                  checked={Boolean(config.mysteryPlayerSoloEnabled)}
+                  dirty={dirtyKeys.has("mysteryPlayerSoloEnabled")}
+                  title="من کی هستم؟ · سولو"
+                  subtitle="خاموش = مود از لیست سولو پنهان و API رد می‌شود"
+                  tone="primary"
+                  onChange={(v) => setConfig({ ...config, mysteryPlayerSoloEnabled: v })}
+                />
+                <div className="max-w-xs">
+                  <NumField
+                    label="جریمه پاسخ اشتباه (من کی هستم؟)"
+                    value={config.mysteryWrongPenalty ?? 5}
+                    dirty={dirtyKeys.has("mysteryWrongPenalty")}
+                    min={0}
+                    max={50}
+                    onChange={(n) => setNum("mysteryWrongPenalty", n)}
+                  />
+                </div>
                 <RewardMatrix
                   title="پاداش Solo"
                   config={config}
