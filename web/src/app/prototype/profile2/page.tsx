@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
+import Profile2Client from "./Profile2Client";
 
-/** A/B closed — profile2 won; canonical Ship route is `/prototype/profile`. */
-export default function Profile2Redirect() {
-  redirect("/prototype/profile");
+/** Lab route for iterating profile UX — ship stays at `/prototype/profile`. */
+export default function Profile2Page() {
+  return <Profile2Client />;
 }
