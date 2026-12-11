@@ -262,6 +262,8 @@ function modeChip(mode?: string) {
       return "مسیر";
     case "higher":
       return "بیشتر/کمتر";
+    case "higher-duel":
+      return "بیشتر/کمتر · حریف";
     case "missing":
       return "ترکیب";
     case "kit":

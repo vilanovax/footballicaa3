@@ -68,6 +68,7 @@ const SESSION_USER_SELECT = {
   vaultLevel: true,
   ratingClassic: true,
   soloBestScore: true,
+  higherBestStreak: true,
   isActive: true,
   createdAt: true,
   updatedAt: true,
@@ -88,6 +89,7 @@ export type SessionUser = {
   vaultLevel: number;
   ratingClassic: number;
   soloBestScore: number;
+  higherBestStreak: number;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

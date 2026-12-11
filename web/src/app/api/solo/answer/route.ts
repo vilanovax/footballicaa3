@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { finishSoloMatch } from "@/lib/solo-finish";
+import { higherValuesFromPayload, isHigherSuddenRule } from "@/lib/modes";
 import {
   assertSameOrigin,
   rateLimitOrThrow,
@@ -94,18 +95,24 @@ export async function POST(req: Request) {
       // Idempotent replay (double-submit / lost response) — return prior grade.
       const priorQuestion = await prisma.question.findUnique({
         where: { id: turn.questionId },
-        select: { correctKey: true },
+        select: { correctKey: true, payload: true },
       });
       const answeredCount = await prisma.matchTurn.count({
         where: { matchId, seat: 0, answeredAt: { not: null } },
       });
+      const higherSudden = isHigherSuddenRule(match.ruleVersion);
+      const reveal = higherSudden ? higherValuesFromPayload(priorQuestion?.payload) : null;
       return NextResponse.json({
         ok: true,
         replay: true,
         isCorrect: Boolean(turn.isCorrect),
         correctKey: priorQuestion?.correctKey ?? null,
         score: player.score,
-        done: answeredCount >= match.questionCount || match.status !== "PLAYING",
+        done:
+          (higherSudden && !turn.isCorrect) ||
+          answeredCount >= match.questionCount ||
+          match.status !== "PLAYING",
+        reveal,
         rewards: null,
         record: null,
         missionsTouched: [],
@@ -114,15 +121,17 @@ export async function POST(req: Request) {
 
     const question = await prisma.question.findUnique({
       where: { id: turn.questionId },
-      select: { correctKey: true },
+      select: { correctKey: true, payload: true },
     });
     if (!question) {
       return NextResponse.json({ ok: false, error: "بانک سؤال ناقص" }, { status: 500 });
     }
 
+    const higherSudden = isHigherSuddenRule(match.ruleVersion);
     const timedOut = selectedKey === "TIMEOUT";
     const isCorrect = !timedOut && selectedKey === question.correctKey;
-    const scoreDelta = isCorrect ? 100 : 0;
+    const scoreDelta = higherSudden ? (isCorrect ? 1 : 0) : isCorrect ? 100 : 0;
+    const reveal = higherSudden ? higherValuesFromPayload(question.payload) : null;
 
     const result = await prisma.$transaction(async (tx) => {
       const claimed = await tx.matchTurn.updateMany({
@@ -147,7 +156,8 @@ export async function POST(req: Request) {
       const answeredCount = await tx.matchTurn.count({
         where: { matchId, seat: 0, answeredAt: { not: null } },
       });
-      const lastQuestion = answeredCount >= match.questionCount;
+      const suddenEnd = higherSudden && !isCorrect;
+      const lastQuestion = suddenEnd || answeredCount >= match.questionCount;
 
       return {
         conflict: false as const,
@@ -164,7 +174,7 @@ export async function POST(req: Request) {
       const priorQuestion = again
         ? await prisma.question.findUnique({
             where: { id: again.questionId },
-            select: { correctKey: true },
+            select: { correctKey: true, payload: true },
           })
         : null;
       return NextResponse.json({
@@ -173,7 +183,8 @@ export async function POST(req: Request) {
         isCorrect: Boolean(again?.isCorrect),
         correctKey: priorQuestion?.correctKey ?? null,
         score: player.score,
-        done: false,
+        done: higherSudden && again?.isCorrect === false,
+        reveal: higherSudden ? higherValuesFromPayload(priorQuestion?.payload) : null,
         rewards: null,
         record: null,
         missionsTouched: [],
@@ -182,6 +193,21 @@ export async function POST(req: Request) {
 
     // Last question: return the grade immediately so the arena never freezes
     // waiting on mission/vault writes. finalize in the background (idempotent).
+    if (result.lastQuestion && higherSudden) {
+      const finished = await finishSoloMatch({ userId: user.id, matchId });
+      return NextResponse.json({
+        ok: true,
+        isCorrect,
+        correctKey: question.correctKey,
+        score: finished.score,
+        done: true,
+        reveal,
+        rewards: finished.rewards,
+        record: finished.record,
+        missionsTouched: finished.missionsTouched,
+      });
+    }
+
     if (result.lastQuestion) {
       void finishSoloMatch({ userId: user.id, matchId }).catch((err) => {
         console.error("[solo/answer] finishSoloMatch", matchId, err);
@@ -205,6 +231,7 @@ export async function POST(req: Request) {
       correctKey: question.correctKey,
       score: result.score,
       done: false,
+      reveal,
       rewards: null,
       record: null,
       missionsTouched: [],

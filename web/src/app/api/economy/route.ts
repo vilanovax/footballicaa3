@@ -15,6 +15,7 @@ export async function GET() {
       ok: true,
       xpPerLevel: Math.max(1, row.xpPerLevel || DEFAULT_XP_PER_LEVEL),
       vaultTiers: mergeVaultTiers(vaultNumbers),
+      higherLowerEnabled: row.higherLowerEnabled,
     });
   } catch {
     return NextResponse.json(
@@ -22,6 +23,7 @@ export async function GET() {
         ok: true,
         xpPerLevel: DEFAULT_XP_PER_LEVEL,
         vaultTiers: mergeVaultTiers(null),
+        higherLowerEnabled: true,
       },
       { status: 200 },
     );

@@ -22,9 +22,11 @@ export async function POST(req: Request) {
     const rule =
       body.rule === "tactical"
         ? "tactical"
-        : body.rule === "category-rival" || body.rule === "rival"
-          ? "category-rival"
-          : "classic";
+        : body.rule === "higher" || body.rule === "higher-duel"
+          ? "higher"
+          : body.rule === "category-rival" || body.rule === "rival"
+            ? "category-rival"
+            : "classic";
     const result = await joinOpenDuel({
       guestUserId: user.id,
       guestLevel: user.level,

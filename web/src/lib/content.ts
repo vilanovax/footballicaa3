@@ -200,10 +200,14 @@ export function toClientQuestion(
       anchor?: { name?: unknown };
       challenge?: { name?: unknown };
     };
-    // Never send numeric values to client before answer.
+    // Anchor value is visible. Challenge value stays server-side until the answer.
+    const anchorValue = (raw.anchor as { value?: unknown } | undefined)?.value;
     payload = {
       statLabelFa: typeof raw.statLabelFa === "string" ? raw.statLabelFa : "",
-      anchor: { name: String(raw.anchor?.name ?? "") },
+      anchor: {
+        name: String(raw.anchor?.name ?? ""),
+        ...(typeof anchorValue === "number" ? { value: anchorValue } : {}),
+      },
       challenge: { name: String(raw.challenge?.name ?? "") },
     };
   } else if (q.template === "MISSING_XI" && q.payload && typeof q.payload === "object") {

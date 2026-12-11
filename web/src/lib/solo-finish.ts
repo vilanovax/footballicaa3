@@ -4,8 +4,10 @@ import { completeDailyAttempt, dailyRewardBundle } from "@/lib/daily";
 import {
   bumpMissions,
   syncUserLevel,
+  updateHigherBestStreak,
   updateSoloBestScore,
 } from "@/lib/missions";
+import { isHigherSuddenRule } from "@/lib/modes";
 import { ensureWeeklyCupWeek, isWeeklyCupRule } from "@/lib/weekly-cup";
 import { isPracticeRule, isVisionRule } from "@/lib/vision";
 
@@ -14,7 +16,11 @@ export type SoloFinishResult = {
   score: number;
   correctCount: number;
   rewards: RewardBundle | null;
-  record: { updated: boolean; soloBestScore: number } | null;
+  record: {
+    updated: boolean;
+    soloBestScore?: number;
+    higherBestStreak?: number;
+  } | null;
   missionsTouched: string[];
 };
 
@@ -137,6 +143,8 @@ export async function finishSoloMatch(opts: {
 
   if ((isClassic && !isDaily) || isCup) {
     record = await updateSoloBestScore(opts.userId, player.score);
+  } else if (isHigherSuddenRule(rule)) {
+    record = await updateHigherBestStreak(opts.userId, correctCount);
   }
 
   let cupSlugEvents: Record<string, number> | undefined;

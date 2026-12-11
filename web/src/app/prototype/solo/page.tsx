@@ -24,6 +24,7 @@ export default function SoloPickerPage() {
   const [diff, setDiff] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [higherOn, setHigherOn] = useState(true);
 
   useEffect(() => {
     void (async () => {
@@ -34,6 +35,11 @@ export default function SoloPickerPage() {
           error?: string;
           categories?: Cat[];
         };
+        const econ = await fetch("/api/economy");
+        const econData = (await econ.json()) as { higherLowerEnabled?: boolean };
+        if (typeof econData.higherLowerEnabled === "boolean") {
+          setHigherOn(econData.higherLowerEnabled);
+        }
         if (res.status === 401) {
           router.push("/prototype/login?next=/prototype/solo");
           return;
@@ -140,6 +146,7 @@ export default function SoloPickerPage() {
           <div className="text-[11px] font-black text-text">مسیر</div>
           <div className="mt-0.5 text-[9px] font-bold text-secondary">Career</div>
         </Link>
+        {higherOn ? (
         <Link
           href="/prototype/arena?mode=higher"
           className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
@@ -147,6 +154,7 @@ export default function SoloPickerPage() {
           <div className="text-[11px] font-black text-text">بیشتر</div>
           <div className="mt-0.5 text-[9px] font-bold text-secondary">H / L</div>
         </Link>
+        ) : null}
         <Link
           href="/prototype/arena?mode=missing"
           className="rounded-xl border border-money/40 bg-money/10 px-2 py-3 text-center"

@@ -47,8 +47,8 @@ export const SOLO_MODE_META: Record<
     titleEn: "HIGHER / LOWER",
     ruleVersion: "higher-v1",
     template: "HIGHER_LOWER",
-    defaultSeconds: 10,
-    questionCount: 10,
+    defaultSeconds: 0,
+    questionCount: 12,
     minPool: 5,
   },
   missing: {
@@ -279,6 +279,82 @@ export function isCareerPayload(v: unknown): v is CareerPayload {
   if (!v || typeof v !== "object") return false;
   const clubs = (v as CareerPayload).clubs;
   return Array.isArray(clubs) && clubs.length > 0;
+}
+
+export const HIGHER_RULE = "higher-v1";
+
+export function isHigherSuddenRule(rule: string | null | undefined) {
+  return (rule ?? "").startsWith("higher");
+}
+
+/** Admin/editor input → stored question. Correct key is derived from the two values. */
+export function compileHigherQuestion(draft: {
+  statLabelFa: string;
+  anchorName: string;
+  anchorValue: number | string;
+  challengeName: string;
+  challengeValue: number | string;
+  prompt?: string;
+}):
+  | {
+      ok: true;
+      promptFa: string;
+      optionA: string;
+      optionB: string;
+      optionC: string;
+      optionD: string;
+      correctKey: "A" | "B";
+      payload: HigherPayload;
+    }
+  | { ok: false; error: string } {
+  const statLabelFa = draft.statLabelFa.trim();
+  const anchorName = draft.anchorName.trim();
+  const challengeName = draft.challengeName.trim();
+  const anchorValue = typeof draft.anchorValue === "number" ? draft.anchorValue : Number(draft.anchorValue);
+  const challengeValue =
+    typeof draft.challengeValue === "number" ? draft.challengeValue : Number(String(draft.challengeValue).trim());
+  if (String(draft.anchorValue).trim() === "" || String(draft.challengeValue).trim() === "") {
+    return { ok: false, error: "مقدار آمار باید عدد باشد" };
+  }
+  if (!statLabelFa || !anchorName || !challengeName) {
+    return { ok: false, error: "نام دو طرف و عنوان آمار لازم است" };
+  }
+  if (!Number.isFinite(anchorValue) || !Number.isFinite(challengeValue)) {
+    return { ok: false, error: "مقدار آمار باید عدد باشد" };
+  }
+  if (anchorValue === challengeValue) {
+    return { ok: false, error: "آمار دو کارت نباید مساوی باشد" };
+  }
+  const promptFa =
+    (draft.prompt ?? "").trim() ||
+    `آیا ${challengeName} نسبت به ${anchorName} ${statLabelFa} بیشتری دارد یا کمتر؟`;
+  return {
+    ok: true,
+    promptFa,
+    optionA: "بیشتر",
+    optionB: "کمتر",
+    optionC: "—",
+    optionD: "—",
+    correctKey: challengeValue > anchorValue ? "A" : "B",
+    payload: {
+      statLabelFa,
+      anchor: { name: anchorName, value: anchorValue },
+      challenge: { name: challengeName, value: challengeValue },
+    },
+  };
+}
+
+export function higherValuesFromPayload(payload: unknown): {
+  statLabelFa: string;
+  anchorValue: number;
+  challengeValue: number;
+} | null {
+  if (!isHigherPayload(payload)) return null;
+  return {
+    statLabelFa: payload.statLabelFa,
+    anchorValue: payload.anchor.value,
+    challengeValue: payload.challenge.value,
+  };
 }
 
 export function isHigherPayload(v: unknown): v is HigherPayload {

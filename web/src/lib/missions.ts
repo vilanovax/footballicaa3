@@ -481,6 +481,23 @@ export async function updateSoloBestScore(userId: string, score: number) {
   return { updated: true, soloBestScore: next.soloBestScore };
 }
 
+export async function updateHigherBestStreak(userId: string, streak: number) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { higherBestStreak: true },
+  });
+  if (!user) return { updated: false, higherBestStreak: 0 };
+  if (streak <= user.higherBestStreak) {
+    return { updated: false, higherBestStreak: user.higherBestStreak };
+  }
+  const next = await prisma.user.update({
+    where: { id: userId },
+    data: { higherBestStreak: streak },
+    select: { higherBestStreak: true },
+  });
+  return { updated: true, higherBestStreak: next.higherBestStreak };
+}
+
 export async function syncUserLevel(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },

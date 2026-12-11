@@ -21,6 +21,7 @@ export type LivePlayer = {
   league: string;
   ratingClassic: number;
   soloBestScore: number;
+  higherBestStreak: number;
   coin: number;
   money: number;
   fan: number;
@@ -54,6 +55,7 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
           fan: number;
           ratingClassic: number;
           soloBestScore?: number;
+          higherBestStreak?: number;
         };
       };
       if (!res.ok || !data.ok || !data.user) {
@@ -70,6 +72,7 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
         league: leagueFromRating(u.ratingClassic),
         ratingClassic: u.ratingClassic,
         soloBestScore: u.soloBestScore ?? 0,
+        higherBestStreak: u.higherBestStreak ?? 0,
         coin: u.coin,
         money: u.money,
         fan: u.fan,

@@ -32,6 +32,8 @@ export {
   type ClientQuestion,
 } from "./service";
 
+export { HIGHER_RULE, isHigherSuddenRule } from "@/lib/modes";
+
 export {
   createTacticalDuel,
   pickTacticalCategory,

@@ -31,6 +31,7 @@ type Config = {
   friendlyBotAfterSeconds: number;
   rankedBotEnabled: boolean;
   ticTacToeEnabled: boolean;
+  higherLowerEnabled: boolean;
   botEasyAccuracyPct: number;
   botFairAccuracyPct: number;
   botHardAccuracyPct: number;
@@ -69,10 +70,11 @@ type Config = {
 
 type TabId = "duel" | "solo" | "duelReward" | "ranked" | "economy" | "dev";
 
-const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
+const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[] = [
   {
     id: "duel",
-    label: "دوئل و بات",
+    label: "دوئل",
+    hint: "سقف فعال · مهلت · بات",
     keys: [
       "secondPlayerDeadlineHours",
       "maxActiveDuelsBase",
@@ -80,6 +82,7 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
       "maxActiveDuelsCap",
       "friendlyBotAfterSeconds",
       "rankedBotEnabled",
+      "ticTacToeEnabled",
       "botEasyAccuracyPct",
       "botFairAccuracyPct",
       "botHardAccuracyPct",
@@ -91,8 +94,10 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
   },
   {
     id: "solo",
-    label: "پاداش Solo",
+    label: "Solo",
+    hint: "پاداش انفرادی",
     keys: [
+      "higherLowerEnabled",
       "soloXpBase",
       "soloXpPerCorrect",
       "soloCoinBase",
@@ -103,7 +108,8 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
   },
   {
     id: "duelReward",
-    label: "پاداش Duel",
+    label: "Duel",
+    hint: "پاداش دوئل",
     keys: [
       "duelXpBase",
       "duelXpPerCorrect",
@@ -115,7 +121,8 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
   },
   {
     id: "ranked",
-    label: "رنکد و Elo",
+    label: "رنکد",
+    hint: "فن · Elo",
     keys: [
       "rankedXpBonus",
       "rankedCoinBonus",
@@ -129,15 +136,66 @@ const TABS: { id: TabId; label: string; keys: (keyof Config)[] }[] = [
   },
   {
     id: "economy",
-    label: "اقتصاد و پیشرفت",
+    label: "اقتصاد",
+    hint: "XP · گاوصندوق",
     keys: ["xpPerLevel", "vaultTiers"],
   },
   {
     id: "dev",
     label: "توسعه",
+    hint: "OTP تست",
     keys: ["otpDevCode"],
   },
 ];
+
+function ToggleCard({
+  checked,
+  dirty,
+  title,
+  subtitle,
+  tone = "coin",
+  onChange,
+}: {
+  checked: boolean;
+  dirty?: boolean;
+  title: string;
+  subtitle: string;
+  tone?: "coin" | "primary";
+  onChange: (v: boolean) => void;
+}) {
+  const on =
+    tone === "primary"
+      ? "border-primary/45 bg-primary/12"
+      : "border-coin/40 bg-coin/10";
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!checked)}
+      className={`flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-right transition ${
+        checked ? on : "border-border/50 bg-[#0f1824]/55 hover:border-border"
+      } ${dirty ? "ring-1 ring-coin/35" : ""}`}
+    >
+      <span
+        className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${
+          checked ? (tone === "primary" ? "bg-primary" : "bg-coin") : "bg-elevated"
+        }`}
+        aria-hidden
+      >
+        <span
+          className={`h-4 w-4 rounded-full bg-bg shadow transition ${
+            checked ? "ms-auto" : ""
+          }`}
+        />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-black text-text">{title}</span>
+        <span className="mt-0.5 block text-[10px] font-bold leading-snug text-secondary">
+          {subtitle}
+        </span>
+      </span>
+    </button>
+  );
+}
 
 const ALL_SAVE_KEYS: (keyof Config)[] = TABS.flatMap((t) => t.keys).filter(
   (k) => k !== "otpDevCode" && k !== "vaultTiers",
@@ -574,89 +632,107 @@ export default function AdminConfigPage() {
     );
   }
 
+  const activeTabMeta = visibleTabs.find((t) => t.id === tab);
+
   return (
-    <div className="space-y-4 pb-28">
+    <div className="space-y-3 pb-28">
       <AdminPageHeader
         title="تنظیمات بازی"
-        subtitle="بخش‌ها را جدا ویرایش کن · ذخیره یک‌جا"
+        subtitle="بالانس · ذخیره یک‌جا از نوار پایین"
         action={
-          config?.updatedAt ? (
-            <span className="text-[11px] font-bold text-secondary">
-              آخرین ذخیره: {new Date(config.updatedAt).toLocaleString("fa-IR")}
-            </span>
-          ) : null
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <AdminBadge tone={config?.isProduction ? "danger" : "info"}>
+              {config?.isProduction ? "production" : "dev"}
+            </AdminBadge>
+            {dirty ? (
+              <AdminBadge tone="warn">{faNum(dirtyKeys.size)} تغییر</AdminBadge>
+            ) : (
+              <AdminBadge tone="ok">هم‌گام</AdminBadge>
+            )}
+            {config?.updatedAt ? (
+              <span className="text-[10px] font-bold text-secondary">
+                {new Date(config.updatedAt).toLocaleString("fa-IR")}
+              </span>
+            ) : null}
+          </div>
         }
       />
 
       <AdminGuide
-        summary="تنظیمات بازی را بخش‌به‌بخش عوض کن؛ ذخیره از نوار پایین همه تغییرات را یک‌جا می‌نویسد."
+        defaultOpen={false}
+        summary="تب را عوض کن، عددها را تنظیم کن، آخر کار ذخیره بزن. نقطه زرد = فیلد تغییرکرده."
         steps={[
-          "تب‌ها: دوئل و بات، پاداش Solo، پاداش Duel، رنکد و Elo، اقتصاد و پیشرفت، توسعه.",
-          "اقتصاد: XP هر سطح + ظرفیت و هزینه ارتقای ۵ سطح گاوصندوق.",
-          "اعداد را با +/− یا تایپ عوض کن؛ نقطه زرد یعنی فیلد نسبت به آخرین ذخیره فرق دارد.",
-          "وقتی کار تمام شد «ذخیره» بزن؛ «لغو» تغییرات را برمی‌گرداند و «پیش‌فرض» همه را ریست می‌کند.",
+          "دوئل: سقف فعال و بات · Solo/Duel: ماتریس پاداش · رنکد: فن و Elo · اقتصاد: XP و گاوصندوق.",
+          "ذخیره همه تب‌ها را با هم می‌نویسد؛ لغو فقط تغییرات فعلی را برمی‌گرداند.",
         ]}
       />
-
-      <div className="flex flex-wrap items-center gap-2">
-        <AdminBadge tone={config?.isProduction ? "danger" : "info"}>
-          {config?.isProduction ? "production" : "development"}
-        </AdminBadge>
-        {dirty ? (
-          <AdminBadge tone="warn">{faNum(dirtyKeys.size)} تغییر ذخیره‌نشده</AdminBadge>
-        ) : (
-          <AdminBadge tone="ok">هم‌گام</AdminBadge>
-        )}
-        {config?.rankedBotEnabled ? (
-          <AdminBadge tone="warn">بات Ranked روشن</AdminBadge>
-        ) : null}
-      </div>
 
       <AdminError message={error || validationError} />
       <AdminSuccess message={okMsg} />
 
-      {/* Section tabs */}
-      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-border/50 bg-[#121c2a] p-1">
-        {visibleTabs.map((t) => {
-          const active = tab === t.id;
-          const count = tabDirtyCount[t.id];
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`relative whitespace-nowrap rounded-xl px-3 py-2 text-xs font-black transition ${
-                active
-                  ? "bg-primary/20 text-primary"
-                  : "text-secondary hover:bg-elevated/40 hover:text-text"
-              }`}
-            >
-              {t.label}
-              {count > 0 ? (
-                <span className="mr-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-coin/20 px-1 text-[9px] text-coin">
-                  {faNum(count)}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
+      {/* Section tabs — short labels, no wrap */}
+      <div className="sticky top-0 z-20 -mx-1 overflow-x-auto px-1 py-1 backdrop-blur-sm">
+        <div className="inline-flex min-w-full gap-1 rounded-2xl border border-border/50 bg-[#121c2a]/95 p-1">
+          {visibleTabs.map((t) => {
+            const active = tab === t.id;
+            const count = tabDirtyCount[t.id];
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                title={t.hint}
+                className={`relative shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+                  active
+                    ? "bg-primary text-bg shadow-[0_0_16px_rgba(105,221,160,0.25)]"
+                    : "text-secondary hover:bg-elevated/50 hover:text-text"
+                }`}
+              >
+                {t.label}
+                {count > 0 ? (
+                  <span
+                    className={`mr-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] ${
+                      active ? "bg-bg/25 text-bg" : "bg-coin/20 text-coin"
+                    }`}
+                  >
+                    {faNum(count)}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {activeTabMeta ? (
+        <p className="text-[11px] font-bold text-secondary">{activeTabMeta.hint}</p>
+      ) : null}
 
       {config ? (
         <>
           {tab === "duel" ? (
             <div className="space-y-3">
-              <AdminPanel className="space-y-4 !p-3">
-                <h2 className="text-sm font-black text-text">دوئل</h2>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <NumField
-                    label="مهلت نفر دوم (ساعت)"
-                    value={config.secondPlayerDeadlineHours}
-                    dirty={dirtyKeys.has("secondPlayerDeadlineHours")}
-                    min={1}
-                    max={168}
-                    onChange={(n) => setNum("secondPlayerDeadlineHours", n)}
-                  />
+              <AdminPanel className="space-y-3 !p-3.5">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-black text-text">سقف دوئل فعال</h2>
+                    <p className="mt-0.5 text-[10px] font-bold text-secondary">
+                      چند بازی هم‌زمان بازیکن می‌تواند داشته باشد
+                    </p>
+                  </div>
+                  <div className="w-36">
+                    <NumField
+                      label="مهلت نفر دوم (ساعت)"
+                      value={config.secondPlayerDeadlineHours}
+                      dirty={dirtyKeys.has("secondPlayerDeadlineHours")}
+                      min={1}
+                      max={168}
+                      onChange={(n) => setNum("secondPlayerDeadlineHours", n)}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
                   <NumField
                     label="سقف پایه"
                     value={config.maxActiveDuelsBase}
@@ -683,164 +759,192 @@ export default function AdminConfigPage() {
                   />
                 </div>
 
-                <div className="rounded-xl border border-border/40 bg-[#0f1824]/80 p-3">
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="rounded-2xl border border-border/40 bg-gradient-to-l from-[#0f1824] to-[#121c28] p-3">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-[11px] font-black text-text">پیش‌نمایش سقف</div>
-                      <div className="text-[10px] font-bold text-secondary">
-                        min(نهایی، پایه + ⌊(لول−۱)/۱۰⌋ × افزایش)
+                      <div className="text-[10px] font-bold text-secondary" dir="ltr">
+                        min(cap, base + ⌊(L−1)/10⌋ × step)
                       </div>
                     </div>
-                    <div className="w-24">
-                      <NumField
-                        label="لول"
-                        value={previewLevel}
-                        min={1}
-                        max={100}
-                        onChange={setPreviewLevel}
-                      />
+                    <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-2.5 py-1.5">
+                      <span className="text-[10px] font-bold text-secondary">لول</span>
+                      <span className="text-sm font-black tabular-nums text-primary">
+                        {faNum(previewLevel)}
+                      </span>
+                      <span className="text-secondary">→</span>
+                      <span className="text-base font-black tabular-nums text-text">
+                        {faNum(duelCapForLevel(previewLevel, config))}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[1, 11, 21, 31, 51].map((lvl) => (
-                      <button
-                        key={lvl}
-                        type="button"
-                        onClick={() => setPreviewLevel(lvl)}
-                        className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition ${
-                          previewLevel === lvl
-                            ? "border-primary/50 bg-primary/15 text-primary"
-                            : "border-border/50 text-secondary hover:border-border"
-                        }`}
-                      >
-                        L{faNum(lvl)} → {faNum(duelCapForLevel(lvl, config))}
-                      </button>
-                    ))}
-                    <span className="rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-[11px] font-black text-primary">
-                      الان: L{faNum(previewLevel)} → {faNum(duelCapForLevel(previewLevel, config))}
-                    </span>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {[1, 11, 21, 31, 51].map((lvl) => {
+                      const cap = duelCapForLevel(lvl, config);
+                      const active = previewLevel === lvl;
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() => setPreviewLevel(lvl)}
+                          className={`rounded-xl border px-2 py-2 text-center transition ${
+                            active
+                              ? "border-primary/55 bg-primary/15"
+                              : "border-border/45 bg-bg/30 hover:border-border"
+                          }`}
+                        >
+                          <div
+                            className={`text-[10px] font-bold ${
+                              active ? "text-primary" : "text-secondary"
+                            }`}
+                          >
+                            L{faNum(lvl)}
+                          </div>
+                          <div
+                            className={`mt-0.5 text-sm font-black tabular-nums ${
+                              active ? "text-primary" : "text-text"
+                            }`}
+                          >
+                            {faNum(cap)}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </AdminPanel>
 
-              <AdminPanel className="space-y-3 !p-3">
-                <h2 className="text-sm font-black text-text">بات</h2>
-                <p className="text-[11px] font-bold leading-relaxed text-secondary">
-                  شخصیت بات‌ها در /admin/bots تعریف می‌شوند. اینجا فقط آستانه تیِر و دقت سراسری است.
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <NumField
-                    label="Friendly بعد از (ثانیه)"
-                    value={config.friendlyBotAfterSeconds}
-                    dirty={dirtyKeys.has("friendlyBotAfterSeconds")}
-                    min={5}
-                    max={600}
-                    onChange={(n) => setNum("friendlyBotAfterSeconds", n)}
-                  />
-                  <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 transition ${
-                      config.rankedBotEnabled
-                        ? "border-coin/40 bg-coin/10"
-                        : "border-border/50 bg-[#0f1824]/50"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={config.rankedBotEnabled}
-                      onChange={(e) =>
-                        setConfig({ ...config, rankedBotEnabled: e.target.checked })
-                      }
+              <AdminPanel className="space-y-3 !p-3.5">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-black text-text">بات و ویژگی‌ها</h2>
+                    <p className="mt-0.5 text-[10px] font-bold text-secondary">
+                      شخصیت‌ها در{" "}
+                      <a href="/admin/bots" className="text-primary underline-offset-2 hover:underline">
+                        /admin/bots
+                      </a>{" "}
+                      · اینجا فقط آستانه و دقت سراسری
+                    </p>
+                  </div>
+                  <div className="w-40">
+                    <NumField
+                      label="Friendly بعد از (ثانیه)"
+                      value={config.friendlyBotAfterSeconds}
+                      dirty={dirtyKeys.has("friendlyBotAfterSeconds")}
+                      min={5}
+                      max={600}
+                      onChange={(n) => setNum("friendlyBotAfterSeconds", n)}
                     />
-                    <span>
-                      <span className="block text-sm font-black text-text">بات در Ranked</span>
-                      <span className="text-[10px] font-bold text-secondary">
-                        معمولاً خاموش — فقط تست
-                      </span>
-                    </span>
-                  </label>
-                  <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 transition ${
-                      config.ticTacToeEnabled
-                        ? "border-primary/40 bg-primary/10"
-                        : "border-border/50 bg-[#0f1824]/50"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={Boolean(config.ticTacToeEnabled)}
-                      onChange={(e) =>
-                        setConfig({ ...config, ticTacToeEnabled: e.target.checked })
-                      }
-                    />
-                    <span>
-                      <span className="block text-sm font-black text-text">TicTacToe در دوئل</span>
-                      <span className="text-[10px] font-bold text-secondary">
-                        خاموش تا جدول منتشرشده آماده شود. کارت جدیدی در Play نیست.
-                      </span>
-                    </span>
-                  </label>
+                  </div>
                 </div>
-                <h3 className="pt-1 text-xs font-black text-text">دقت هدف (%)</h3>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <NumField
-                    label="Easy"
-                    value={config.botEasyAccuracyPct}
-                    dirty={dirtyKeys.has("botEasyAccuracyPct")}
-                    min={20}
-                    max={95}
-                    onChange={(n) => setNum("botEasyAccuracyPct", n)}
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <ToggleCard
+                    checked={config.rankedBotEnabled}
+                    dirty={dirtyKeys.has("rankedBotEnabled")}
+                    title="بات در Ranked"
+                    subtitle="معمولاً خاموش — فقط تست"
+                    tone="coin"
+                    onChange={(v) => setConfig({ ...config, rankedBotEnabled: v })}
                   />
-                  <NumField
-                    label="Fair"
-                    value={config.botFairAccuracyPct}
-                    dirty={dirtyKeys.has("botFairAccuracyPct")}
-                    min={20}
-                    max={95}
-                    onChange={(n) => setNum("botFairAccuracyPct", n)}
-                  />
-                  <NumField
-                    label="Hard"
-                    value={config.botHardAccuracyPct}
-                    dirty={dirtyKeys.has("botHardAccuracyPct")}
-                    min={20}
-                    max={95}
-                    onChange={(n) => setNum("botHardAccuracyPct", n)}
+                  <ToggleCard
+                    checked={Boolean(config.ticTacToeEnabled)}
+                    dirty={dirtyKeys.has("ticTacToeEnabled")}
+                    title="TicTacToe در دوئل"
+                    subtitle="تا جدول آماده نشود خاموش بماند"
+                    tone="primary"
+                    onChange={(v) => setConfig({ ...config, ticTacToeEnabled: v })}
                   />
                 </div>
-                <h3 className="pt-1 text-xs font-black text-text">آستانه انتخاب تیِر</h3>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <NumField
-                    label="Fair از سطح ≥"
-                    value={config.botFairMinLevel}
-                    dirty={dirtyKeys.has("botFairMinLevel")}
-                    min={1}
-                    max={100}
-                    onChange={(n) => setNum("botFairMinLevel", n)}
-                  />
-                  <NumField
-                    label="Hard از سطح ≥"
-                    value={config.botHardMinLevel}
-                    dirty={dirtyKeys.has("botHardMinLevel")}
-                    min={1}
-                    max={100}
-                    onChange={(n) => setNum("botHardMinLevel", n)}
-                  />
-                  <NumField
-                    label="Fair از ریتینگ ≥"
-                    value={config.botFairMinRating}
-                    dirty={dirtyKeys.has("botFairMinRating")}
-                    min={0}
-                    max={3000}
-                    onChange={(n) => setNum("botFairMinRating", n)}
-                  />
-                  <NumField
-                    label="Hard از ریتینگ ≥"
-                    value={config.botHardMinRating}
-                    dirty={dirtyKeys.has("botHardMinRating")}
-                    min={0}
-                    max={3000}
-                    onChange={(n) => setNum("botHardMinRating", n)}
-                  />
+
+                <div className="rounded-2xl border border-border/40 bg-[#0f1824]/70 p-3">
+                  <div className="mb-2 text-[11px] font-black text-text">دقت هدف بات (%)</div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {(
+                      [
+                        ["Easy", "botEasyAccuracyPct", "text-primary"] as const,
+                        ["Fair", "botFairAccuracyPct", "text-rating"] as const,
+                        ["Hard", "botHardAccuracyPct", "text-fan"] as const,
+                      ]
+                    ).map(([label, key, tone]) => (
+                      <div key={key} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`text-[11px] font-black ${tone}`}>{label}</span>
+                          <span className={`text-xs font-black tabular-nums ${tone}`}>
+                            {faNum(config[key])}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-bg">
+                          <div
+                            className={`h-full rounded-full ${
+                              key === "botEasyAccuracyPct"
+                                ? "bg-primary"
+                                : key === "botFairAccuracyPct"
+                                  ? "bg-rating"
+                                  : "bg-fan"
+                            }`}
+                            style={{ width: `${Math.min(100, config[key])}%` }}
+                          />
+                        </div>
+                        <NumField
+                          label=""
+                          compact
+                          value={config[key]}
+                          dirty={dirtyKeys.has(key)}
+                          min={20}
+                          max={95}
+                          onChange={(n) => setNum(key, n)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-border/40 bg-[#0f1824]/70 p-3">
+                  <div className="mb-2 text-[11px] font-black text-text">آستانه انتخاب تیِر</div>
+                  <p className="mb-2.5 text-[10px] font-bold text-secondary">
+                    HARD اگر سطح یا ریتینگ به آستانه Hard برسد؛ وگرنه Fair؛ وگرنه Easy
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-2 rounded-xl border border-border/35 bg-bg/25 p-2.5">
+                      <div className="text-[10px] font-black text-rating">Fair</div>
+                      <NumField
+                        label="از سطح ≥"
+                        value={config.botFairMinLevel}
+                        dirty={dirtyKeys.has("botFairMinLevel")}
+                        min={1}
+                        max={100}
+                        onChange={(n) => setNum("botFairMinLevel", n)}
+                      />
+                      <NumField
+                        label="از ریتینگ ≥"
+                        value={config.botFairMinRating}
+                        dirty={dirtyKeys.has("botFairMinRating")}
+                        min={0}
+                        max={3000}
+                        onChange={(n) => setNum("botFairMinRating", n)}
+                      />
+                    </div>
+                    <div className="space-y-2 rounded-xl border border-border/35 bg-bg/25 p-2.5">
+                      <div className="text-[10px] font-black text-fan">Hard</div>
+                      <NumField
+                        label="از سطح ≥"
+                        value={config.botHardMinLevel}
+                        dirty={dirtyKeys.has("botHardMinLevel")}
+                        min={1}
+                        max={100}
+                        onChange={(n) => setNum("botHardMinLevel", n)}
+                      />
+                      <NumField
+                        label="از ریتینگ ≥"
+                        value={config.botHardMinRating}
+                        dirty={dirtyKeys.has("botHardMinRating")}
+                        min={0}
+                        max={3000}
+                        onChange={(n) => setNum("botHardMinRating", n)}
+                      />
+                    </div>
+                  </div>
                 </div>
               </AdminPanel>
             </div>
@@ -862,6 +966,15 @@ export default function AdminConfigPage() {
                 </div>
               </div>
               {tab === "solo" ? (
+                <>
+                <ToggleCard
+                  checked={Boolean(config.higherLowerEnabled)}
+                  dirty={dirtyKeys.has("higherLowerEnabled")}
+                  title="بیشتر یا کمتر"
+                  subtitle="خاموش = مود از بازی پنهان می‌شود و مسابقهٔ جدید شروع نمی‌شود"
+                  tone="primary"
+                  onChange={(v) => setConfig({ ...config, higherLowerEnabled: v })}
+                />
                 <RewardMatrix
                   title="پاداش Solo"
                   config={config}
@@ -877,6 +990,7 @@ export default function AdminConfigPage() {
                     moneyPer: "soloMoneyPerCorrect",
                   }}
                 />
+                </>
               ) : (
                 <RewardMatrix
                   title="پاداش Duel"
@@ -1108,7 +1222,13 @@ export default function AdminConfigPage() {
       ) : null}
 
       {/* Sticky actions */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border/50 bg-[#0b121c]/95 px-4 py-3 backdrop-blur-md">
+      <div
+        className={`fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 backdrop-blur-md ${
+          dirty
+            ? "border-coin/35 bg-[#12100a]/95"
+            : "border-border/50 bg-[#0b121c]/95"
+        }`}
+      >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 md:pr-56">
           <AdminButton
             disabled={busy || !dirty || Boolean(validationError)}
@@ -1133,7 +1253,11 @@ export default function AdminConfigPage() {
           <AdminButton variant="ghost" disabled={busy} onClick={() => void resetDefaults()}>
             پیش‌فرض
           </AdminButton>
-          <span className="text-[11px] font-bold text-secondary">
+          <span
+            className={`text-[11px] font-bold ${
+              validationError ? "text-danger" : dirty ? "text-coin" : "text-secondary"
+            }`}
+          >
             {validationError
               ? "خطا — ذخیره قفل است"
               : dirty

@@ -135,12 +135,24 @@ async function main() {
     assert(first.options.length === 2, "HL options");
     assert(first.payload?.anchor?.name, "anchor");
     assert(first.payload?.challenge?.name, "challenge");
-    assert(
-      first.payload?.anchor?.value === undefined &&
-        first.payload?.challenge?.value === undefined,
-      "HL must not leak values",
-    );
-    await answerAll(json.matchId, json.questions.length);
+    assert(typeof first.payload?.anchor?.value === "number", "anchor value visible");
+    assert(first.payload?.challenge?.value === undefined, "HL must not leak hidden value");
+    assert(json.secondsPerQuestion === 0, "no timer");
+    let ended = false;
+    for (let i = 0; i < json.questions.length; i += 1) {
+      const ans = await api("/api/solo/answer", {
+        method: "POST",
+        body: { matchId: json.matchId, questionIndex: i, selectedKey: "A", timeMs: 900 },
+      });
+      assert(ans.res.ok && ans.json.ok, `answer ${i}: ${JSON.stringify(ans.json)}`);
+      assert(typeof ans.json.reveal?.challengeValue === "number", "reveal hidden value");
+      if (ans.json.done) {
+        ended = true;
+        assert(ans.json.record && typeof ans.json.record.higherBestStreak === "number", "streak record");
+        break;
+      }
+    }
+    assert(ended, "higher run ends");
   });
 
   await step("missing-full", async () => {

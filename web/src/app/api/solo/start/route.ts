@@ -21,6 +21,7 @@ import {
   userOrIpKey,
 } from "@/lib/security";
 import { getSessionUser } from "@/lib/auth";
+import { getGameConfig } from "@/lib/game-config";
 import { VISION_MODE_META, type VisionMode } from "@/lib/vision";
 
 /**
@@ -50,6 +51,15 @@ export async function POST(req: Request) {
     };
 
     const mode = parseSoloMode(body.mode);
+    if (mode === "higher") {
+      const gameConfig = await getGameConfig();
+      if (!gameConfig.higherLowerEnabled) {
+        return NextResponse.json(
+          { ok: false, error: "مود بیشتر یا کمتر الان خاموش است" },
+          { status: 403 },
+        );
+      }
+    }
     const meta = SOLO_MODE_META[mode];
     const vision = VISION_MODE_META[mode as VisionMode];
     const market = parseMarket(body.market);
@@ -103,9 +113,12 @@ export async function POST(req: Request) {
       : meta.questionCount;
     const count = Math.min(targetCount, pool.length);
     const shuffled = pickRandom(pool, count);
-    const secondsPerQuestion = vision
-      ? vision.defaultSeconds
-      : secondsForDifficulty(difficulty, meta.defaultSeconds);
+    const secondsPerQuestion =
+      mode === "higher"
+        ? 0
+        : vision
+          ? vision.defaultSeconds
+          : secondsForDifficulty(difficulty, meta.defaultSeconds);
 
     const match = await prisma.match.create({
       data: {

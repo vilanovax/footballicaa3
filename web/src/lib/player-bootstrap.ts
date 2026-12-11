@@ -4,6 +4,7 @@ import { getDailyStatus } from "@/lib/daily";
 import { listMyDuels } from "@/lib/duel";
 import { getLeaderboard, type LeaderboardBoard } from "@/lib/leaderboard";
 import { listMissionsForUser } from "@/lib/missions";
+import { getGameConfig } from "@/lib/game-config";
 import { getRetentionStatus, type RetentionStatus } from "@/lib/retention";
 
 /** Opt RSC bootstraps into request time before cookies / Date / session caches. */
@@ -27,6 +28,7 @@ export type HomeBootstrap = {
 export type PlayBootstrap = {
   authed: boolean;
   mine: MineBootstrap | null;
+  higherLowerEnabled: boolean;
 };
 
 export type MissionsBootstrap = {
@@ -75,12 +77,19 @@ export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
 export async function loadPlayBootstrap(): Promise<PlayBootstrap> {
   await requireRequest();
   const user = await getSessionUser().catch(() => null);
+  const higherLowerEnabled = await getGameConfig()
+    .then((cfg) => cfg.higherLowerEnabled)
+    .catch(() => true);
   if (!user) {
-    return { authed: false, mine: null };
+    return { authed: false, mine: null, higherLowerEnabled };
   }
 
   const mine = await settled(listMyDuels(user.id));
-  return { authed: true, mine: mine ? { ok: true, ...mine } : null };
+  return {
+    authed: true,
+    mine: mine ? { ok: true, ...mine } : null,
+    higherLowerEnabled,
+  };
 }
 
 export async function loadMissionsBootstrap(): Promise<MissionsBootstrap> {

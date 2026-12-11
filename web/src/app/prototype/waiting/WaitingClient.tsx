@@ -34,10 +34,15 @@ type PlayState = {
   finished?: boolean;
   waitingForOpponent?: boolean;
   canPlay?: boolean;
+  step?: string;
   score?: number;
   botEtaSeconds?: number | null;
   friendlyBotAfterSeconds?: number;
   players?: PlayerRow[];
+  grid?: {
+    status?: string;
+    yourTurn?: boolean;
+  } | null;
 };
 
 function hoursLeftParts(deadlineAt: string | null | undefined, nowMs: number) {
@@ -160,6 +165,11 @@ export function WaitingClient() {
       );
       return;
     }
+    // TicTacToe hand belongs in arena (board + poll), not the join lobby.
+    if (data.grid && (data.step === "grid" || data.step === "wait")) {
+      router.replace(`/prototype/arena?mode=${playMode}&matchId=${matchId}`);
+      return;
+    }
     if (data.canPlay) {
       router.replace(`/prototype/arena?mode=${playMode}&matchId=${matchId}`);
     }
@@ -173,12 +183,17 @@ export function WaitingClient() {
     // Near ETA zero, poll faster so the seat fill feels connected to the countdown.
     const nearFill =
       typeof etaLocal === "number" && etaLocal >= 0 && etaLocal <= 8;
-    const id = window.setInterval(() => void load(), nearFill || searching ? 2200 : 8000);
+    const gridHand =
+      Boolean(state?.grid) && (state?.step === "grid" || state?.step === "wait");
+    const id = window.setInterval(
+      () => void load(),
+      nearFill || searching || gridHand ? 2200 : 8000,
+    );
     return () => {
       window.clearTimeout(boot);
       window.clearInterval(id);
     };
-  }, [load, matchId, etaLocal, searching]);
+  }, [load, matchId, etaLocal, searching, state?.grid, state?.step]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
@@ -436,8 +451,17 @@ export function WaitingClient() {
     );
   }
 
-  const meStatus =
-    state?.waitingForOpponent || me?.finished ? "آماده" : "در حال بازی";
+  const gridHandOpen =
+    Boolean(state?.grid) &&
+    (state?.step === "grid" || state?.step === "wait") &&
+    seat1Taken;
+  const meStatus = gridHandOpen
+    ? state?.grid?.yourTurn
+      ? "نوبت جدول"
+      : "منتظر جدول"
+    : state?.waitingForOpponent || me?.finished
+      ? "آماده"
+      : "در حال بازی";
   const meScoreLabel =
     tacticalMatch && typeof me?.score === "number"
       ? `${faNum(me.score)} گل`
@@ -451,7 +475,9 @@ export function WaitingClient() {
         <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <span className="arena-live-dot" aria-hidden />
-            <span className="text-[10px] font-black text-rating">LOBBY LIVE</span>
+            <span className="text-[10px] font-black text-rating">
+              {gridHandOpen ? "GRID LIVE" : "LOBBY LIVE"}
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className={`angled-tag rounded-md border px-2 py-0.5 ${modeTone}`}>
@@ -475,22 +501,30 @@ export function WaitingClient() {
 
         <div className="relative z-10 text-center">
           <h1 id="waiting-title" className="font-display text-[26px] font-black leading-none text-text">
-            {state?.waitingForOpponent ? "منتظر حریف" : "وضعیت دوئل"}
+            {gridHandOpen
+              ? state?.grid?.yourTurn
+                ? "نوبت تو در جدول"
+                : "نوبت حریف در جدول"
+              : state?.waitingForOpponent
+                ? "منتظر حریف"
+                : "وضعیت دوئل"}
           </h1>
           <p className="mt-1 text-[11px] font-bold text-secondary">
-            {state?.match?.isPrivate
-              ? "کد دعوت را برای دوستت بفرست"
-              : canFillBot
-                ? isRankedTactical
-                  ? botPending
-                    ? "در صف… اگر کسی نیامد حریف پیدا می‌شود"
-                    : "حریف پیدا نشد؟ همین حالا جستجوی سریع بزن"
-                  : botPending
-                    ? "سیستم بین بازیکن‌های آنلاین می‌گردد"
-                    : "اگر حوصله‌ات سر رفت، جستجو را سریع‌تر کن"
-                : tacticalMatch
-                  ? "برد راند = ۱ گل · مساوی = ۰"
-                  : "نتیجه تا پایان هر دو طرف مخفی است"}
+            {gridHandOpen
+              ? "دست TicTacToe همین مسابقه · برگرد به آرنا برای دیدن جدول"
+              : state?.match?.isPrivate
+                ? "کد دعوت را برای دوستت بفرست"
+                : canFillBot
+                  ? isRankedTactical
+                    ? botPending
+                      ? "در صف… اگر کسی نیامد حریف پیدا می‌شود"
+                      : "حریف پیدا نشد؟ همین حالا جستجوی سریع بزن"
+                    : botPending
+                      ? "سیستم بین بازیکن‌های آنلاین می‌گردد"
+                      : "اگر حوصله‌ات سر رفت، جستجو را سریع‌تر کن"
+                  : tacticalMatch
+                    ? "برد راند = ۱ گل · مساوی = ۰"
+                    : "نتیجه تا پایان هر دو طرف مخفی است"}
           </p>
         </div>
 
@@ -553,20 +587,44 @@ export function WaitingClient() {
                   opponentReady ? "text-fan" : "text-rating waiting-status-blink"
                 }`}
               >
-                {opponent?.finished
-                  ? "تمام کرد"
-                  : opponentReady
-                    ? "متصل شد"
-                    : isScanning
-                      ? searchLine
-                      : "جستجو…"}
+                {gridHandOpen
+                  ? state?.grid?.yourTurn
+                    ? "منتظر تو"
+                    : "در حال حرکت"
+                  : opponent?.finished
+                    ? "تمام کرد"
+                    : opponentReady
+                      ? "متصل شد"
+                      : isScanning
+                        ? searchLine
+                        : "جستجو…"}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Invite code only for private friend invites — public lobbies auto-match. */}
-        {state?.match?.isPrivate ? (
+        {gridHandOpen ? (
+          <EmeraldButton
+            className="relative z-10 w-full"
+            onClick={() => {
+              const playMode = tacticalMatch
+                ? isRankedTactical
+                  ? "tactical-ranked"
+                  : "tactical"
+                : rivalMatch
+                  ? "category-rival"
+                  : state?.match?.kind === "RANKED_DUEL"
+                    ? "ranked"
+                    : "friendly";
+              router.replace(`/prototype/arena?mode=${playMode}&matchId=${matchId}`);
+            }}
+          >
+            بازگشت به جدول
+          </EmeraldButton>
+        ) : null}
+
+        {/* Invite code only for private friend invites — not during an open grid hand. */}
+        {state?.match?.isPrivate && !gridHandOpen ? (
           <button
             type="button"
             onClick={() => void copyId()}

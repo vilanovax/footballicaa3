@@ -9,6 +9,7 @@ import {
 } from "@/lib/content";
 import { periodKeyFor } from "@/lib/missions";
 import { soloRewards, loadBalanceConfig } from "@/lib/balance";
+import { getGameConfig } from "@/lib/game-config";
 
 export type DailyRotation = {
   template: QuestionTemplate;
@@ -213,9 +214,28 @@ async function loadQuestionsByIds(ids: string[]): Promise<PlayableQuestion[]> {
   });
 }
 
+async function dailyRotationNow(dayKey: string): Promise<DailyRotation> {
+  const rotation = dailyRotationForDay(dayKey);
+  if (rotation.mode !== "higher") return rotation;
+  const cfg = await getGameConfig();
+  if (cfg.higherLowerEnabled) return rotation;
+  const theme = CLASSIC_THEMES[0];
+  return {
+    template: "CLASSIC_MCQ",
+    mode: "classic",
+    titleFa: `چالش امروز · ${theme.titleFa}`,
+    titleEn: "DAILY · CLASSIC",
+    blurbFa: `بسته ویژه ${theme.titleFa} · یک تلاش`,
+    categorySlug: theme.slug,
+    questionCount: 8,
+    secondsPerQuestion: 15,
+    ruleVersion: "daily-classic-v1",
+  };
+}
+
 export async function getDailyStatus(userId: string) {
   const dayKey = tehranDayKey();
-  const rotation = dailyRotationForDay(dayKey);
+  const rotation = await dailyRotationNow(dayKey);
   const attempt = await prisma.dailyAttempt.findUnique({
     where: { userId_dayKey: { userId, dayKey } },
   });
@@ -249,7 +269,7 @@ export async function getDailyStatus(userId: string) {
 
 export async function startDailyChallenge(userId: string) {
   const dayKey = tehranDayKey();
-  const rotation = dailyRotationForDay(dayKey);
+  const rotation = await dailyRotationNow(dayKey);
 
   const existing = await prisma.dailyAttempt.findUnique({
     where: { userId_dayKey: { userId, dayKey } },

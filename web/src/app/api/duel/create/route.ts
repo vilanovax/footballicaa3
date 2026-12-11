@@ -32,6 +32,11 @@ export async function POST(req: Request) {
     };
 
     const tactical = body.rule === "tactical" || body.mode === "tactical";
+    const higher =
+      body.rule === "higher" ||
+      body.mode === "higher" ||
+      body.mode === "higher-duel" ||
+      body.rule === "higher-duel";
     const categoryRival =
       body.rule === "category-rival" ||
       body.mode === "category-rival" ||
@@ -85,6 +90,7 @@ export async function POST(req: Request) {
       market: body.market as "IR" | "GLOBAL" | undefined,
       locale: body.locale,
       isPrivate: body.isPrivate === true || body.private === true,
+      rule: higher ? "higher" : "classic",
     });
 
     return NextResponse.json({
@@ -92,6 +98,8 @@ export async function POST(req: Request) {
       matchId: created.match.id,
       kind: created.match.kind,
       status: created.match.status,
+      ruleVersion: created.ruleVersion,
+      questionCount: created.questionCount,
       deadlineAt: created.match.deadlineAt,
       deadlineHours: created.deadlineHours,
       market: created.market,

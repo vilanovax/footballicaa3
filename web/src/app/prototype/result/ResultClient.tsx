@@ -136,6 +136,8 @@ export function ResultClient() {
   const matchId = params.get("matchId");
   const scoreParam = Number(params.get("score") ?? "800");
   const correctParam = Number(params.get("correct") ?? "8");
+  const bestParam = params.get("best");
+  const newRecordParam = params.get("newRecord") === "1";
   const total = Number(params.get("total") ?? "10");
   const eloBeforeParam = params.get("eloBefore");
   const eloDeltaParam = params.get("eloDelta");
@@ -150,6 +152,7 @@ export function ResultClient() {
   const weeklyCup = mode === "weekly-cup";
   const friendly =
     mode === "friendly" ||
+    mode === "higher-duel" ||
     categoryRival ||
     (tactical && mode !== "tactical-ranked");
 
@@ -220,7 +223,8 @@ export function ResultClient() {
 
   const daily = mode === "daily";
   const career = mode === "career";
-  const higher = mode === "higher";
+  const higher = mode === "higher" || mode === "higher-duel";
+  const higherDuel = mode === "higher-duel";
   const missing = mode === "missing";
   const kit = mode === "kit";
   const logo = mode === "logo";
@@ -232,7 +236,14 @@ export function ResultClient() {
   const marathon = mode === "marathon";
   const penalty = mode === "penalty";
   const practice = mode === "practice";
-  const contentMode = career || higher || missing || kit || logo || silhouette || stadium;
+  const contentMode =
+    career ||
+    (higher && !higherDuel) ||
+    missing ||
+    kit ||
+    logo ||
+    silhouette ||
+    stadium;
   const visionMode = speed || survival || streak || marathon || penalty || practice;
   const solo =
     mode === "solo" || contentMode || visionMode || (!ranked && !friendly && !daily);
@@ -296,7 +307,9 @@ export function ResultClient() {
             : career
               ? "مسیر تمام شد"
               : higher
-                ? "بیشتر/کمتر تمام شد"
+                ? newRecordParam
+                  ? "رکورد جدید"
+                  : "زنجیره تمام شد"
                 : missing
                   ? "ترکیب تمام شد"
                   : kit
@@ -436,7 +449,9 @@ export function ResultClient() {
               ? "/prototype/arena?mode=tactical"
               : career
           ? "/prototype/arena?mode=career"
-          : higher
+          : higherDuel
+            ? "/prototype/arena?mode=higher-duel"
+            : higher
             ? "/prototype/arena?mode=higher"
             : missing
               ? "/prototype/arena?mode=missing"
@@ -485,7 +500,9 @@ export function ResultClient() {
             : "سولو دوباره"
           : career
             ? "مسیر دوباره"
-            : higher
+            : higherDuel
+              ? "دوئل بیشتر/کمتر دوباره"
+              : higher
               ? "بیشتر/کمتر دوباره"
               : missing
                 ? "ترکیب دوباره"
@@ -647,6 +664,9 @@ export function ResultClient() {
                 {faNum(shownScore)}
               </div>
               <p className="mt-2 text-sm font-black text-text">{statusLabel}</p>
+              {higher ? (
+                <p className="mt-1 text-[11px] font-bold text-secondary">پاسخ درست پشت‌سرهم</p>
+              ) : null}
 
               {mode === "solo" ? (
                 <div className="mx-auto mt-3 max-w-70">
@@ -684,18 +704,20 @@ export function ResultClient() {
           <div className="mt-3 grid grid-cols-2 gap-1.5">
             <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2 text-center">
               <div className="text-[9px] font-bold text-secondary">
-                {tactical ? "درست" : "صحیح"}
+                {higher ? "زنجیره" : tactical ? "درست" : "صحیح"}
               </div>
               <div className="num-fa mt-0.5 text-base font-black text-text">
-                {faRatio(correct, total)}
+                {higher ? faNum(correct) : faRatio(correct, total)}
               </div>
             </div>
             <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2 text-center">
               <div className="text-[9px] font-bold text-secondary">
-                {tactical ? "گل" : "دقت"}
+                {higher ? "بهترین" : tactical ? "گل" : "دقت"}
               </div>
               <div className="num-fa mt-0.5 text-base font-black text-text">
-                {tactical
+                {higher
+                  ? faNum(bestParam != null ? Number(bestParam) : correct)
+                  : tactical
                   ? `${faNum(myScore)}–${faNum(typeof oppScore === "number" ? oppScore : 0)}`
                   : faPercent(accuracy)}
               </div>

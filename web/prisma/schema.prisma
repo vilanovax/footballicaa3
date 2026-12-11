@@ -66,6 +66,8 @@ model User {
   ratingClassic Int      @default(1000)
   /** Best Classic Solo score (Ship record). */
   soloBestScore Int      @default(0)
+  /** Best Higher-or-Lower solo streak (correct answers until first miss). */
+  higherBestStreak Int   @default(0)
   /** Consecutive Tehran calendar days with a sync (Home / check-in). */
   loginStreak     Int      @default(0)
   loginStreakBest Int      @default(0)
@@ -318,6 +320,14 @@ model GameConfig {
   rankedBotEnabled          Boolean  @default(false)
   /** When true, new classic duels attach one published TicTacToe. Default off. */
   ticTacToeEnabled          Boolean  @default(false)
+  /** Solo Higher or Lower. Off hides the mode and rejects new runs. */
+  higherLowerEnabled        Boolean  @default(true)
+  /** Mystery Player («من کی هستم؟») solo classic. */
+  mysteryPlayerSoloEnabled  Boolean  @default(true)
+  /** Mystery Player duel — keep off until duel engine ships. */
+  mysteryPlayerDuelEnabled  Boolean  @default(false)
+  /** Extra score penalty per wrong guess in Mystery Player. */
+  mysteryWrongPenalty       Int      @default(5)
   /** Friendly bot tier accuracy targets (percent 20–95). */
   botEasyAccuracyPct        Int      @default(55)
   botFairAccuracyPct        Int      @default(70)
@@ -399,11 +409,82 @@ model Match {
   rounds        MatchRound[]
   roundOffers   MatchRoundOffer[]
   ticTacToeHand TicTacToeHand?
+  mysteryHand   MysteryHand?
 
   @@index([status, kind, deadlineAt])
   @@index([kind, status, updatedAt])
   @@index([isBotMatch, updatedAt])
   @@index([isPrivate, status, updatedAt])
+}
+
+/** Canonical footballer identity for typed-answer modes (Mystery, future search). */
+model Footballer {
+  id           String          @id @default(cuid())
+  key          String          @unique
+  nameFa       String
+  nameEn       String?
+  aliases      String[]        @default([])
+  /** Normalized FA/EN/alias keys for search + answer match. */
+  lookupKeys   String[]        @default([])
+  nationalityFa String?
+  positionFa   String?
+  blurbFa      String?
+  imageUrl     String?
+  isActive     Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  puzzles      MysteryPuzzle[]
+
+  @@index([isActive, nameFa])
+}
+
+/**
+ * One mystery: five ordered clues pointing at a single Footballer.
+ * Clues JSON: [{ order, type, textFa, baseScore }]
+ */
+model MysteryPuzzle {
+  id                   String     @id @default(cuid())
+  key                  String     @unique
+  footballerId         String
+  footballer           Footballer @relation(fields: [footballerId], references: [id], onDelete: Restrict)
+  titleFa              String?
+  categorySlug         String     @default("world_football")
+  difficulty           QuestionDifficulty @default(MEDIUM)
+  clues                Json
+  wrongAnswerPenalty   Int        @default(5)
+  minimumCorrectScore  Int        @default(5)
+  /** DRAFT | PUBLISHED */
+  status               String     @default("DRAFT")
+  isPublished          Boolean    @default(false)
+  version              Int        @default(1)
+  locale               String     @default("fa")
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  @@index([isPublished, locale, difficulty])
+  @@index([categorySlug, isPublished])
+  @@index([footballerId])
+}
+
+/** Solo (later duel) run of N mystery puzzles tied to a Match. */
+model MysteryHand {
+  id          String   @id @default(cuid())
+  matchId     String   @unique
+  match       Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  puzzleIds   String[]
+  currentIndex Int     @default(0)
+  /** PLAYING | COMPLETED */
+  status      String   @default("PLAYING")
+  /**
+   * Per-puzzle runtime state (no answer ids leaked to clients as-is):
+   * [{ puzzleId, version, cluesRevealed, wrongGuesses, status, score }]
+   */
+  states      Json
+  totalScore  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
 }
 
 model MatchPlayer {

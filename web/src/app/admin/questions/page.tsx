@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { adminJson } from "@/lib/admin-client";
@@ -36,6 +37,14 @@ type QRow = {
   isPublished: boolean;
   locale: string;
   difficulty: string;
+  template?: string;
+  higher?: {
+    statLabelFa: string;
+    anchorName: string;
+    anchorValue: number;
+    challengeName: string;
+    challengeValue: number;
+  } | null;
   createdAt?: string;
   updatedAt?: string;
   categories: Cat[];
@@ -58,6 +67,12 @@ const emptyForm = {
   locale: "fa",
   isPublished: false,
   categorySlugs: [] as string[],
+  template: "CLASSIC_MCQ",
+  statLabelFa: "",
+  anchorName: "",
+  anchorValue: "",
+  challengeName: "",
+  challengeValue: "",
 };
 
 const DIFFICULTY_TONE: Record<string, "ok" | "warn" | "muted" | "info" | "danger"> = {
@@ -69,6 +84,129 @@ const DIFFICULTY_TONE: Record<string, "ok" | "warn" | "muted" | "info" | "danger
 };
 
 const DIFFICULTIES = ["EASY", "MEDIUM", "HARD", "EXPERT", "LEGENDARY"] as const;
+const DIFFICULTY_FA: Record<(typeof DIFFICULTIES)[number], string> = {
+  EASY: "آسان",
+  MEDIUM: "متوسط",
+  HARD: "سخت",
+  EXPERT: "حرفه‌ای",
+  LEGENDARY: "افسانه‌ای",
+};
+
+function HigherQuestionFields({
+  form,
+  cats,
+  onChange,
+}: {
+  form: typeof emptyForm;
+  cats: Cat[];
+  onChange: (next: typeof emptyForm) => void;
+}) {
+  const shown = Number(form.anchorValue);
+  const hidden = Number(form.challengeValue);
+  const bothNumbers = form.anchorValue.trim() !== "" && form.challengeValue.trim() !== "";
+  const ready =
+    form.statLabelFa.trim() !== "" &&
+    form.anchorName.trim() !== "" &&
+    form.challengeName.trim() !== "" &&
+    bothNumbers &&
+    Number.isFinite(shown) &&
+    Number.isFinite(hidden) &&
+    shown !== hidden;
+
+  return (
+    <div className="space-y-3">
+      <AdminLabel label="چه آماری مقایسه شود؟">
+        <AdminInput
+          value={form.statLabelFa}
+          onChange={(e) => onChange({ ...form, statLabelFa: e.target.value })}
+          placeholder="گل دوران حرفه‌ای"
+        />
+      </AdminLabel>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="space-y-2 rounded-2xl border border-border/50 bg-[#0f1824]/70 p-3">
+          <p className="text-xs font-black text-text">کارت اول</p>
+          <p className="text-[10px] font-bold text-secondary">عددش معلوم است</p>
+          <AdminLabel label="نام">
+            <AdminInput
+              value={form.anchorName}
+              onChange={(e) => onChange({ ...form, anchorName: e.target.value })}
+              placeholder="کریستیانو رونالدو"
+            />
+          </AdminLabel>
+          <AdminLabel label="عدد">
+            <AdminInput
+              value={form.anchorValue}
+              onChange={(e) => onChange({ ...form, anchorValue: e.target.value })}
+              inputMode="decimal"
+              dir="ltr"
+              placeholder="850"
+            />
+          </AdminLabel>
+        </div>
+        <div className="space-y-2 rounded-2xl border border-fan/30 bg-fan/5 p-3">
+          <p className="text-xs font-black text-fan">کارت دوم</p>
+          <p className="text-[10px] font-bold text-secondary">عددش تا بعد از جواب مخفی است</p>
+          <AdminLabel label="نام">
+            <AdminInput
+              value={form.challengeName}
+              onChange={(e) => onChange({ ...form, challengeName: e.target.value })}
+              placeholder="لیونل مسی"
+            />
+          </AdminLabel>
+          <AdminLabel label="عدد">
+            <AdminInput
+              value={form.challengeValue}
+              onChange={(e) => onChange({ ...form, challengeValue: e.target.value })}
+              inputMode="decimal"
+              dir="ltr"
+              placeholder="800"
+            />
+          </AdminLabel>
+        </div>
+      </div>
+      {ready ? (
+        <p className="rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-bold leading-relaxed text-text">
+          جواب درست «{hidden > shown ? "بیشتر" : "کمتر"}» است. {form.challengeName} نسبت به{" "}
+          {form.anchorName} {form.statLabelFa} {hidden > shown ? "بیشتری" : "کمتری"} دارد.
+        </p>
+      ) : bothNumbers && shown === hidden ? (
+        <p className="text-[11px] font-bold text-danger">دو عدد نباید مساوی باشند.</p>
+      ) : null}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <AdminLabel label="سختی">
+          <AdminSelect
+            value={form.difficulty}
+            onChange={(e) => onChange({ ...form, difficulty: e.target.value })}
+          >
+            {DIFFICULTIES.map((d) => (
+              <option key={d} value={d}>
+                {DIFFICULTY_FA[d]}
+              </option>
+            ))}
+          </AdminSelect>
+        </AdminLabel>
+        <AdminLabel label="دسته">
+          <AdminSelect
+            value={form.categorySlugs[0] ?? ""}
+            onChange={(e) =>
+              onChange({
+                ...form,
+                categorySlugs: e.target.value ? [e.target.value] : [],
+              })
+            }
+          >
+            <option value="">بدون دسته</option>
+            {cats.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.titleFa}
+              </option>
+            ))}
+          </AdminSelect>
+        </AdminLabel>
+      </div>
+    </div>
+  );
+}
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "updatedAt", label: "آخرین ویرایش" },
@@ -111,6 +249,7 @@ function AdminQuestionsInner() {
     initialPublished === "true" || initialPublished === "false" ? initialPublished : "",
   );
   const [difficulty, setDifficulty] = useState("");
+  const [template, setTemplate] = useState("");
   const [category, setCategory] = useState("");
   const [locale, setLocale] = useState("");
   const [sort, setSort] = useState<SortKey>("updatedAt");
@@ -126,16 +265,19 @@ function AdminQuestionsInner() {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [catsExpanded, setCatsExpanded] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
 
   const activeFilterCount = useMemo(() => {
     let n = 0;
     if (published) n += 1;
     if (difficulty) n += 1;
+    if (template) n += 1;
     if (category) n += 1;
     if (locale) n += 1;
     if (debouncedQ.trim()) n += 1;
     return n;
-  }, [published, difficulty, category, locale, debouncedQ]);
+  }, [published, difficulty, template, category, locale, debouncedQ]);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -154,8 +296,8 @@ function AdminQuestionsInner() {
 
   const filterKey = useMemo(
     () =>
-      [debouncedQ, published, difficulty, category, locale, sort, dir, pageSize].join("|"),
-    [debouncedQ, published, difficulty, category, locale, sort, dir, pageSize],
+      [debouncedQ, published, difficulty, template, category, locale, sort, dir, pageSize].join("|"),
+    [debouncedQ, published, difficulty, template, category, locale, sort, dir, pageSize],
   );
   const prevFilterKey = useRef(filterKey);
   const pageForFetch = prevFilterKey.current !== filterKey ? 1 : page;
@@ -182,6 +324,7 @@ function AdminQuestionsInner() {
       if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
       if (published) params.set("published", published);
       if (difficulty) params.set("difficulty", difficulty);
+      if (template) params.set("template", template);
       if (category) params.set("category", category);
       if (locale.trim()) params.set("locale", locale.trim());
 
@@ -204,7 +347,7 @@ function AdminQuestionsInner() {
     return () => ac.abort();
     // rows.length intentionally omitted — only for soft-loading first paint
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedQ, published, difficulty, category, locale, sort, dir, pageForFetch, pageSize]);
+  }, [debouncedQ, published, difficulty, template, category, locale, sort, dir, pageForFetch, pageSize]);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams({
@@ -216,6 +359,7 @@ function AdminQuestionsInner() {
     if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
     if (published) params.set("published", published);
     if (difficulty) params.set("difficulty", difficulty);
+    if (template) params.set("template", template);
     if (category) params.set("category", category);
     if (locale.trim()) params.set("locale", locale.trim());
     const qd = await adminJson<{ total?: number; questions?: QRow[] }>(
@@ -223,12 +367,13 @@ function AdminQuestionsInner() {
     );
     setRows(qd.questions ?? []);
     setTotal(qd.total ?? 0);
-  }, [debouncedQ, published, difficulty, category, locale, sort, dir, page, pageSize]);
+  }, [debouncedQ, published, difficulty, template, category, locale, sort, dir, page, pageSize]);
 
   function clearFilters() {
     setQ("");
     setPublished("");
     setDifficulty("");
+    setTemplate("");
     setCategory("");
     setLocale("");
     setSort("updatedAt");
@@ -239,6 +384,7 @@ function AdminQuestionsInner() {
   function openCreate() {
     setEditingId(null);
     setForm(emptyForm);
+    setCatsExpanded(false);
     setShowForm(true);
   }
 
@@ -256,9 +402,21 @@ function AdminQuestionsInner() {
       locale: row.locale,
       isPublished: row.isPublished,
       categorySlugs: row.categories.map((c) => c.slug),
+      template: row.template === "HIGHER_LOWER" ? "HIGHER_LOWER" : "CLASSIC_MCQ",
+      statLabelFa: row.higher?.statLabelFa ?? "",
+      anchorName: row.higher?.anchorName ?? "",
+      anchorValue: row.higher ? String(row.higher.anchorValue) : "",
+      challengeName: row.higher?.challengeName ?? "",
+      challengeValue: row.higher ? String(row.higher.challengeValue) : "",
     });
+    setCatsExpanded(false);
     setShowForm(true);
   }
+
+  useEffect(() => {
+    if (!showForm) return;
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [showForm, editingId]);
 
   async function save() {
     setBusy(true);
@@ -267,23 +425,32 @@ function AdminQuestionsInner() {
       const res = await fetch("/api/admin/questions", {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          editingId
-            ? {
-                id: editingId,
-                prompt: form.prompt,
-                optionA: form.optionA,
-                optionB: form.optionB,
-                optionC: form.optionC,
-                optionD: form.optionD,
-                correctKey: form.correctKey,
-                difficulty: form.difficulty,
-                locale: form.locale,
-                isPublished: form.isPublished,
-                categorySlugs: form.categorySlugs,
-              }
-            : form,
-        ),
+        body: JSON.stringify({
+          ...(editingId
+            ? { id: editingId }
+            : {
+                key:
+                  form.template === "HIGHER_LOWER" && !form.key.trim()
+                    ? `hl-${Date.now().toString(36)}`
+                    : form.key,
+              }),
+          prompt: form.prompt,
+          optionA: form.optionA,
+          optionB: form.optionB,
+          optionC: form.optionC,
+          optionD: form.optionD,
+          correctKey: form.correctKey,
+          difficulty: form.difficulty,
+          locale: form.locale,
+          isPublished: form.isPublished,
+          categorySlugs: form.categorySlugs,
+          template: form.template,
+          statLabelFa: form.statLabelFa,
+          anchorName: form.anchorName,
+          anchorValue: form.anchorValue,
+          challengeName: form.challengeName,
+          challengeValue: form.challengeValue,
+        }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
@@ -329,22 +496,27 @@ function AdminQuestionsInner() {
 
   const rowPad = density === "compact" ? "py-2" : "py-3";
   const promptClamp = density === "compact" ? "line-clamp-1" : "line-clamp-2";
+  const visibleCats = catsExpanded ? cats : cats.slice(0, 8);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <AdminPageHeader
         title="سؤالات"
         subtitle={`${faNum(total)} مورد${activeFilterCount ? ` · ${faNum(activeFilterCount)} فیلتر` : ""}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex overflow-hidden rounded-xl border border-border/60">
+            <Link
+              href="/admin/content"
+              className="rounded-xl border border-border/50 px-3 py-1.5 text-[11px] font-black text-secondary transition hover:border-primary/40 hover:text-primary"
+            >
+              ایمپورت JSON
+            </Link>
+            <div className="flex overflow-hidden rounded-xl border border-border/50 text-[10px]">
               <button
                 type="button"
                 onClick={() => setDensity("compact")}
-                className={`px-3 py-1.5 text-[11px] font-black transition ${
-                  density === "compact"
-                    ? "bg-primary/20 text-primary"
-                    : "text-secondary hover:bg-elevated/50"
+                className={`px-2.5 py-1.5 font-black transition ${
+                  density === "compact" ? "bg-primary/20 text-primary" : "text-secondary"
                 }`}
               >
                 فشرده
@@ -352,218 +524,298 @@ function AdminQuestionsInner() {
               <button
                 type="button"
                 onClick={() => setDensity("comfortable")}
-                className={`px-3 py-1.5 text-[11px] font-black transition ${
-                  density === "comfortable"
-                    ? "bg-primary/20 text-primary"
-                    : "text-secondary hover:bg-elevated/50"
+                className={`px-2.5 py-1.5 font-black transition ${
+                  density === "comfortable" ? "bg-primary/20 text-primary" : "text-secondary"
                 }`}
               >
                 راحت
               </button>
             </div>
-            <AdminButton onClick={openCreate} className="px-4">
-              سؤال جدید
+            <AdminButton
+              onClick={() => (showForm && !editingId ? setShowForm(false) : openCreate())}
+              className="px-4"
+            >
+              {showForm && !editingId ? "بستن فرم" : "سؤال جدید"}
             </AdminButton>
           </div>
         }
       />
 
       <AdminGuide
-        summary="بانک سؤالات را جستجو، فیلتر، ویرایش و منتشر کن. تغییرات با ذخیره اعمال می‌شود."
+        defaultOpen={false}
+        summary="جستجو و فیلتر کن · تک‌سؤال همین‌جا · ورود جمعی از «ایمپورت JSON»."
         steps={[
-          "با جستجو، وضعیت، سختی و دسته لیست را محدود کن؛ سورت و صفحه‌بندی پایین صفحه است.",
-          "«سؤال جدید» بزن، key یکتا و گزینه‌ها را پر کن، دسته را انتخاب کن و ذخیره کن.",
-          "برای ویرایش روی «ویرایش» بزن؛ برای انتشار/برداشتن از دکمه وضعیت استفاده کن.",
-          "حالت «فشرده / راحت» فقط نمایش لیست را عوض می‌کند و روی داده اثر ندارد.",
+          "فیلترها را تنظیم کن؛ سورت از همان نوار.",
+          "سؤال جدید: key، متن، ۴ گزینه، دسته، ذخیره.",
+          "برای ۱۰۰+ سؤال از /admin/content استفاده کن.",
         ]}
       />
 
-      <AdminPanel className="space-y-3 !p-3">
-        <div className="flex flex-wrap gap-2">
-          <AdminInput
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="جستجو key / متن…"
-            className="min-w-[12rem] flex-1"
-          />
-          <AdminSelect
-            value={published}
-            onChange={(e) => setPublished(e.target.value)}
-            className="w-auto min-w-[8.5rem]"
-            aria-label="وضعیت"
-          >
-            <option value="">همه وضعیت‌ها</option>
-            <option value="true">منتشر</option>
-            <option value="false">پیش‌نویس</option>
-          </AdminSelect>
-          <AdminSelect
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value)}
-            className="w-auto min-w-[8rem]"
-            aria-label="سختی"
-          >
-            <option value="">همه سختی‌ها</option>
-            {DIFFICULTIES.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </AdminSelect>
-          <AdminSelect
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-auto min-w-[9rem]"
-            aria-label="دسته"
-          >
-            <option value="">همه دسته‌ها</option>
-            {cats.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.titleFa}
-              </option>
-            ))}
-          </AdminSelect>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-2">
-          <AdminLabel label="مرتب‌سازی" className="min-w-[9rem] flex-1 sm:flex-none">
+      {!showForm ? (
+        <AdminPanel className="!p-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <AdminInput
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="جستجو key / متن…"
+              className="min-w-[10rem] flex-1"
+            />
             <AdminSelect
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
+              value={published}
+              onChange={(e) => setPublished(e.target.value)}
+              className="w-auto min-w-[7.5rem]"
+              aria-label="وضعیت"
             >
-              {SORT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
+              <option value="">وضعیت</option>
+              <option value="true">منتشر</option>
+              <option value="false">پیش‌نویس</option>
+            </AdminSelect>
+            <AdminSelect
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value)}
+              className="w-auto min-w-[7rem]"
+              aria-label="سختی"
+            >
+              <option value="">سختی</option>
+              {DIFFICULTIES.map((d) => (
+                <option key={d} value={d}>
+                  {DIFFICULTY_FA[d]}
                 </option>
               ))}
             </AdminSelect>
-          </AdminLabel>
-          <AdminLabel label="جهت" className="w-[7rem]">
             <AdminSelect
-              value={dir}
-              onChange={(e) => setDir(e.target.value as "asc" | "desc")}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-auto min-w-[8rem]"
+              aria-label="دسته"
             >
-              <option value="desc">نزولی</option>
-              <option value="asc">صعودی</option>
+              <option value="">دسته</option>
+              {cats.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.titleFa}
+                </option>
+              ))}
             </AdminSelect>
-          </AdminLabel>
-          <AdminLabel label="locale" className="w-[6rem]">
-            <AdminInput
-              value={locale}
-              onChange={(e) => setLocale(e.target.value)}
-              placeholder="همه"
-              dir="ltr"
-            />
-          </AdminLabel>
-          {activeFilterCount > 0 ? (
-            <AdminButton variant="ghost" onClick={clearFilters} className="text-xs">
-              پاک‌کردن فیلترها
-            </AdminButton>
-          ) : null}
-        </div>
-      </AdminPanel>
+            <AdminSelect
+              value={template}
+              onChange={(e) => setTemplate(e.target.value)}
+              className="w-auto min-w-[8rem]"
+              aria-label="قالب"
+            >
+              <option value="">قالب</option>
+              <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>
+              <option value="HIGHER_LOWER">بیشتر/کمتر</option>
+            </AdminSelect>
+            <AdminSelect
+              value={`${sort}:${dir}`}
+              onChange={(e) => {
+                const [s, d] = e.target.value.split(":") as [SortKey, "asc" | "desc"];
+                setSort(s);
+                setDir(d);
+              }}
+              className="w-auto min-w-[9rem]"
+              aria-label="مرتب‌سازی"
+            >
+              {SORT_OPTIONS.flatMap((o) => [
+                <option key={`${o.value}:desc`} value={`${o.value}:desc`}>
+                  {o.label} ↓
+                </option>,
+                <option key={`${o.value}:asc`} value={`${o.value}:asc`}>
+                  {o.label} ↑
+                </option>,
+              ])}
+            </AdminSelect>
+            {activeFilterCount > 0 ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="rounded-xl px-2.5 py-2 text-[11px] font-black text-secondary hover:text-primary"
+              >
+                پاک کردن
+              </button>
+            ) : null}
+          </div>
+        </AdminPanel>
+      ) : null}
 
       <AdminError message={error} />
 
       {showForm ? (
-        <AdminPanel accent className="space-y-3">
-          <h2 className="text-sm font-black">{editingId ? "ویرایش سؤال" : "سؤال جدید"}</h2>
-          {!editingId ? (
-            <AdminInput
-              value={form.key}
-              onChange={(e) => setForm({ ...form, key: e.target.value })}
-              placeholder="key یکتا (انگلیسی)"
-              dir="ltr"
-            />
-          ) : (
-            <p className="text-xs font-bold text-secondary" dir="ltr">
-              key: {form.key}
-            </p>
-          )}
-          <AdminTextarea
-            value={form.prompt}
-            onChange={(e) => setForm({ ...form, prompt: e.target.value })}
-            placeholder="متن سؤال"
-            rows={3}
-          />
-          <div className="grid gap-2 sm:grid-cols-2">
-            {(["A", "B", "C", "D"] as const).map((k) => (
-              <AdminInput
-                key={k}
-                value={form[`option${k}` as "optionA"]}
-                onChange={(e) =>
-                  setForm({ ...form, [`option${k}`]: e.target.value } as typeof form)
-                }
-                placeholder={`گزینه ${k}`}
-              />
-            ))}
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <AdminLabel label="جواب صحیح">
-              <AdminSelect
-                value={form.correctKey}
-                onChange={(e) => setForm({ ...form, correctKey: e.target.value })}
-              >
-                {["A", "B", "C", "D"].map((k) => (
-                  <option key={k} value={k}>
-                    {k}
-                  </option>
-                ))}
-              </AdminSelect>
-            </AdminLabel>
-            <AdminLabel label="سختی">
-              <AdminSelect
-                value={form.difficulty}
-                onChange={(e) => setForm({ ...form, difficulty: e.target.value })}
-              >
-                {DIFFICULTIES.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </AdminSelect>
-            </AdminLabel>
-            <AdminLabel label="locale">
-              <AdminInput
-                value={form.locale}
-                onChange={(e) => setForm({ ...form, locale: e.target.value })}
-                placeholder="fa"
-                dir="ltr"
-              />
-            </AdminLabel>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {cats.map((c) => (
-              <button
-                key={c.slug}
-                type="button"
-                onClick={() => toggleCat(c.slug)}
-                className={`rounded-lg border px-2.5 py-1 text-[11px] font-black transition ${
-                  form.categorySlugs.includes(c.slug)
-                    ? "border-primary/50 bg-primary/15 text-primary"
-                    : "border-border/50 text-secondary hover:border-border"
-                }`}
-              >
-                {c.titleFa}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-2 text-sm font-bold">
-            <input
-              type="checkbox"
-              checked={form.isPublished}
-              onChange={(e) => setForm({ ...form, isPublished: e.target.checked })}
-            />
-            منتشر شود
-          </label>
-          <div className="flex gap-2">
-            <AdminButton disabled={busy} onClick={() => void save()}>
-              ذخیره
-            </AdminButton>
-            <AdminButton variant="ghost" onClick={() => setShowForm(false)}>
-              انصراف
-            </AdminButton>
-          </div>
-        </AdminPanel>
+        <div ref={formRef}>
+          <AdminPanel accent className="space-y-3 !p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-black text-text">
+                {editingId ? "ویرایش سؤال" : "سؤال جدید"}
+              </h2>
+              <div className="flex items-center gap-2">
+                <AdminSelect
+                  value={form.template}
+                  onChange={(e) => setForm({ ...form, template: e.target.value })}
+                  className="w-auto min-w-[9rem]"
+                  aria-label="قالب"
+                >
+                  <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>
+                  <option value="HIGHER_LOWER">بیشتر یا کمتر</option>
+                </AdminSelect>
+                <AdminButton variant="ghost" onClick={() => setShowForm(false)} className="text-xs">
+                  بستن
+                </AdminButton>
+              </div>
+            </div>
+
+            {form.template === "HIGHER_LOWER" ? (
+              <HigherQuestionFields form={form} cats={cats} onChange={setForm} />
+            ) : (
+              <>
+                <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem]">
+                  {!editingId ? (
+                    <AdminInput
+                      value={form.key}
+                      onChange={(e) => setForm({ ...form, key: e.target.value })}
+                      placeholder="key یکتا (انگلیسی)"
+                      dir="ltr"
+                    />
+                  ) : (
+                    <p className="flex items-center text-xs font-bold text-secondary" dir="ltr">
+                      key: {form.key}
+                    </p>
+                  )}
+                  <AdminSelect
+                    value={form.locale}
+                    onChange={(e) => setForm({ ...form, locale: e.target.value })}
+                    aria-label="locale"
+                  >
+                    <option value="fa">fa</option>
+                    <option value="en">en</option>
+                    <option value="ar">ar</option>
+                  </AdminSelect>
+                </div>
+
+                <AdminTextarea
+                  value={form.prompt}
+                  onChange={(e) => setForm({ ...form, prompt: e.target.value })}
+                  placeholder="متن سؤال"
+                  rows={2}
+                />
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {(["A", "B", "C", "D"] as const).map((k) => (
+                    <div key={k} className="flex items-center gap-2">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+                          form.correctKey === k
+                            ? "bg-primary text-bg"
+                            : "border border-border/50 text-secondary"
+                        }`}
+                      >
+                        {k}
+                      </span>
+                      <AdminInput
+                        value={form[`option${k}` as "optionA"]}
+                        onChange={(e) =>
+                          setForm({ ...form, [`option${k}`]: e.target.value } as typeof form)
+                        }
+                        placeholder={`گزینه ${k}`}
+                        className="flex-1"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <AdminLabel label="جواب صحیح">
+                    <div className="flex gap-1.5">
+                      {(["A", "B", "C", "D"] as const).map((k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => setForm({ ...form, correctKey: k })}
+                          className={`h-9 flex-1 rounded-xl border text-xs font-black transition ${
+                            form.correctKey === k
+                              ? "border-primary/50 bg-primary/15 text-primary"
+                              : "border-border/50 text-secondary hover:border-border"
+                          }`}
+                        >
+                          {k}
+                        </button>
+                      ))}
+                    </div>
+                  </AdminLabel>
+                  <AdminLabel label="سختی">
+                    <AdminSelect
+                      value={form.difficulty}
+                      onChange={(e) => setForm({ ...form, difficulty: e.target.value })}
+                    >
+                      {DIFFICULTIES.map((d) => (
+                        <option key={d} value={d}>
+                          {DIFFICULTY_FA[d]}
+                        </option>
+                      ))}
+                    </AdminSelect>
+                  </AdminLabel>
+                </div>
+
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-secondary">
+                      دسته‌ها
+                      {form.categorySlugs.length
+                        ? ` · ${faNum(form.categorySlugs.length)} انتخاب`
+                        : ""}
+                    </span>
+                    {cats.length > 8 ? (
+                      <button
+                        type="button"
+                        onClick={() => setCatsExpanded((v) => !v)}
+                        className="text-[10px] font-black text-primary"
+                      >
+                        {catsExpanded ? "کمتر" : `همه (${faNum(cats.length)})`}
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {visibleCats.map((c) => {
+                      const on = form.categorySlugs.includes(c.slug);
+                      return (
+                        <button
+                          key={c.slug}
+                          type="button"
+                          onClick={() => toggleCat(c.slug)}
+                          className={`rounded-lg border px-2 py-1 text-[11px] font-black transition ${
+                            on
+                              ? "border-primary/50 bg-primary/15 text-primary"
+                              : "border-border/45 text-secondary hover:border-border"
+                          }`}
+                        >
+                          {c.titleFa}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+                <input
+                  type="checkbox"
+                  checked={form.isPublished}
+                  onChange={(e) => setForm({ ...form, isPublished: e.target.checked })}
+                />
+                منتشر شود
+              </label>
+              <div className="flex gap-2">
+                <AdminButton variant="ghost" onClick={() => setShowForm(false)}>
+                  انصراف
+                </AdminButton>
+                <AdminButton disabled={busy} onClick={() => void save()}>
+                  ذخیره
+                </AdminButton>
+              </div>
+            </div>
+          </AdminPanel>
+        </div>
       ) : null}
 
       {loading && rows.length === 0 ? <AdminSkeleton rows={6} /> : null}
@@ -594,7 +846,9 @@ function AdminQuestionsInner() {
                   {row.key}
                 </span>
                 <span>·</span>
-                <span>جواب {row.correctKey}</span>
+                <span>
+                  {row.template === "HIGHER_LOWER" ? "بیشتر/کمتر" : `جواب ${row.correctKey}`}
+                </span>
                 <span>·</span>
                 <span dir="ltr">{row.locale}</span>
               </div>
@@ -606,7 +860,7 @@ function AdminQuestionsInner() {
             </div>
             <div>
               <AdminBadge tone={DIFFICULTY_TONE[row.difficulty] ?? "muted"}>
-                {row.difficulty}
+                {DIFFICULTY_FA[row.difficulty as (typeof DIFFICULTIES)[number]] ?? row.difficulty}
               </AdminBadge>
             </div>
             <div className="truncate text-[11px] font-bold text-secondary">
@@ -654,7 +908,7 @@ function AdminQuestionsInner() {
                   {row.isPublished ? "منتشر" : "پیش‌نویس"}
                 </AdminBadge>
                 <AdminBadge tone={DIFFICULTY_TONE[row.difficulty] ?? "muted"}>
-                  {row.difficulty}
+                  {DIFFICULTY_FA[row.difficulty as (typeof DIFFICULTIES)[number]] ?? row.difficulty}
                 </AdminBadge>
                 <span className="truncate text-[10px] font-bold text-secondary" dir="ltr">
                   {row.key}
@@ -662,8 +916,9 @@ function AdminQuestionsInner() {
               </div>
               <p className={`mt-1 text-sm font-black text-text ${promptClamp}`}>{row.prompt}</p>
               <p className="mt-1 text-[10px] font-bold text-secondary">
-                {row.categories.map((c) => c.titleFa).join(" · ") || "بدون دسته"} · جواب{" "}
-                {row.correctKey} · {formatRelativeFa(row.updatedAt)}
+                {row.categories.map((c) => c.titleFa).join(" · ") || "بدون دسته"} ·{" "}
+                {row.template === "HIGHER_LOWER" ? "بیشتر/کمتر" : `جواب ${row.correctKey}`} ·{" "}
+                {formatRelativeFa(row.updatedAt)}
               </p>
               <div className="mt-2 flex gap-2">
                 <AdminButton

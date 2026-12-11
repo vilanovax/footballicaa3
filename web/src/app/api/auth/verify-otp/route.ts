@@ -92,6 +92,7 @@ export async function POST(req: Request) {
         vaultLevel: user.vaultLevel,
         ratingClassic: user.ratingClassic,
         soloBestScore: user.soloBestScore,
+        higherBestStreak: user.higherBestStreak,
       },
     });
   } catch (error) {

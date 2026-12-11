@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "higherBestStreak" INTEGER NOT NULL DEFAULT 0;

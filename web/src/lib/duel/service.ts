@@ -27,10 +27,16 @@ import {
   parseMarket,
   pickRandom,
   poolTakeFor,
-  primaryCategoryTitle,
+  toClientQuestion,
   type ContentMarket,
   type PlayableQuestion,
 } from "@/lib/content";
+import {
+  HIGHER_RULE,
+  higherValuesFromPayload,
+  isHigherSuddenRule,
+  SOLO_MODE_META,
+} from "@/lib/modes";
 import {
   ACTIVE_DUEL_STATUSES,
   assertTransition,
@@ -310,23 +316,27 @@ export type ClientQuestion = {
   options: { key: string; text: string }[];
   /** Instant client ✓/✕; server remains source of truth on submit. */
   correctKey: string;
+  template?: string;
+  difficulty?: string;
+  payload?: unknown;
 };
 
 function toClientQuestions(rows: PlayableQuestion[]): ClientQuestion[] {
-  return rows.map((q, index) => ({
-    index,
-    id: q.id,
-    key: q.key,
-    prompt: q.promptFa,
-    category: primaryCategoryTitle(q),
-    options: [
-      { key: "A", text: q.optionA },
-      { key: "B", text: q.optionB },
-      { key: "C", text: q.optionC },
-      { key: "D", text: q.optionD },
-    ],
-    correctKey: (q.correctKey ?? "A").toUpperCase(),
-  }));
+  return rows.map((q, index) => {
+    const client = toClientQuestion(q, index);
+    return {
+      index: client.index,
+      id: client.id,
+      key: client.key,
+      prompt: client.prompt,
+      category: client.category,
+      options: client.options,
+      correctKey: client.correctKey,
+      template: client.template,
+      difficulty: client.difficulty,
+      payload: client.payload,
+    };
+  });
 }
 
 async function loadQuestionsByIds(ids: string[]): Promise<PlayableQuestion[]> {
@@ -405,6 +415,7 @@ export function scheduleDuelMaintenance(opts?: { force?: boolean }) {
 /**
  * GDD: first player starts and plays the full attempt.
  * Creates PLAYING match + seat-0 turns with a shared question deck.
+ * rule=higher → same shared chain, sudden-death streak scoring (higher-v1).
  */
 export async function createDuelInvite(opts: {
   hostUserId: string;
@@ -414,6 +425,8 @@ export async function createDuelInvite(opts: {
   locale?: string;
   /** Private/custom: short invite code; no open queue / no auto-bot. */
   isPrivate?: boolean;
+  /** classic 10Q MCQ (default) or higher/lower sudden-death chain. */
+  rule?: "classic" | "higher";
 }) {
   if (!isDuelKind(opts.kind)) {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
@@ -421,6 +434,10 @@ export async function createDuelInvite(opts: {
 
   invalidateMyDuelsCache(opts.hostUserId);
   const config = await loadGameConfig();
+  const higher = opts.rule === "higher";
+  if (higher && !config.higherLowerEnabled) {
+    throw Object.assign(new Error("مود بیشتر یا کمتر الان خاموش است"), { status: 403 });
+  }
   const cap = maxActiveDuelsForLevel(opts.hostLevel, config);
   const active = await countActiveDuels(opts.hostUserId);
   if (active >= cap) {
@@ -436,17 +453,23 @@ export async function createDuelInvite(opts: {
 
   const market = parseMarket(opts.market);
   const locale = parseLocale(opts.locale ?? "fa");
+  const higherMeta = SOLO_MODE_META.higher;
+  const questionCount = higher ? higherMeta.questionCount : Q_COUNT;
+  const minNeeded = higher ? Math.min(higherMeta.minPool, questionCount) : Q_COUNT;
   const pool = await findPlayableQuestions({
     market,
     locale,
-    take: poolTakeFor(Q_COUNT),
+    template: higher ? higherMeta.template : undefined,
+    take: poolTakeFor(questionCount),
   });
-  if (pool.length < Q_COUNT) {
-    throw Object.assign(new Error(`استخر سؤال کافی نیست (${pool.length}/${Q_COUNT})`), {
-      status: 400,
-    });
+  if (pool.length < minNeeded) {
+    throw Object.assign(
+      new Error(`استخر سؤال کافی نیست (${pool.length}/${minNeeded})`),
+      { status: 400 },
+    );
   }
-  const picked = pickRandom(pool, Q_COUNT);
+  const count = Math.min(questionCount, pool.length);
+  const picked = pickRandom(pool, count);
 
   const deadlineHours = config.secondPlayerDeadlineHours;
   const deadlineAt = new Date(Date.now() + deadlineHours * 60 * 60 * 1000);
@@ -457,7 +480,8 @@ export async function createDuelInvite(opts: {
     data: {
       kind: opts.kind,
       status: playing,
-      questionCount: Q_COUNT,
+      ruleVersion: higher ? HIGHER_RULE : "classic-v1",
+      questionCount: count,
       deadlineAt,
       isBotMatch: false,
       isPrivate: privateMatch,
@@ -480,7 +504,9 @@ export async function createDuelInvite(opts: {
     include: { players: true },
   });
 
-  await attachGridHandIfEnabled({ matchId: match.id, locale });
+  if (!higher) {
+    await attachGridHandIfEnabled({ matchId: match.id, locale });
+  }
 
   return {
     match,
@@ -490,8 +516,10 @@ export async function createDuelInvite(opts: {
     seat: 0,
     inviteCode: match.inviteCode,
     isPrivate: match.isPrivate,
+    ruleVersion: match.ruleVersion,
+    questionCount: count,
     questions: toClientQuestions(picked),
-    secondsPerQuestion: 15,
+    secondsPerQuestion: higher ? 0 : 15,
   };
 }
 
@@ -587,14 +615,16 @@ export async function acceptDuelInvite(opts: {
     }
   });
 
+  const higher = isHigherSuddenRule(match.ruleVersion);
   return {
     matchId: match.id,
     kind: match.kind,
     status: playing as MatchStatus,
     seat: 1,
-    questionCount: Q_COUNT,
+    ruleVersion: match.ruleVersion,
+    questionCount: match.questionCount,
     questions: toClientQuestions(playable),
-    secondsPerQuestion: 15,
+    secondsPerQuestion: higher ? 0 : 15,
   };
 }
 
@@ -735,15 +765,17 @@ export async function submitDuelAnswer(opts: {
 
   const question = await prisma.question.findUnique({
     where: { id: turn.questionId },
-    select: { correctKey: true },
+    select: { correctKey: true, payload: true },
   });
   if (!question) {
     throw Object.assign(new Error("بانک سؤال ناقص"), { status: 500 });
   }
 
+  const higherSudden = isHigherSuddenRule(match.ruleVersion);
   const timedOut = selectedKey === "TIMEOUT";
   const isCorrect = !timedOut && selectedKey === question.correctKey;
-  const scoreDelta = isCorrect ? 100 : 0;
+  const scoreDelta = higherSudden ? (isCorrect ? 1 : 0) : isCorrect ? 100 : 0;
+  const reveal = higherSudden ? higherValuesFromPayload(question.payload) : null;
 
   const result = await prisma.$transaction(async (tx) => {
     const claimed = await tx.matchTurn.updateMany({
@@ -767,7 +799,9 @@ export async function submitDuelAnswer(opts: {
     const answeredCount = await tx.matchTurn.count({
       where: { matchId: opts.matchId, seat: me.seat, answeredAt: { not: null } },
     });
-    const seatDone = answeredCount >= match.questionCount;
+    // Higher: first miss (or deck end) closes the seat. Classic: full deck.
+    const seatDone =
+      (higherSudden && !isCorrect) || answeredCount >= match.questionCount;
 
     let matchStatus = match.status;
     let rewards: RewardBundle | null = null;
@@ -792,7 +826,10 @@ export async function submitDuelAnswer(opts: {
       const bothDone = players.length >= 2 && players.every((p) => p.finished);
 
       if (bothDone) {
-        const opened = await openPendingGridHand(tx, opts.matchId, players);
+        // No grid hand on Higher — settle streak vs streak immediately.
+        const opened = higherSudden
+          ? false
+          : await openPendingGridHand(tx, opts.matchId, players);
         if (opened) {
           gridOpened = true;
           matchStatus = "PLAYING";
@@ -876,6 +913,12 @@ export async function submitDuelAnswer(opts: {
       });
       if (p.userId === opts.userId) missionsTouched = bumped.touched;
       await syncUserLevel(p.userId);
+      if (higherSudden && correct > 0) {
+        await prisma.user.updateMany({
+          where: { id: p.userId, higherBestStreak: { lt: correct } },
+          data: { higherBestStreak: correct },
+        });
+      }
     }
   }
 
@@ -892,6 +935,8 @@ export async function submitDuelAnswer(opts: {
     rewards: result.rewards,
     elo: result.elo,
     missionsTouched,
+    reveal,
+    done: result.seatDone,
   };
 }
 
@@ -1073,12 +1118,14 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
             ? ("done" as const)
             : ("wait" as const)
           : ("play" as const),
-    grid: gridTurn ? grid : null,
+    // Always expose the hand while OPEN/SCORED so the arena can stay on the board
+    // during the opponent's turn (instead of the join lobby).
+    grid: grid ?? null,
     categoryTitle: rivalMeta?.categoryTitle ?? null,
     categorySlug: rivalMeta?.categorySlug ?? null,
     friendlyBotAfterSeconds: config.friendlyBotAfterSeconds,
     botEtaSeconds,
-    secondsPerQuestion: 15,
+    secondsPerQuestion: isHigherSuddenRule(match.ruleVersion) ? 0 : 15,
     questions,
     elo:
       revealScores && me.ratingBefore != null && me.ratingDelta != null
@@ -1312,8 +1359,8 @@ export async function joinOpenDuel(opts: {
   guestUserId: string;
   guestLevel: number;
   kind: MatchKind;
-  /** classic = default 10Q. tactical / category-rival = specialty queues. */
-  rule?: "classic" | "tactical" | "category-rival";
+  /** classic = default 10Q. higher / tactical / category-rival = specialty queues. */
+  rule?: "classic" | "higher" | "tactical" | "category-rival";
 }) {
   if (!isDuelKind(opts.kind)) {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
@@ -1323,6 +1370,13 @@ export async function joinOpenDuel(opts: {
 
   const tactical = opts.rule === "tactical";
   const rival = opts.rule === "category-rival";
+  const higher = opts.rule === "higher";
+  if (higher) {
+    const cfg = await loadGameConfig();
+    if (!cfg.higherLowerEnabled) {
+      throw Object.assign(new Error("مود بیشتر یا کمتر الان خاموش است"), { status: 403 });
+    }
+  }
   const candidates = await prisma.match.findMany({
     where: {
       kind: opts.kind,
@@ -1332,16 +1386,19 @@ export async function joinOpenDuel(opts: {
         ? { ruleVersion: TACTICAL_RULE }
         : rival
           ? { ruleVersion: CATEGORY_RIVAL_RULE }
-          : {
-              NOT: {
-                OR: [
-                  { ruleVersion: { startsWith: "tactical" } },
-                  { ruleVersion: { startsWith: "category-rival" } },
-                ],
-              },
-            }),
+          : higher
+            ? { ruleVersion: { startsWith: "higher" } }
+            : {
+                NOT: {
+                  OR: [
+                    { ruleVersion: { startsWith: "tactical" } },
+                    { ruleVersion: { startsWith: "category-rival" } },
+                    { ruleVersion: { startsWith: "higher" } },
+                  ],
+                },
+              }),
       deadlineAt: { gt: new Date() },
-      // Classic / rival: host finished seat. Tactical: host waiting after round handoff.
+      // Classic / higher / rival: host finished seat. Tactical: host waiting after round handoff.
       ...(tactical
         ? { players: { none: { seat: 1 } } }
         : { players: { some: { seat: 0, finished: true } } }),
@@ -1480,6 +1537,7 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
     select: { id: true, correctKey: true },
   });
   const correctById = new Map(questions.map((q) => [q.id, q.correctKey]));
+  const higherSudden = isHigherSuddenRule(match.ruleVersion);
 
   const sim = simulateBotAnswers({
     questionIds,
@@ -1488,7 +1546,9 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
     knobs,
     accuracyPctOverride: persona?.accuracyPct ?? null,
   });
-  const botAnswers = sim.answers.map((a) => ({
+
+  // Higher duel: bot plays until first miss; score = streak length.
+  let botAnswers = sim.answers.map((a) => ({
     matchId: match.id,
     seat: 1,
     questionIndex: a.questionIndex,
@@ -1498,8 +1558,20 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
     answeredAt: new Date(),
     timeMs: a.timeMs,
   }));
-  const botScore = sim.score;
-  const botCorrect = sim.correctCount;
+  let botScore = sim.score;
+  let botCorrect = sim.correctCount;
+  if (higherSudden) {
+    const trimmed: typeof botAnswers = [];
+    let streak = 0;
+    for (const a of botAnswers) {
+      trimmed.push(a);
+      if (a.isCorrect) streak += 1;
+      else break;
+    }
+    botAnswers = trimmed;
+    botCorrect = streak;
+    botScore = streak;
+  }
   const label = resolveBotLabel({
     botTier,
     personaName: persona?.displayName,
@@ -1525,7 +1597,9 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
       },
     });
     await tx.matchTurn.createMany({ data: botAnswers });
-    await skipPendingGridHand(tx, match.id);
+    if (!higherSudden) {
+      await skipPendingGridHand(tx, match.id);
+    }
     const done = await tx.match.updateMany({
       where: { id: match.id, status: "WAITING" },
       data: { status: "COMPLETED", isBotMatch: true },
@@ -1542,6 +1616,12 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
           money: { increment: hostRewards.money },
         },
       });
+      if (higherSudden && hostCorrect > 0) {
+        await tx.user.updateMany({
+          where: { id: host.userId, higherBestStreak: { lt: hostCorrect } },
+          data: { higherBestStreak: hostCorrect },
+        });
+      }
     }
   });
 

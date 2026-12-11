@@ -21,6 +21,7 @@ const DEFAULTS = {
   friendlyBotAfterSeconds: 48,
   rankedBotEnabled: false,
   ticTacToeEnabled: false,
+  higherLowerEnabled: true,
   ...BOT_TIER_DEFAULTS,
   otpDevCode: "123456",
   xpPerLevel: DEFAULT_XP_PER_LEVEL,
@@ -134,6 +135,7 @@ function publicConfig<T extends Record<string, unknown>>(row: T, isProd: boolean
       friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
       rankedBotEnabled: DEFAULTS.rankedBotEnabled,
       ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
+      higherLowerEnabled: DEFAULTS.higherLowerEnabled,
       botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
       botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
       botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -178,6 +180,7 @@ export async function PATCH(req: Request) {
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
           ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
+          higherLowerEnabled: DEFAULTS.higherLowerEnabled,
           botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
           botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
           botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -197,6 +200,7 @@ export async function PATCH(req: Request) {
           friendlyBotAfterSeconds: DEFAULTS.friendlyBotAfterSeconds,
           rankedBotEnabled: DEFAULTS.rankedBotEnabled,
           ticTacToeEnabled: DEFAULTS.ticTacToeEnabled,
+          higherLowerEnabled: DEFAULTS.higherLowerEnabled,
           botEasyAccuracyPct: DEFAULTS.botEasyAccuracyPct,
           botFairAccuracyPct: DEFAULTS.botFairAccuracyPct,
           botHardAccuracyPct: DEFAULTS.botHardAccuracyPct,
@@ -237,6 +241,9 @@ export async function PATCH(req: Request) {
     }
     if (typeof body.ticTacToeEnabled === "boolean") {
       data.ticTacToeEnabled = body.ticTacToeEnabled;
+    }
+    if (typeof body.higherLowerEnabled === "boolean") {
+      data.higherLowerEnabled = body.higherLowerEnabled;
     }
 
     if (body.vaultTiers !== undefined) {

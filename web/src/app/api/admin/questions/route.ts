@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { ContentScope, QuestionDifficulty, Prisma } from "@prisma/client";
+import { ContentScope, QuestionDifficulty, QuestionTemplate, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
+import { compileHigherQuestion, isHigherPayload } from "@/lib/modes";
 
 const DIFFS = new Set(Object.keys(QuestionDifficulty));
 const KEYS = new Set(["A", "B", "C", "D"]);
@@ -18,6 +19,8 @@ function mapQuestion(q: {
   isPublished: boolean;
   locale: string;
   difficulty: QuestionDifficulty;
+  template: QuestionTemplate;
+  payload: Prisma.JsonValue | null;
   createdAt: Date;
   updatedAt: Date;
   categories: { category: { id: string; slug: string; titleFa: string; scope: ContentScope } }[];
@@ -34,6 +37,16 @@ function mapQuestion(q: {
     isPublished: q.isPublished,
     locale: q.locale,
     difficulty: q.difficulty,
+    template: q.template,
+    higher: isHigherPayload(q.payload)
+      ? {
+          statLabelFa: q.payload.statLabelFa,
+          anchorName: q.payload.anchor.name,
+          anchorValue: q.payload.anchor.value,
+          challengeName: q.payload.challenge.name,
+          challengeValue: q.payload.challenge.value,
+        }
+      : null,
     createdAt: q.createdAt,
     updatedAt: q.updatedAt,
     categories: q.categories.map((c) => ({
@@ -72,6 +85,7 @@ export async function GET(req: Request) {
     const published = url.searchParams.get("published");
     const locale = url.searchParams.get("locale");
     const difficulty = url.searchParams.get("difficulty");
+    const template = url.searchParams.get("template");
     const category = url.searchParams.get("category");
     const sortRaw = (url.searchParams.get("sort") ?? "updatedAt").trim();
     const sort = SORT_FIELDS.has(sortRaw) ? sortRaw : "updatedAt";
@@ -83,6 +97,9 @@ export async function GET(req: Request) {
     if (locale) where.locale = locale;
     if (difficulty && DIFFS.has(difficulty)) {
       where.difficulty = difficulty as QuestionDifficulty;
+    }
+    if (template && template in QuestionTemplate) {
+      where.template = template as QuestionTemplate;
     }
     if (category) {
       where.categories = { some: { category: { slug: category } } };
@@ -152,15 +169,38 @@ export async function POST(req: Request) {
       locale?: string;
       isPublished?: boolean;
       categorySlugs?: string[];
+      template?: string;
+      statLabelFa?: string;
+      anchorName?: string;
+      anchorValue?: number | string;
+      challengeName?: string;
+      challengeValue?: number | string;
     };
 
+    const template =
+      body.template === "HIGHER_LOWER" ? QuestionTemplate.HIGHER_LOWER : QuestionTemplate.CLASSIC_MCQ;
+    const higher =
+      template === QuestionTemplate.HIGHER_LOWER
+        ? compileHigherQuestion({
+            statLabelFa: body.statLabelFa ?? "",
+            anchorName: body.anchorName ?? "",
+            anchorValue: body.anchorValue ?? "",
+            challengeName: body.challengeName ?? "",
+            challengeValue: body.challengeValue ?? "",
+            prompt: body.prompt,
+          })
+        : null;
+    if (higher && !higher.ok) {
+      return NextResponse.json({ ok: false, error: higher.error }, { status: 400 });
+    }
+
     const key = (body.key ?? "").trim();
-    const prompt = (body.prompt ?? "").trim();
-    const optionA = (body.optionA ?? "").trim();
-    const optionB = (body.optionB ?? "").trim();
-    const optionC = (body.optionC ?? "").trim();
-    const optionD = (body.optionD ?? "").trim();
-    const correctKey = (body.correctKey ?? "").toUpperCase();
+    const prompt = higher?.ok ? higher.promptFa : (body.prompt ?? "").trim();
+    const optionA = higher?.ok ? higher.optionA : (body.optionA ?? "").trim();
+    const optionB = higher?.ok ? higher.optionB : (body.optionB ?? "").trim();
+    const optionC = higher?.ok ? higher.optionC : (body.optionC ?? "").trim();
+    const optionD = higher?.ok ? higher.optionD : (body.optionD ?? "").trim();
+    const correctKey = higher?.ok ? higher.correctKey : (body.correctKey ?? "").toUpperCase();
     const difficulty = (body.difficulty ?? "MEDIUM").toUpperCase();
     const locale = (body.locale ?? "fa").trim().toLowerCase() || "fa";
     const slugs = Array.isArray(body.categorySlugs)
@@ -194,6 +234,8 @@ export async function POST(req: Request) {
         optionD,
         correctKey,
         difficulty: difficulty as QuestionDifficulty,
+        template,
+        payload: higher?.ok ? higher.payload : undefined,
         locale,
         isPublished: Boolean(body.isPublished),
         categories: {
@@ -234,20 +276,55 @@ export async function PATCH(req: Request) {
       difficulty?: string;
       locale?: string;
       categorySlugs?: string[];
+      template?: string;
+      statLabelFa?: string;
+      anchorName?: string;
+      anchorValue?: number | string;
+      challengeName?: string;
+      challengeValue?: number | string;
     };
     if (!body.id) {
       return NextResponse.json({ ok: false, error: "id لازم است" }, { status: 400 });
     }
 
+    const higher =
+      body.template === "HIGHER_LOWER"
+        ? compileHigherQuestion({
+            statLabelFa: body.statLabelFa ?? "",
+            anchorName: body.anchorName ?? "",
+            anchorValue: body.anchorValue ?? "",
+            challengeName: body.challengeName ?? "",
+            challengeValue: body.challengeValue ?? "",
+            prompt: body.prompt,
+          })
+        : null;
+    if (higher && !higher.ok) {
+      return NextResponse.json({ ok: false, error: higher.error }, { status: 400 });
+    }
+
     const data: Prisma.QuestionUpdateInput = {};
+    if (body.template === "CLASSIC_MCQ") {
+      data.template = QuestionTemplate.CLASSIC_MCQ;
+      data.payload = Prisma.DbNull;
+    }
+    if (higher?.ok) {
+      data.template = QuestionTemplate.HIGHER_LOWER;
+      data.promptFa = higher.promptFa;
+      data.optionA = higher.optionA;
+      data.optionB = higher.optionB;
+      data.optionC = higher.optionC;
+      data.optionD = higher.optionD;
+      data.correctKey = higher.correctKey;
+      data.payload = higher.payload;
+    }
     if (typeof body.isPublished === "boolean") data.isPublished = body.isPublished;
-    if (typeof body.prompt === "string") data.promptFa = body.prompt.trim();
-    if (typeof body.optionA === "string") data.optionA = body.optionA.trim();
-    if (typeof body.optionB === "string") data.optionB = body.optionB.trim();
-    if (typeof body.optionC === "string") data.optionC = body.optionC.trim();
-    if (typeof body.optionD === "string") data.optionD = body.optionD.trim();
+    if (!higher?.ok && typeof body.prompt === "string") data.promptFa = body.prompt.trim();
+    if (!higher?.ok && typeof body.optionA === "string") data.optionA = body.optionA.trim();
+    if (!higher?.ok && typeof body.optionB === "string") data.optionB = body.optionB.trim();
+    if (!higher?.ok && typeof body.optionC === "string") data.optionC = body.optionC.trim();
+    if (!higher?.ok && typeof body.optionD === "string") data.optionD = body.optionD.trim();
     if (typeof body.locale === "string") data.locale = body.locale.trim().toLowerCase();
-    if (typeof body.correctKey === "string") {
+    if (!higher?.ok && typeof body.correctKey === "string") {
       const k = body.correctKey.toUpperCase();
       if (!KEYS.has(k)) {
         return NextResponse.json({ ok: false, error: "correctKey نامعتبر" }, { status: 400 });

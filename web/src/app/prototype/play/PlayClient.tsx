@@ -82,12 +82,13 @@ const SPOTLIGHT_MODES: SpecialMode[] = [
 ];
 
 const MORE_MODES: SpecialMode[] = [
+  { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "سولو · یک غلط = تمام", tone: "play-gate-fan", icon: "scale" },
+  { href: "/prototype/arena?mode=higher-duel", title: "بیشتر · حریف", blurb: "زنجیره مشترک", tone: "play-gate-money", icon: "scale" },
   { href: "/prototype/arena?mode=practice", title: "تمرین", blurb: "بدون جایزه", tone: "play-gate-primary", icon: "path" },
   { href: "/prototype/arena?mode=survival", title: "بقا", blurb: "۳ جان", tone: "play-gate-fan", icon: "heart" },
   { href: "/prototype/arena?mode=marathon", title: "ماراتن", blurb: "تا ۹۰ سؤال", tone: "play-gate-rating", icon: "path" },
   { href: "/prototype/arena?mode=missing", title: "ترکیب ناقص", blurb: "جای خالی", tone: "play-gate-money", icon: "xi" },
   { href: "/prototype/arena?mode=career", title: "مسیر باشگاهی", blurb: "Career Path", tone: "play-gate-xp", icon: "path" },
-  { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "آمار", tone: "play-gate-fan", icon: "scale" },
   { href: "/prototype/arena?mode=kit", title: "کیت", blurb: "پیراهن", tone: "play-gate-coin", icon: "kit" },
   { href: "/prototype/arena?mode=logo", title: "لوگو", blurb: "نشان", tone: "play-gate-rating", icon: "logo" },
   { href: "/prototype/arena?mode=silhouette", title: "سایه", blurb: "بازیکن", tone: "play-gate-fan", icon: "shadow" },
@@ -234,6 +235,9 @@ function arenaHref(d: DuelItem) {
   if (d.ruleVersion?.startsWith("category-rival")) {
     return `/prototype/arena?mode=category-rival&matchId=${d.matchId}`;
   }
+  if (d.ruleVersion?.startsWith("higher")) {
+    return `/prototype/arena?mode=higher-duel&matchId=${d.matchId}`;
+  }
   const mode = d.kind === "RANKED_DUEL" ? "ranked" : "friendly";
   return `/prototype/arena?mode=${mode}&matchId=${d.matchId}`;
 }
@@ -242,14 +246,55 @@ function waitingHref(d: DuelItem) {
   return `/prototype/waiting?matchId=${d.matchId}`;
 }
 
+function duelModeLabel(d: DuelItem) {
+  const ranked = d.kind === "RANKED_DUEL";
+  const tactical = d.ruleVersion?.startsWith("tactical");
+  const rival = d.ruleVersion?.startsWith("category-rival");
+  const higher = d.ruleVersion?.startsWith("higher");
+  if (tactical && ranked) return "تاکتیک رتبه‌ای";
+  if (tactical) return "تاکتیک";
+  if (rival) return "دربی دسته";
+  if (higher) return "بیشتر/کمتر";
+  if (ranked) return "رتبه‌ای";
+  return "کلاسیک";
+}
+
+type InviteRule = "classic" | "tactical" | "category-rival" | "higher-duel";
+
+const INVITE_RULES: { id: InviteRule; title: string; blurb: string; href: string }[] = [
+  {
+    id: "classic",
+    title: "کلاسیک",
+    blurb: "۱۰ سؤال مشترک",
+    href: "/prototype/arena?mode=friendly&private=1",
+  },
+  {
+    id: "tactical",
+    title: "تاکتیک",
+    blurb: "دسته · گل هر راند",
+    href: "/prototype/arena?mode=tactical&private=1",
+  },
+  {
+    id: "category-rival",
+    title: "دربی",
+    blurb: "یک دسته قفل",
+    href: "/prototype/arena?mode=category-rival&private=1",
+  },
+  {
+    id: "higher-duel",
+    title: "بیشتر/کمتر",
+    blurb: "زنجیره مشترک",
+    href: "/prototype/arena?mode=higher-duel&private=1",
+  },
+];
+
 function ObligationHero({ turns }: { turns: DuelItem[] }) {
-  const [queueOpen, setQueueOpen] = useState(false);
   const { player: livePlayer } = useLivePlayer();
   const primary = turns[0]!;
-  const rest = turns.slice(1);
   const ranked = primary.kind === "RANKED_DUEL";
   const tactical = primary.ruleVersion?.startsWith("tactical");
   const rival = primary.ruleVersion?.startsWith("category-rival");
+  const higher = primary.ruleVersion?.startsWith("higher");
   const urgent = primary.hoursLeft <= 6;
   const waitingOpp = isWaitingOpponent(primary.opponentName);
 
@@ -289,10 +334,12 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
                 ? "تاکتیک"
                 : rival
                   ? "دربی دسته"
-                  : ranked
-                    ? "رتبه‌ای"
-                    : "دوستانه"}{" "}
-            · {tactical || rival ? "دسته" : "کلاسیک"}
+                  : higher
+                    ? "بیشتر/کمتر"
+                    : ranked
+                      ? "رتبه‌ای"
+                      : "دوستانه"}{" "}
+            · {tactical || rival ? "دسته" : higher ? "زنجیره" : "کلاسیک"}
           </span>
           <span
             className={`inline-flex items-center gap-1 text-[11px] font-bold ${
@@ -353,72 +400,86 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
           ادامه · الان
         </Link>
       </div>
+    </section>
+  );
+}
 
-      {rest.length > 0 ? (
-        <div className="mt-2.5">
-          <button
-            type="button"
-            onClick={() => setQueueOpen((v) => !v)}
-            className="play-queue-toggle"
-            aria-expanded={queueOpen}
-          >
-            <span className="text-[12px] font-black text-text">
-              نوبت‌های باز · {rest.length.toLocaleString("fa-IR")}
-            </span>
-            <span className="text-[10px] font-bold text-primary">
-              {queueOpen ? "بستن" : "مشاهده"}
-            </span>
-          </button>
-          {queueOpen ? (
-            <ul className="mt-1.5 space-y-1.5" aria-label="نوبت‌های بعدی">
-              {rest.map((d) => {
-                const isRanked = d.kind === "RANKED_DUEL";
-                const isTactic = d.ruleVersion?.startsWith("tactical");
-                const isRival = d.ruleVersion?.startsWith("category-rival");
-                return (
-                  <li key={d.matchId}>
-                    <Link
-                      href={arenaHref(d)}
-                      className="play-queue-row flex items-center gap-2.5 px-3 py-2.5 transition active:scale-[0.99]"
+/** All open matches: your-turn leftovers + waiting — always visible, not collapsed. */
+function ActiveMatchesInbox({
+  yourTurns,
+  waiting,
+}: {
+  yourTurns: DuelItem[];
+  waiting: DuelItem[];
+}) {
+  const extras = yourTurns.slice(1);
+  // When no your-turn hero, list waiting; when hero shows primary, list extras + waiting.
+  const list: { d: DuelItem; status: "turn" | "wait" }[] =
+    yourTurns.length === 0
+      ? waiting.map((d) => ({ d, status: "wait" as const }))
+      : [
+          ...extras.map((d) => ({ d, status: "turn" as const })),
+          ...waiting.map((d) => ({ d, status: "wait" as const })),
+        ];
+
+  if (list.length === 0) return null;
+
+  return (
+    <section aria-label="بازی‌های فعال" className="play-inbox space-y-2">
+      <div className="flex items-baseline justify-between px-0.5">
+        <h2 className="font-display text-sm font-black text-text">بازی‌های باز</h2>
+        <p className="text-[10px] font-bold text-secondary">
+          {list.length.toLocaleString("fa-IR")} فعال
+        </p>
+      </div>
+      <ul className="space-y-1.5">
+        {list.map(({ d, status }) => {
+          const ranked = d.kind === "RANKED_DUEL";
+          const href = status === "turn" ? arenaHref(d) : waitingHref(d);
+          return (
+            <li key={`${status}-${d.matchId}`}>
+              <Link
+                href={href}
+                className={`play-inbox-row ${status === "turn" ? "is-turn" : "is-wait"}`}
+              >
+                <PlayerAvatar
+                  name={d.opponentName}
+                  avatarKey={d.opponentAvatarKey}
+                  size="sm"
+                  className={`shrink-0 !rounded-full ${
+                    ranked ? "!border-rating/55" : "!border-coin/55"
+                  }`}
+                  ring={false}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-black ${
+                        status === "turn"
+                          ? "bg-danger/20 text-danger"
+                          : "bg-rating/15 text-rating"
+                      }`}
                     >
-                      <PlayerAvatar
-                        name={d.opponentName}
-                        avatarKey={d.opponentAvatarKey}
-                        size="md"
-                        className={`shrink-0 !rounded-full ${
-                          isRanked ? "!border-rating/55" : "!border-coin/55"
-                        }`}
-                        ring={false}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-black text-text">
-                          {isTactic && isRanked
-                            ? "تاکتیک رتبه"
-                            : isTactic
-                              ? "تاکتیک"
-                              : isRival
-                                ? "دربی"
-                                : isRanked
-                                  ? "رتبه"
-                                  : "دوستانه"}
-                        </div>
-                        <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
-                          {d.opponentName}
-                          <span className="mx-1 text-border">·</span>
-                          {d.timeLeftLabel}
-                        </div>
-                      </div>
-                      <span className="shrink-0 rounded-lg bg-primary/15 px-2 py-1 text-[11px] font-extrabold text-primary">
-                        ادامه
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
+                      {status === "turn" ? "نوبت تو" : "منتظر"}
+                    </span>
+                    <span className="truncate text-[12px] font-black text-text">
+                      {duelModeLabel(d)}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
+                    {isWaitingOpponent(d.opponentName) ? "در صف حریف" : d.opponentName}
+                    <span className="mx-1 text-border">·</span>
+                    {d.timeLeftLabel}
+                  </div>
+                </div>
+                <span className="play-inbox-cta">
+                  {status === "turn" ? "ادامه" : "وضعیت"}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -469,9 +530,19 @@ function RankedClimbHero() {
   );
 }
 
-/** Core paths: one tap each. Cup is an event strip; extras stay as text. */
-function KickoffLanes({ freeSlots }: { freeSlots: number }) {
+/** Core paths: one tap each. Cup is an event strip; invite locks host-picked rule. */
+function KickoffLanes({
+  freeSlots,
+  higherLowerEnabled,
+}: {
+  freeSlots: number;
+  higherLowerEnabled: boolean;
+}) {
   const duelLocked = freeSlots <= 0;
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const inviteRules = higherLowerEnabled
+    ? INVITE_RULES
+    : INVITE_RULES.filter((r) => r.id !== "higher-duel");
 
   return (
     <section aria-label="بازی جدید" className="space-y-2.5">
@@ -540,20 +611,56 @@ function KickoffLanes({ freeSlots }: { freeSlots: number }) {
       </div>
 
       {!duelLocked ? (
-        <nav className="play-more-links" aria-label="حالت‌های بیشتر">
-          <Link href="/prototype/arena?mode=friendly&private=1">دعوت دوست</Link>
-          <span aria-hidden>·</span>
-          <Link href="/prototype/arena?mode=category-rival">دربی دسته</Link>
-          <span aria-hidden>·</span>
-          <Link href="/prototype/arena?mode=tactical-ranked">تاکتیک رنکد</Link>
-        </nav>
+        <div className="space-y-2">
+          <div className="play-invite-panel">
+            <button
+              type="button"
+              className="play-invite-toggle"
+              aria-expanded={inviteOpen}
+              onClick={() => setInviteOpen((v) => !v)}
+            >
+              <span>
+                <span className="block text-[12px] font-black text-text">دعوت دوست</span>
+                <span className="block text-[10px] font-bold text-secondary">
+                  {inviteOpen ? "مود را قفل کن · مهمان فقط join" : "میزبان مود را انتخاب می‌کند"}
+                </span>
+              </span>
+              <span className="text-[10px] font-black text-primary">
+                {inviteOpen ? "بستن" : "انتخاب"}
+              </span>
+            </button>
+            {inviteOpen ? (
+              <div className="play-invite-grid" role="list">
+                {inviteRules.map((rule) => (
+                  <Link key={rule.id} href={rule.href} className="play-invite-chip" role="listitem">
+                    <span className="text-[12px] font-black text-text">{rule.title}</span>
+                    <span className="text-[10px] font-bold text-secondary">{rule.blurb}</span>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <nav className="play-more-links" aria-label="حالت‌های بیشتر">
+            <Link href="/prototype/arena?mode=category-rival">دربی دسته</Link>
+            <span aria-hidden>·</span>
+            <Link href="/prototype/arena?mode=tactical-ranked">تاکتیک رنکد</Link>
+          </nav>
+        </div>
       ) : null}
     </section>
   );
 }
 
-function SpotlightModes() {
+function SpotlightModes({ higherLowerEnabled }: { higherLowerEnabled: boolean }) {
   const [open, setOpen] = useState(false);
+  const moreModes = higherLowerEnabled
+    ? MORE_MODES
+    : MORE_MODES.filter(
+        (m) =>
+          !m.href.includes("mode=higher") &&
+          !m.href.includes("mode=higher-duel"),
+      );
 
   return (
     <section aria-label="چالش‌های سریع" className="space-y-2">
@@ -585,15 +692,15 @@ function SpotlightModes() {
             ))}
           </div>
 
-          <details className="play-all-modes">
+          <details className="play-all-modes" open>
             <summary>
               <span>همه مودها</span>
               <span className="text-secondary">
-                {MORE_MODES.length.toLocaleString("fa-IR")} حالت
+                {moreModes.length.toLocaleString("fa-IR")} حالت
               </span>
             </summary>
-            <div className="play-carousel -mx-1 mt-2 flex gap-2.5 overflow-x-auto px-1 pb-1">
-              {MORE_MODES.map((m) => (
+            <div className="play-all-modes-grid mt-2">
+              {moreModes.map((m) => (
                 <Link key={m.href} href={m.href} className={`play-gate ${m.tone}`}>
                   <span className="play-gate-glyph" aria-hidden>
                     <ModeGlyph id={m.icon} className="h-4 w-4" />
@@ -606,38 +713,6 @@ function SpotlightModes() {
           </details>
         </>
       ) : null}
-    </section>
-  );
-}
-
-function WaitingStrip({ waiting }: { waiting: DuelItem[] }) {
-  if (waiting.length === 0) return null;
-  return (
-    <section aria-label="منتظر حریف" className="space-y-2">
-      <h2 className="px-0.5 text-[11px] font-black text-secondary">
-        منتظر جواب · {waiting.length.toLocaleString("fa-IR")}
-      </h2>
-      <ul className="space-y-1.5">
-        {waiting.map((d) => (
-          <li key={d.matchId}>
-            <Link href={waitingHref(d)} className="play-waiting-row">
-              <PlayerAvatar
-                name={d.opponentName}
-                avatarKey={d.opponentAvatarKey}
-                size="sm"
-                className="shrink-0 !rounded-full"
-                ring={false}
-              />
-              <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-secondary">
-                {d.opponentName}
-              </span>
-              <span className="shrink-0 text-[10px] font-bold text-secondary/80">
-                {d.timeLeftLabel}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -780,13 +855,24 @@ export default function PlayClient({ initial }: { initial: PlayBootstrap }) {
 
   return (
     <div className="play-lobby space-y-4 pb-3">
-      {hasObligation ? <ObligationHero turns={yourTurns} /> : <RankedClimbHero />}
+      {hasObligation ? (
+        <ObligationHero turns={yourTurns} />
+      ) : waitingTurns.length > 0 ? (
+        <ActiveMatchesInbox yourTurns={[]} waiting={waitingTurns} />
+      ) : (
+        <RankedClimbHero />
+      )}
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
-      <KickoffLanes freeSlots={freeSlots} />
-      <SpotlightModes />
-      <WaitingStrip waiting={waitingTurns} />
+      {hasObligation ? (
+        <ActiveMatchesInbox yourTurns={yourTurns} waiting={waitingTurns} />
+      ) : waitingTurns.length > 0 ? (
+        <RankedClimbHero />
+      ) : null}
+
+      <KickoffLanes freeSlots={freeSlots} higherLowerEnabled={initial.higherLowerEnabled} />
+      <SpotlightModes higherLowerEnabled={initial.higherLowerEnabled} />
       <LobbyFooter activeDuels={activeDuels} maxDuels={maxDuels} freeSlots={freeSlots} />
     </div>
   );

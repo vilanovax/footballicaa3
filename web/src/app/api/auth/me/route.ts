@@ -37,6 +37,7 @@ export async function GET() {
         vaultLevel: user.vaultLevel,
         ratingClassic: user.ratingClassic,
         soloBestScore: user.soloBestScore,
+        higherBestStreak: user.higherBestStreak,
       },
     },
     { headers: { "Cache-Control": "private, no-store" } },
