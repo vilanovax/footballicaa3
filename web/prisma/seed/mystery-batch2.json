@@ -1,0 +1,466 @@
+{
+  "footballers": [
+    {
+      "key": "cafu",
+      "nameFa": "کافو",
+      "nameEn": "Cafu",
+      "aliases": ["مارکوس کافو", "Cafu"],
+      "nationalityFa": "برزیل",
+      "positionFa": "مدافع راست",
+      "blurbFa": "کاپیتان برزیل قهرمان جام جهانی ۲۰۰۲"
+    },
+    {
+      "key": "roberto-carlos",
+      "nameFa": "روبرتو کارلوس",
+      "nameEn": "Roberto Carlos",
+      "aliases": ["کارلوس", "Roberto Carlos"],
+      "nationalityFa": "برزیل",
+      "positionFa": "مدافع چپ",
+      "blurbFa": "متخصص ضربات آزاد و اسطوره رئال مادرید"
+    },
+    {
+      "key": "fabio-cannavaro",
+      "nameFa": "فابیو کانوارو",
+      "nameEn": "Fabio Cannavaro",
+      "aliases": ["کانوارو", "Cannavaro"],
+      "nationalityFa": "ایتالیا",
+      "positionFa": "مدافع میانی",
+      "blurbFa": "برنده توپ طلای ۲۰۰۶ به عنوان مدافع"
+    },
+    {
+      "key": "carles-puyol",
+      "nameFa": "کارلس پویول",
+      "nameEn": "Carles Puyol",
+      "aliases": ["پویول", "Puyol"],
+      "nationalityFa": "اسپانیا",
+      "positionFa": "مدافع",
+      "blurbFa": "کاپیتان بارسلونا و اسپانیای قهرمان جهان"
+    },
+    {
+      "key": "sergio-ramos",
+      "nameFa": "سرخیو راموس",
+      "nameEn": "Sergio Ramos",
+      "aliases": ["راموس", "Ramos"],
+      "nationalityFa": "اسپانیا",
+      "positionFa": "مدافع",
+      "blurbFa": "اسطوره دفاعی رئال مادرید"
+    },
+    {
+      "key": "fernando-torres",
+      "nameFa": "فرناندو تورس",
+      "nameEn": "Fernando Torres",
+      "aliases": ["تورس", "El Niño", "Torres"],
+      "nationalityFa": "اسپانیا",
+      "positionFa": "مهاجم",
+      "blurbFa": "ال‌نینیو · قهرمان اروپا و جهان با اسپانیا"
+    },
+    {
+      "key": "didier-drogba",
+      "nameFa": "دیدیه دروگبا",
+      "nameEn": "Didier Drogba",
+      "aliases": ["دروگبا", "Drogba"],
+      "nationalityFa": "ساحل عاج",
+      "positionFa": "مهاجم",
+      "blurbFa": "اسطوره چلسی و قهرمان لیگ قهرمانان ۲۰۱۲"
+    },
+    {
+      "key": "samuel-eto",
+      "nameFa": "ساموئل اتوئو",
+      "nameEn": "Samuel Eto'o",
+      "aliases": ["اتوئو", "Eto'o", "Etoo"],
+      "nationalityFa": "کامرون",
+      "positionFa": "مهاجم",
+      "blurbFa": "قهرمان لیگ قهرمانان با بارسا و اینتر"
+    },
+    {
+      "key": "gareth-bale",
+      "nameFa": "گرت بیل",
+      "nameEn": "Gareth Bale",
+      "aliases": ["بیل", "Bale"],
+      "nationalityFa": "ولز",
+      "positionFa": "وینگر",
+      "blurbFa": "ستاره ولزی رئال مادرید"
+    },
+    {
+      "key": "luis-suarez",
+      "nameFa": "لوئیس سوارز",
+      "nameEn": "Luis Suárez",
+      "aliases": ["سوارز", "El Pistolero", "Suarez"],
+      "nationalityFa": "اروگوئه",
+      "positionFa": "مهاجم",
+      "blurbFa": "بخشی از سه‌گانه MSN در بارسلونا"
+    },
+    {
+      "key": "edinson-cavani",
+      "nameFa": "ادینسون کاوانی",
+      "nameEn": "Edinson Cavani",
+      "aliases": ["کاوانی", "El Matador", "Cavani"],
+      "nationalityFa": "اروگوئه",
+      "positionFa": "مهاجم",
+      "blurbFa": "ال‌ماتادور پاری‌سن‌ژرمن و ناپل"
+    },
+    {
+      "key": "antonio-di-natale",
+      "nameFa": "آنتونیو دی‌ناتاله",
+      "nameEn": "Antonio Di Natale",
+      "aliases": ["دی ناتاله", "Di Natale", "Totò"],
+      "nationalityFa": "ایتالیا",
+      "positionFa": "مهاجم",
+      "blurbFa": "اسطوره اودینزه و آقای گل سری‌آ"
+    },
+    {
+      "key": "alessandro-del-piero",
+      "nameFa": "آلساندرو دل‌پیرو",
+      "nameEn": "Alessandro Del Piero",
+      "aliases": ["دل پیرو", "Del Piero", "Pinturicchio"],
+      "nationalityFa": "ایتالیا",
+      "positionFa": "مهاجم",
+      "blurbFa": "اسطوره یوونتوس و قهرمان جهان ۲۰۰۶"
+    },
+    {
+      "key": "ryan-giggs",
+      "nameFa": "رایان گیگز",
+      "nameEn": "Ryan Giggs",
+      "aliases": ["گیگز", "Giggs"],
+      "nationalityFa": "ولز",
+      "positionFa": "وینگر",
+      "blurbFa": "پرافتخارترین بازیکن تاریخ منچستریونایتد"
+    },
+    {
+      "key": "paul-scholes",
+      "nameFa": "پل اسکولز",
+      "nameEn": "Paul Scholes",
+      "aliases": ["اسکولز", "Scholes"],
+      "nationalityFa": "انگلستان",
+      "positionFa": "هافبک",
+      "blurbFa": "مغز خط هافبک یونایتد در عصر فرگوسن"
+    },
+    {
+      "key": "ahmadreza-abedzadeh",
+      "nameFa": "احمدرضا عابدزاده",
+      "nameEn": "Ahmadreza Abedzadeh",
+      "aliases": ["عابدزاده", "عقاب آسیا", "Abedzadeh"],
+      "nationalityFa": "ایران",
+      "positionFa": "دروازه‌بان",
+      "blurbFa": "عقاب آسیا · اسطوره دروازه‌بانی ایران"
+    },
+    {
+      "key": "khodadad-azizi",
+      "nameFa": "خداداد عزیزی",
+      "nameEn": "Khodadad Azizi",
+      "aliases": ["عزیزی", "خداداد", "Azizi"],
+      "nationalityFa": "ایران",
+      "positionFa": "مهاجم",
+      "blurbFa": "بهترین بازیکن آسیا ۱۹۹۶ و لژیونر کلن"
+    },
+    {
+      "key": "ehsan-hajsafi",
+      "nameFa": "احسان حاج‌صفی",
+      "nameEn": "Ehsan Hajsafi",
+      "aliases": ["حاج صفی", "حاج‌صفی", "Hajsafi"],
+      "nationalityFa": "ایران",
+      "positionFa": "هافبک / مدافع چپ",
+      "blurbFa": "کاپیتان تیم ملی و لژیونر یونان و یونان‌ین"
+    },
+    {
+      "key": "alireza-beiranvand",
+      "nameFa": "علیرضا بیرانوند",
+      "nameEn": "Alireza Beiranvand",
+      "aliases": ["بیرانوند", "Beiranvand"],
+      "nationalityFa": "ایران",
+      "positionFa": "دروازه‌بان",
+      "blurbFa": "دروازه‌بان تیم ملی با سیوهای معروف جام جهانی"
+    },
+    {
+      "key": "vahid-amiri",
+      "nameFa": "وحید امیری",
+      "nameEn": "Vahid Amiri",
+      "aliases": ["امیری", "Amiri"],
+      "nationalityFa": "ایران",
+      "positionFa": "وینگر / هافبک",
+      "blurbFa": "وینگر جنگنده پرسپولیس و تیم ملی"
+    }
+  ],
+  "puzzles": [
+    {
+      "key": "mystery-cafu",
+      "footballerKey": "cafu",
+      "categorySlug": "world_cup",
+      "difficulty": "MEDIUM",
+      "titleFa": "کافو",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من برزیلی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "مدافع راست بازی می‌کردم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای رم و میلان بازی کرده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "کاپیتان برزیل در جام جهانی ۲۰۰۲ بودم.", "baseScore": 40 },
+        { "order": 5, "type": "record", "textFa": "تنها بازیکن تاریخ هستم که در سه فینال جام جهانی بازی کرده‌ام.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-roberto-carlos",
+      "footballerKey": "roberto-carlos",
+      "categorySlug": "legends",
+      "difficulty": "EASY",
+      "titleFa": "روبرتو کارلوس",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من برزیلی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "مدافع چپ بودم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "سال‌ها برای رئال مادرید بازی کردم.", "baseScore": 60 },
+        { "order": 4, "type": "trait", "textFa": "به ضربات آزاد قدرتمند با پای چپ معروفم.", "baseScore": 40 },
+        { "order": 5, "type": "achievement", "textFa": "قهرمان جام جهانی ۲۰۰۲ شدم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-cannavaro",
+      "footballerKey": "fabio-cannavaro",
+      "categorySlug": "world_cup",
+      "difficulty": "MEDIUM",
+      "titleFa": "کانوارو",
+      "clues": [
+        { "order": 1, "type": "position", "textFa": "مدافع میانی بودم.", "baseScore": 100 },
+        { "order": 2, "type": "nationality", "textFa": "ملیت من ایتالیایی است.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای یوونتوس و رئال مادرید بازی کرده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "کاپیتان ایتالیا در جام جهانی ۲۰۰۶ بودم.", "baseScore": 40 },
+        { "order": 5, "type": "award", "textFa": "برنده توپ طلای ۲۰۰۶ شدم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-puyol",
+      "footballerKey": "carles-puyol",
+      "categorySlug": "ucl",
+      "difficulty": "MEDIUM",
+      "titleFa": "پویول",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من اسپانیایی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "تمام دورانم را در بارسلونا گذراندم.", "baseScore": 80 },
+        { "order": 3, "type": "position", "textFa": "مدافع و کاپیتان بودم.", "baseScore": 60 },
+        { "order": 4, "type": "trait", "textFa": "به موهای بلند و رهبری دفاعی معروفم.", "baseScore": 40 },
+        { "order": 5, "type": "achievement", "textFa": "قهرمان جام جهانی ۲۰۱۰ و چند لیگ قهرمانان شدم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-ramos",
+      "footballerKey": "sergio-ramos",
+      "categorySlug": "current_stars",
+      "difficulty": "EASY",
+      "titleFa": "راموس",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من اسپانیایی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "مدافع میانی و گاهی راست بودم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "اسطوره رئال مادرید هستم.", "baseScore": 60 },
+        { "order": 4, "type": "award", "textFa": "از گلزن‌ترین مدافعان تاریخ لیگ قهرمانان هستم.", "baseScore": 40 },
+        { "order": 5, "type": "clubs", "textFa": "بعداً برای پاری‌سن‌ژرمن هم بازی کردم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-torres",
+      "footballerKey": "fernando-torres",
+      "categorySlug": "nostalgia",
+      "difficulty": "EASY",
+      "titleFa": "ال‌نینیو",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من اسپانیایی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "برای لیورپول و چلسی بازی کرده‌ام.", "baseScore": 80 },
+        { "order": 3, "type": "achievement", "textFa": "قهرمان جام جهانی ۲۰۱۰ شدم.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "گل فینال یورو ۲۰۱۲ را زدم.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "لقب من ال‌نینیو است.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-drogba",
+      "footballerKey": "didier-drogba",
+      "categorySlug": "ucl",
+      "difficulty": "EASY",
+      "titleFa": "دروگبا",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من اهل ساحل عاج است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "اسطوره چلسی هستم.", "baseScore": 80 },
+        { "order": 3, "type": "position", "textFa": "مهاجم قدرتی بودم.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "گل و پنالتی قهرمانی لیگ قهرمانان ۲۰۱۲ را زدم.", "baseScore": 40 },
+        { "order": 5, "type": "coach", "textFa": "زیر نظر ژوزه مورینیو در چلسی درخشیدم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-etoo",
+      "footballerKey": "samuel-eto",
+      "categorySlug": "legends",
+      "difficulty": "MEDIUM",
+      "titleFa": "اتوئو",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من کامرونی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "برای بارسلونا و اینتر بازی کرده‌ام.", "baseScore": 80 },
+        { "order": 3, "type": "achievement", "textFa": "در دو فصل پیاپی با دو باشگاه مختلف قهرمان لیگ قهرمانان شدم.", "baseScore": 60 },
+        { "order": 4, "type": "teammate", "textFa": "در بارسا با مسی و هنری هم‌خط حمله بودم.", "baseScore": 40 },
+        { "order": 5, "type": "award", "textFa": "چندین بار آقای گل لالیگا شده‌ام.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-bale",
+      "footballerKey": "gareth-bale",
+      "categorySlug": "current_stars",
+      "difficulty": "MEDIUM",
+      "titleFa": "بیل",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ولزی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "وینگر سریع بودم.", "baseScore": 80 },
+        { "order": 3, "type": "transfer", "textFa": "با انتقالی گران از تاتنهام به رئال مادرید رفتم.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "در فینال لیگ قهرمانان ۲۰۱۴ و ۲۰۱۸ گل زدم.", "baseScore": 40 },
+        { "order": 5, "type": "trait", "textFa": "به حرکت قیچی معروفم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-suarez",
+      "footballerKey": "luis-suarez",
+      "categorySlug": "current_stars",
+      "difficulty": "EASY",
+      "titleFa": "سوارز",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من اروگوئه‌ای است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "برای لیورپول و بارسلونا بازی کرده‌ام.", "baseScore": 80 },
+        { "order": 3, "type": "teammate", "textFa": "در بارسا بخشی از سه‌گانه MSN بودم.", "baseScore": 60 },
+        { "order": 4, "type": "award", "textFa": "برنده کفش طلای اروپا شده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "لقب من ال‌پیستولرو است.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-cavani",
+      "footballerKey": "edinson-cavani",
+      "categorySlug": "world_football",
+      "difficulty": "MEDIUM",
+      "titleFa": "کاوانی",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من اروگوئه‌ای است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "مهاجم نوک بودم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای ناپل و پاری‌سن‌ژرمن بازی کرده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "award", "textFa": "آقای گل لیگ ۱ فرانسه شده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "لقب من ال‌ماتادور است.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-di-natale",
+      "footballerKey": "antonio-di-natale",
+      "categorySlug": "nostalgia",
+      "difficulty": "HARD",
+      "titleFa": "دی‌ناتاله",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایتالیایی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "تقریباً تمام اوجم را در اودینزه گذراندم.", "baseScore": 80 },
+        { "order": 3, "type": "award", "textFa": "دو بار آقای گل سری‌آ شدم.", "baseScore": 60 },
+        { "order": 4, "type": "era", "textFa": "در اواخر دهه ۲۰۰۰ و اوایل ۲۰۱۰ اوج گرفتم.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "هواداران مرا توتو صدا می‌زدند.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-del-piero",
+      "footballerKey": "alessandro-del-piero",
+      "categorySlug": "legends",
+      "difficulty": "EASY",
+      "titleFa": "دل‌پیرو",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایتالیایی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "اسطوره مادام‌العمر یوونتوس هستم.", "baseScore": 80 },
+        { "order": 3, "type": "shirt_number", "textFa": "شماره ۱۰ یووه را بر تن می‌کردم.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "قهرمان جام جهانی ۲۰۰۶ شدم.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "لقب من پینتوریچیو است.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-giggs",
+      "footballerKey": "ryan-giggs",
+      "categorySlug": "nostalgia",
+      "difficulty": "EASY",
+      "titleFa": "گیگز",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ولزی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "تمام دوران حرفه‌ای‌ام را در منچستریونایتد گذراندم.", "baseScore": 80 },
+        { "order": 3, "type": "position", "textFa": "وینگر چپ بودم.", "baseScore": 60 },
+        { "order": 4, "type": "record", "textFa": "از پرافتخارترین بازیکنان تاریخ لیگ برتر هستم.", "baseScore": 40 },
+        { "order": 5, "type": "coach", "textFa": "زیر نظر سر الکس فرگوسن بازی کردم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-scholes",
+      "footballerKey": "paul-scholes",
+      "categorySlug": "nostalgia",
+      "difficulty": "MEDIUM",
+      "titleFa": "اسکولز",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من انگلیسی است.", "baseScore": 100 },
+        { "order": 2, "type": "clubs", "textFa": "یک‌باشگاهی منچستریونایتد بودم.", "baseScore": 80 },
+        { "order": 3, "type": "position", "textFa": "هافبک میانی با پاس‌های عمقی بودم.", "baseScore": 60 },
+        { "order": 4, "type": "teammate", "textFa": "با گیگز و بکهام هم‌نسل کلاس ۹۲ بودم.", "baseScore": 40 },
+        { "order": 5, "type": "trait", "textFa": "به شوت از راه دور و بازی هوشمند معروفم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-abedzadeh",
+      "footballerKey": "ahmadreza-abedzadeh",
+      "categorySlug": "iran_football",
+      "difficulty": "EASY",
+      "titleFa": "عقاب آسیا",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایرانی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "دروازه‌بان بودم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای پرسپولیس بازی کرده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "در جام ملت‌های آسیا ۱۹۹۶ درخشیدم.", "baseScore": 40 },
+        { "order": 5, "type": "nickname", "textFa": "لقب من عقاب آسیا است.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-azizi",
+      "footballerKey": "khodadad-azizi",
+      "categorySlug": "iran_legionnaires",
+      "difficulty": "MEDIUM",
+      "titleFa": "خداداد",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایرانی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "مهاجم و بازی‌ساز هجومی بودم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای کلن در بوندس‌لیگا بازی کردم.", "baseScore": 60 },
+        { "order": 4, "type": "award", "textFa": "بهترین بازیکن آسیا در سال ۱۹۹۶ شدم.", "baseScore": 40 },
+        { "order": 5, "type": "achievement", "textFa": "با گل من ایران به جام جهانی ۱۹۹۸ صعود کرد.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-hajsafi",
+      "footballerKey": "ehsan-hajsafi",
+      "categorySlug": "iran_legionnaires",
+      "difficulty": "MEDIUM",
+      "titleFa": "حاج‌صفی",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایرانی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "هافبک و مدافع چپ بازی می‌کنم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای سپاهان و تراکتور بازی کرده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "clubs", "textFa": "لژیونر فوتبال یونان بوده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "record", "textFa": "از پُربازی‌ترین بازیکنان تاریخ تیم ملی ایران هستم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-beiranvand",
+      "footballerKey": "alireza-beiranvand",
+      "categorySlug": "iran_football",
+      "difficulty": "EASY",
+      "titleFa": "بیرانوند",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایرانی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "دروازه‌بان هستم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "برای پرسپولیس بازی کرده‌ام.", "baseScore": 60 },
+        { "order": 4, "type": "trait", "textFa": "به پرتاب دستی بسیار بلند معروفم.", "baseScore": 40 },
+        { "order": 5, "type": "achievement", "textFa": "در جام جهانی ۲۰۱۸ پنالتی کریستیانو رونالدو را مهار کردم.", "baseScore": 20 }
+      ]
+    },
+    {
+      "key": "mystery-amiri",
+      "footballerKey": "vahid-amiri",
+      "categorySlug": "iran_football",
+      "difficulty": "MEDIUM",
+      "titleFa": "امیری",
+      "clues": [
+        { "order": 1, "type": "nationality", "textFa": "ملیت من ایرانی است.", "baseScore": 100 },
+        { "order": 2, "type": "position", "textFa": "وینگر و هافبک همه‌کاره هستم.", "baseScore": 80 },
+        { "order": 3, "type": "clubs", "textFa": "ستاره پرسپولیس در دوران برانکو بودم.", "baseScore": 60 },
+        { "order": 4, "type": "achievement", "textFa": "چندین قهرمانی لیگ برتر ایران را تجربه کرده‌ام.", "baseScore": 40 },
+        { "order": 5, "type": "trait", "textFa": "به جنگندگی و دویدن زیاد معروفم.", "baseScore": 20 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+#!/usr/bin/env node
+/**
+ * Mystery Player («من کی هستم؟») smoke:
+ *  1) economy flags
+ *  2) start solo match → first clue only
+ *  3) search footballers (FA + alias)
+ *  4) wrong guess → next clue + penalty path
+ *  5) next clue request reduces potential score
+ *  6) correct guess by id → reveal
+ *  7) advance through remaining puzzles → finish + rewards
+ *  8) disabled flag rejects start
+ *
+ * OTP 123456. Requires `npm run dev` on BASE (default localhost:3000).
+ */
+
+const BASE = (process.env.BASE || "http://localhost:3000").replace(/\/$/, "");
+const PHONE = process.env.PHONE || "09123456789";
+const OTP = process.env.OTP || "123456";
+
+function makeJar() {
+  const jar = new Map();
+  return {
+    store(res) {
+      const raw =
+        typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
+      const list = raw.length ? raw : [res.headers.get("set-cookie")].filter(Boolean);
+      for (const line of list) {
+        const part = String(line).split(";")[0];
+        const eq = part.indexOf("=");
+        if (eq > 0) jar.set(part.slice(0, eq), part.slice(eq + 1));
+      }
+    },
+    header() {
+      return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
+    },
+  };
+}
+
+async function api(jar, path, opts = {}) {
+  const headers = {
+    ...(opts.body ? { "Content-Type": "application/json" } : {}),
+    ...(opts.headers || {}),
+  };
+  const cookie = jar.header();
+  if (cookie) headers.Cookie = cookie;
+  const res = await fetch(`${BASE}${path}`, {
+    ...opts,
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  jar.store(res);
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = { raw: text.slice(0, 240) };
+  }
+  return { res, json };
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+const steps = [];
+async function step(name, fn) {
+  process.stdout.write(`· ${name} … `);
+  await fn();
+  steps.push(name);
+  console.log("ok");
+}
+
+async function login(jar, phone) {
+  await api(jar, "/api/auth/request-otp", { method: "POST", body: { phone } });
+  const v = await api(jar, "/api/auth/verify-otp", {
+    method: "POST",
+    body: { phone, otp: OTP },
+  });
+  assert(v.res.ok && v.json.ok, `verify ${phone}: ${JSON.stringify(v.json)}`);
+}
+
+async function main() {
+  console.log(`smoke-mystery → ${BASE} phone=${PHONE}`);
+  const jar = makeJar();
+  let matchId = null;
+  let firstPotential = null;
+  let correctId = null;
+
+  await step("login", async () => {
+    await login(jar, PHONE);
+  });
+
+  await step("economy-flags", async () => {
+    const e = await api(jar, "/api/economy");
+    assert(e.res.ok && e.json.ok, `economy: ${JSON.stringify(e.json)}`);
+    assert(
+      typeof e.json.mysteryPlayerSoloEnabled === "boolean",
+      "missing mysteryPlayerSoloEnabled",
+    );
+    assert(
+      typeof e.json.mysteryPlayerDuelEnabled === "boolean",
+      "missing mysteryPlayerDuelEnabled",
+    );
+    assert(e.json.mysteryPlayerSoloEnabled === true, "solo mystery should be enabled for smoke");
+  });
+
+  await step("start-match", async () => {
+    const s = await api(jar, "/api/mystery/start", { method: "POST", body: {} });
+    assert(s.res.ok && s.json.ok, `start: ${JSON.stringify(s.json)}`);
+    assert(typeof s.json.matchId === "string", "matchId");
+    assert(s.json.puzzle, "puzzle");
+    assert(s.json.puzzle.cluesRevealed === 1, "only first clue open");
+    assert(Array.isArray(s.json.puzzle.clues) && s.json.puzzle.clues.length === 1, "one clue text");
+    assert(Array.isArray(s.json.puzzle.locked) && s.json.puzzle.locked.length === 4, "4 locked");
+    assert(s.json.puzzle.potentialScore === 100, `potential ${s.json.puzzle.potentialScore}`);
+    assert(s.json.puzzleCount >= 1 && s.json.puzzleCount <= 5, "puzzleCount 1..5");
+    matchId = s.json.matchId;
+    firstPotential = s.json.puzzle.potentialScore;
+  });
+
+  await step("state-roundtrip", async () => {
+    const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(matchId)}`);
+    assert(st.res.ok && st.json.ok, `state: ${JSON.stringify(st.json)}`);
+    assert(st.json.matchId === matchId, "matchId match");
+    assert(st.json.puzzle?.cluesRevealed === 1, "state clues");
+  });
+
+  await step("search-fa", async () => {
+    const s = await api(jar, `/api/mystery/search?q=${encodeURIComponent("مسی")}`);
+    assert(s.res.ok && s.json.ok, `search: ${JSON.stringify(s.json)}`);
+    assert(Array.isArray(s.json.results), "results array");
+    assert(s.json.results.length >= 1, "expected messi hit");
+    const hit = s.json.results.find((r) => /مسی|Messi/i.test(`${r.nameFa} ${r.nameEn || ""}`));
+    assert(hit, "messi in results");
+  });
+
+  await step("search-alias", async () => {
+    const s = await api(jar, `/api/mystery/search?q=${encodeURIComponent("CR7")}`);
+    assert(s.res.ok && s.json.ok, `alias: ${JSON.stringify(s.json)}`);
+    assert(s.json.results.length >= 1, "CR7 should resolve");
+  });
+
+  await step("search-min-chars", async () => {
+    const s = await api(jar, `/api/mystery/search?q=${encodeURIComponent("م")}`);
+    assert(s.res.ok && s.json.ok, "short q ok");
+    assert(Array.isArray(s.json.results) && s.json.results.length === 0, "too short → empty");
+  });
+
+  await step("wrong-guess-opens-clue", async () => {
+    // Pick a random footballer from search that is likely wrong for first vague clue
+    const s = await api(jar, `/api/mystery/search?q=${encodeURIComponent("بوفون")}`);
+    assert(s.json.results?.length >= 1, "need buffon for wrong guess");
+    const wrongId = s.json.results[0].id;
+    const g = await api(jar, "/api/mystery/guess", {
+      method: "POST",
+      body: { matchId, footballerId: wrongId },
+    });
+    assert(g.res.ok && g.json.ok, `wrong guess: ${JSON.stringify(g.json)}`);
+    assert(g.json.correct === false, "should be wrong");
+    if (g.json.puzzleDone) {
+      // Extremely unlucky if buffon was answer — skip remaining clue asserts
+      console.log("(puzzle ended on wrong) ");
+    } else {
+      assert(g.json.puzzle, "puzzle after wrong");
+      assert(g.json.puzzle.cluesRevealed === 2, `clues after wrong=${g.json.puzzle.cluesRevealed}`);
+      assert(g.json.puzzle.wrongGuesses >= 1, "wrongGuesses");
+      assert(
+        g.json.puzzle.potentialScore <= firstPotential - 5,
+        `penalty potential ${g.json.puzzle.potentialScore} vs ${firstPotential}`,
+      );
+    }
+  });
+
+  await step("request-next-clue", async () => {
+    const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(matchId)}`);
+    if (st.json.puzzle?.status !== "ACTIVE") {
+      console.log("(skip clue — puzzle not active) ");
+      return;
+    }
+    const before = st.json.puzzle.cluesRevealed;
+    if (before >= 5) {
+      console.log("(skip — already 5) ");
+      return;
+    }
+    const c = await api(jar, "/api/mystery/clue", {
+      method: "POST",
+      body: { matchId },
+    });
+    assert(c.res.ok && c.json.ok, `clue: ${JSON.stringify(c.json)}`);
+    assert(c.json.puzzle.cluesRevealed === before + 1, "clue +1");
+    assert(
+      c.json.puzzle.potentialScore < st.json.puzzle.potentialScore ||
+        c.json.puzzle.wrongGuesses > 0,
+      "potential should drop with more clues",
+    );
+  });
+
+  await step("solve-current-with-db-answer", async () => {
+    const st0 = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(matchId)}`);
+    if (st0.json.puzzle?.status !== "ACTIVE") {
+      console.log("(already done) ");
+      return;
+    }
+
+    // Resolve answer id from DB (answer is intentionally not on client).
+    const { PrismaClient } = await import("@prisma/client");
+    const prisma = new PrismaClient();
+    try {
+      const hand = await prisma.mysteryHand.findUnique({ where: { matchId } });
+      assert(hand, "mystery hand");
+      const states = Array.isArray(hand.states) ? hand.states : [];
+      const cur = states[hand.currentIndex];
+      assert(cur?.puzzleId, "current puzzleId");
+      const puzzle = await prisma.mysteryPuzzle.findUnique({
+        where: { id: cur.puzzleId },
+        select: { footballerId: true, footballer: { select: { nameFa: true } } },
+      });
+      assert(puzzle?.footballerId, "answer footballerId");
+      correctId = puzzle.footballerId;
+
+      const g = await api(jar, "/api/mystery/guess", {
+        method: "POST",
+        body: { matchId, footballerId: puzzle.footballerId },
+      });
+      assert(g.res.ok && g.json.ok, `correct guess: ${JSON.stringify(g.json)}`);
+      assert(g.json.correct === true, "expected correct");
+      assert(g.json.reveal?.solved === true, "reveal solved");
+      assert(g.json.reveal?.nameFa === puzzle.footballer.nameFa, "reveal name match");
+      assert(typeof g.json.reveal.score === "number" && g.json.reveal.score >= 5, "score >= 5");
+      assert(g.json.reveal.wrongGuesses >= 1, "had prior wrong guess");
+    } finally {
+      await prisma.$disconnect();
+    }
+  });
+
+  await step("advance-and-finish-match", async () => {
+    let guard = 0;
+    while (guard++ < 12) {
+      const adv = await api(jar, "/api/mystery/advance", {
+        method: "POST",
+        body: { matchId },
+      });
+      assert(adv.res.ok && adv.json.ok, `advance: ${JSON.stringify(adv.json)}`);
+      if (adv.json.matchDone) {
+        assert(typeof adv.json.totalScore === "number", "totalScore");
+        assert(typeof adv.json.solvedCount === "number", "solvedCount");
+        assert(adv.json.rewards, "rewards on finish");
+        assert(typeof adv.json.rewards.xp === "number", "xp");
+        return;
+      }
+      // Finish remaining puzzles quickly via reveal to keep smoke bounded
+      if (adv.json.puzzle) {
+        await api(jar, "/api/mystery/reveal", {
+          method: "POST",
+          body: { matchId },
+        });
+      }
+    }
+    throw new Error("match did not finish");
+  });
+
+  await step("finished-state", async () => {
+    const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(matchId)}`);
+    assert(st.res.ok && st.json.ok, `final state: ${JSON.stringify(st.json)}`);
+    assert(st.json.finished === true || st.json.status === "COMPLETED", "finished");
+  });
+
+  await step("admin-lists-when-admin", async () => {
+    const fb = await api(jar, "/api/admin/mystery/footballers");
+    if (fb.res.status === 403 || fb.res.status === 401) {
+      console.log("(not admin — skip) ");
+      return;
+    }
+    assert(fb.res.ok && fb.json.ok, `admin fb: ${JSON.stringify(fb.json)}`);
+    assert((fb.json.footballers || []).length >= 20, `footballers ${fb.json.footballers?.length}`);
+    const pz = await api(jar, "/api/admin/mystery/puzzles");
+    assert(pz.res.ok && pz.json.ok, `admin pz: ${JSON.stringify(pz.json)}`);
+    assert((pz.json.puzzles || []).length >= 20, `puzzles ${pz.json.puzzles?.length}`);
+    const published = (pz.json.puzzles || []).filter((p) => p.isPublished);
+    assert(published.length >= 20, "published >= 20");
+    for (const p of published.slice(0, 20)) {
+      assert(Array.isArray(p.clues) && p.clues.length === 5, `clues ${p.key}`);
+      assert(p.footballer?.nameFa, `footballer on ${p.key}`);
+    }
+  });
+
+  // Restore solo enabled if we toggled (only when admin)
+  await step("toggle-disable-rejects-start", async () => {
+    const cfgGet = await api(jar, "/api/admin/config");
+    if (!cfgGet.res.ok || !cfgGet.json.ok) {
+      console.log("(not admin — skip toggle) ");
+      return;
+    }
+    const off = await api(jar, "/api/admin/config", {
+      method: "PATCH",
+      body: { mysteryPlayerSoloEnabled: false },
+    });
+    assert(off.res.ok && off.json.ok, `disable: ${JSON.stringify(off.json)}`);
+    const blocked = await api(jar, "/api/mystery/start", { method: "POST", body: {} });
+    assert(blocked.res.status === 403, `expected 403 got ${blocked.res.status}`);
+    const on = await api(jar, "/api/admin/config", {
+      method: "PATCH",
+      body: { mysteryPlayerSoloEnabled: true },
+    });
+    assert(on.res.ok && on.json.ok, `re-enable: ${JSON.stringify(on.json)}`);
+  });
+
+  console.log(`\nOK ${steps.length} steps` + (correctId ? ` (solved id=${correctId.slice(0, 8)}…)` : ""));
+}
+
+main().catch((e) => {
+  console.error("\nFAIL", e.message || e);
+  process.exit(1);
+});

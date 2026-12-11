@@ -1030,77 +1030,85 @@ async function seedMysteryPlayer() {
     titleFa?: string;
     clues: unknown;
   };
-  const pack = loadJson<{ footballers: FbRow[]; puzzles: PzRow[] }>("mystery.json");
+  const packs = [
+    loadJson<{ footballers: FbRow[]; puzzles: PzRow[] }>("mystery.json"),
+    loadJson<{ footballers: FbRow[]; puzzles: PzRow[] }>("mystery-batch2.json"),
+  ];
   const idByKey = new Map<string, string>();
 
-  for (const fb of pack.footballers) {
-    const aliases = fb.aliases ?? [];
-    const lookupKeys = buildFootballerLookupKeys({
-      nameFa: fb.nameFa,
-      nameEn: fb.nameEn,
-      aliases,
-    });
-    const row = await prisma.footballer.upsert({
-      where: { key: fb.key },
-      create: {
-        key: fb.key,
+  for (const pack of packs) {
+    for (const fb of pack.footballers) {
+      if (!fb.key || !fb.nameFa?.trim()) continue;
+      const aliases = fb.aliases ?? [];
+      const lookupKeys = buildFootballerLookupKeys({
         nameFa: fb.nameFa,
-        nameEn: fb.nameEn ?? null,
+        nameEn: fb.nameEn,
         aliases,
-        lookupKeys,
-        nationalityFa: fb.nationalityFa ?? null,
-        positionFa: fb.positionFa ?? null,
-        blurbFa: fb.blurbFa ?? null,
-        isActive: true,
-      },
-      update: {
-        nameFa: fb.nameFa,
-        nameEn: fb.nameEn ?? null,
-        aliases,
-        lookupKeys,
-        nationalityFa: fb.nationalityFa ?? null,
-        positionFa: fb.positionFa ?? null,
-        blurbFa: fb.blurbFa ?? null,
-        isActive: true,
-      },
-    });
-    idByKey.set(fb.key, row.id);
+      });
+      const row = await prisma.footballer.upsert({
+        where: { key: fb.key },
+        create: {
+          key: fb.key,
+          nameFa: fb.nameFa,
+          nameEn: fb.nameEn ?? null,
+          aliases,
+          lookupKeys,
+          nationalityFa: fb.nationalityFa ?? null,
+          positionFa: fb.positionFa ?? null,
+          blurbFa: fb.blurbFa ?? null,
+          isActive: true,
+        },
+        update: {
+          nameFa: fb.nameFa,
+          nameEn: fb.nameEn ?? null,
+          aliases,
+          lookupKeys,
+          nationalityFa: fb.nationalityFa ?? null,
+          positionFa: fb.positionFa ?? null,
+          blurbFa: fb.blurbFa ?? null,
+          isActive: true,
+        },
+      });
+      idByKey.set(fb.key, row.id);
+    }
   }
 
-  for (const pz of pack.puzzles) {
-    const footballerId = idByKey.get(pz.footballerKey);
-    if (!footballerId) {
-      throw new Error(`Mystery puzzle ${pz.key}: unknown footballer ${pz.footballerKey}`);
+  for (const pack of packs) {
+    for (const pz of pack.puzzles) {
+      const footballerId = idByKey.get(pz.footballerKey);
+      if (!footballerId) {
+        throw new Error(`Mystery puzzle ${pz.key}: unknown footballer ${pz.footballerKey}`);
+      }
+      const parsed = parseClues(pz.clues);
+      if (!parsed.ok) {
+        throw new Error(`Mystery puzzle ${pz.key}: ${parsed.error}`);
+      }
+      await prisma.mysteryPuzzle.upsert({
+        where: { key: pz.key },
+        create: {
+          key: pz.key,
+          footballerId,
+          titleFa: pz.titleFa ?? null,
+          categorySlug: pz.categorySlug,
+          difficulty: QuestionDifficulty[pz.difficulty],
+          clues: parsed.clues,
+          status: "PUBLISHED",
+          isPublished: true,
+          version: 1,
+          locale: "fa",
+        },
+        update: {
+          footballerId,
+          titleFa: pz.titleFa ?? null,
+          categorySlug: pz.categorySlug,
+          difficulty: QuestionDifficulty[pz.difficulty],
+          clues: parsed.clues,
+          status: "PUBLISHED",
+          isPublished: true,
+          locale: "fa",
+        },
+      });
     }
-    const parsed = parseClues(pz.clues);
-    if (!parsed.ok) {
-      throw new Error(`Mystery puzzle ${pz.key}: ${parsed.error}`);
-    }
-    await prisma.mysteryPuzzle.upsert({
-      where: { key: pz.key },
-      create: {
-        key: pz.key,
-        footballerId,
-        titleFa: pz.titleFa ?? null,
-        categorySlug: pz.categorySlug,
-        difficulty: QuestionDifficulty[pz.difficulty],
-        clues: parsed.clues,
-        status: "PUBLISHED",
-        isPublished: true,
-        version: 1,
-        locale: "fa",
-      },
-      update: {
-        footballerId,
-        titleFa: pz.titleFa ?? null,
-        categorySlug: pz.categorySlug,
-        difficulty: QuestionDifficulty[pz.difficulty],
-        clues: parsed.clues,
-        status: "PUBLISHED",
-        isPublished: true,
-        locale: "fa",
-      },
-    });
   }
 }
 

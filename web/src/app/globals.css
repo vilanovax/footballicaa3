@@ -808,6 +808,229 @@ button {
   padding-top: 0.15rem;
 }
 
+/* —— Solo hub (/prototype/solo) —— */
+.solo-hub-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  border: 1.5px solid rgba(105, 221, 160, 0.32);
+  background:
+    radial-gradient(ellipse 70% 80% at 85% 0%, rgba(105, 221, 160, 0.2), transparent 55%),
+    linear-gradient(160deg, #1a3340 0%, #121c2a 70%);
+  padding: 1rem 1rem 0.9rem;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.solo-hub-hero-grid {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image:
+    linear-gradient(#69dda0 1px, transparent 1px),
+    linear-gradient(90deg, #69dda0 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 20%, #000 10%, transparent 75%);
+}
+
+.solo-hub-kick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.95rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(105, 221, 160, 0.28);
+  background: rgba(10, 18, 26, 0.45);
+  padding: 0.55rem 0.65rem 0.55rem 0.85rem;
+}
+
+.solo-hub-cta {
+  animation: soloHubCtaPulse 2.4s ease-in-out infinite;
+}
+
+.solo-hub-panel {
+  border-radius: 1.2rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.75);
+  background:
+    linear-gradient(165deg, rgba(36, 56, 79, 0.55), rgba(18, 28, 40, 0.85));
+  padding: 0.9rem 0.9rem 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.solo-hub-chips {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.solo-hub-chips::-webkit-scrollbar {
+  display: none;
+}
+.solo-hub-chips-more {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.solo-hub-chip {
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 82, 107, 0.85);
+  background: rgba(18, 28, 40, 0.65);
+  padding: 0.45rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #9eb0c4;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.solo-hub-chip.is-on {
+  border-color: rgba(105, 221, 160, 0.55);
+  background: rgba(105, 221, 160, 0.16);
+  color: #69dda0;
+}
+
+.solo-hub-diff {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.solo-hub-diff-btn {
+  border-radius: 0.85rem;
+  border: 1px solid rgba(61, 82, 107, 0.8);
+  background: rgba(18, 28, 40, 0.55);
+  padding: 0.55rem 0.25rem;
+  text-align: center;
+  color: #9eb0c4;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.solo-hub-diff-btn.is-on {
+  border-color: rgba(232, 196, 95, 0.5);
+  background: rgba(232, 196, 95, 0.14);
+  color: #e8c45f;
+}
+
+.solo-hub-featured {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.solo-mode-tile {
+  display: flex;
+  min-height: 4.1rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.8);
+  background: linear-gradient(155deg, rgba(36, 56, 79, 0.7), rgba(18, 28, 40, 0.95));
+  padding: 0.7rem 0.75rem;
+  box-shadow:
+    0 5px 0 rgba(10, 16, 24, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+.solo-mode-tile:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 rgba(10, 16, 24, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  filter: brightness(0.97);
+}
+.solo-mode-tile.is-wide {
+  grid-column: 1 / -1;
+  min-height: 3.6rem;
+}
+
+.solo-mode-coin {
+  border-color: rgba(232, 196, 95, 0.4);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(232, 196, 95, 0.16), transparent 55%),
+    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+}
+.solo-mode-danger {
+  border-color: rgba(232, 90, 106, 0.4);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(232, 90, 106, 0.16), transparent 55%),
+    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+}
+.solo-mode-fan {
+  border-color: rgba(232, 196, 95, 0.35);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 170, 70, 0.14), transparent 55%),
+    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+}
+.solo-mode-money {
+  border-color: rgba(105, 221, 160, 0.4);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(105, 221, 160, 0.14), transparent 55%),
+    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+}
+.solo-mode-xp {
+  border-color: rgba(145, 183, 237, 0.4);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(145, 183, 237, 0.16), transparent 55%),
+    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+}
+.solo-mode-rating {
+  border-color: rgba(145, 183, 237, 0.35);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(145, 183, 237, 0.12), transparent 55%),
+    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+}
+.solo-mode-primary {
+  border-color: rgba(105, 221, 160, 0.35);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(105, 221, 160, 0.12), transparent 55%),
+    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+}
+.solo-mode-muted {
+  border-color: rgba(61, 82, 107, 0.85);
+  opacity: 0.92;
+}
+
+.solo-hub-more {
+  border-radius: 1rem;
+  border: 1px solid rgba(61, 82, 107, 0.7);
+  background: rgba(18, 28, 40, 0.55);
+  overflow: hidden;
+}
+.solo-hub-more-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  text-align: start;
+}
+.solo-hub-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  border-top: 1px solid rgba(61, 82, 107, 0.55);
+  padding: 0.65rem 0.7rem 0.75rem;
+}
+
+@keyframes soloHubCtaPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(105, 221, 160, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(105, 221, 160, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solo-hub-cta {
+    animation: none;
+  }
+}
+
 .play-inbox-row {
   display: flex;
   min-height: 3rem;

@@ -84,6 +84,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [adminName, setAdminName] = useState("");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(true);
+  /** Avoid SSR/client nav-active mismatch from usePathname during hydrate. */
+  const [navReady, setNavReady] = useState(false);
+
+  useEffect(() => {
+    setNavReady(true);
+  }, []);
 
   useEffect(() => {
     const cached = readMeCache();
@@ -180,9 +186,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 ) : null}
                 <div className="contents md:flex md:flex-col md:gap-0.5">
                   {group.items.map((item) => {
-                    const active = item.exact
-                      ? pathname === item.href
-                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    const active =
+                      navReady &&
+                      (item.exact
+                        ? pathname === item.href
+                        : pathname === item.href || pathname.startsWith(`${item.href}/`));
                     return (
                       <Link
                         key={item.href}
