@@ -3,13 +3,37 @@ import { Prisma, PrismaClient } from "@prisma/client";
 /**
  * Dev HMR keeps `globalThis.prisma` across reloads. After `prisma generate`
  * adds models/fields/relations, that singleton can serve a stale datamodel
- * (vaultStored, avatarKey, ticTacToeClub, …). Bust when the full DMMF surface
- * changes, or when the cached client is missing a model delegate.
+ * (vaultStored, avatarKey, ticTacToeClub, footballer, …). Bust when the full
+ * DMMF surface changes, or when the cached client is missing a model delegate.
+ *
+ * `Prisma.dmmf` is Node-only — Turbopack client evaluation (e.g. a mistaken
+ * client import of this module) has no DMMF. Fall back to ModelName.
+ *
+ * Access goes through a Proxy so every request re-checks delegates — module
+ * init alone is not enough when Turbopack keeps an old PrismaClient on
+ * globalThis after generate.
  */
-const FIELD_STAMP = Prisma.dmmf.datamodel.models
-  .map((m) => `${m.name}:${m.fields.map((f) => f.name).sort().join(",")}`)
-  .sort()
-  .join("|");
+function buildFieldStamp(): string {
+  const dmmf = (
+    Prisma as {
+      dmmf?: {
+        datamodel?: {
+          models?: Array<{ name: string; fields: Array<{ name: string }> }>;
+        };
+      };
+    }
+  ).dmmf;
+  const models = dmmf?.datamodel?.models;
+  if (models?.length) {
+    return models
+      .map((m) => `${m.name}:${m.fields.map((f) => f.name).sort().join(",")}`)
+      .sort()
+      .join("|");
+  }
+  return `models:${Object.values(Prisma.ModelName).sort().join(",")}`;
+}
+
+const FIELD_STAMP = buildFieldStamp();
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
@@ -54,7 +78,11 @@ function modelDelegateKey(modelName: string) {
 function clientMissingDelegates(client: PrismaClient) {
   const bag = client as unknown as Record<string, unknown>;
   for (const name of Object.values(Prisma.ModelName)) {
-    if (!bag[modelDelegateKey(name)]) return true;
+    const key = modelDelegateKey(name);
+    const delegate = bag[key];
+    if (!delegate || typeof (delegate as { findMany?: unknown }).findMany !== "function") {
+      return true;
+    }
   }
   return false;
 }
@@ -67,19 +95,42 @@ function createPrisma() {
   });
 }
 
-if (
-  process.env.NODE_ENV !== "production" &&
-  globalForPrisma.prisma &&
-  (globalForPrisma.prismaFieldStamp !== FIELD_STAMP ||
-    clientMissingDelegates(globalForPrisma.prisma))
-) {
-  void globalForPrisma.prisma.$disconnect().catch(() => undefined);
-  globalForPrisma.prisma = undefined;
+function disposeStale(client: PrismaClient | undefined) {
+  if (!client) return;
+  void client.$disconnect().catch(() => undefined);
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrisma();
+function resolvePrisma(): PrismaClient {
+  const cached = globalForPrisma.prisma;
+  const stale =
+    process.env.NODE_ENV !== "production" &&
+    cached &&
+    (globalForPrisma.prismaFieldStamp !== FIELD_STAMP || clientMissingDelegates(cached));
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-  globalForPrisma.prismaFieldStamp = FIELD_STAMP;
+  if (stale) {
+    disposeStale(cached);
+    globalForPrisma.prisma = undefined;
+  }
+
+  if (!globalForPrisma.prisma) {
+    globalForPrisma.prisma = createPrisma();
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.prismaFieldStamp = FIELD_STAMP;
+  }
+
+  return globalForPrisma.prisma;
 }
+
+/**
+ * Live Prisma client. In dev, property access re-validates the HMR singleton
+ * so a post-`prisma generate` client without new delegates gets replaced.
+ */
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop, _receiver) {
+    const client = resolvePrisma();
+    const value = Reflect.get(client, prop, client);
+    return typeof value === "function" ? (value as (...a: unknown[]) => unknown).bind(client) : value;
+  },
+});

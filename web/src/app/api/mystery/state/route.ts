@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { getMysteryState } from "@/lib/mystery";
+import { getMysteryState } from "@/lib/mystery/engine";
 
 export async function GET(req: Request) {
   try {

@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
 import { buildFootballerLookupKeys } from "@/lib/mystery";
+import { mysteryTables } from "@/lib/mystery/db";
 
 export async function GET(req: Request) {
   try {
     await requireAdmin();
+    const { footballer } = mysteryTables();
     const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
-    const rows = await prisma.footballer.findMany({
+    const rows = await footballer.findMany({
       where: q
         ? {
             OR: [
@@ -46,6 +47,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     await requireAdmin();
+    const { footballer } = mysteryTables();
     const body = (await req.json()) as {
       key?: string;
       nameFa?: string;
@@ -80,7 +82,7 @@ export async function POST(req: Request) {
       aliases,
     });
 
-    const row = await prisma.footballer.create({
+    const row = await footballer.create({
       data: {
         key,
         nameFa,
@@ -113,6 +115,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     await requireAdmin();
+    const { footballer } = mysteryTables();
     const body = (await req.json()) as {
       id?: string;
       key?: string;
@@ -129,7 +132,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: false, error: "id لازم است" }, { status: 400 });
     }
 
-    const existing = await prisma.footballer.findUnique({ where: { id: body.id } });
+    const existing = await footballer.findUnique({ where: { id: body.id } });
     if (!existing) {
       return NextResponse.json({ ok: false, error: "فوتبالیست پیدا نشد" }, { status: 404 });
     }
@@ -146,7 +149,7 @@ export async function PATCH(req: Request) {
       body.nameEn !== undefined ? (body.nameEn?.trim() || null) : existing.nameEn;
     const lookupKeys = buildFootballerLookupKeys({ nameFa, nameEn, aliases });
 
-    const row = await prisma.footballer.update({
+    const row = await footballer.update({
       where: { id: body.id },
       data: {
         ...(body.key !== undefined ? { key: body.key.trim() } : {}),

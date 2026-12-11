@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import type { Prisma, QuestionDifficulty } from "@prisma/client";
-import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
 import { parseClues } from "@/lib/mystery";
+import { mysteryTables } from "@/lib/mystery/db";
 
 function serializePuzzle(row: {
   id: string;
@@ -49,11 +49,12 @@ function serializePuzzle(row: {
 export async function GET(req: Request) {
   try {
     await requireAdmin();
+    const { mysteryPuzzle } = mysteryTables();
     const url = new URL(req.url);
     const published = url.searchParams.get("published");
     const categorySlug = url.searchParams.get("categorySlug")?.trim();
 
-    const rows = await prisma.mysteryPuzzle.findMany({
+    const rows = await mysteryPuzzle.findMany({
       where: {
         ...(published === "1" ? { isPublished: true } : {}),
         ...(published === "0" ? { isPublished: false } : {}),
@@ -79,6 +80,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     await requireAdmin();
+    const { footballer: fbTable, mysteryPuzzle } = mysteryTables();
     const body = (await req.json()) as {
       key?: string;
       footballerId?: string;
@@ -99,7 +101,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: parsed.error }, { status: 400 });
     }
 
-    const footballer = await prisma.footballer.findUnique({
+    const footballer = await fbTable.findUnique({
       where: { id: body.footballerId },
     });
     if (!footballer) {
@@ -111,7 +113,7 @@ export async function POST(req: Request) {
       `mystery-${footballer.key}-${Date.now().toString(36)}`;
     const publish = body.publish === true;
 
-    const row = await prisma.mysteryPuzzle.create({
+    const row = await mysteryPuzzle.create({
       data: {
         key,
         footballerId: footballer.id,
@@ -155,6 +157,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     await requireAdmin();
+    const { footballer: fbTable, mysteryPuzzle } = mysteryTables();
     const body = (await req.json()) as {
       id?: string;
       key?: string;
@@ -173,7 +176,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: false, error: "id لازم است" }, { status: 400 });
     }
 
-    const existing = await prisma.mysteryPuzzle.findUnique({ where: { id: body.id } });
+    const existing = await mysteryPuzzle.findUnique({ where: { id: body.id } });
     if (!existing) {
       return NextResponse.json({ ok: false, error: "معما پیدا نشد" }, { status: 404 });
     }
@@ -190,7 +193,7 @@ export async function PATCH(req: Request) {
     }
 
     if (body.footballerId) {
-      const fb = await prisma.footballer.findUnique({ where: { id: body.footballerId } });
+      const fb = await fbTable.findUnique({ where: { id: body.footballerId } });
       if (!fb) {
         return NextResponse.json({ ok: false, error: "فوتبالیست پیدا نشد" }, { status: 404 });
       }
@@ -199,7 +202,7 @@ export async function PATCH(req: Request) {
     const publish =
       body.publish === true ? true : body.unpublish === true ? false : existing.isPublished;
 
-    const row = await prisma.mysteryPuzzle.update({
+    const row = await mysteryPuzzle.update({
       where: { id: body.id },
       data: {
         ...(body.key !== undefined ? { key: body.key.trim() } : {}),

@@ -5,13 +5,11 @@ import {
   AdminBadge,
   AdminButton,
   AdminError,
-  AdminGuide,
   AdminInput,
   AdminLabel,
   AdminPageHeader,
   AdminPanel,
   AdminSkeleton,
-  AdminSuccess,
   faNum,
 } from "@/components/admin/adminUi";
 
@@ -76,8 +74,8 @@ type TabId = "duel" | "solo" | "duelReward" | "ranked" | "economy" | "dev";
 const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[] = [
   {
     id: "duel",
-    label: "دوئل",
-    hint: "سقف فعال · مهلت · بات",
+    label: "قوانین",
+    hint: "سقف دوئل · مهلت · بات",
     keys: [
       "secondPlayerDeadlineHours",
       "maxActiveDuelsBase",
@@ -98,8 +96,8 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
   },
   {
     id: "solo",
-    label: "Solo",
-    hint: "پاداش انفرادی",
+    label: "پاداش Solo",
+    hint: "ماتریس پاداش انفرادی · سوییچ مودها",
     keys: [
       "higherLowerEnabled",
       "mysteryPlayerSoloEnabled",
@@ -114,8 +112,8 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
   },
   {
     id: "duelReward",
-    label: "Duel",
-    hint: "پاداش دوئل",
+    label: "پاداش دوئل",
+    hint: "ماتریس پاداش دوئل",
     keys: [
       "duelXpBase",
       "duelXpPerCorrect",
@@ -128,7 +126,7 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
   {
     id: "ranked",
     label: "رنکد",
-    hint: "فن · Elo",
+    hint: "بونوس · فن · Elo",
     keys: [
       "rankedXpBonus",
       "rankedCoinBonus",
@@ -143,7 +141,7 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
   {
     id: "economy",
     label: "اقتصاد",
-    hint: "XP · گاوصندوق",
+    hint: "XP سطح · گاوصندوق",
     keys: ["xpPerLevel", "vaultTiers"],
   },
   {
@@ -255,24 +253,24 @@ function NumField({
   }
 
   return (
-    <div className={compact ? "" : "space-y-1"}>
+    <div className={compact ? "" : "space-y-0.5"}>
       {label ? (
-        <div className="mb-1 flex items-center gap-1 text-[11px] font-bold text-secondary">
+        <div className="mb-0.5 flex items-center gap-1 text-[10px] font-bold text-secondary">
           {dirty ? <span className="h-1.5 w-1.5 rounded-full bg-coin" /> : null}
           {label}
         </div>
       ) : dirty ? (
-        <span className="mb-1 inline-block h-1.5 w-1.5 rounded-full bg-coin" />
+        <span className="mb-0.5 inline-block h-1.5 w-1.5 rounded-full bg-coin" />
       ) : null}
       <div
-        className={`flex items-stretch overflow-hidden rounded-xl border bg-[#0f1824] ${
-          dirty ? "border-coin/50" : "border-border/60"
+        className={`flex h-9 items-stretch overflow-hidden rounded-lg border bg-[#0f1824] ${
+          dirty ? "border-coin/50" : "border-border/55"
         }`}
       >
         <button
           type="button"
           onClick={() => step(-1)}
-          className="w-9 shrink-0 text-sm font-black text-secondary transition hover:bg-elevated/50 hover:text-text"
+          className="w-7 shrink-0 text-sm font-black text-secondary transition hover:bg-elevated/50 hover:text-text"
           aria-label="کاهش"
         >
           −
@@ -286,12 +284,12 @@ function NumField({
             const n = Number(e.target.value);
             if (Number.isFinite(n)) onChange(n);
           }}
-          className="min-w-0 flex-1 border-x border-border/40 bg-transparent px-2 py-2 text-center text-sm font-black tabular-nums text-text outline-none"
+          className="min-w-0 flex-1 border-x border-border/35 bg-transparent px-1.5 text-center text-sm font-black tabular-nums text-text outline-none"
         />
         <button
           type="button"
           onClick={() => step(1)}
-          className="w-9 shrink-0 text-sm font-black text-secondary transition hover:bg-elevated/50 hover:text-text"
+          className="w-7 shrink-0 text-sm font-black text-secondary transition hover:bg-elevated/50 hover:text-text"
           aria-label="افزایش"
         >
           +
@@ -533,6 +531,17 @@ export default function AdminConfigPage() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
+  const visibleTabs = useMemo(
+    () => TABS.filter((t) => t.id !== "dev" || !config?.isProduction),
+    [config?.isProduction],
+  );
+
+  useEffect(() => {
+    if (!okMsg) return;
+    const t = window.setTimeout(() => setOkMsg(""), 2500);
+    return () => window.clearTimeout(t);
+  }, [okMsg]);
+
   function setNum(key: keyof Config, n: number) {
     if (!config) return;
     setConfig({ ...config, [key]: Number.isFinite(n) ? n : config[key] });
@@ -627,11 +636,6 @@ export default function AdminConfigPage() {
     }
   }
 
-  const visibleTabs = useMemo(
-    () => TABS.filter((t) => t.id !== "dev" || !config?.isProduction),
-    [config?.isProduction],
-  );
-
   if (loading && !config) {
     return (
       <div className="space-y-4">
@@ -644,44 +648,33 @@ export default function AdminConfigPage() {
   const activeTabMeta = visibleTabs.find((t) => t.id === tab);
 
   return (
-    <div className="space-y-3 pb-28">
+    <div className="space-y-2.5 pb-24">
       <AdminPageHeader
         title="تنظیمات بازی"
-        subtitle="بالانس · ذخیره یک‌جا از نوار پایین"
+        subtitle={activeTabMeta?.hint ?? "بالانس · ذخیره از نوار پایین"}
         action={
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <AdminBadge tone={config?.isProduction ? "danger" : "info"}>
-              {config?.isProduction ? "production" : "dev"}
+              {config?.isProduction ? "prod" : "dev"}
             </AdminBadge>
             {dirty ? (
               <AdminBadge tone="warn">{faNum(dirtyKeys.size)} تغییر</AdminBadge>
             ) : (
               <AdminBadge tone="ok">هم‌گام</AdminBadge>
             )}
-            {config?.updatedAt ? (
-              <span className="text-[10px] font-bold text-secondary">
-                {new Date(config.updatedAt).toLocaleString("fa-IR")}
+            {okMsg ? (
+              <span className="rounded-lg border border-primary/35 bg-primary/10 px-2 py-1 text-[10px] font-black text-primary">
+                {okMsg}
               </span>
             ) : null}
           </div>
         }
       />
 
-      <AdminGuide
-        defaultOpen={false}
-        summary="تب را عوض کن، عددها را تنظیم کن، آخر کار ذخیره بزن. نقطه زرد = فیلد تغییرکرده."
-        steps={[
-          "دوئل: سقف فعال و بات · Solo/Duel: ماتریس پاداش · رنکد: فن و Elo · اقتصاد: XP و گاوصندوق.",
-          "ذخیره همه تب‌ها را با هم می‌نویسد؛ لغو فقط تغییرات فعلی را برمی‌گرداند.",
-        ]}
-      />
-
       <AdminError message={error || validationError} />
-      <AdminSuccess message={okMsg} />
 
-      {/* Section tabs — short labels, no wrap */}
-      <div className="sticky top-0 z-20 -mx-1 overflow-x-auto px-1 py-1 backdrop-blur-sm">
-        <div className="inline-flex min-w-full gap-1 rounded-2xl border border-border/50 bg-[#121c2a]/95 p-1">
+      <div className="overflow-x-auto">
+        <div className="inline-flex min-w-full gap-0.5 rounded-xl border border-border/45 bg-[#121c2a] p-0.5">
           {visibleTabs.map((t) => {
             const active = tab === t.id;
             const count = tabDirtyCount[t.id];
@@ -691,16 +684,16 @@ export default function AdminConfigPage() {
                 type="button"
                 onClick={() => setTab(t.id)}
                 title={t.hint}
-                className={`relative shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+                className={`relative shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-black transition ${
                   active
-                    ? "bg-primary text-bg shadow-[0_0_16px_rgba(105,221,160,0.25)]"
-                    : "text-secondary hover:bg-elevated/50 hover:text-text"
+                    ? "bg-primary text-bg"
+                    : "text-secondary hover:bg-elevated/45 hover:text-text"
                 }`}
               >
                 {t.label}
                 {count > 0 ? (
                   <span
-                    className={`mr-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] ${
+                    className={`mr-1 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] ${
                       active ? "bg-bg/25 text-bg" : "bg-coin/20 text-coin"
                     }`}
                   >
@@ -712,10 +705,6 @@ export default function AdminConfigPage() {
           })}
         </div>
       </div>
-
-      {activeTabMeta ? (
-        <p className="text-[11px] font-bold text-secondary">{activeTabMeta.hint}</p>
-      ) : null}
 
       {config ? (
         <>
@@ -1047,10 +1036,10 @@ export default function AdminConfigPage() {
           ) : null}
 
           {tab === "ranked" ? (
-            <div className="space-y-3">
-              <AdminPanel className="space-y-3 !p-3">
-                <h2 className="text-sm font-black text-text">بونوس و فن رنکد</h2>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <AdminPanel className="space-y-4 !p-3.5">
+              <div>
+                <h2 className="text-sm font-black text-text">پاداش رنکد</h2>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   <NumField
                     label="بونوس XP"
                     value={config.rankedXpBonus}
@@ -1063,30 +1052,42 @@ export default function AdminConfigPage() {
                     dirty={dirtyKeys.has("rankedCoinBonus")}
                     onChange={(n) => setNum("rankedCoinBonus", n)}
                   />
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-sm font-black text-text">فن</h2>
+                <div className="mt-2 grid gap-2 grid-cols-3">
                   <NumField
-                    label="فن برد"
+                    label="برد"
                     value={config.rankedFanWin}
                     dirty={dirtyKeys.has("rankedFanWin")}
                     onChange={(n) => setNum("rankedFanWin", n)}
                   />
                   <NumField
-                    label="فن مساوی"
+                    label="مساوی"
                     value={config.rankedFanDraw}
                     dirty={dirtyKeys.has("rankedFanDraw")}
                     onChange={(n) => setNum("rankedFanDraw", n)}
                   />
                   <NumField
-                    label="فن باخت"
+                    label="باخت"
                     value={config.rankedFanLoss}
                     dirty={dirtyKeys.has("rankedFanLoss")}
                     onChange={(n) => setNum("rankedFanLoss", n)}
                   />
                 </div>
-              </AdminPanel>
+              </div>
 
-              <AdminPanel className="space-y-3 !p-3">
-                <h2 className="text-sm font-black text-text">Elo</h2>
-                <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-border/40 bg-[#0f1824]/70 p-3">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-black text-text">Elo</h2>
+                  <span className="rounded-lg border border-border/40 bg-bg/40 px-2 py-1 text-[10px] font-bold text-secondary">
+                    {faNum(config.eloProvisionalGames)} بازی اول K=
+                    {faNum(config.eloProvisionalK)} · بعد K={faNum(config.eloK)}
+                  </span>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
                   <NumField
                     label="K ثابت"
                     value={config.eloK}
@@ -1104,7 +1105,7 @@ export default function AdminConfigPage() {
                     onChange={(n) => setNum("eloProvisionalK", n)}
                   />
                   <NumField
-                    label="تعداد بازی موقت"
+                    label="بازی‌های موقت"
                     value={config.eloProvisionalGames}
                     dirty={dirtyKeys.has("eloProvisionalGames")}
                     min={0}
@@ -1112,23 +1113,14 @@ export default function AdminConfigPage() {
                     onChange={(n) => setNum("eloProvisionalGames", n)}
                   />
                 </div>
-                <p className="text-[10px] font-bold text-secondary">
-                  تا {faNum(config.eloProvisionalGames)} بازی اول از K موقت (
-                  {faNum(config.eloProvisionalK)}) استفاده می‌شود، بعد K ثابت (
-                  {faNum(config.eloK)}).
-                </p>
-              </AdminPanel>
-            </div>
+              </div>
+            </AdminPanel>
           ) : null}
 
           {tab === "economy" ? (
-            <div className="space-y-3">
-              <AdminPanel className="space-y-3 !p-3">
-                <h2 className="text-sm font-black text-text">سطح‌بندی با XP</h2>
-                <p className="text-[10px] font-bold text-secondary">
-                  فرمول: سطح = ۱ + floor(XP ÷ XPهرسطح)
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <AdminPanel className="space-y-4 !p-3.5">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="w-36">
                   <NumField
                     label="XP هر سطح"
                     value={config.xpPerLevel}
@@ -1137,98 +1129,81 @@ export default function AdminConfigPage() {
                     max={100_000}
                     onChange={(n) => setNum("xpPerLevel", n)}
                   />
-                  <div className="rounded-xl border border-border/40 bg-[#0f1824] px-3 py-2 sm:col-span-1 lg:col-span-2">
-                    <div className="text-[10px] font-bold text-secondary">نمونه</div>
-                    <div className="mt-1 text-xs font-black text-text">
-                      با {faNum(config.xpPerLevel)} XP → سطح {faNum(2)} · با{" "}
-                      {faNum(config.xpPerLevel * 11)} XP → سطح {faNum(12)}
-                    </div>
-                  </div>
                 </div>
-              </AdminPanel>
+                <div className="flex flex-wrap gap-1.5 pb-0.5">
+                  <span className="rounded-lg border border-border/40 bg-[#0f1824] px-2.5 py-1.5 text-[10px] font-bold text-secondary">
+                    L{faNum(2)} با {faNum(config.xpPerLevel)} XP
+                  </span>
+                  <span className="rounded-lg border border-border/40 bg-[#0f1824] px-2.5 py-1.5 text-[10px] font-bold text-secondary">
+                    L{faNum(12)} با {faNum(config.xpPerLevel * 11)} XP
+                  </span>
+                </div>
+                {dirtyKeys.has("vaultTiers") ? (
+                  <AdminBadge tone="warn">گاوصندوق تغییر کرده</AdminBadge>
+                ) : null}
+              </div>
 
-              <AdminPanel className="space-y-3 !p-3">
-                <div className="flex flex-wrap items-end justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm font-black text-text">گاوصندوق</h2>
-                    <p className="mt-0.5 text-[10px] font-bold text-secondary">
-                      ظرفیت پول ذخیره‌شده و هزینه ارتقا به سطح بعدی (Money)
-                    </p>
-                  </div>
-                  {dirtyKeys.has("vaultTiers") ? (
-                    <AdminBadge tone="warn">تغییر کرده</AdminBadge>
-                  ) : null}
+              <div>
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <h2 className="text-sm font-black text-text">گاوصندوق</h2>
+                  <span className="text-[10px] font-bold text-secondary">
+                    ظرفیت · هزینه ارتقا به سطح بعد
+                  </span>
                 </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[32rem] border-collapse text-sm">
-                    <thead>
-                      <tr className="text-[10px] font-black text-secondary">
-                        <th className="px-2 py-2 text-right font-black">سطح</th>
-                        <th className="px-2 py-2 text-center font-black">ظرفیت پول</th>
-                        <th className="px-2 py-2 text-center font-black">هزینه ارتقا</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(config.vaultTiersFull ?? config.vaultTiers).map((meta, idx) => {
-                        const row = config.vaultTiers.find((t) => t.level === meta.level) ?? meta;
-                        const saved = savedConfig?.vaultTiers.find((t) => t.level === row.level);
-                        const capDirty = saved ? saved.capacity !== row.capacity : false;
-                        const costDirty = saved ? saved.upgradeCost !== row.upgradeCost : false;
-                        return (
-                          <tr key={row.level} className="border-t border-border/30">
-                            <td className="px-2 py-2">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="h-2.5 w-2.5 rounded-full"
-                                  style={{ background: meta.accent ?? "#8FA3B8" }}
-                                />
-                                <div>
-                                  <div className="text-xs font-black text-text">
-                                    {faNum(row.level)}. {meta.nameFa ?? `سطح ${row.level}`}
-                                  </div>
-                                  {idx === 0 ? (
-                                    <div className="text-[9px] font-bold text-secondary">
-                                      سطح شروع — هزینه ۰
-                                    </div>
-                                  ) : null}
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-2 py-2">
-                              <NumField
-                                label=""
-                                compact
-                                value={row.capacity}
-                                dirty={capDirty}
-                                min={0}
-                                max={10_000_000}
-                                onChange={(n) => setVaultTier(row.level, { capacity: n })}
-                              />
-                            </td>
-                            <td className="px-2 py-2">
-                              <NumField
-                                label=""
-                                compact
-                                value={row.upgradeCost}
-                                dirty={costDirty}
-                                min={0}
-                                max={10_000_000}
-                                onChange={(n) =>
-                                  setVaultTier(row.level, {
-                                    upgradeCost: row.level === 1 ? 0 : n,
-                                  })
-                                }
-                              />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                <div className="space-y-1.5">
+                  {(config.vaultTiersFull ?? config.vaultTiers).map((meta, idx) => {
+                    const row = config.vaultTiers.find((t) => t.level === meta.level) ?? meta;
+                    const saved = savedConfig?.vaultTiers.find((t) => t.level === row.level);
+                    const capDirty = saved ? saved.capacity !== row.capacity : false;
+                    const costDirty = saved ? saved.upgradeCost !== row.upgradeCost : false;
+                    const lockedCost = row.level === 1;
+                    return (
+                      <div
+                        key={row.level}
+                        className="grid grid-cols-[minmax(0,1fr)_6.5rem_6.5rem] items-center gap-2 rounded-xl border border-border/40 bg-[#0f1824]/55 px-2.5 py-2"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ background: meta.accent ?? "#8FA3B8" }}
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-black text-text">
+                              {faNum(row.level)}. {meta.nameFa ?? `سطح ${row.level}`}
+                            </div>
+                            {idx === 0 ? (
+                              <div className="text-[9px] font-bold text-secondary">شروع · هزینه ۰</div>
+                            ) : null}
+                          </div>
+                        </div>
+                        <NumField
+                          label="ظرفیت"
+                          compact
+                          value={row.capacity}
+                          dirty={capDirty}
+                          min={0}
+                          max={10_000_000}
+                          onChange={(n) => setVaultTier(row.level, { capacity: n })}
+                        />
+                        <NumField
+                          label="ارتقا"
+                          compact
+                          value={row.upgradeCost}
+                          dirty={costDirty}
+                          min={0}
+                          max={10_000_000}
+                          onChange={(n) =>
+                            setVaultTier(row.level, {
+                              upgradeCost: lockedCost ? 0 : n,
+                            })
+                          }
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
-              </AdminPanel>
-            </div>
+              </div>
+            </AdminPanel>
           ) : null}
 
           {tab === "dev" && !config.isProduction ? (
@@ -1256,22 +1231,18 @@ export default function AdminConfigPage() {
         </>
       ) : null}
 
-      {/* Sticky actions */}
       <div
-        className={`fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 backdrop-blur-md ${
-          dirty
-            ? "border-coin/35 bg-[#12100a]/95"
-            : "border-border/50 bg-[#0b121c]/95"
+        className={`fixed inset-x-0 bottom-0 z-30 border-t px-4 py-2.5 backdrop-blur-md ${
+          dirty ? "border-coin/35 bg-[#12100a]/95" : "border-border/50 bg-[#0b121c]/95"
         }`}
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 md:pr-56">
           <AdminButton
             disabled={busy || !dirty || Boolean(validationError)}
             onClick={() => void save()}
-            className="min-w-[8rem] px-5"
+            className="min-w-[7rem] px-4"
           >
-            ذخیره
-            {dirty ? ` (${faNum(dirtyKeys.size)})` : ""}
+            ذخیره{dirty ? ` (${faNum(dirtyKeys.size)})` : ""}
           </AdminButton>
           {dirty && savedConfig ? (
             <AdminButton
@@ -1289,15 +1260,15 @@ export default function AdminConfigPage() {
             پیش‌فرض
           </AdminButton>
           <span
-            className={`text-[11px] font-bold ${
+            className={`mr-auto text-[11px] font-bold ${
               validationError ? "text-danger" : dirty ? "text-coin" : "text-secondary"
             }`}
           >
             {validationError
-              ? "خطا — ذخیره قفل است"
+              ? "ذخیره قفل است"
               : dirty
-                ? "تغییرات هنوز ذخیره نشده"
-                : "همه‌چیز ذخیره است"}
+                ? "ذخیره نشده"
+                : "ذخیره است"}
           </span>
         </div>
       </div>

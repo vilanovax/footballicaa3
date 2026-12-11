@@ -4,6 +4,7 @@ import { getGameConfig } from "@/lib/game-config";
 import { loadBalanceConfig, soloRewards } from "@/lib/balance";
 import { bumpMissions, syncUserLevel, updateSoloBestScore } from "@/lib/missions";
 import { parseClues, clueTypeLabel } from "./clues";
+import { mysteryTables } from "./db";
 import { potentialScoreNow, scoreCorrectGuess } from "./scoring";
 import {
   MYSTERY_CATEGORIES,
@@ -66,7 +67,8 @@ type PuzzleWithPlayer = MysteryPuzzle & {
 };
 
 async function loadPuzzle(id: string): Promise<PuzzleWithPlayer | null> {
-  return prisma.mysteryPuzzle.findUnique({
+  const { mysteryPuzzle } = mysteryTables();
+  return mysteryPuzzle.findUnique({
     where: { id },
     include: {
       footballer: {
@@ -176,7 +178,8 @@ export async function startMysterySolo(opts: {
     where.difficulty = opts.difficulty as Prisma.EnumQuestionDifficultyFilter["equals"];
   }
 
-  const pool = await prisma.mysteryPuzzle.findMany({
+  const { mysteryPuzzle } = mysteryTables();
+  const pool = await mysteryPuzzle.findMany({
     where,
     select: { id: true, footballerId: true, version: true },
     take: 80,
@@ -312,7 +315,14 @@ async function persistHand(
   states: MysteryPuzzleState[],
   patch: Partial<{ currentIndex: number; status: string; totalScore: number }>,
 ) {
-  return prisma.mysteryHand.update({
+  const { mysteryHand } = mysteryTables();
+  if (!mysteryHand || typeof mysteryHand.update !== "function") {
+    throw Object.assign(
+      new Error("کلاینت دیتابیس قدیمی است — سرور را ری‌استارت کن"),
+      { status: 503 },
+    );
+  }
+  return mysteryHand.update({
     where: { id: hand.id },
     data: {
       states,

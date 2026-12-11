@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { startMysterySolo } from "@/lib/mystery";
+import { startMysterySolo } from "@/lib/mystery/engine";
 import {
   assertSameOrigin,
   rateLimitOrThrow,
