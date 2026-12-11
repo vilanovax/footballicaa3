@@ -13,7 +13,6 @@ import {
   AdminLabel,
   AdminList,
   AdminListItem,
-  AdminGuide,
   AdminPageHeader,
   AdminPagination,
   AdminPanel,
@@ -499,113 +498,87 @@ function AdminQuestionsInner() {
   const visibleCats = catsExpanded ? cats : cats.slice(0, 8);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 pb-8">
       <AdminPageHeader
         title="سؤالات"
         subtitle={`${faNum(total)} مورد${activeFilterCount ? ` · ${faNum(activeFilterCount)} فیلتر` : ""}`}
         action={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Link
               href="/admin/content"
-              className="rounded-xl border border-border/50 px-3 py-1.5 text-[11px] font-black text-secondary transition hover:border-primary/40 hover:text-primary"
+              className="rounded-xl border border-border/50 px-2.5 py-1.5 text-[11px] font-black text-secondary transition hover:border-primary/40 hover:text-primary"
             >
-              ایمپورت JSON
+              ورود / بک‌آپ
             </Link>
-            <div className="flex overflow-hidden rounded-xl border border-border/50 text-[10px]">
-              <button
-                type="button"
-                onClick={() => setDensity("compact")}
-                className={`px-2.5 py-1.5 font-black transition ${
-                  density === "compact" ? "bg-primary/20 text-primary" : "text-secondary"
-                }`}
-              >
-                فشرده
-              </button>
-              <button
-                type="button"
-                onClick={() => setDensity("comfortable")}
-                className={`px-2.5 py-1.5 font-black transition ${
-                  density === "comfortable" ? "bg-primary/20 text-primary" : "text-secondary"
-                }`}
-              >
-                راحت
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setDensity(density === "compact" ? "comfortable" : "compact")}
+              className="rounded-xl border border-border/50 px-2.5 py-1.5 text-[10px] font-black text-secondary hover:text-primary"
+            >
+              {density === "compact" ? "فشرده" : "راحت"}
+            </button>
             <AdminButton
               onClick={() => (showForm && !editingId ? setShowForm(false) : openCreate())}
-              className="px-4"
+              className="!px-3 !py-1.5 text-[11px]"
             >
-              {showForm && !editingId ? "بستن فرم" : "سؤال جدید"}
+              {showForm && !editingId ? "بستن" : "سؤال جدید"}
             </AdminButton>
           </div>
         }
       />
 
-      <AdminGuide
-        defaultOpen={false}
-        summary="جستجو و فیلتر کن · تک‌سؤال همین‌جا · ورود جمعی از «ایمپورت JSON»."
-        steps={[
-          "فیلترها را تنظیم کن؛ سورت از همان نوار.",
-          "سؤال جدید: key، متن، ۴ گزینه، دسته، ذخیره.",
-          "برای ۱۰۰+ سؤال از /admin/content استفاده کن.",
-        ]}
-      />
-
       {!showForm ? (
-        <AdminPanel className="!p-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <AdminInput
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="جستجو key / متن…"
-              className="min-w-[10rem] flex-1"
-            />
-            <AdminSelect
-              value={published}
-              onChange={(e) => setPublished(e.target.value)}
-              className="w-auto min-w-[7.5rem]"
-              aria-label="وضعیت"
-            >
-              <option value="">وضعیت</option>
-              <option value="true">منتشر</option>
-              <option value="false">پیش‌نویس</option>
-            </AdminSelect>
-            <AdminSelect
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-              className="w-auto min-w-[7rem]"
-              aria-label="سختی"
-            >
-              <option value="">سختی</option>
-              {DIFFICULTIES.map((d) => (
-                <option key={d} value={d}>
-                  {DIFFICULTY_FA[d]}
-                </option>
-              ))}
-            </AdminSelect>
-            <AdminSelect
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-auto min-w-[8rem]"
-              aria-label="دسته"
-            >
-              <option value="">دسته</option>
-              {cats.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.titleFa}
-                </option>
-              ))}
-            </AdminSelect>
-            <AdminSelect
-              value={template}
-              onChange={(e) => setTemplate(e.target.value)}
-              className="w-auto min-w-[8rem]"
-              aria-label="قالب"
-            >
-              <option value="">قالب</option>
-              <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>
-              <option value="HIGHER_LOWER">بیشتر/کمتر</option>
-            </AdminSelect>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <AdminInput
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="جستجو: key · متن"
+            className="sm:col-span-2 xl:col-span-1"
+            aria-label="جستجو"
+          />
+          <AdminSelect
+            value={published}
+            onChange={(e) => setPublished(e.target.value)}
+            aria-label="وضعیت"
+          >
+            <option value="">وضعیت: همه</option>
+            <option value="true">منتشر</option>
+            <option value="false">پیش‌نویس</option>
+          </AdminSelect>
+          <AdminSelect
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value)}
+            aria-label="سختی"
+          >
+            <option value="">سختی: همه</option>
+            {DIFFICULTIES.map((d) => (
+              <option key={d} value={d}>
+                {DIFFICULTY_FA[d]}
+              </option>
+            ))}
+          </AdminSelect>
+          <AdminSelect
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="دسته"
+          >
+            <option value="">دسته: همه</option>
+            {cats.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.titleFa}
+              </option>
+            ))}
+          </AdminSelect>
+          <AdminSelect
+            value={template}
+            onChange={(e) => setTemplate(e.target.value)}
+            aria-label="قالب"
+          >
+            <option value="">قالب: همه</option>
+            <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>
+            <option value="HIGHER_LOWER">بیشتر/کمتر</option>
+          </AdminSelect>
+          <div className="flex gap-1.5">
             <AdminSelect
               value={`${sort}:${dir}`}
               onChange={(e) => {
@@ -613,8 +586,8 @@ function AdminQuestionsInner() {
                 setSort(s);
                 setDir(d);
               }}
-              className="w-auto min-w-[9rem]"
               aria-label="مرتب‌سازی"
+              className="min-w-0 flex-1"
             >
               {SORT_OPTIONS.flatMap((o) => [
                 <option key={`${o.value}:desc`} value={`${o.value}:desc`}>
@@ -629,13 +602,13 @@ function AdminQuestionsInner() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="rounded-xl px-2.5 py-2 text-[11px] font-black text-secondary hover:text-primary"
+                className="shrink-0 rounded-xl px-2 text-[10px] font-black text-secondary hover:text-primary"
               >
-                پاک کردن
+                پاک
               </button>
             ) : null}
           </div>
-        </AdminPanel>
+        </div>
       ) : null}
 
       <AdminError message={error} />

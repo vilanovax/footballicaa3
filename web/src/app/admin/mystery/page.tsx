@@ -7,7 +7,6 @@ import {
   AdminButton,
   AdminEmpty,
   AdminError,
-  AdminGuide,
   AdminInput,
   AdminLabel,
   AdminList,
@@ -16,7 +15,6 @@ import {
   AdminPanel,
   AdminSelect,
   AdminSkeleton,
-  AdminStatChip,
   AdminSuccess,
   faNum,
   useDebouncedValue,
@@ -430,55 +428,55 @@ export default function AdminMysteryPage() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 pb-8">
       <AdminPageHeader
         title="من کی هستم؟"
-        subtitle="فوتبالیست → ۵ سرنخ → انتشار"
+        subtitle="فوتبالیست · ۵ سرنخ · انتشار"
         action={
           <div className="flex flex-wrap gap-1.5">
-            <AdminStatChip label="بازیکن" value={faNum(stats.players)} tone="text-primary" />
-            <AdminStatChip label="معما" value={faNum(stats.puzzles)} />
-            <AdminStatChip label="منتشر" value={faNum(stats.published)} tone="text-primary" />
-            <AdminStatChip label="پیش‌نویس" value={faNum(stats.drafts)} tone="text-coin" />
+            <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+              بازیکن <span className="font-black text-primary">{faNum(stats.players)}</span>
+            </span>
+            <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+              معما <span className="font-black text-text">{faNum(stats.puzzles)}</span>
+            </span>
+            <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+              منتشر <span className="font-black text-primary">{faNum(stats.published)}</span>
+            </span>
+            <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+              پیش‌نویس <span className="font-black text-coin">{faNum(stats.drafts)}</span>
+            </span>
           </div>
         }
-      />
-
-      <AdminGuide
-        defaultOpen={false}
-        summary="بازیکن را انتخاب کن، سرنخ‌ها را پر کن، انتشار بزن"
-        steps={[
-          "با جست‌وجو فوتبالیست را انتخاب کن؛ اگر نبود از «+ بازیکن» بساز.",
-          "دکمه «پر کردن پایه» ملیت/پست/لقب را از پروفایل می‌گذارد.",
-          "سرنخ ۳ و ۴ (باشگاه و جایزه) را دستی بنویس تا معما یکتا شود.",
-          "انتشار فقط وقتی هر ۵ سرنخ پر باشد فعال است.",
-        ]}
       />
 
       <AdminError message={error} />
       <AdminSuccess message={notice} />
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <AdminButton
+        <div className="flex gap-0.5 overflow-x-auto rounded-xl border border-border/50 bg-[#121c2a] p-0.5">
+          {(
+            [
+              { id: "puzzles" as const, label: "معماها" },
+              { id: "footballers" as const, label: "فوتبالیست‌ها" },
+            ]
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-black transition ${
+                tab === t.id
+                  ? "bg-primary text-bg"
+                  : "text-secondary hover:bg-elevated/40 hover:text-text"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <button
           type="button"
-          variant={tab === "puzzles" ? "primary" : "ghost"}
-          className="!py-1.5 !text-xs"
-          onClick={() => setTab("puzzles")}
-        >
-          معماها
-        </AdminButton>
-        <AdminButton
-          type="button"
-          variant={tab === "footballers" ? "primary" : "ghost"}
-          className="!py-1.5 !text-xs"
-          onClick={() => setTab("footballers")}
-        >
-          فوتبالیست‌ها
-        </AdminButton>
-        <AdminButton
-          type="button"
-          variant="ghost"
-          className="!py-1.5 !text-xs"
           disabled={busy}
           onClick={() => {
             setLoading(true);
@@ -486,18 +484,18 @@ export default function AdminMysteryPage() {
               .catch((e) => setError(e instanceof Error ? e.message : "خطا"))
               .finally(() => setLoading(false));
           }}
+          className="rounded-lg border border-border/50 px-2.5 py-1.5 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
         >
           تازه‌سازی
-        </AdminButton>
+        </button>
         {tab === "puzzles" ? (
-          <AdminButton
+          <button
             type="button"
-            variant="soft"
-            className="!py-1.5 !text-xs"
             onClick={resetPuzzleForm}
+            className="rounded-lg bg-primary/15 px-2.5 py-1.5 text-[10px] font-black text-primary transition hover:bg-primary/25"
           >
             + معما
-          </AdminButton>
+          </button>
         ) : null}
       </div>
 

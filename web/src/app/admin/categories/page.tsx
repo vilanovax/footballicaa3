@@ -6,7 +6,6 @@ import {
   AdminButton,
   AdminEmpty,
   AdminError,
-  AdminGuide,
   AdminInput,
   AdminLabel,
   AdminList,
@@ -285,25 +284,25 @@ export default function AdminCategoriesPage() {
     (scopeFilter ? 1 : 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 pb-8">
       <AdminPageHeader
         title="دسته‌ها"
-        subtitle={`${faNum(rows.length)} دسته · ${faNum(activeCount)} فعال · ${faNum(inactiveCount)} غیرفعال`}
+        subtitle={`${faNum(activeCount)} فعال · ${faNum(inactiveCount)} خاموش · ${faNum(rows.length)} کل`}
         action={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <AdminButton
               variant="ghost"
               disabled={busy}
               onClick={() => void backup()}
-              className="text-xs"
+              className="!px-2.5 !py-1 text-[11px]"
             >
-              بک‌آپ همه
+              بک‌آپ
             </AdminButton>
             <AdminButton
               variant="ghost"
               disabled={busy}
               onClick={() => fileRef.current?.click()}
-              className="text-xs"
+              className="!px-2.5 !py-1 text-[11px]"
             >
               بازیابی
             </AdminButton>
@@ -315,6 +314,7 @@ export default function AdminCategoriesPage() {
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void restoreFile(f);
+                e.target.value = "";
               }}
             />
             <AdminButton
@@ -322,29 +322,19 @@ export default function AdminCategoriesPage() {
                 setShowCreate((v) => !v);
                 setEditing(null);
               }}
-              className="px-4"
+              className="!px-2.5 !py-1 text-[11px]"
             >
-              {showCreate ? "بستن فرم" : "دسته جدید"}
+              {showCreate ? "بستن" : "جدید"}
             </AdminButton>
           </div>
         }
-      />
-
-      <AdminGuide
-        summary="دسته‌های محتوا را بساز، فعال/غیرفعال کن و در صورت نیاز بک‌آپ بگیر یا بازیابی کن."
-        steps={[
-          "با «دسته جدید» slug و عنوان بساز؛ scope مشخص می‌کند دسته جهانی است یا فقط ایران.",
-          "از جستجو، وضعیت و scope برای پیدا کردن دسته استفاده کن؛ ویرایش برای تغییر عنوان و ترتیب است.",
-          "دکمه فعال/غیرفعال دسته را از بانک بازی حذف نمی‌کند؛ فقط نمایش را قطع می‌کند.",
-          "«بک‌آپ» JSON دسته + سؤالاتش را دانلود می‌کند؛ «بازیابی» همان فایل را upsert می‌کند.",
-        ]}
       />
 
       <AdminError message={error} />
       <AdminSuccess message={okMsg} />
 
       {showCreate ? (
-        <AdminPanel accent className="grid gap-2 sm:grid-cols-2">
+        <AdminPanel accent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 !p-3">
           <AdminLabel label="slug">
             <AdminInput
               value={form.slug}
@@ -360,11 +350,11 @@ export default function AdminCategoriesPage() {
               placeholder="فوتبال ایران"
             />
           </AdminLabel>
-          <AdminLabel label="عنوان انگلیسی (اختیاری)">
+          <AdminLabel label="عنوان انگلیسی">
             <AdminInput
               value={form.titleEn}
               onChange={(e) => setForm({ ...form, titleEn: e.target.value })}
-              placeholder="Iran Football"
+              placeholder="اختیاری"
               dir="ltr"
             />
           </AdminLabel>
@@ -391,66 +381,69 @@ export default function AdminCategoriesPage() {
               onClick={() => void create()}
               className="w-full"
             >
-              افزودن دسته
+              افزودن
             </AdminButton>
           </div>
         </AdminPanel>
       ) : null}
 
-      <AdminPanel className="space-y-3 !p-3">
-        <div className="flex flex-wrap gap-2">
-          <AdminInput
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="جستجو عنوان / slug…"
-            className="min-w-[12rem] flex-1"
-          />
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <AdminInput
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="جستجو: عنوان · slug"
+          aria-label="جستجو"
+        />
+        <AdminSelect
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as "" | "active" | "inactive")}
+          aria-label="وضعیت"
+        >
+          <option value="">وضعیت: همه</option>
+          <option value="active">فعال</option>
+          <option value="inactive">غیرفعال</option>
+        </AdminSelect>
+        <AdminSelect
+          value={scopeFilter}
+          onChange={(e) => setScopeFilter(e.target.value)}
+          aria-label="scope"
+        >
+          <option value="">scope: همه</option>
+          <option value="GLOBAL">GLOBAL</option>
+          <option value="IRAN_ONLY">IRAN_ONLY</option>
+        </AdminSelect>
+        <div className="flex gap-1.5">
           <AdminSelect
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as "" | "active" | "inactive")}
-            className="w-auto min-w-[8rem]"
+            value={`${sort}:${dir}`}
+            onChange={(e) => {
+              const [s, d] = e.target.value.split(":") as [SortKey, "asc" | "desc"];
+              setSort(s);
+              setDir(d);
+            }}
+            aria-label="مرتب‌سازی"
+            className="min-w-0 flex-1"
           >
-            <option value="">همه وضعیت‌ها</option>
-            <option value="active">فعال</option>
-            <option value="inactive">غیرفعال</option>
+            <option value="sortOrder:asc">ترتیب ↑</option>
+            <option value="sortOrder:desc">ترتیب ↓</option>
+            <option value="titleFa:asc">عنوان ↑</option>
+            <option value="titleFa:desc">عنوان ↓</option>
+            <option value="questionLinks:desc">سؤال ↓</option>
+            <option value="questionLinks:asc">سؤال ↑</option>
+            <option value="slug:asc">slug ↑</option>
+            <option value="scope:asc">scope</option>
+            <option value="isActive:desc">وضعیت</option>
           </AdminSelect>
-          <AdminSelect
-            value={scopeFilter}
-            onChange={(e) => setScopeFilter(e.target.value)}
-            className="w-auto min-w-[8rem]"
-          >
-            <option value="">همه scopeها</option>
-            <option value="GLOBAL">GLOBAL</option>
-            <option value="IRAN_ONLY">IRAN_ONLY</option>
-          </AdminSelect>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <AdminLabel label="مرتب‌سازی" className="min-w-[9rem]">
-            <AdminSelect value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-              <option value="sortOrder">ترتیب</option>
-              <option value="titleFa">عنوان</option>
-              <option value="slug">slug</option>
-              <option value="questionLinks">تعداد سؤال</option>
-              <option value="scope">scope</option>
-              <option value="isActive">وضعیت</option>
-            </AdminSelect>
-          </AdminLabel>
-          <AdminLabel label="جهت" className="w-[7rem]">
-            <AdminSelect
-              value={dir}
-              onChange={(e) => setDir(e.target.value as "asc" | "desc")}
-            >
-              <option value="asc">صعودی</option>
-              <option value="desc">نزولی</option>
-            </AdminSelect>
-          </AdminLabel>
           {activeFilters > 0 ? (
-            <AdminButton variant="ghost" onClick={clearFilters} className="text-xs">
-              پاک‌کردن فیلترها
-            </AdminButton>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="shrink-0 rounded-xl px-2 text-[10px] font-black text-secondary hover:text-primary"
+            >
+              پاک
+            </button>
           ) : null}
         </div>
-      </AdminPanel>
+      </div>
 
       {editing ? (
         <AdminPanel accent className="space-y-3">
@@ -551,150 +544,75 @@ export default function AdminCategoriesPage() {
         </AdminPanel>
       ) : null}
 
-      {loading && rows.length === 0 ? <AdminSkeleton rows={5} /> : null}
-
-      {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-border/50 bg-[#121c2a] md:block">
-        <div className="grid grid-cols-[minmax(0,1.4fr)_6.5rem_5rem_5.5rem_minmax(0,0.7fr)_12rem] gap-2 border-b border-border/40 bg-[#152032] px-3 py-2 text-[10px] font-black text-secondary">
-          <div>دسته</div>
-          <div>scope</div>
-          <div>وضعیت</div>
-          <div>سؤالات</div>
-          <div>locales</div>
-          <div className="text-left">عملیات</div>
-        </div>
-        {pageRows.map((c) => (
-          <div
-            key={c.id}
-            className={`grid grid-cols-[minmax(0,1.4fr)_6.5rem_5rem_5.5rem_minmax(0,0.7fr)_12rem] items-center gap-2 border-t border-border/30 px-3 py-2 transition hover:bg-elevated/25 ${
-              c.isActive ? "" : "opacity-70"
-            }`}
-          >
-            <div className="min-w-0">
-              <div className="truncate text-sm font-black text-text">{c.titleFa}</div>
-              <div className="truncate text-[10px] font-bold text-secondary" dir="ltr">
-                {c.slug}
-                {c.titleEn ? ` · ${c.titleEn}` : ""}
-              </div>
-            </div>
-            <div>
-              <AdminBadge tone={c.scope === "IRAN_ONLY" ? "warn" : "info"}>{c.scope}</AdminBadge>
-            </div>
-            <div>
-              <AdminBadge tone={c.isActive ? "ok" : "muted"}>
-                {c.isActive ? "فعال" : "غیرفعال"}
-              </AdminBadge>
-            </div>
-            <div className="text-[11px] font-black tabular-nums text-text">
-              {faNum(c.questionLinks)}
-            </div>
-            <div className="truncate text-[10px] font-bold text-secondary" dir="ltr">
-              {c.allowedLocales.join(",")}
-            </div>
-            <div className="flex flex-wrap justify-end gap-1.5">
-              <AdminButton
-                variant="ghost"
-                disabled={busy}
-                onClick={() => {
-                  setEditing(c);
-                  setShowCreate(false);
-                  setOkMsg("");
-                }}
-                className="px-2.5 py-1 text-[11px]"
-              >
-                ویرایش
-              </AdminButton>
-              <AdminButton
-                variant={c.isActive ? "soft" : "ghost"}
-                disabled={busy && busyId === c.id}
-                onClick={() =>
-                  void patch(
-                    c.id,
-                    { isActive: !c.isActive },
-                    c.isActive ? "غیرفعال شد" : "فعال شد",
-                  )
-                }
-                className="px-2.5 py-1 text-[11px]"
-              >
-                {c.isActive ? "غیرفعال" : "فعال"}
-              </AdminButton>
-              <AdminButton
-                variant="ghost"
-                disabled={busy}
-                onClick={() => void backup(c.slug)}
-                className="px-2.5 py-1 text-[11px]"
-                title="بک‌آپ دسته و سؤالاتش"
-              >
-                بک‌آپ
-              </AdminButton>
-            </div>
-          </div>
-        ))}
-        {!loading && pageRows.length === 0 ? (
-          <div className="px-4 py-10 text-center text-sm font-bold text-secondary">
-            دسته‌ای پیدا نشد
-          </div>
-        ) : null}
-      </div>
-
-      {/* Mobile */}
-      <div className="md:hidden">
+      {loading && rows.length === 0 ? (
+        <AdminSkeleton rows={5} />
+      ) : (
         <AdminList>
           {pageRows.map((c, idx) => (
             <AdminListItem
               key={c.id}
               first={idx === 0}
-              className={c.isActive ? "" : "opacity-70"}
+              className={`items-center ${c.isActive ? "" : "opacity-60"}`}
             >
-              <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-black text-text">{c.titleFa}</span>
+                  <span className="truncate text-sm font-black text-text">{c.titleFa}</span>
                   <AdminBadge tone={c.scope === "IRAN_ONLY" ? "warn" : "info"}>
                     {c.scope}
                   </AdminBadge>
                   <AdminBadge tone={c.isActive ? "ok" : "muted"}>
-                    {c.isActive ? "فعال" : "غیرفعال"}
+                    {c.isActive ? "فعال" : "خاموش"}
                   </AdminBadge>
                 </div>
-                <div className="text-[11px] font-bold text-secondary">
-                  <span dir="ltr">{c.slug}</span> · {faNum(c.questionLinks)} سؤال ·{" "}
-                  <span dir="ltr">{c.allowedLocales.join(",")}</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  <AdminButton
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => {
-                      setEditing(c);
-                      setShowCreate(false);
-                    }}
-                    className="px-2.5 py-1 text-[11px]"
-                  >
-                    ویرایش
-                  </AdminButton>
-                  <AdminButton
-                    variant={c.isActive ? "soft" : "ghost"}
-                    disabled={busy && busyId === c.id}
-                    onClick={() =>
-                      void patch(
-                        c.id,
-                        { isActive: !c.isActive },
-                        c.isActive ? "غیرفعال شد" : "فعال شد",
-                      )
-                    }
-                    className="px-2.5 py-1 text-[11px]"
-                  >
-                    {c.isActive ? "غیرفعال" : "فعال"}
-                  </AdminButton>
-                  <AdminButton
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => void backup(c.slug)}
-                    className="px-2.5 py-1 text-[11px]"
-                  >
-                    بک‌آپ
-                  </AdminButton>
-                </div>
+                <p className="mt-0.5 text-[10px] font-bold text-secondary" dir="ltr">
+                  {c.slug}
+                  {c.titleEn ? ` · ${c.titleEn}` : ""}
+                  <span className="mx-1 opacity-40">·</span>
+                  {faNum(c.questionLinks)} سؤال
+                  <span className="mx-1 opacity-40">·</span>
+                  {c.allowedLocales.join(",")}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setEditing(c);
+                    setShowCreate(false);
+                    setOkMsg("");
+                  }}
+                  className="rounded-lg border border-border/50 px-2 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                >
+                  ویرایش
+                </button>
+                <button
+                  type="button"
+                  disabled={busy && busyId === c.id}
+                  onClick={() =>
+                    void patch(
+                      c.id,
+                      { isActive: !c.isActive },
+                      c.isActive ? "خاموش شد" : "روشن شد",
+                    )
+                  }
+                  className={`rounded-lg px-2 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                    c.isActive
+                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      : "bg-elevated text-secondary hover:text-text"
+                  }`}
+                >
+                  {c.isActive ? "خاموش" : "روشن"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void backup(c.slug)}
+                  title="بک‌آپ دسته"
+                  className="rounded-lg border border-border/50 px-2 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                >
+                  بک‌آپ
+                </button>
               </div>
             </AdminListItem>
           ))}
@@ -702,7 +620,7 @@ export default function AdminCategoriesPage() {
             <AdminEmpty>دسته‌ای پیدا نشد</AdminEmpty>
           ) : null}
         </AdminList>
-      </div>
+      )}
 
       <AdminPagination
         page={safePage}
