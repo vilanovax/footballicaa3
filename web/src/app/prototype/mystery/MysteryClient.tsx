@@ -152,48 +152,80 @@ export default function MysteryClient() {
           });
         }
       } else if (wantDuel || wantRanked) {
-        const res = await fetch("/api/duel/create", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            kind: wantRanked ? "RANKED_DUEL" : "FRIENDLY_DUEL",
-            rule: "mystery",
-            private: wantRanked ? false : wantPrivate,
-          }),
-        });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          error?: string;
-          matchId?: string;
-        };
-        if (res.status === 401) {
-          router.push(
-            `/prototype/login?next=${encodeURIComponent(
-              wantRanked ? "/prototype/mystery?ranked=1" : "/prototype/mystery?duel=1",
-            )}`,
-          );
-          return;
+        const kind = wantRanked ? "RANKED_DUEL" : "FRIENDLY_DUEL";
+        const loginNext = wantRanked
+          ? "/prototype/mystery?ranked=1"
+          : "/prototype/mystery?duel=1";
+        let createdMatchId: string | null = null;
+
+        // Open queue: try join WAITING mystery before hosting a new seat.
+        if (wantRanked || !wantPrivate) {
+          const joinRes = await fetch("/api/duel/join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ kind, rule: "mystery" }),
+          });
+          const joined = (await joinRes.json()) as {
+            ok?: boolean;
+            error?: string;
+            matchId?: string;
+          };
+          if (joinRes.status === 401) {
+            router.push(`/prototype/login?next=${encodeURIComponent(loginNext)}`);
+            return;
+          }
+          if (joinRes.ok && joined.ok && joined.matchId) {
+            createdMatchId = joined.matchId;
+          }
         }
-        if (!res.ok || !data.ok || !data.matchId) {
-          throw new Error(data.error || "شروع دوئل ناموفق");
+
+        if (!createdMatchId) {
+          const res = await fetch("/api/duel/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              kind,
+              rule: "mystery",
+              private: wantRanked ? false : wantPrivate,
+            }),
+          });
+          const data = (await res.json()) as {
+            ok?: boolean;
+            error?: string;
+            matchId?: string;
+          };
+          if (res.status === 401) {
+            router.push(`/prototype/login?next=${encodeURIComponent(loginNext)}`);
+            return;
+          }
+          if (!res.ok || !data.ok || !data.matchId) {
+            throw new Error(data.error || "شروع دوئل ناموفق");
+          }
+          createdMatchId = data.matchId;
         }
+
         setDuel(true);
         setRanked(wantRanked);
-        setMatchId(data.matchId);
+        setMatchId(createdMatchId);
         router.replace(
-          `/prototype/mystery?matchId=${data.matchId}${wantRanked ? "&ranked=1" : ""}`,
+          `/prototype/mystery?matchId=${createdMatchId}${wantRanked ? "&ranked=1" : ""}`,
         );
         const stateRes = await fetch(
-          `/api/mystery/state?matchId=${encodeURIComponent(data.matchId)}`,
+          `/api/mystery/state?matchId=${encodeURIComponent(createdMatchId)}`,
         );
         const stateData = (await stateRes.json()) as {
           ok?: boolean;
           error?: string;
           puzzle?: ClientMysteryPuzzleView | null;
           totalScore?: number;
+          waitingForOpponent?: boolean;
         };
         if (!stateRes.ok || !stateData.ok) {
           throw new Error(stateData.error || "بارگذاری معما ناموفق");
+        }
+        if (stateData.waitingForOpponent) {
+          router.replace(`/prototype/waiting?matchId=${createdMatchId}`);
+          return;
         }
         setPuzzle(stateData.puzzle ?? null);
         setTotalScore(stateData.totalScore ?? 0);

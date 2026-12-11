@@ -542,16 +542,42 @@ async function main() {
     );
   });
 
-  await step("ranked-mystery-create", async () => {
-    const mine = await api(jar, "/api/duel/mine");
-    if (mine.res.ok && mine.json.ok) {
+  let rankedMatchId = null;
+  let hostRatingBefore = null;
+  let guestRatingBefore = null;
+
+  await step("ranked-clear-active", async () => {
+    for (const who of [jar, guest]) {
+      const mine = await api(who, "/api/duel/mine");
+      if (!mine.res.ok || !mine.json.ok) continue;
       for (const item of mine.json.items || []) {
-        await api(jar, "/api/duel/cancel", {
+        await api(who, "/api/duel/cancel", {
           method: "POST",
           body: { matchId: item.matchId, action: "CANCEL" },
         });
       }
     }
+  });
+
+  await step("ranked-mystery-host-seat", async () => {
+    const { PrismaClient } = await import("@prisma/client");
+    const prisma = new PrismaClient();
+    try {
+      const hostUser = await prisma.user.findUnique({
+        where: { phone: PHONE },
+        select: { id: true, ratingClassic: true },
+      });
+      const guestUser = await prisma.user.findUnique({
+        where: { phone: GUEST },
+        select: { id: true, ratingClassic: true },
+      });
+      assert(hostUser && guestUser, "host/guest users");
+      hostRatingBefore = hostUser.ratingClassic;
+      guestRatingBefore = guestUser.ratingClassic;
+    } finally {
+      await prisma.$disconnect();
+    }
+
     const c = await api(jar, "/api/duel/create", {
       method: "POST",
       body: { kind: "RANKED_DUEL", rule: "mystery" },
@@ -559,10 +585,86 @@ async function main() {
     assert(c.res.ok && c.json.ok, `ranked create: ${JSON.stringify(c.json)}`);
     assert(c.json.kind === "RANKED_DUEL", "kind RANKED_DUEL");
     assert(c.json.ruleVersion?.startsWith("mystery"), "ranked mystery rule");
-    await api(jar, "/api/duel/cancel", {
+    rankedMatchId = c.json.matchId;
+    await finishMysterySeat(jar, rankedMatchId, { expectWaiting: true });
+  });
+
+  await step("ranked-mystery-join-queue", async () => {
+    const join = await api(guest, "/api/duel/join", {
       method: "POST",
-      body: { matchId: c.json.matchId, action: "CANCEL" },
+      body: { kind: "RANKED_DUEL", rule: "mystery" },
     });
+    assert(join.res.ok && join.json.ok, `ranked join: ${JSON.stringify(join.json)}`);
+    assert(join.json.matchId === rankedMatchId, "joined host ranked match");
+  });
+
+  await step("ranked-mystery-guest-seat-elo", async () => {
+    const last = await finishMysterySeat(guest, rankedMatchId, { expectWaiting: false });
+    assert(last.matchDone === true || last.finished === true, "ranked settles");
+    const { PrismaClient } = await import("@prisma/client");
+    const prisma = new PrismaClient();
+    try {
+      const seats = await prisma.matchPlayer.findMany({
+        where: { matchId: rankedMatchId },
+        select: {
+          seat: true,
+          score: true,
+          ratingBefore: true,
+          ratingDelta: true,
+          user: { select: { phone: true, ratingClassic: true } },
+        },
+      });
+      assert(seats.length === 2, "two seats");
+      for (const s of seats) {
+        assert(typeof s.ratingBefore === "number", `seat${s.seat} ratingBefore`);
+        assert(typeof s.ratingDelta === "number", `seat${s.seat} ratingDelta`);
+      }
+      const hostSeat = seats.find((s) => s.user?.phone === PHONE);
+      const guestSeat = seats.find((s) => s.user?.phone === GUEST);
+      assert(hostSeat && guestSeat, "host/guest seats");
+      assert(
+        hostSeat.user.ratingClassic === hostSeat.ratingBefore + hostSeat.ratingDelta,
+        "host elo applied",
+      );
+      assert(
+        guestSeat.user.ratingClassic === guestSeat.ratingBefore + guestSeat.ratingDelta,
+        "guest elo applied",
+      );
+      assert(
+        hostSeat.user.ratingClassic !== hostRatingBefore ||
+          guestSeat.user.ratingClassic !== guestRatingBefore ||
+          hostSeat.score === guestSeat.score,
+        "elo moved or draw",
+      );
+    } finally {
+      await prisma.$disconnect();
+    }
+  });
+
+  await step("daily-mystery-force", async () => {
+    const start = await api(jar, "/api/daily/start", {
+      method: "POST",
+      body: { forceMode: "mystery", resetAttempt: true },
+    });
+    if (start.res.status === 403) {
+      console.log("(not admin — skip daily force) ");
+      return;
+    }
+    assert(start.res.ok && start.json.ok, `daily force: ${JSON.stringify(start.json)}`);
+    assert(start.json.rotation?.mode === "mystery", "daily mode mystery");
+    assert(typeof start.json.matchId === "string", "daily matchId");
+    assert(
+      typeof start.json.playPath === "string" && start.json.playPath.includes("mystery"),
+      "daily playPath",
+    );
+    assert(start.json.questionCount === 3, `daily puzzle count ${start.json.questionCount}`);
+    const done = await finishMysterySeat(jar, start.json.matchId, { expectWaiting: false });
+    assert(done.matchDone === true || done.finished === true, "daily mystery finished");
+    const status = await api(jar, "/api/daily");
+    assert(status.res.ok && status.json.ok, `daily status: ${JSON.stringify(status.json)}`);
+    assert(status.json.completed === true, "daily attempt completed");
+    assert(status.json.attempt?.status === "COMPLETED", "attempt COMPLETED");
+    assert(status.json.attempt?.matchId === start.json.matchId, "attempt match linked");
   });
 
   await step("mission-mystery-upsert", async () => {

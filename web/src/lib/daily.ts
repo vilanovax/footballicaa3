@@ -146,18 +146,7 @@ export function dailyRotationForDay(dayKey: string): DailyRotation {
     };
   }
   if (lane === 7) {
-    return {
-      // DailyAttempt.template is required; mystery uses its own match hand.
-      template: "CLASSIC_MCQ",
-      mode: "mystery",
-      titleFa: "چالش امروز · من کی هستم؟",
-      titleEn: "DAILY · MYSTERY",
-      blurbFa: "۳ معما · سرنخ‌ها را باز کن و بازیکن را حدس بزن",
-      questionCount: MYSTERY_PUZZLES_DAILY,
-      secondsPerQuestion: 0,
-      ruleVersion: MYSTERY_DAILY_RULE,
-      playPath: "/prototype/mystery?daily=1",
-    };
+    return mysteryDailyRotation();
   }
 
   const theme = CLASSIC_THEMES[seed % CLASSIC_THEMES.length]!;
@@ -171,6 +160,22 @@ export function dailyRotationForDay(dayKey: string): DailyRotation {
     questionCount: 8,
     secondsPerQuestion: 15,
     ruleVersion: "daily-classic-v1",
+  };
+}
+
+/** Explicit mystery daily rotation (also used by admin forceMode for smoke). */
+export function mysteryDailyRotation(): DailyRotation {
+  return {
+    // DailyAttempt.template is required; mystery uses its own match hand.
+    template: "CLASSIC_MCQ",
+    mode: "mystery",
+    titleFa: "چالش امروز · من کی هستم؟",
+    titleEn: "DAILY · MYSTERY",
+    blurbFa: "۳ معما · سرنخ‌ها را باز کن و بازیکن را حدس بزن",
+    questionCount: MYSTERY_PUZZLES_DAILY,
+    secondsPerQuestion: 0,
+    ruleVersion: MYSTERY_DAILY_RULE,
+    playPath: "/prototype/mystery?daily=1",
   };
 }
 
@@ -287,9 +292,19 @@ export async function getDailyStatus(userId: string) {
   };
 }
 
-export async function startDailyChallenge(userId: string) {
+export async function startDailyChallenge(
+  userId: string,
+  opts?: { forceMode?: "mystery"; resetAttempt?: boolean },
+) {
   const dayKey = tehranDayKey();
-  const rotation = await dailyRotationNow(dayKey);
+  let rotation = await dailyRotationNow(dayKey);
+  if (opts?.forceMode === "mystery") {
+    rotation = mysteryDailyRotation();
+  }
+
+  if (opts?.resetAttempt) {
+    await prisma.dailyAttempt.deleteMany({ where: { userId, dayKey } });
+  }
 
   const existing = await prisma.dailyAttempt.findUnique({
     where: { userId_dayKey: { userId, dayKey } },

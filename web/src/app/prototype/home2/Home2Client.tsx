@@ -35,15 +35,16 @@ type DailyPayload = {
     titleEn: string;
     blurbFa: string;
     questionCount: number;
+    playPath?: string | null;
   };
-  attempt?: { status: string; score: number } | null;
+  attempt?: { status: string; score: number; matchId?: string | null } | null;
 };
 
 type RetentionPayload = RetentionStatus & { ok?: boolean };
 
 type LiveTurn = {
   id: string;
-  type: "Ranked" | "Friendly" | "Tactic" | "TacticRanked" | "CategoryRival";
+  type: "Ranked" | "Friendly" | "Tactic" | "TacticRanked" | "CategoryRival" | "Mystery";
   opponent: string;
   opponentAvatarKey: string | null;
   timeLeft: string;
@@ -76,8 +77,10 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
       const ranked = d.kind === "RANKED_DUEL";
       const tactical = d.ruleVersion?.startsWith("tactical");
       const rival = d.ruleVersion?.startsWith("category-rival");
-      const type: LiveTurn["type"] =
-        tactical && ranked
+      const mystery = d.ruleVersion?.startsWith("mystery");
+      const type: LiveTurn["type"] = mystery
+        ? "Mystery"
+        : tactical && ranked
           ? "TacticRanked"
           : tactical
             ? "Tactic"
@@ -86,6 +89,18 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
               : ranked
                 ? "Ranked"
                 : "Friendly";
+      if (type === "Mystery") {
+        return {
+          id: d.matchId,
+          type,
+          opponent: d.opponentName,
+          opponentAvatarKey: d.opponentAvatarKey ?? null,
+          timeLeft: d.timeLeftLabel,
+          hoursLeft: d.hoursLeft,
+          matchStatus: ranked ? "نوبت شما · من کی هستم؟ رتبه‌ای" : "نوبت شما · من کی هستم؟",
+          arenaHref: `/prototype/mystery?matchId=${d.matchId}`,
+        };
+      }
       const arenaMode =
         type === "TacticRanked"
           ? "tactical-ranked"
@@ -132,9 +147,14 @@ function dailyFromBootstrap(daily: HomeBootstrap["daily"]): DailyPayload | null 
       titleEn: daily.rotation.titleEn,
       blurbFa: daily.rotation.blurbFa,
       questionCount: daily.rotation.questionCount,
+      playPath: daily.rotation.playPath ?? null,
     },
     attempt: daily.attempt
-      ? { status: daily.attempt.status, score: daily.attempt.score }
+      ? {
+          status: daily.attempt.status,
+          score: daily.attempt.score,
+          matchId: daily.attempt.matchId,
+        }
       : null,
   };
 }
@@ -276,9 +296,24 @@ function modeChip(mode?: string) {
       return "استادیوم";
     case "classic":
       return "کلاسیک";
+    case "mystery":
+      return "من کی‌ام؟";
     default:
       return "چالش";
   }
+}
+
+function dailyPlayHref(daily: DailyPayload | null) {
+  const mode = daily?.rotation?.mode;
+  const playPath = daily?.rotation?.playPath;
+  if (typeof playPath === "string" && playPath.length > 0) return playPath;
+  if (mode === "mystery") {
+    const matchId = daily?.attempt?.matchId;
+    return matchId
+      ? `/prototype/mystery?matchId=${matchId}&daily=1`
+      : "/prototype/mystery?daily=1";
+  }
+  return "/prototype/arena?mode=daily";
 }
 
 function RetentionStrip({
@@ -372,6 +407,8 @@ function DailyHero({
   const blurb = daily?.rotation?.blurbFa ?? "۱ تلاش در روز · قالب چرخشی";
   const count = daily?.rotation?.questionCount ?? 8;
   const mode = daily?.rotation?.mode;
+  const playHref = dailyPlayHref(daily);
+  const countLabel = mode === "mystery" ? "معما" : "سؤال";
   const urgent = hoursLeftLabel(daily?.resetsAt);
   const [clock, setClock] = useState(() => formatResetClock(daily?.resetsAt));
 
@@ -419,7 +456,9 @@ function DailyHero({
           <div className="text-lg font-black leading-tight text-text">{title}</div>
           <div className="mt-0.5 text-xs font-bold text-secondary">{blurb}</div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-bold text-coin">
-            <span>{count.toLocaleString("fa-IR")} سؤال</span>
+            <span>
+              {count.toLocaleString("fa-IR")} {countLabel}
+            </span>
             <span className="text-border">·</span>
             <span>پاداش روزانه</span>
             {urgent && !done ? (
@@ -453,7 +492,7 @@ function DailyHero({
         </div>
       ) : (
         <GoldButton
-          href="/prototype/arena?mode=daily"
+          href={playHref}
           className={`relative z-10 ${pulse ? "home-cta-pulse" : ""}`}
         >
           {playing ? "ادامه چالش · الان" : "شروع چالش امروز"}
@@ -659,6 +698,7 @@ function LobbyExtras({
   showDailyCompact,
   dailyDone,
   dailyMode,
+  dailyHref,
   dailyUrgent,
   mission,
   claimable,
@@ -669,6 +709,7 @@ function LobbyExtras({
   showDailyCompact: boolean;
   dailyDone: boolean;
   dailyMode?: string;
+  dailyHref: string;
   dailyUrgent?: string | null;
   mission: MissionItem | null;
   claimable: MissionItem | null;
@@ -692,7 +733,7 @@ function LobbyExtras({
         </Link>
       </div>
 
-      <div className={`grid gap-0 ${showDailyCompact ? "grid-cols-3" : "grid-cols-2"}`}>
+      <div className={`grid gap-0 ${showDailyCompact ? "grid-cols-3" : "grid-cols-3"}`}>
         <Link
           href="/prototype/solo"
           className="border-l border-border/35 px-2 py-3 text-center transition active:bg-primary/5"
@@ -706,7 +747,7 @@ function LobbyExtras({
 
         {showDailyCompact ? (
           <Link
-            href="/prototype/arena?mode=daily"
+            href={dailyHref}
             className={`border-l border-border/35 px-2 py-3 text-center transition ${
               dailyDone ? "active:bg-coin/5" : "bg-coin/4 active:bg-coin/10"
             }`}
@@ -725,7 +766,18 @@ function LobbyExtras({
               {dailyDone ? "تمام" : dailyUrgent ?? "یادآوری · ۱ تلاش"}
             </div>
           </Link>
-        ) : null}
+        ) : (
+          <Link
+            href="/prototype/mystery"
+            className="border-l border-border/35 px-2 py-3 text-center transition active:bg-primary/5"
+          >
+            <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-primary/35 bg-primary/10 text-primary">
+              ?
+            </div>
+            <div className="text-[11px] font-black text-text">من کی‌ام؟</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">۵ معما · سرنخ</div>
+          </Link>
+        )}
 
         <Link
           href="/prototype/missions2"
@@ -744,6 +796,19 @@ function LobbyExtras({
           </div>
         </Link>
       </div>
+
+      {showDailyCompact ? (
+        <Link
+          href="/prototype/mystery"
+          className="flex items-center gap-2 border-t border-border/40 px-3 py-2.5 transition active:bg-primary/5"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/35 bg-primary/10 text-[12px] font-black text-primary">
+            ?
+          </span>
+          <span className="flex-1 text-[11px] font-black text-text">من کی هستم؟</span>
+          <span className="text-[10px] font-bold text-secondary">معما با سرنخ ←</span>
+        </Link>
+      ) : null}
 
       {claimable ? <ClaimRow mission={claimable} onClaim={onClaim} /> : null}
     </section>
@@ -945,6 +1010,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         showDailyCompact={hasDuels}
         dailyDone={Boolean(daily?.completed)}
         dailyMode={daily?.rotation?.mode}
+        dailyHref={dailyPlayHref(daily)}
         dailyUrgent={daily?.completed ? null : hoursLeftLabel(daily?.resetsAt)}
         mission={activeMission}
         claimable={claimable}

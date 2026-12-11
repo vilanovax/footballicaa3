@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
+import { isAdminPhone } from "@/lib/admin";
 import { startDailyChallenge } from "@/lib/daily";
 import {
   assertSameOrigin,
@@ -18,7 +19,19 @@ export async function POST(req: Request) {
     }
     rateLimitOrThrow(userOrIpKey("daily-start", req, user.id), 8, 60_000);
 
-    const started = await startDailyChallenge(user.id);
+    const body = (await req.json().catch(() => ({}))) as {
+      forceMode?: string;
+      resetAttempt?: boolean;
+    };
+
+    const admin = isAdminPhone(user.phone);
+    const forceMystery = admin && body.forceMode === "mystery";
+    const resetAttempt = admin && body.resetAttempt === true;
+
+    const started = await startDailyChallenge(user.id, {
+      forceMode: forceMystery ? "mystery" : undefined,
+      resetAttempt,
+    });
 
     return NextResponse.json({
       ok: true,
