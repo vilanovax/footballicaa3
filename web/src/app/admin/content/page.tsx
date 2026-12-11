@@ -6,7 +6,6 @@ import {
   AdminBadge,
   AdminButton,
   AdminError,
-  AdminGuide,
   AdminPageHeader,
   AdminPanel,
   AdminSelect,
@@ -54,11 +53,11 @@ type ImportResult = {
 };
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "overview", label: "نمای کلی" },
+  { id: "overview", label: "کلی" },
   { id: "backup", label: "بک‌آپ" },
-  { id: "import", label: "ایمپورت" },
+  { id: "import", label: "ورود" },
   { id: "purge", label: "حذف" },
-  { id: "modes", label: "مودها" },
+  { id: "modes", label: "مود" },
 ];
 
 const SAMPLE_HINT = `{
@@ -147,6 +146,10 @@ export default function AdminContentHubPage() {
     return p.toString();
   }, [scopeCategory, scopePack, scopePublished]);
 
+  const activeCats = categories.filter((c) => c.isActive).length;
+  const onPacks = packs.filter((p) => p.enabled).length;
+  const totalQ = categories.reduce((s, c) => s + c.questionLinks, 0);
+
   async function toggleCategory(cat: CatRow) {
     setBusy(true);
     setOkMsg("");
@@ -161,7 +164,7 @@ export default function AdminContentHubPage() {
         setError(data.error || "تغییر دسته ناموفق");
         return;
       }
-      setOkMsg(cat.isActive ? `${cat.titleFa} خاموش شد` : `${cat.titleFa} روشن شد`);
+      setOkMsg(cat.isActive ? `${cat.titleFa} خاموش` : `${cat.titleFa} روشن`);
       await load(true);
     } finally {
       setBusy(false);
@@ -182,7 +185,7 @@ export default function AdminContentHubPage() {
         setError(data.error || "تغییر مود ناموفق");
         return;
       }
-      setOkMsg(pack.enabled ? `${pack.titleFa} غیرفعال شد` : `${pack.titleFa} فعال شد`);
+      setOkMsg(pack.enabled ? `${pack.titleFa} خاموش` : `${pack.titleFa} روشن`);
       await load(true);
     } finally {
       setBusy(false);
@@ -207,7 +210,7 @@ export default function AdminContentHubPage() {
       const cd = res.headers.get("Content-Disposition") || "";
       const match = /filename="([^"]+)"/.exec(cd);
       downloadJson(match?.[1] || `content-${Date.now()}.json`, text);
-      setOkMsg("فایل بک‌آپ دانلود شد");
+      setOkMsg("بک‌آپ دانلود شد");
     } finally {
       setBusy(false);
     }
@@ -295,7 +298,7 @@ export default function AdminContentHubPage() {
       }
       setPurgePreview(data.matched ?? 0);
       if (data.dryRun) {
-        setOkMsg(`${faNum(data.matched ?? 0)} سؤال با این محدوده جور است`);
+        setOkMsg(`${faNum(data.matched ?? 0)} سؤال در محدوده`);
       } else {
         setOkMsg(`${faNum(data.deleted ?? 0)} سؤال حذف شد`);
         await load(true);
@@ -306,43 +309,58 @@ export default function AdminContentHubPage() {
     }
   }
 
-  function ScopePickers() {
+  function ScopePickers({ hint }: { hint?: string }) {
     return (
-      <div className="grid gap-2 sm:grid-cols-3">
-        <AdminSelect
-          value={scopeCategory}
-          onChange={(e) => setScopeCategory(e.target.value)}
-          aria-label="دسته"
-        >
-          <option value="">همه دسته‌ها / بدون فیلتر دسته</option>
-          {categories.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.titleFa} ({faNum(c.questionLinks)})
-              {!c.isActive ? " · خاموش" : ""}
-            </option>
-          ))}
-        </AdminSelect>
-        <AdminSelect
-          value={scopePack}
-          onChange={(e) => setScopePack(e.target.value)}
-          aria-label="مود"
-        >
-          <option value="">همه مودها / بدون فیلتر مود</option>
-          {packs.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.titleFa} ({faNum(p.total)})
-            </option>
-          ))}
-        </AdminSelect>
-        <AdminSelect
-          value={scopePublished}
-          onChange={(e) => setScopePublished(e.target.value as "" | "true" | "false")}
-          aria-label="انتشار"
-        >
-          <option value="">منتشر + پیش‌نویس</option>
-          <option value="true">فقط منتشر</option>
-          <option value="false">فقط پیش‌نویس</option>
-        </AdminSelect>
+      <div className="space-y-2">
+        {hint ? <p className="text-[10px] font-bold text-secondary">{hint}</p> : null}
+        <div className="grid gap-2 sm:grid-cols-3">
+          <AdminSelect
+            value={scopeCategory}
+            onChange={(e) => {
+              setScopeCategory(e.target.value);
+              setPurgePreview(null);
+            }}
+            aria-label="دسته"
+          >
+            <option value="">دسته…</option>
+            {categories.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.titleFa} ({faNum(c.questionLinks)})
+                {!c.isActive ? " · خاموش" : ""}
+              </option>
+            ))}
+          </AdminSelect>
+          <AdminSelect
+            value={scopePack}
+            onChange={(e) => {
+              setScopePack(e.target.value);
+              setPurgePreview(null);
+            }}
+            aria-label="مود"
+          >
+            <option value="">مود…</option>
+            {packs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.titleFa} ({faNum(p.total)})
+              </option>
+            ))}
+          </AdminSelect>
+          <AdminSelect
+            value={scopePublished}
+            onChange={(e) => {
+              setScopePublished(e.target.value as "" | "true" | "false");
+              setPurgePreview(null);
+            }}
+            aria-label="انتشار"
+          >
+            <option value="">منتشر + پیش‌نویس</option>
+            <option value="true">فقط منتشر</option>
+            <option value="false">فقط پیش‌نویس</option>
+          </AdminSelect>
+        </div>
+        {!scopeReady ? (
+          <p className="text-[10px] font-bold text-coin">حداقل یک دسته یا مود لازم است</p>
+        ) : null}
       </div>
     );
   }
@@ -350,39 +368,40 @@ export default function AdminContentHubPage() {
   if (loading && !categories.length) {
     return (
       <div className="space-y-3">
-        <AdminPageHeader title="ورود محتوا" subtitle="بارگذاری…" />
+        <AdminPageHeader title="محتوا" subtitle="بارگذاری…" />
         <AdminSkeleton rows={4} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-3 pb-10">
+    <div className="space-y-3 pb-8">
       <AdminPageHeader
         title="محتوا"
-        subtitle="بک‌آپ · ایمپورت · حذف · فعال/غیرفعال دسته و مود"
+        subtitle="بک‌آپ · ورود · حذف · روشن/خاموش"
         action={
           <Link
             href="/admin/questions"
-            className="rounded-xl border border-border/50 px-3 py-1.5 text-[11px] font-black text-secondary hover:text-primary"
+            className="rounded-xl border border-border/50 px-3 py-1.5 text-[11px] font-black text-secondary hover:border-primary/40 hover:text-primary"
           >
-            لیست سؤالات
+            سؤالات
           </Link>
         }
       />
 
-      <AdminGuide
-        defaultOpen={false}
-        summary="یک کنسول برای بانک سؤال: محدوده (دسته/مود) را بگذار، بعد بک‌آپ یا حذف یا ایمپورت بزن."
-        steps={[
-          "نمای کلی: وضعیت دسته و مود + تعداد سؤال.",
-          "بک‌آپ: JSON محدود به دسته و/یا مود دانلود می‌شود.",
-          "ایمپورت: همان قرارداد v2 · اول dry-run.",
-          "حذف: فقط با محدوده مشخص · اول شمارش، بعد تأیید DELETE.",
-        ]}
-      />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+          دسته <span className="font-black text-text">{faNum(activeCats)}/{faNum(categories.length)}</span>
+        </span>
+        <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+          مود <span className="font-black text-text">{faNum(onPacks)}/{faNum(packs.length)}</span>
+        </span>
+        <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+          لینک سؤال <span className="font-black text-text">{faNum(totalQ)}</span>
+        </span>
+      </div>
 
-      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-border/50 bg-[#121c2a] p-1">
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/50 bg-[#121c2a] p-1">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -392,7 +411,7 @@ export default function AdminContentHubPage() {
               setError("");
               setOkMsg("");
             }}
-            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-black transition ${
               tab === t.id
                 ? "bg-primary text-bg"
                 : "text-secondary hover:bg-elevated/40 hover:text-text"
@@ -408,72 +427,70 @@ export default function AdminContentHubPage() {
 
       {tab === "overview" ? (
         <div className="space-y-3">
-          <AdminPanel className="space-y-2.5 !p-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-black text-text">دسته‌ها</h2>
+          <AdminPanel className="!p-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-border/40 px-3 py-2">
+              <h2 className="text-[11px] font-black text-secondary">دسته‌ها</h2>
               <Link href="/admin/categories" className="text-[10px] font-black text-primary">
-                مدیریت کامل
+                کامل ←
               </Link>
             </div>
-            <div className="divide-y divide-border/30 overflow-hidden rounded-xl border border-border/40">
+            <ul className="divide-y divide-border/30">
               {categories.map((c) => (
-                <div
+                <li
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-2 bg-[#0f1824]/40 px-3 py-2.5"
+                  className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-[#0f1824]/50"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-black text-text">{c.titleFa}</div>
-                    <div className="text-[10px] font-bold text-secondary" dir="ltr">
-                      {c.slug} · {faNum(c.questionLinks)} سؤال · {c.scope}
+                    <div className="truncate text-sm font-black text-text">{c.titleFa}</div>
+                    <div className="truncate text-[10px] font-bold text-secondary" dir="ltr">
+                      {c.slug} · {faNum(c.questionLinks)} · {c.scope}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <AdminBadge tone={c.isActive ? "ok" : "muted"}>
-                      {c.isActive ? "فعال" : "خاموش"}
-                    </AdminBadge>
-                    <AdminButton
-                      variant="ghost"
-                      disabled={busy}
-                      className="px-2.5 py-1 text-[11px]"
-                      onClick={() => void toggleCategory(c)}
-                    >
-                      {c.isActive ? "غیرفعال" : "فعال"}
-                    </AdminButton>
-                  </div>
-                </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void toggleCategory(c)}
+                    className={`shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                      c.isActive
+                        ? "bg-primary/15 text-primary hover:bg-primary/25"
+                        : "bg-elevated text-secondary hover:text-text"
+                    }`}
+                  >
+                    {c.isActive ? "روشن" : "خاموش"}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </AdminPanel>
 
-          <AdminPanel className="space-y-2.5 !p-3">
-            <h2 className="text-sm font-black text-text">مودهای محتوا</h2>
-            <div className="grid gap-2 sm:grid-cols-2">
+          <AdminPanel className="!p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-[11px] font-black text-secondary">مودها</h2>
+              <button
+                type="button"
+                className="text-[10px] font-black text-primary"
+                onClick={() => setTab("modes")}
+              >
+                مدیریت ←
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
               {packs.map((p) => (
-                <div
+                <button
                   key={p.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-border/40 bg-[#0f1824]/50 px-3 py-2.5"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void togglePack(p)}
+                  title={p.note || p.id}
+                  className={`rounded-lg border px-2 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                    p.enabled
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border/40 bg-[#0f1824] text-secondary"
+                  }`}
                 >
-                  <div className="min-w-0">
-                    <div className="text-sm font-black text-text">{p.titleFa}</div>
-                    <div className="text-[10px] font-bold text-secondary">
-                      {faNum(p.published)}/{faNum(p.total)} منتشر
-                      {p.note ? ` · ${p.note}` : ""}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <AdminBadge tone={p.enabled ? "ok" : "danger"}>
-                      {p.enabled ? "روشن" : "خاموش"}
-                    </AdminBadge>
-                    <AdminButton
-                      variant="ghost"
-                      disabled={busy}
-                      className="px-2 py-1 text-[11px]"
-                      onClick={() => void togglePack(p)}
-                    >
-                      {p.enabled ? "قطع" : "وصل"}
-                    </AdminButton>
-                  </div>
-                </div>
+                  {p.titleFa}
+                  <span className="mr-1 opacity-70">{faNum(p.published)}</span>
+                </button>
               ))}
             </div>
           </AdminPanel>
@@ -481,14 +498,9 @@ export default function AdminContentHubPage() {
       ) : null}
 
       {tab === "backup" ? (
-        <AdminPanel className="space-y-3 !p-3.5">
-          <div>
-            <h2 className="text-sm font-black text-text">بک‌آپ JSON</h2>
-            <p className="mt-0.5 text-[10px] font-bold text-secondary">
-              حداقل یک دسته یا یک مود را انتخاب کن · خروجی با قرارداد ایمپورت v2 سازگار است
-            </p>
-          </div>
-          <ScopePickers />
+        <AdminPanel className="space-y-3 !p-3">
+          <h2 className="text-sm font-black text-text">دانلود JSON</h2>
+          <ScopePickers hint="خروجی با قرارداد ایمپورت v2 سازگار است" />
           <AdminButton disabled={busy || !scopeReady} onClick={() => void doExport()}>
             دانلود بک‌آپ
           </AdminButton>
@@ -496,56 +508,60 @@ export default function AdminContentHubPage() {
       ) : null}
 
       {tab === "import" ? (
-        <AdminPanel className="space-y-3 !p-3.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-black text-text">ایمپورت JSON</h2>
-            <AdminButton
-              variant="ghost"
-              disabled={busy}
-              className="text-xs"
-              onClick={() => fileRef.current?.click()}
-            >
-              انتخاب فایل
-            </AdminButton>
-            <AdminButton
-              variant="ghost"
-              disabled={busy}
-              className="text-xs"
-              onClick={() => setImportText(SAMPLE_HINT)}
-            >
-              نمونه
-            </AdminButton>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="application/json,.json"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                  setImportText(String(reader.result ?? ""));
-                  setOkMsg(`فایل ${file.name} بارگذاری شد`);
-                };
-                reader.readAsText(file, "utf-8");
-              }}
-            />
+        <AdminPanel className="space-y-3 !p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-black text-text">ورود JSON</h2>
+            <div className="flex gap-1.5">
+              <AdminButton
+                variant="ghost"
+                disabled={busy}
+                className="!px-2.5 !py-1 text-[11px]"
+                onClick={() => fileRef.current?.click()}
+              >
+                فایل
+              </AdminButton>
+              <AdminButton
+                variant="ghost"
+                disabled={busy}
+                className="!px-2.5 !py-1 text-[11px]"
+                onClick={() => setImportText(SAMPLE_HINT)}
+              >
+                نمونه
+              </AdminButton>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    setImportText(String(reader.result ?? ""));
+                    setOkMsg(`${file.name} بار شد`);
+                  };
+                  reader.readAsText(file, "utf-8");
+                  e.target.value = "";
+                }}
+              />
+            </div>
           </div>
           <AdminTextarea
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
-            rows={12}
+            rows={10}
             dir="ltr"
             className="font-mono text-xs"
             placeholder="JSON را بچسبان…"
           />
           <div className="flex flex-wrap gap-2">
             <AdminButton
+              variant="soft"
               disabled={busy || !importText.trim()}
               onClick={() => void runImport(true)}
             >
-              بررسی (dry-run)
+              بررسی
             </AdminButton>
             <AdminButton
               disabled={busy || !importText.trim()}
@@ -573,29 +589,27 @@ export default function AdminContentHubPage() {
       ) : null}
 
       {tab === "purge" ? (
-        <AdminPanel className="space-y-3 !p-3.5">
-          <div>
+        <AdminPanel className="space-y-3 !p-3">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-black text-danger">حذف جمعی</h2>
-            <p className="mt-0.5 text-[10px] font-bold text-secondary">
-              غیرقابل‌بازگشت · اول شمارش بگیر · قبلش بک‌آپ توصیه می‌شود
-            </p>
+            <AdminBadge tone="danger">غیرقابل‌بازگشت</AdminBadge>
+            {purgePreview !== null ? (
+              <AdminBadge tone="warn">{faNum(purgePreview)} سؤال</AdminBadge>
+            ) : null}
           </div>
-          <ScopePickers />
-          {purgePreview !== null ? (
-            <AdminBadge tone="warn">{faNum(purgePreview)} سؤال در محدوده</AdminBadge>
-          ) : null}
+          <ScopePickers hint="اول شمارش، بعد حذف · بک‌آپ توصیه می‌شود" />
           <div className="flex flex-wrap gap-2">
             <AdminButton
               disabled={busy || !scopeReady}
               variant="ghost"
               onClick={() => void runPurge(true)}
             >
-              شمارش (dry-run)
+              شمارش
             </AdminButton>
             <AdminButton
               disabled={busy || !scopeReady}
+              variant="danger"
               onClick={() => void runPurge(false)}
-              className="!bg-danger/90"
             >
               حذف واقعی
             </AdminButton>
@@ -604,36 +618,41 @@ export default function AdminContentHubPage() {
       ) : null}
 
       {tab === "modes" ? (
-        <AdminPanel className="space-y-3 !p-3.5">
-          <div>
-            <h2 className="text-sm font-black text-text">روشن / خاموش مودها</h2>
-            <p className="mt-0.5 text-[10px] font-bold text-secondary">
-              مود خاموش از Solo و start API حذف می‌شود · بانک سؤال پاک نمی‌شود
+        <AdminPanel className="!p-0 overflow-hidden">
+          <div className="border-b border-border/40 px-3 py-2">
+            <h2 className="text-[11px] font-black text-secondary">روشن / خاموش سولو</h2>
+            <p className="mt-0.5 text-[10px] font-bold text-secondary/80">
+              خاموش = حذف از Solo · بانک سؤال پاک نمی‌شود
             </p>
           </div>
-          <div className="space-y-2">
+          <ul className="divide-y divide-border/30">
             {packs.map((p) => (
-              <div
+              <li
                 key={p.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/40 px-3 py-2.5"
+                className="flex items-center justify-between gap-2 px-3 py-2.5 hover:bg-[#0f1824]/50"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="text-sm font-black text-text">{p.titleFa}</div>
                   <div className="text-[10px] font-bold text-secondary" dir="ltr">
-                    {p.id}
+                    {p.id} · {faNum(p.published)}/{faNum(p.total)}
                     {p.note ? ` · ${p.note}` : ""}
                   </div>
                 </div>
-                <AdminButton
+                <button
+                  type="button"
                   disabled={busy}
-                  variant={p.enabled ? "ghost" : "soft"}
                   onClick={() => void togglePack(p)}
+                  className={`shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                    p.enabled
+                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      : "bg-danger/15 text-danger hover:bg-danger/25"
+                  }`}
                 >
-                  {p.enabled ? "غیرفعال کردن" : "فعال کردن"}
-                </AdminButton>
-              </div>
+                  {p.enabled ? "روشن" : "خاموش"}
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </AdminPanel>
       ) : null}
     </div>

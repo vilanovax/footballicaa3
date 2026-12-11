@@ -6,14 +6,11 @@ import {
   AdminButton,
   AdminEmpty,
   AdminError,
-  AdminGuide,
   AdminInput,
   AdminList,
   AdminPageHeader,
-  AdminPanel,
   AdminSelect,
   AdminSkeleton,
-  AdminStatChip,
   AdminSuccess,
   faNum,
   useDebouncedValue,
@@ -257,7 +254,7 @@ export default function AdminMissionsPage() {
         coinReward: d.coinReward,
         moneyReward: d.moneyReward,
       },
-      "تغییرات مأموریت ذخیره شد",
+      "ذخیره شد",
       { resetDraft: true },
     );
   }
@@ -300,103 +297,87 @@ export default function AdminMissionsPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 pb-8">
       <AdminPageHeader
         title="مأموریت‌ها"
-        subtitle="ویرایش تعاریف، پاداش و گزارش دوره جاری"
+        subtitle="تعریف · پاداش · گزارش دوره"
         action={
           dirtyCount > 0 ? (
-            <AdminButton disabled={Boolean(busyId)} onClick={() => void saveAllDirty()}>
+            <AdminButton
+              disabled={Boolean(busyId)}
+              className="!px-2.5 !py-1.5 text-[11px]"
+              onClick={() => void saveAllDirty()}
+            >
               ذخیره همه ({faNum(dirtyCount)})
             </AdminButton>
           ) : null
         }
       />
 
-      <AdminGuide
-        summary="تعریف مأموریت‌ها، پاداش‌ها و گزارش دوره جاری (روزانه/هفتگی تهران) را اینجا مدیریت کن."
-        steps={[
-          "کارت‌های بالا آمار کلی شروع، تکمیل، دریافت و پاداش پرداخت‌شده را نشان می‌دهند.",
-          "با جستجو، دوره و وضعیت فیلتر کن؛ سورت بر اساس تکمیل یا دریافت است.",
-          "«ویرایش» را باز کن، عنوان/هدف/پاداش را عوض کن و «ذخیره تغییرات» بزن؛ تغییرات ذخیره‌نشده زرد می‌مانند.",
-          "فعال/غیرفعال فوری است؛ «ذخیره همه» همه پیش‌نویس‌های باز را یک‌جا می‌نویسد.",
-        ]}
-      />
-
       <AdminError message={error} />
       <AdminSuccess message={okMsg} />
 
       {summary ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <ReportCard
-            label="فعال / کل"
-            value={`${faNum(summary.active)} / ${faNum(summary.total)}`}
-            hint={`${faNum(summary.daily)} روزانه · ${faNum(summary.weekly)} هفتگی`}
-          />
-          <ReportCard
-            label="شروع‌شده (دوره)"
-            value={faNum(summary.started)}
-            hint={`روزانه ${summary.periodKeys.daily} · هفتگی ${summary.periodKeys.weekly}`}
-          />
-          <ReportCard
-            label="تکمیل / دریافت"
-            value={`${faNum(summary.completed)} / ${faNum(summary.claimed)}`}
-            hint={
-              summary.completed
-                ? `نرخ دریافت ${faNum(Math.round((summary.claimed / summary.completed) * 100))}٪`
-                : "هنوز تکمیل نشده"
-            }
-          />
-          <ReportCard
-            label="پاداش پرداخت‌شده"
-            value={`${faNum(summary.rewardsPaid.xp)} XP`}
-            hint={`سکه ${faNum(summary.rewardsPaid.coin)} · پول ${faNum(summary.rewardsPaid.money)}`}
-          />
+        <div className="flex flex-wrap gap-1.5">
+          <Chip>
+            فعال <b>{faNum(summary.active)}</b>/{faNum(summary.total)}
+          </Chip>
+          <Chip>
+            روزانه <b>{faNum(summary.daily)}</b> · هفتگی <b>{faNum(summary.weekly)}</b>
+          </Chip>
+          <Chip>
+            شروع <b>{faNum(summary.started)}</b>
+          </Chip>
+          <Chip>
+            تکمیل <b>{faNum(summary.completed)}</b> · دریافت <b>{faNum(summary.claimed)}</b>
+          </Chip>
+          <Chip>
+            پاداش <b className="text-xp">{faNum(summary.rewardsPaid.xp)} XP</b>
+          </Chip>
         </div>
       ) : null}
 
-      <AdminPanel className="space-y-3 !p-3">
-        <div className="flex flex-wrap gap-2">
-          <AdminInput
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="جستجو عنوان / کد / متریک…"
-            className="min-w-[12rem] flex-1"
-          />
-          <AdminSelect
-            value={periodFilter}
-            onChange={(e) => setPeriodFilter(e.target.value)}
-            className="w-auto min-w-[8rem]"
-          >
-            <option value="">همه دوره‌ها</option>
-            <option value="daily">روزانه</option>
-            <option value="weekly">هفتگی</option>
-          </AdminSelect>
-          <AdminSelect
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-auto min-w-[8rem]"
-          >
-            <option value="">همه وضعیت‌ها</option>
-            <option value="active">فعال</option>
-            <option value="inactive">خاموش</option>
-          </AdminSelect>
-          <AdminSelect
-            value={sort}
-            onChange={(e) => setSort(e.target.value as typeof sort)}
-            className="w-auto min-w-[9rem]"
-          >
-            <option value="code">سورت: کد</option>
-            <option value="completion">سورت: تکمیل</option>
-            <option value="claimed">سورت: دریافت</option>
-            <option value="reward">سورت: پاداش</option>
-          </AdminSelect>
-        </div>
-      </AdminPanel>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <AdminInput
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="جستجو: عنوان · کد"
+          aria-label="جستجو"
+          className="sm:col-span-2 lg:col-span-1"
+        />
+        <AdminSelect
+          value={periodFilter}
+          onChange={(e) => setPeriodFilter(e.target.value)}
+          aria-label="دوره"
+        >
+          <option value="">دوره: همه</option>
+          <option value="daily">روزانه</option>
+          <option value="weekly">هفتگی</option>
+        </AdminSelect>
+        <AdminSelect
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="وضعیت"
+        >
+          <option value="">وضعیت: همه</option>
+          <option value="active">فعال</option>
+          <option value="inactive">خاموش</option>
+        </AdminSelect>
+        <AdminSelect
+          value={sort}
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+          aria-label="سورت"
+        >
+          <option value="code">سورت: کد</option>
+          <option value="completion">سورت: تکمیل</option>
+          <option value="claimed">سورت: دریافت</option>
+          <option value="reward">سورت: پاداش</option>
+        </AdminSelect>
+      </div>
 
       {loading && rows.length === 0 ? <AdminSkeleton rows={4} /> : null}
 
-      <ul className="space-y-3">
+      <ul className="overflow-hidden divide-y divide-border/30 rounded-2xl border border-border/50 bg-[#152032]">
         {filtered.map((m) => {
           const d = drafts[m.id] ?? emptyDraft(m);
           const dirty = isDirty(m);
@@ -404,177 +385,156 @@ export default function AdminMissionsPage() {
           const open = expandedId === m.id || dirty;
 
           return (
-            <li key={m.id}>
-              <AdminPanel className={`${dirty ? "border-coin/40" : ""} ${m.isActive ? "" : "opacity-80"}`}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-black text-text">{m.titleFa}</span>
-                      <AdminBadge tone={m.period === "daily" ? "info" : "warn"}>
-                        {m.period === "daily" ? "روزانه" : "هفتگی"}
-                      </AdminBadge>
-                      <AdminBadge tone={m.isActive ? "ok" : "muted"}>
-                        {m.isActive ? "فعال" : "خاموش"}
-                      </AdminBadge>
-                      {dirty ? <AdminBadge tone="warn">ذخیره‌نشده</AdminBadge> : null}
-                    </div>
-                    <div className="mt-1 text-[11px] font-bold text-secondary" dir="ltr">
-                      {m.code} · {m.metric}
-                      {m.metricValue ? ` ≥${m.metricValue}` : ""} · {m.stats.periodKey}
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      <AdminStatChip
-                        label="شروع"
-                        value={faNum(m.stats.started)}
-                        tone="text-rating"
-                      />
-                      <AdminStatChip
-                        label="در حال"
-                        value={faNum(m.stats.inProgress)}
-                        tone="text-coin"
-                      />
-                      <AdminStatChip
-                        label="تکمیل"
-                        value={`${faNum(m.stats.completed)} (${faNum(m.stats.completionRate)}٪)`}
-                        tone="text-primary"
-                      />
-                      <AdminStatChip
-                        label="دریافت"
-                        value={`${faNum(m.stats.claimed)} (${faNum(m.stats.claimRate)}٪)`}
-                        tone="text-money"
-                      />
-                      <AdminStatChip label="هدف" value={faNum(m.target)} />
-                      <AdminStatChip label="XP" value={faNum(m.xpReward)} tone="text-xp" />
+            <li
+              key={m.id}
+              className={`px-3 py-2.5 ${dirty ? "bg-coin/5" : ""} ${m.isActive ? "" : "opacity-60"}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-sm font-black text-text">{m.titleFa}</span>
+                    <AdminBadge tone={m.period === "daily" ? "info" : "warn"}>
+                      {m.period === "daily" ? "روزانه" : "هفتگی"}
+                    </AdminBadge>
+                    <AdminBadge tone={m.isActive ? "ok" : "muted"}>
+                      {m.isActive ? "فعال" : "خاموش"}
+                    </AdminBadge>
+                    {dirty ? <AdminBadge tone="warn">ذخیره‌نشده</AdminBadge> : null}
+                  </div>
+                  <p className="mt-0.5 text-[10px] font-bold text-secondary" dir="ltr">
+                    {m.code}
+                    <span className="mx-1 opacity-40">·</span>
+                    {m.metric}
+                    {m.metricValue ? `≥${m.metricValue}` : ""}
+                    <span className="mx-1 opacity-40">·</span>
+                    {m.stats.periodKey}
+                  </p>
+                  <p className="mt-1 text-[10px] font-bold tabular-nums text-secondary">
+                    شروع {faNum(m.stats.started)}
+                    <span className="mx-1 opacity-30">·</span>
+                    تکمیل {faNum(m.stats.completed)} ({faNum(m.stats.completionRate)}٪)
+                    <span className="mx-1 opacity-30">·</span>
+                    دریافت {faNum(m.stats.claimed)}
+                    <span className="mx-1 opacity-30">·</span>
+                    هدف {faNum(m.target)}
+                    <span className="mx-1 opacity-30">·</span>
+                    <span className="text-xp">{faNum(m.xpReward)} XP</span>
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setExpandedId(open && !dirty ? null : m.id)}
+                    className="rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                  >
+                    {open ? "بستن" : "ویرایش"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void patch(
+                        m.id,
+                        { isActive: !m.isActive },
+                        m.isActive ? "خاموش شد" : "روشن شد",
+                      )
+                    }
+                    className={`rounded-lg px-2.5 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                      m.isActive
+                        ? "bg-primary/15 text-primary hover:bg-primary/25"
+                        : "bg-elevated text-secondary hover:text-text"
+                    }`}
+                  >
+                    {m.isActive ? "خاموش" : "روشن"}
+                  </button>
+                </div>
+              </div>
+
+              {open ? (
+                <div className="mt-2.5 space-y-2 border-t border-border/30 pt-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold text-secondary">
+                      {METRIC_LABEL[m.metric] ?? m.metric}
+                    </span>
+                    <div className="flex gap-1">
+                      <AdminButton
+                        disabled={busy || !dirty}
+                        className="!px-2.5 !py-1 text-[10px]"
+                        onClick={() => void saveDraft(m)}
+                      >
+                        ذخیره
+                      </AdminButton>
+                      <AdminButton
+                        variant="ghost"
+                        disabled={busy || !dirty}
+                        className="!px-2.5 !py-1 text-[10px]"
+                        onClick={() => {
+                          resetDraft(m);
+                          setExpandedId(null);
+                        }}
+                      >
+                        لغو
+                      </AdminButton>
                     </div>
                   </div>
-                  <div className="flex shrink-0 flex-wrap gap-1.5">
-                    <AdminButton
-                      variant="ghost"
+                  <AdminInput
+                    value={d.titleFa}
+                    disabled={busy}
+                    onChange={(e) => updateDraft(m.id, { titleFa: e.target.value })}
+                    placeholder="عنوان"
+                    aria-label="عنوان"
+                  />
+                  <div
+                    className={`grid gap-2 ${
+                      m.metric === "solo_score_ge"
+                        ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+                        : "grid-cols-2 sm:grid-cols-4"
+                    }`}
+                  >
+                    <CompactNum
+                      label="هدف"
+                      value={d.target}
                       disabled={busy}
-                      onClick={() => setExpandedId(open && !dirty ? null : m.id)}
-                      className="px-3 py-1.5 text-xs"
-                    >
-                      {open ? "بستن" : "ویرایش"}
-                    </AdminButton>
-                    <AdminButton
-                      variant={m.isActive ? "soft" : "ghost"}
+                      dirty={d.target !== m.target}
+                      onChange={(n) => updateDraft(m.id, { target: n })}
+                    />
+                    {m.metric === "solo_score_ge" ? (
+                      <CompactNum
+                        label="آستانه"
+                        value={d.metricValue}
+                        disabled={busy}
+                        dirty={d.metricValue !== m.metricValue}
+                        onChange={(n) => updateDraft(m.id, { metricValue: n })}
+                      />
+                    ) : null}
+                    <CompactNum
+                      label="XP"
+                      value={d.xpReward}
                       disabled={busy}
-                      onClick={() =>
-                        void patch(
-                          m.id,
-                          { isActive: !m.isActive },
-                          m.isActive ? "خاموش شد" : "فعال شد",
-                        )
-                      }
-                      className="px-3 py-1.5 text-xs"
-                    >
-                      {m.isActive ? "غیرفعال" : "فعال"}
-                    </AdminButton>
+                      dirty={d.xpReward !== m.xpReward}
+                      tone="text-xp"
+                      onChange={(n) => updateDraft(m.id, { xpReward: n })}
+                    />
+                    <CompactNum
+                      label="سکه"
+                      value={d.coinReward}
+                      disabled={busy}
+                      dirty={d.coinReward !== m.coinReward}
+                      tone="text-coin"
+                      onChange={(n) => updateDraft(m.id, { coinReward: n })}
+                    />
+                    <CompactNum
+                      label="پول"
+                      value={d.moneyReward}
+                      disabled={busy}
+                      dirty={d.moneyReward !== m.moneyReward}
+                      tone="text-money"
+                      onChange={(n) => updateDraft(m.id, { moneyReward: n })}
+                    />
                   </div>
                 </div>
-
-                {open ? (
-                  <div className="mt-3 space-y-2.5 border-t border-border/35 pt-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="text-[11px] font-black text-secondary">
-                        ویرایش ·{" "}
-                        <span className="text-text" dir="ltr">
-                          {m.code}
-                        </span>
-                        {" · "}
-                        {METRIC_LABEL[m.metric] ?? m.metric}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        <AdminButton
-                          disabled={busy || !dirty}
-                          onClick={() => void saveDraft(m)}
-                          className="px-3 py-1.5 text-xs"
-                        >
-                          ذخیره
-                        </AdminButton>
-                        <AdminButton
-                          variant="ghost"
-                          disabled={busy || !dirty}
-                          onClick={() => {
-                            resetDraft(m);
-                            setExpandedId(null);
-                          }}
-                          className="px-3 py-1.5 text-xs"
-                        >
-                          لغو
-                        </AdminButton>
-                      </div>
-                    </div>
-
-                    <AdminInput
-                      value={d.titleFa}
-                      disabled={busy}
-                      onChange={(e) => updateDraft(m.id, { titleFa: e.target.value })}
-                      placeholder="عنوان فارسی"
-                      aria-label="عنوان فارسی"
-                    />
-
-                    <div
-                      className={`grid gap-2 ${
-                        m.metric === "solo_score_ge"
-                          ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
-                          : "grid-cols-2 sm:grid-cols-4"
-                      }`}
-                    >
-                      <CompactNum
-                        label="هدف"
-                        value={d.target}
-                        disabled={busy}
-                        dirty={d.target !== m.target}
-                        onChange={(n) => updateDraft(m.id, { target: n })}
-                      />
-                      {m.metric === "solo_score_ge" ? (
-                        <CompactNum
-                          label="آستانه رکورد"
-                          value={d.metricValue}
-                          disabled={busy}
-                          dirty={d.metricValue !== m.metricValue}
-                          onChange={(n) => updateDraft(m.id, { metricValue: n })}
-                        />
-                      ) : null}
-                      <CompactNum
-                        label="XP"
-                        value={d.xpReward}
-                        disabled={busy}
-                        dirty={d.xpReward !== m.xpReward}
-                        tone="text-xp"
-                        onChange={(n) => updateDraft(m.id, { xpReward: n })}
-                      />
-                      <CompactNum
-                        label="سکه"
-                        value={d.coinReward}
-                        disabled={busy}
-                        dirty={d.coinReward !== m.coinReward}
-                        tone="text-coin"
-                        onChange={(n) => updateDraft(m.id, { coinReward: n })}
-                      />
-                      <CompactNum
-                        label="پول"
-                        value={d.moneyReward}
-                        disabled={busy}
-                        dirty={d.moneyReward !== m.moneyReward}
-                        tone="text-money"
-                        onChange={(n) => updateDraft(m.id, { moneyReward: n })}
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-secondary">
-                      <span dir="ltr">{m.stats.periodKey}</span>
-                      <span>·</span>
-                      <span>شروع {faNum(m.stats.started)}</span>
-                      <span>·</span>
-                      <span>تکمیل {faNum(m.stats.completed)} ({faNum(m.stats.completionRate)}٪)</span>
-                      <span>·</span>
-                      <span>دریافت {faNum(m.stats.claimed)} ({faNum(m.stats.claimRate)}٪)</span>
-                    </div>
-                  </div>
-                ) : null}
-              </AdminPanel>
+              ) : null}
             </li>
           );
         })}
@@ -589,25 +549,11 @@ export default function AdminMissionsPage() {
   );
 }
 
-function ReportCard({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
+function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border/50 bg-[#152032] p-4">
-      <div className="text-[11px] font-bold text-secondary">{label}</div>
-      <div className="mt-1.5 text-xl font-black tabular-nums text-text">{value}</div>
-      {hint ? (
-        <div className="mt-1 text-[10px] font-bold text-secondary" dir="auto">
-          {hint}
-        </div>
-      ) : null}
-    </div>
+    <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary [&_b]:font-black [&_b]:text-text">
+      {children}
+    </span>
   );
 }
 

@@ -1,11 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   AdminBadge,
-  AdminButton,
   AdminError,
-  AdminGuide,
   AdminPageHeader,
   AdminPanel,
   AdminSkeleton,
@@ -38,10 +37,16 @@ const REASON_FA: Record<string, string> = {
   other: "سایر",
 };
 
+const STATUS_FA: Record<string, string> = {
+  OPEN: "باز",
+  REVIEWED: "بررسی‌شده",
+  DISMISSED: "رد",
+};
+
 const FILTERS = [
   { value: "OPEN", label: "باز" },
   { value: "REVIEWED", label: "بررسی‌شده" },
-  { value: "DISMISSED", label: "رد شده" },
+  { value: "DISMISSED", label: "رد" },
   { value: "ALL", label: "همه" },
 ] as const;
 
@@ -105,6 +110,7 @@ export default function AdminReportsPage() {
   async function setStatus(id: string, status: "REVIEWED" | "DISMISSED" | "OPEN") {
     setBusyId(id);
     setOkMsg("");
+    setError("");
     try {
       const res = await fetch("/api/admin/reports", {
         method: "PATCH",
@@ -116,7 +122,9 @@ export default function AdminReportsPage() {
         setError(data.error || "به‌روزرسانی ناموفق");
         return;
       }
-      setOkMsg("وضعیت گزارش ذخیره شد");
+      setOkMsg(
+        status === "REVIEWED" ? "بررسی شد" : status === "DISMISSED" ? "رد شد" : "دوباره باز شد",
+      );
       await load();
     } finally {
       setBusyId("");
@@ -124,10 +132,10 @@ export default function AdminReportsPage() {
   }
 
   return (
-    <div className="space-y-4 pb-16">
+    <div className="space-y-3 pb-10">
       <AdminPageHeader
-        title="گزارش سؤالات"
-        subtitle="گزارش‌های بازیکنان درباره محتوای بانک"
+        title="گزارش سؤال"
+        subtitle="گزارش بازیکنان روی بانک"
         action={
           <AdminBadge tone={openCount > 0 ? "warn" : "muted"}>
             {faNum(openCount)} باز
@@ -135,29 +143,26 @@ export default function AdminReportsPage() {
         }
       />
 
-      <AdminGuide
-        summary="گزارش‌های بازیکنان درباره سؤالات را بررسی کن و وضعیت‌شان را ببند یا رد کن."
-        steps={[
-          "فیلتر وضعیت (باز / بررسی‌شده / رد / همه) را انتخاب کن تا لیست محدود شود.",
-          "متن سؤال، دلیل گزارش و بازیکن را بخوان؛ در صورت نیاز سؤال را در صفحه سؤالات ویرایش کن.",
-          "برای بستن گزارش اقدامات «بررسی شد» یا «رد» را بزن — وضعیت فوری ذخیره می‌شود.",
-          "تعداد گزارش‌های باز در هدر و داشبورد نمایش داده می‌شود.",
-        ]}
-      />
-
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/50 bg-[#121c2a] p-1">
         {FILTERS.map((f) => (
           <button
             key={f.value}
             type="button"
-            onClick={() => setFilter(f.value)}
-            className={`rounded-lg border px-3 py-1.5 text-[11px] font-black transition ${
+            onClick={() => {
+              setFilter(f.value);
+              setOkMsg("");
+              setError("");
+            }}
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-black transition ${
               filter === f.value
-                ? "border-primary/50 bg-primary/15 text-primary"
-                : "border-border/50 text-secondary hover:border-border"
+                ? "bg-primary text-bg"
+                : "text-secondary hover:bg-elevated/40 hover:text-text"
             }`}
           >
             {f.label}
+            {f.value === "OPEN" && openCount > 0 ? (
+              <span className="mr-1 opacity-80">{faNum(openCount)}</span>
+            ) : null}
           </button>
         ))}
       </div>
@@ -168,85 +173,103 @@ export default function AdminReportsPage() {
       {loading ? (
         <AdminSkeleton rows={4} />
       ) : reports.length === 0 ? (
-        <AdminPanel>
+        <AdminPanel className="!p-4">
           <p className="text-sm font-bold text-secondary">گزارشی در این فیلتر نیست.</p>
         </AdminPanel>
       ) : (
-        <div className="space-y-3">
-          {reports.map((row) => (
-            <AdminPanel key={row.id} className="space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap gap-2">
-                    <AdminBadge
-                      tone={
-                        row.status === "OPEN"
-                          ? "warn"
-                          : row.status === "REVIEWED"
-                            ? "info"
-                            : "muted"
-                      }
-                    >
-                      {row.status}
-                    </AdminBadge>
-                    <AdminBadge tone="muted">
-                      {REASON_FA[row.reason] ?? row.reason}
-                    </AdminBadge>
-                    {!row.question.isPublished ? (
-                      <AdminBadge tone="danger">منتشرنشده</AdminBadge>
-                    ) : null}
+        <ul className="overflow-hidden divide-y divide-border/30 rounded-2xl border border-border/50 bg-[#152032]">
+          {reports.map((row) => {
+            const busy = busyId === row.id;
+            return (
+              <li key={row.id} className="space-y-2 px-3 py-3 hover:bg-[#0f1824]/40">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {filter === "ALL" || row.status !== filter ? (
+                        <AdminBadge
+                          tone={
+                            row.status === "OPEN"
+                              ? "warn"
+                              : row.status === "REVIEWED"
+                                ? "ok"
+                                : "muted"
+                          }
+                        >
+                          {STATUS_FA[row.status] ?? row.status}
+                        </AdminBadge>
+                      ) : null}
+                      <AdminBadge tone="muted">
+                        {REASON_FA[row.reason] ?? row.reason}
+                      </AdminBadge>
+                      {!row.question.isPublished ? (
+                        <AdminBadge tone="danger">پیش‌نویس</AdminBadge>
+                      ) : null}
+                    </div>
+                    <p className="text-sm font-black leading-snug text-text">
+                      {row.question.promptFa}
+                    </p>
+                    <p className="text-[10px] font-bold text-secondary">
+                      {row.user.displayName}
+                      <span className="mx-1 opacity-40">·</span>
+                      {row.user.phone}
+                      <span className="mx-1 opacity-40">·</span>
+                      {new Date(row.createdAt).toLocaleString("fa-IR")}
+                      <span className="mx-1 opacity-40">·</span>
+                      جواب {row.question.correctKey}
+                    </p>
                   </div>
-                  <p className="text-[11px] font-bold text-secondary">
-                    {row.user.displayName} · {row.user.phone} ·{" "}
-                    {new Date(row.createdAt).toLocaleString("fa-IR")}
-                  </p>
+                  <Link
+                    href={`/admin/questions?q=${encodeURIComponent(row.question.key)}`}
+                    className="shrink-0 font-mono text-[10px] font-bold text-primary/80 hover:text-primary"
+                    dir="ltr"
+                    title="رفتن به سؤال"
+                  >
+                    {row.question.key}
+                  </Link>
                 </div>
-                <code className="text-[10px] text-secondary">{row.question.key}</code>
-              </div>
 
-              <p className="text-sm font-black leading-relaxed text-text">
-                {row.question.promptFa}
-              </p>
-              <p className="text-[11px] font-bold text-secondary">
-                کلید صحیح: {row.question.correctKey}
-              </p>
-              {row.note ? (
-                <p className="rounded-lg border border-border/40 bg-[#0f1824]/80 px-3 py-2 text-xs font-bold text-text">
-                  یادداشت بازیکن: {row.note}
-                </p>
-              ) : null}
+                {row.note ? (
+                  <p className="rounded-lg bg-[#0f1824]/80 px-2.5 py-1.5 text-[11px] font-bold text-secondary">
+                    {row.note}
+                  </p>
+                ) : null}
 
-              <div className="flex flex-wrap gap-2">
-                {row.status !== "REVIEWED" ? (
-                  <AdminButton
-                    disabled={busyId === row.id}
-                    onClick={() => void setStatus(row.id, "REVIEWED")}
-                  >
-                    تأیید بررسی
-                  </AdminButton>
-                ) : null}
-                {row.status !== "DISMISSED" ? (
-                  <AdminButton
-                    variant="ghost"
-                    disabled={busyId === row.id}
-                    onClick={() => void setStatus(row.id, "DISMISSED")}
-                  >
-                    رد
-                  </AdminButton>
-                ) : null}
-                {row.status !== "OPEN" ? (
-                  <AdminButton
-                    variant="ghost"
-                    disabled={busyId === row.id}
-                    onClick={() => void setStatus(row.id, "OPEN")}
-                  >
-                    باز کردن دوباره
-                  </AdminButton>
-                ) : null}
-              </div>
-            </AdminPanel>
-          ))}
-        </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {row.status !== "REVIEWED" ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void setStatus(row.id, "REVIEWED")}
+                      className="rounded-lg bg-primary px-2.5 py-1 text-[10px] font-black text-bg transition hover:brightness-110 disabled:opacity-50"
+                    >
+                      تأیید
+                    </button>
+                  ) : null}
+                  {row.status !== "DISMISSED" ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void setStatus(row.id, "DISMISSED")}
+                      className="rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary transition hover:border-danger/40 hover:text-danger disabled:opacity-50"
+                    >
+                      رد
+                    </button>
+                  ) : null}
+                  {row.status !== "OPEN" ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void setStatus(row.id, "OPEN")}
+                      className="rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                    >
+                      باز کردن
+                    </button>
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

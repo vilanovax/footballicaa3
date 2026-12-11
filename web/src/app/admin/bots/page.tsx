@@ -6,7 +6,6 @@ import {
   AdminButton,
   AdminEmpty,
   AdminError,
-  AdminGuide,
   AdminInput,
   AdminLabel,
   AdminList,
@@ -37,12 +36,11 @@ type BotRow = {
   updatedAt: string;
 };
 
-const TIERS = [
-  { value: "", label: "همه تیِرها" },
-  { value: "EASY", label: "EASY" },
-  { value: "FAIR", label: "FAIR" },
-  { value: "HARD", label: "HARD" },
-];
+const TIER_FA: Record<string, string> = {
+  EASY: "آسان",
+  FAIR: "عادل",
+  HARD: "سخت",
+};
 
 const PAGE_SIZES = [10, 20, 50];
 
@@ -87,25 +85,28 @@ export default function AdminBotsPage() {
     }
   }, [filterKey, page]);
 
-  const load = useCallback(async (signal?: AbortSignal) => {
-    const params = new URLSearchParams({
-      take: String(pageSize),
-      skip: String((pageForFetch - 1) * pageSize),
-    });
-    if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
-    if (tier) params.set("tier", tier);
-    if (activeFilter) params.set("active", activeFilter);
-    const res = await fetch(`/api/admin/bots?${params}`, { signal });
-    const data = (await res.json()) as {
-      ok?: boolean;
-      error?: string;
-      total?: number;
-      bots?: BotRow[];
-    };
-    if (!res.ok || !data.ok) throw new Error(data.error || "بارگذاری ناموفق");
-    setRows(data.bots ?? []);
-    setTotal(data.total ?? 0);
-  }, [debouncedQ, tier, activeFilter, pageSize, pageForFetch]);
+  const load = useCallback(
+    async (signal?: AbortSignal) => {
+      const params = new URLSearchParams({
+        take: String(pageSize),
+        skip: String((pageForFetch - 1) * pageSize),
+      });
+      if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
+      if (tier) params.set("tier", tier);
+      if (activeFilter) params.set("active", activeFilter);
+      const res = await fetch(`/api/admin/bots?${params}`, { signal });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        total?: number;
+        bots?: BotRow[];
+      };
+      if (!res.ok || !data.ok) throw new Error(data.error || "بارگذاری ناموفق");
+      setRows(data.bots ?? []);
+      setTotal(data.total ?? 0);
+    },
+    [debouncedQ, tier, activeFilter, pageSize, pageForFetch],
+  );
 
   useEffect(() => {
     const ac = new AbortController();
@@ -128,6 +129,8 @@ export default function AdminBotsPage() {
   function openEdit(b: BotRow) {
     setEdit(b);
     setShowCreate(false);
+    setOkMsg("");
+    setError("");
     setForm({
       displayName: b.displayName,
       slug: b.slug,
@@ -144,6 +147,8 @@ export default function AdminBotsPage() {
   function openCreate() {
     setEdit(null);
     setShowCreate(true);
+    setOkMsg("");
+    setError("");
     setForm(emptyForm);
   }
 
@@ -170,7 +175,7 @@ export default function AdminBotsPage() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error || "ذخیره ناموفق");
-      setOkMsg(edit ? "بات به‌روز شد" : "بات ساخته شد");
+      setOkMsg(edit ? "به‌روز شد" : "ساخته شد");
       setEdit(null);
       setShowCreate(false);
       await load();
@@ -192,7 +197,7 @@ export default function AdminBotsPage() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error || "ناموفق");
-      setOkMsg(b.isActive ? "غیرفعال شد" : "فعال شد");
+      setOkMsg(b.isActive ? "خاموش شد" : "روشن شد");
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطا");
@@ -212,7 +217,7 @@ export default function AdminBotsPage() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; count?: number };
       if (!res.ok || !data.ok) throw new Error(data.error || "seed ناموفق");
-      setOkMsg(`seed انجام شد · ${faNum(data.count ?? 0)} بات`);
+      setOkMsg(`seed · ${faNum(data.count ?? 0)} بات`);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطا");
@@ -222,7 +227,7 @@ export default function AdminBotsPage() {
   }
 
   async function remove(b: BotRow) {
-    if (!confirm(`حذف/غیرفعال «${b.displayName}»؟`)) return;
+    if (!confirm(`حذف «${b.displayName}»؟`)) return;
     setBusyId(b.id);
     try {
       const res = await fetch("/api/admin/bots", {
@@ -249,59 +254,65 @@ export default function AdminBotsPage() {
   const editing = showCreate || edit;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 pb-8">
       <AdminPageHeader
         title="بات‌ها"
-        subtitle="شخصیت‌های حریف مجازی — جدا از کاربران"
-      />
-      <AdminGuide
-        summary="بات‌ها User نیستند. تیِر و دقت را اینجا تعریف کن؛ انتخاب خودکار موقع fill-bot."
-        steps={[
-          "برای هر تیِر (EASY/FAIR/HARD) حداقل یک بات فعال نگه دار.",
-          "دقت خالی = استفاده از تنظیمات سراسری GameConfig.",
-          "وزن بالاتر = شانس انتخاب بیشتر داخل همان تیِر.",
-          "اگر سابقه بازی دارد، حذف = فقط غیرفعال‌سازی.",
-        ]}
+        subtitle="حریف مجازی · جدا از کاربران"
+        action={
+          <div className="flex flex-wrap gap-1.5">
+            <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+              {faNum(total)} بات
+            </span>
+            <AdminButton
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              className="!px-2.5 !py-1 text-[11px]"
+              onClick={() => void seedDefaults()}
+            >
+              seed
+            </AdminButton>
+            <AdminButton type="button" className="!px-2.5 !py-1 text-[11px]" onClick={() => openCreate()}>
+              جدید
+            </AdminButton>
+          </div>
+        }
       />
 
       <AdminError message={error} />
       <AdminSuccess message={okMsg} />
 
-      <div className="flex flex-wrap items-end gap-2">
-        <AdminLabel label="جستجو" className="min-w-[10rem] flex-1">
-          <AdminInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="نام یا slug" />
-        </AdminLabel>
-        <AdminLabel label="تیِر" className="w-36">
-          <AdminSelect value={tier} onChange={(e) => setTier(e.target.value)}>
-            {TIERS.map((t) => (
-              <option key={t.value || "all"} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </AdminSelect>
-        </AdminLabel>
-        <AdminLabel label="وضعیت" className="w-36">
-          <AdminSelect value={activeFilter} onChange={(e) => setActiveFilter(e.target.value)}>
-            <option value="">همه</option>
-            <option value="true">فعال</option>
-            <option value="false">غیرفعال</option>
-          </AdminSelect>
-        </AdminLabel>
-        <AdminButton type="button" onClick={() => openCreate()}>
-          بات جدید
-        </AdminButton>
-        <AdminButton type="button" variant="ghost" disabled={busy} onClick={() => void seedDefaults()}>
-          seed پیش‌فرض
-        </AdminButton>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <AdminInput
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="جستجو: نام · slug"
+          aria-label="جستجو"
+        />
+        <AdminSelect value={tier} onChange={(e) => setTier(e.target.value)} aria-label="تیِر">
+          <option value="">تیِر: همه</option>
+          <option value="EASY">آسان</option>
+          <option value="FAIR">عادل</option>
+          <option value="HARD">سخت</option>
+        </AdminSelect>
+        <AdminSelect
+          value={activeFilter}
+          onChange={(e) => setActiveFilter(e.target.value)}
+          aria-label="وضعیت"
+        >
+          <option value="">وضعیت: همه</option>
+          <option value="true">فعال</option>
+          <option value="false">غیرفعال</option>
+        </AdminSelect>
       </div>
 
       {editing ? (
-        <AdminPanel className="space-y-3 !p-3">
+        <AdminPanel accent className="space-y-3 !p-3">
           <h2 className="text-sm font-black text-text">
             {edit ? `ویرایش · ${edit.displayName}` : "بات جدید"}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <AdminLabel label="نام نمایشی">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <AdminLabel label="نام">
               <AdminInput
                 value={form.displayName}
                 onChange={(e) => setForm({ ...form, displayName: e.target.value })}
@@ -311,20 +322,23 @@ export default function AdminBotsPage() {
               <AdminInput
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                placeholder="auto از نام"
+                placeholder="auto"
                 disabled={Boolean(edit)}
+                dir="ltr"
               />
             </AdminLabel>
-            <AdminLabel label="آواتار (emoji/کلید)">
+            <AdminLabel label="آواتار">
               <AdminInput
                 value={form.avatarKey}
                 onChange={(e) => setForm({ ...form, avatarKey: e.target.value })}
               />
             </AdminLabel>
-            <AdminLabel label="URL آواتار (اختیاری)">
+            <AdminLabel label="URL آواتار">
               <AdminInput
                 value={form.avatarUrl}
                 onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
+                dir="ltr"
+                placeholder="اختیاری"
               />
             </AdminLabel>
             <AdminLabel label="تیِر">
@@ -332,32 +346,32 @@ export default function AdminBotsPage() {
                 value={form.tier}
                 onChange={(e) => setForm({ ...form, tier: e.target.value })}
               >
-                <option value="EASY">EASY</option>
-                <option value="FAIR">FAIR</option>
-                <option value="HARD">HARD</option>
+                <option value="EASY">آسان</option>
+                <option value="FAIR">عادل</option>
+                <option value="HARD">سخت</option>
               </AdminSelect>
             </AdminLabel>
-            <AdminLabel label="دقت٪ (خالی = پیش‌فرض config)">
+            <AdminLabel label="دقت٪">
               <AdminInput
                 value={form.accuracyPct}
                 onChange={(e) => setForm({ ...form, accuracyPct: e.target.value })}
-                placeholder="۲۰–۹۵"
+                placeholder="خالی = config"
               />
             </AdminLabel>
-            <AdminLabel label="وزن انتخاب">
+            <AdminLabel label="وزن">
               <AdminInput
                 value={form.weight}
                 onChange={(e) => setForm({ ...form, weight: e.target.value })}
               />
             </AdminLabel>
-            <AdminLabel label="یادداشت">
+            <AdminLabel label="یادداشت" className="sm:col-span-2">
               <AdminInput
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
               />
             </AdminLabel>
           </div>
-          <label className="flex items-center gap-2 text-sm font-bold text-text">
+          <label className="flex items-center gap-2 text-[11px] font-bold text-text">
             <input
               type="checkbox"
               checked={form.isActive}
@@ -387,52 +401,66 @@ export default function AdminBotsPage() {
         <AdminSkeleton rows={4} />
       ) : (
         <AdminList>
-          {rows.map((b) => (
-            <AdminListItem key={b.id}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg" aria-hidden>
-                      {b.avatarKey}
-                    </span>
-                    <span className="text-sm font-black text-text">{b.displayName}</span>
-                    <AdminBadge tone={b.isActive ? "ok" : "muted"}>
-                      {b.isActive ? "فعال" : "خاموش"}
-                    </AdminBadge>
-                    <AdminBadge>{b.tier}</AdminBadge>
-                  </div>
-                  <div className="mt-1 text-[11px] font-bold text-secondary">
-                    {b.slug} · وزن {faNum(b.weight)} · دقت{" "}
-                    {b.accuracyPct == null ? "config" : `${faNum(b.accuracyPct)}٪`} · بازی{" "}
-                    {faNum(b.matchCount)}
-                  </div>
+          {rows.map((b, idx) => (
+            <AdminListItem
+              key={b.id}
+              first={idx === 0}
+              className={`items-center ${b.isActive ? "" : "opacity-60"}`}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-base" aria-hidden>
+                    {b.avatarKey}
+                  </span>
+                  <span className="truncate text-sm font-black text-text">{b.displayName}</span>
+                  <AdminBadge tone={b.isActive ? "ok" : "muted"}>
+                    {b.isActive ? "فعال" : "خاموش"}
+                  </AdminBadge>
+                  <AdminBadge tone="info">{TIER_FA[b.tier] ?? b.tier}</AdminBadge>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <AdminButton type="button" variant="ghost" onClick={() => openEdit(b)}>
-                    ویرایش
-                  </AdminButton>
-                  <AdminButton
-                    type="button"
-                    variant="ghost"
-                    disabled={busyId === b.id}
-                    onClick={() => void toggleActive(b)}
-                  >
-                    {b.isActive ? "غیرفعال" : "فعال"}
-                  </AdminButton>
-                  <AdminButton
-                    type="button"
-                    variant="ghost"
-                    disabled={busyId === b.id}
-                    onClick={() => void remove(b)}
-                  >
-                    حذف
-                  </AdminButton>
-                </div>
+                <p className="mt-0.5 text-[10px] font-bold text-secondary" dir="ltr">
+                  {b.slug}
+                  <span className="mx-1 opacity-40">·</span>
+                  w{faNum(b.weight)}
+                  <span className="mx-1 opacity-40">·</span>
+                  {b.accuracyPct == null ? "config" : `${faNum(b.accuracyPct)}%`}
+                  <span className="mx-1 opacity-40">·</span>
+                  {faNum(b.matchCount)} بازی
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button
+                  type="button"
+                  onClick={() => openEdit(b)}
+                  className="rounded-lg border border-border/50 px-2 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary"
+                >
+                  ویرایش
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === b.id}
+                  onClick={() => void toggleActive(b)}
+                  className={`rounded-lg px-2 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                    b.isActive
+                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      : "bg-elevated text-secondary hover:text-text"
+                  }`}
+                >
+                  {b.isActive ? "خاموش" : "روشن"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === b.id}
+                  onClick={() => void remove(b)}
+                  className="rounded-lg border border-border/50 px-2 py-1 text-[10px] font-black text-secondary transition hover:border-danger/40 hover:text-danger disabled:opacity-50"
+                >
+                  حذف
+                </button>
               </div>
             </AdminListItem>
           ))}
           {!loading && rows.length === 0 ? (
-            <AdminEmpty>باتی نیست — seed پیش‌فرض یا بات جدید</AdminEmpty>
+            <AdminEmpty>باتی نیست — seed یا جدید بزن</AdminEmpty>
           ) : null}
         </AdminList>
       )}

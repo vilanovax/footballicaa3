@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AdminBadge,
   AdminError,
-  AdminGuide,
   AdminPageHeader,
+  AdminPanel,
   faNum,
 } from "@/components/admin/adminUi";
 
@@ -21,41 +22,62 @@ type Stats = {
   openReports: number;
 };
 
-type Card = {
+type Metric = {
   label: string;
   value: number;
   href: string;
   tone: string;
   hint?: string;
+  alert?: boolean;
 };
+
+const SHORTCUTS = [
+  { href: "/admin/questions", label: "سؤال جدید" },
+  { href: "/admin/content", label: "ورود / بک‌آپ" },
+  { href: "/admin/reports", label: "گزارش‌ها" },
+  { href: "/admin/matches", label: "مچ‌ها" },
+  { href: "/admin/bots", label: "بات‌ها" },
+  { href: "/admin/config", label: "تنظیمات" },
+] as const;
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/stats", { signal });
+      const data = (await res.json()) as { ok?: boolean; error?: string; stats?: Stats };
+      if (signal?.aborted) return;
+      if (!res.ok || !data.ok || !data.stats) {
+        setError(data.error || "بارگذاری آمار ناموفق");
+        setStats(null);
+        return;
+      }
+      setStats(data.stats);
+    } catch {
+      if (!signal?.aborted) {
+        setError("اتصال برقرار نشد");
+        setStats(null);
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const ac = new AbortController();
-    void (async () => {
-      try {
-        const res = await fetch("/api/admin/stats", { signal: ac.signal });
-        const data = (await res.json()) as { ok?: boolean; error?: string; stats?: Stats };
-        if (ac.signal.aborted) return;
-        if (!res.ok || !data.ok || !data.stats) {
-          setError(data.error || "بارگذاری آمار ناموفق");
-          return;
-        }
-        setStats(data.stats);
-      } catch {
-        if (!ac.signal.aborted) setError("اتصال برقرار نشد");
-      }
-    })();
+    void load(ac.signal);
     return () => ac.abort();
-  }, []);
+  }, [load]);
 
-  const contentCards: Card[] = stats
+  const bank: Metric[] = stats
     ? [
         {
-          label: "سؤال منتشر",
+          label: "منتشر",
           value: stats.published,
           href: "/admin/questions",
           tone: "text-primary",
@@ -82,22 +104,22 @@ export default function AdminDashboardPage() {
       ]
     : [];
 
-  const liveCards: Card[] = stats
+  const live: Metric[] = stats
     ? [
         {
           label: "دوئل فعال",
           value: stats.activeDuels,
-          href: "/admin",
+          href: "/admin/matches",
           tone: "text-fan",
         },
         {
-          label: "در انتظار",
+          label: "صف انتظار",
           value: stats.waitingDuels,
-          href: "/admin",
+          href: "/admin/matches",
           tone: "text-secondary",
         },
         {
-          label: "میشن فعال",
+          label: "میشن",
           value: stats.missions,
           href: "/admin/missions",
           tone: "text-money",
@@ -106,113 +128,114 @@ export default function AdminDashboardPage() {
           label: "گزارش باز",
           value: stats.openReports,
           href: "/admin/reports",
-          tone: "text-danger",
-        },
-        {
-          label: "گزارش بازی",
-          value: stats.activeDuels,
-          href: "/admin/matches",
-          tone: "text-primary",
-          hint: "مچ‌ها",
+          tone: stats.openReports > 0 ? "text-danger" : "text-secondary",
+          alert: stats.openReports > 0,
         },
       ]
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
         title="داشبورد"
-        subtitle="نمای کلی بانک محتوا و بازیکنان"
-      />
-
-      <AdminGuide
-        summary="از اینجا وضعیت کلی بازی و بانک محتوا را ببین و با یک کلیک به بخش مربوطه برو."
-        steps={[
-          "کارت‌های «بانک محتوا» تعداد سؤال، پیش‌نویس، دسته و کاربر را نشان می‌دهند.",
-          "کارت‌های «وضعیت زنده» دوئل فعال، صف انتظار، میشن و گزارش باز را نمایش می‌دهند.",
-          "روی هر کارت بزن تا مستقیم به همان صفحه ادمین بروی.",
-          "از میانبرهای پایین برای سؤال جدید، کاربران یا تنظیمات استفاده کن.",
-        ]}
+        subtitle="وضعیت بانک و بازی"
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            {stats && stats.openReports > 0 ? (
+              <Link href="/admin/reports">
+                <AdminBadge tone="danger">{faNum(stats.openReports)} گزارش باز</AdminBadge>
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => void load()}
+              disabled={loading}
+              className="rounded-xl border border-border/60 px-3 py-1.5 text-[11px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+            >
+              بروزرسانی
+            </button>
+            <Link
+              href="/admin/questions"
+              className="rounded-xl bg-primary px-3 py-1.5 text-[11px] font-black text-bg transition hover:brightness-110"
+            >
+              سؤال جدید
+            </Link>
+          </div>
+        }
       />
 
       <AdminError message={error} />
 
-      {!stats && !error ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {loading && !stats ? (
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-elevated/40" />
+            <div key={i} className="h-20 animate-pulse rounded-2xl bg-elevated/40" />
           ))}
         </div>
       ) : null}
 
       {stats ? (
         <>
-          <section className="space-y-3">
-            <h2 className="text-[11px] font-black uppercase tracking-wide text-secondary">
-              بانک محتوا
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {contentCards.map((c) => (
-                <StatCard key={c.label} {...c} />
+          <AdminPanel className="!p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-[11px] font-black text-secondary">بانک</h2>
+              <Link
+                href="/admin/content"
+                className="text-[10px] font-black text-primary/80 hover:text-primary"
+              >
+                ورود / بک‌آپ ←
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {bank.map((m) => (
+                <MetricTile key={m.label} {...m} />
               ))}
             </div>
-          </section>
+          </AdminPanel>
 
-          <section className="space-y-3">
-            <h2 className="text-[11px] font-black uppercase tracking-wide text-secondary">
-              وضعیت زنده
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {liveCards.map((c) => (
-                <StatCard key={c.label} {...c} />
+          <AdminPanel className="!p-3">
+            <h2 className="mb-2 text-[11px] font-black text-secondary">زنده</h2>
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {live.map((m) => (
+                <MetricTile key={m.label} {...m} />
               ))}
             </div>
-          </section>
+          </AdminPanel>
 
-          <section className="space-y-3">
-            <h2 className="text-[11px] font-black uppercase tracking-wide text-secondary">
-              میانبرها
-            </h2>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                { href: "/admin/questions", label: "سؤال جدید", desc: "افزودن به بانک" },
-                { href: "/admin/bots", label: "مدیریت بات‌ها", desc: "آواتار و تیِر" },
-                { href: "/admin/matches", label: "گزارش بازی", desc: "تاریخچه مچ" },
-                { href: "/admin/users", label: "مدیریت کاربران", desc: "موجودی و Elo" },
-                { href: "/admin/config", label: "تنظیمات بازی", desc: "دوئل و آستانه بات" },
-              ].map((s) => (
-                <Link
-                  key={s.href}
-                  href={s.href}
-                  className="rounded-2xl border border-border/50 bg-[#152032] px-4 py-3 transition hover:border-primary/40"
-                >
-                  <div className="text-sm font-black text-text">{s.label}</div>
-                  <div className="mt-0.5 text-[11px] font-bold text-secondary">{s.desc}</div>
-                </Link>
-              ))}
-            </div>
-          </section>
+          <div className="flex flex-wrap gap-1.5">
+            {SHORTCUTS.map((s) => (
+              <Link
+                key={s.href}
+                href={s.href}
+                className="rounded-lg border border-border/50 bg-[#152032] px-2.5 py-1.5 text-[11px] font-black text-text transition hover:border-primary/40 hover:text-primary"
+              >
+                {s.label}
+              </Link>
+            ))}
+          </div>
         </>
       ) : null}
     </div>
   );
 }
 
-function StatCard({ label, value, href, tone, hint }: Card) {
+function MetricTile({ label, value, href, tone, hint, alert }: Metric) {
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-border/50 bg-[#152032] p-4 transition hover:border-primary/40"
+      className={`rounded-xl border px-3 py-2.5 transition hover:border-primary/40 ${
+        alert
+          ? "border-danger/40 bg-danger/10"
+          : "border-border/40 bg-[#0f1824]/80"
+      }`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-bold text-secondary">{label}</div>
+      <div className="flex items-center justify-between gap-1">
+        <span className="text-[10px] font-bold text-secondary">{label}</span>
         {hint ? (
-          <div className="text-[10px] font-bold text-secondary/80">{hint}</div>
+          <span className="text-[9px] font-bold text-secondary/70">{hint}</span>
         ) : null}
       </div>
-      <div className={`mt-2 text-3xl font-black tabular-nums ${tone} transition group-hover:scale-[1.02]`}>
-        {faNum(value)}
-      </div>
+      <div className={`mt-1 text-2xl font-black tabular-nums ${tone}`}>{faNum(value)}</div>
     </Link>
   );
 }

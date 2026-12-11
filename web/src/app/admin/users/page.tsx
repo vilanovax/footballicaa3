@@ -6,7 +6,6 @@ import {
   AdminButton,
   AdminEmpty,
   AdminError,
-  AdminGuide,
   AdminInput,
   AdminLabel,
   AdminList,
@@ -16,7 +15,6 @@ import {
   AdminPanel,
   AdminSelect,
   AdminSkeleton,
-  AdminStatChip,
   AdminSuccess,
   faNum,
   useDebouncedValue,
@@ -132,6 +130,7 @@ export default function AdminUsersPage() {
     if (!edit) return;
     setBusy(true);
     setOkMsg("");
+    setError("");
     try {
       const res = await fetch("/api/admin/users", {
         method: "PATCH",
@@ -167,6 +166,7 @@ export default function AdminUsersPage() {
     setBusy(true);
     setBusyId(u.id);
     setOkMsg("");
+    setError("");
     try {
       const next = !u.isActive;
       const res = await fetch("/api/admin/users", {
@@ -179,8 +179,7 @@ export default function AdminUsersPage() {
         setError(data.error || "تغییر وضعیت ناموفق");
         return;
       }
-      setError("");
-      setOkMsg(next ? "کاربر فعال شد" : "کاربر غیرفعال شد · نشست‌ها باطل شد");
+      setOkMsg(next ? "فعال شد" : "غیرفعال شد");
       setRows((prev) => prev.map((row) => (row.id === u.id ? { ...row, isActive: next } : row)));
       setEdit((e) => (e?.id === u.id ? { ...e, isActive: next } : e));
       await load();
@@ -191,35 +190,30 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 pb-8">
       <AdminPageHeader
         title="کاربران"
-        subtitle={`${faNum(total)} بازیکن · ویرایش پروفایل، موجودی و وضعیت`}
+        subtitle="پروفایل · موجودی · وضعیت"
+        action={
+          <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+            {faNum(total)} بازیکن
+          </span>
+        }
       />
 
-      <AdminGuide
-        summary="پروفایل، موجودی و وضعیت حساب بازیکنان را مدیریت کن. غیرفعال‌سازی ورود را قطع می‌کند."
-        steps={[
-          "با شماره یا نام جستجو کن؛ فیلتر فعال/غیرفعال لیست را محدود می‌کند.",
-          "«ویرایش» برای تغییر نام، username، لول، XP، سکه، پول، Elo و رکورد است — بعد ذخیره بزن.",
-          "دکمه فعال/غیرفعال فوری اعمال می‌شود؛ کاربر غیرفعال نمی‌تواند وارد شود و نشست‌هایش باطل می‌شود.",
-          "نمی‌توانی حساب ادمین خودت را غیرفعال کنی.",
-        ]}
-      />
-
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
         <AdminInput
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="جستجو شماره / نام…"
-          className="min-w-[12rem] flex-1"
+          placeholder="جستجو: شماره · نام"
+          aria-label="جستجو"
         />
         <AdminSelect
           value={activeFilter}
           onChange={(e) => setActiveFilter(e.target.value)}
-          className="w-auto min-w-[9rem]"
+          aria-label="وضعیت"
         >
-          <option value="">همه وضعیت‌ها</option>
+          <option value="">همه</option>
           <option value="true">فعال</option>
           <option value="false">غیرفعال</option>
         </AdminSelect>
@@ -229,29 +223,28 @@ export default function AdminUsersPage() {
       <AdminSuccess message={okMsg} />
 
       {edit ? (
-        <AdminPanel accent className="space-y-3">
+        <AdminPanel accent className="space-y-3 !p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-black">
-              ویرایش {edit.displayName}
-              <span className="mr-2 text-xs font-bold text-secondary" dir="ltr">
+            <div className="min-w-0">
+              <h2 className="text-sm font-black text-text">ویرایش</h2>
+              <p className="text-[10px] font-bold text-secondary" dir="ltr">
                 {edit.phone}
-              </span>
-            </h2>
-            <div className="flex items-center gap-2">
-              <AdminBadge tone={edit.isActive ? "ok" : "danger"}>
-                {edit.isActive ? "فعال" : "غیرفعال"}
-              </AdminBadge>
-              <AdminButton
-                variant={edit.isActive ? "soft" : "danger"}
-                disabled={busy}
-                onClick={() => void toggleActive(edit)}
-                className="text-xs"
-              >
-                {edit.isActive ? "غیرفعال کردن" : "فعال کردن"}
-              </AdminButton>
+              </p>
             </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void toggleActive(edit)}
+              className={`rounded-lg px-2.5 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                edit.isActive
+                  ? "bg-primary/15 text-primary hover:bg-primary/25"
+                  : "bg-danger/15 text-danger hover:bg-danger/25"
+              }`}
+            >
+              {edit.isActive ? "روشن" : "خاموش"}
+            </button>
           </div>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
             <AdminLabel label="نام">
               <AdminInput
                 value={edit.displayName}
@@ -303,121 +296,68 @@ export default function AdminUsersPage() {
         </AdminPanel>
       ) : null}
 
-      {loading && rows.length === 0 ? <AdminSkeleton rows={5} /> : null}
-
-      {/* Desktop */}
-      <div className="hidden overflow-hidden rounded-2xl border border-border/50 bg-[#121c2a] md:block">
-        <div className="grid grid-cols-[minmax(0,1.3fr)_5rem_minmax(0,1.4fr)_9rem] gap-2 border-b border-border/40 bg-[#152032] px-3 py-2 text-[10px] font-black text-secondary">
-          <div>بازیکن</div>
-          <div>وضعیت</div>
-          <div>آمار</div>
-          <div className="text-left">عملیات</div>
-        </div>
-        {rows.map((u) => (
-          <div
-            key={u.id}
-            className={`grid grid-cols-[minmax(0,1.3fr)_5rem_minmax(0,1.4fr)_9rem] items-center gap-2 border-t border-border/30 px-3 py-2.5 transition hover:bg-elevated/25 ${
-              u.isActive ? "" : "opacity-70"
-            }`}
-          >
-            <div className="min-w-0">
-              <div className="truncate text-sm font-black text-text">{u.displayName}</div>
-              <div className="mt-0.5 flex flex-wrap gap-1.5 text-[10px] font-bold text-secondary">
-                <span dir="ltr">{u.phone}</span>
-                {u.username ? (
-                  <span dir="ltr">@{u.username}</span>
-                ) : null}
-              </div>
-            </div>
-            <div>
-              <AdminBadge tone={u.isActive ? "ok" : "danger"}>
-                {u.isActive ? "فعال" : "غیرفعال"}
-              </AdminBadge>
-            </div>
-            <div className="flex flex-wrap gap-1">
-              <AdminStatChip label="L" value={faNum(u.level)} tone="text-text" />
-              <AdminStatChip label="Elo" value={faNum(u.ratingClassic)} tone="text-rating" />
-              <AdminStatChip label="سکه" value={faNum(u.coin)} tone="text-coin" />
-              <AdminStatChip label="پول" value={faNum(u.money)} tone="text-money" />
-            </div>
-            <div className="flex justify-end gap-1.5">
-              <AdminButton
-                variant="ghost"
-                disabled={busy}
-                onClick={() => {
-                  setEdit(u);
-                  setOkMsg("");
-                }}
-                className="px-2.5 py-1 text-[11px]"
-              >
-                ویرایش
-              </AdminButton>
-              <AdminButton
-                variant={u.isActive ? "soft" : "ghost"}
-                disabled={busy && busyId === u.id}
-                onClick={() => void toggleActive(u)}
-                className="px-2.5 py-1 text-[11px]"
-              >
-                {u.isActive ? "غیرفعال" : "فعال"}
-              </AdminButton>
-            </div>
-          </div>
-        ))}
-        {!loading && rows.length === 0 ? (
-          <div className="px-4 py-10 text-center text-sm font-bold text-secondary">کاربری نیست</div>
-        ) : null}
-      </div>
-
-      {/* Mobile */}
-      <div className="md:hidden">
+      {loading && rows.length === 0 ? (
+        <AdminSkeleton rows={5} />
+      ) : (
         <AdminList>
           {rows.map((u, idx) => (
             <AdminListItem
               key={u.id}
               first={idx === 0}
-              className={`items-start ${u.isActive ? "" : "opacity-70"}`}
+              className={`items-center ${u.isActive ? "" : "opacity-60"}`}
             >
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-black text-text">{u.displayName}</span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="truncate text-sm font-black text-text">{u.displayName}</span>
                   <AdminBadge tone={u.isActive ? "ok" : "danger"}>
                     {u.isActive ? "فعال" : "غیرفعال"}
                   </AdminBadge>
                 </div>
-                <div className="text-[11px] font-bold tabular-nums text-secondary" dir="ltr">
+                <p className="mt-0.5 text-[10px] font-bold text-secondary" dir="ltr">
                   {u.phone}
                   {u.username ? ` · @${u.username}` : ""}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <AdminStatChip label="L" value={faNum(u.level)} tone="text-text" />
-                  <AdminStatChip label="Elo" value={faNum(u.ratingClassic)} tone="text-rating" />
-                  <AdminStatChip label="XP" value={faNum(u.xp)} tone="text-xp" />
-                  <AdminStatChip label="سکه" value={faNum(u.coin)} tone="text-coin" />
-                  <AdminStatChip label="پول" value={faNum(u.money)} tone="text-money" />
-                </div>
-                <div className="flex gap-2">
-                  <AdminButton
-                    variant="ghost"
-                    onClick={() => setEdit(u)}
-                    className="px-3 py-1.5 text-xs"
-                  >
-                    ویرایش
-                  </AdminButton>
-                  <AdminButton
-                    variant={u.isActive ? "soft" : "ghost"}
-                    disabled={busy && busyId === u.id}
-                    onClick={() => void toggleActive(u)}
-                    className="px-3 py-1.5 text-xs"
-                  >
-                    {u.isActive ? "غیرفعال" : "فعال"}
-                  </AdminButton>
-                </div>
+                </p>
+                <p className="mt-1 text-[10px] font-bold tabular-nums text-secondary">
+                  <span className="text-text">L{faNum(u.level)}</span>
+                  <span className="mx-1 opacity-30">·</span>
+                  <span className="text-rating">Elo {faNum(u.ratingClassic)}</span>
+                  <span className="mx-1 opacity-30">·</span>
+                  <span className="text-coin">{faNum(u.coin)} سکه</span>
+                  <span className="mx-1 opacity-30">·</span>
+                  <span className="text-money">{faNum(u.money)} پول</span>
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setEdit(u);
+                    setOkMsg("");
+                    setError("");
+                  }}
+                  className="rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                >
+                  ویرایش
+                </button>
+                <button
+                  type="button"
+                  disabled={busy && busyId === u.id}
+                  onClick={() => void toggleActive(u)}
+                  className={`rounded-lg px-2.5 py-1 text-[10px] font-black transition disabled:opacity-50 ${
+                    u.isActive
+                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      : "bg-elevated text-secondary hover:text-text"
+                  }`}
+                >
+                  {u.isActive ? "خاموش" : "روشن"}
+                </button>
               </div>
             </AdminListItem>
           ))}
           {!loading && rows.length === 0 ? <AdminEmpty>کاربری نیست</AdminEmpty> : null}
         </AdminList>
-      </div>
+      )}
 
       <AdminPagination
         page={page}

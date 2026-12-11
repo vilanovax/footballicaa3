@@ -1,21 +1,154 @@
 "use client";
 
 /**
- * Phase 07 — Classic Solo picker: category + difficulty → arena.
+ * Solo hub — one kickoff path + compact filters + curated modes.
+ * Categories stay available without dumping the whole bank as chips.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { faNum } from "@/lib/fa-num";
 
 type Cat = { slug: string; titleFa: string; questionLinks: number };
 
 const DIFFS = [
-  { value: "", label: "همه سطوح" },
-  { value: "EASY", label: "آسان ★" },
-  { value: "MEDIUM", label: "متوسط ★★" },
-  { value: "HARD", label: "سخت ★★★" },
+  { value: "", label: "همه", stars: "" },
+  { value: "EASY", label: "آسان", stars: "★" },
+  { value: "MEDIUM", label: "متوسط", stars: "★★" },
+  { value: "HARD", label: "سخت", stars: "★★★" },
 ] as const;
+
+/** Prefer these when present — short hub strip instead of 20+ chips. */
+const FEATURED_SLUGS = [
+  "iran",
+  "persian-gulf",
+  "ucl",
+  "champions-league",
+  "world-cup",
+  "premier-league",
+  "la-liga",
+  "serie-a",
+  "bundesliga",
+  "legends",
+  "national-teams",
+];
+
+type ModeTile = {
+  id: string;
+  href: string;
+  title: string;
+  blurb: string;
+  tone: string;
+  featured?: boolean;
+  wide?: boolean;
+};
+
+const MODE_TILES: ModeTile[] = [
+  {
+    id: "mystery",
+    href: "/prototype/mystery",
+    title: "من کی هستم؟",
+    blurb: "سرنخ تدریجی",
+    tone: "solo-mode-coin",
+    featured: true,
+    wide: true,
+  },
+  {
+    id: "speed",
+    href: "/prototype/arena?mode=speed",
+    title: "سرعت",
+    blurb: "۶۰ ثانیه",
+    tone: "solo-mode-danger",
+    featured: true,
+  },
+  {
+    id: "survival",
+    href: "/prototype/arena?mode=survival",
+    title: "بقا",
+    blurb: "۳ جان",
+    tone: "solo-mode-fan",
+    featured: true,
+  },
+  {
+    id: "streak",
+    href: "/prototype/arena?mode=streak",
+    title: "استریک",
+    blurb: "یک غلط = تمام",
+    tone: "solo-mode-money",
+    featured: true,
+  },
+  {
+    id: "career",
+    href: "/prototype/arena?mode=career",
+    title: "مسیر",
+    blurb: "باشگاهی",
+    tone: "solo-mode-xp",
+  },
+  {
+    id: "higher",
+    href: "/prototype/arena?mode=higher",
+    title: "بیشتر/کمتر",
+    blurb: "H / L",
+    tone: "solo-mode-fan",
+  },
+  {
+    id: "missing",
+    href: "/prototype/arena?mode=missing",
+    title: "ترکیب",
+    blurb: "جای خالی",
+    tone: "solo-mode-money",
+  },
+  {
+    id: "kit",
+    href: "/prototype/arena?mode=kit",
+    title: "کیت",
+    blurb: "پیراهن",
+    tone: "solo-mode-coin",
+  },
+  {
+    id: "logo",
+    href: "/prototype/arena?mode=logo",
+    title: "لوگو",
+    blurb: "نشان",
+    tone: "solo-mode-rating",
+  },
+  {
+    id: "silhouette",
+    href: "/prototype/arena?mode=silhouette",
+    title: "سایه",
+    blurb: "بازیکن",
+    tone: "solo-mode-fan",
+  },
+  {
+    id: "stadium",
+    href: "/prototype/arena?mode=stadium",
+    title: "استادیوم",
+    blurb: "نمای هوایی",
+    tone: "solo-mode-primary",
+  },
+  {
+    id: "penalty",
+    href: "/prototype/arena?mode=penalty",
+    title: "پنالتی",
+    blurb: "۵ ضربه",
+    tone: "solo-mode-coin",
+  },
+  {
+    id: "marathon",
+    href: "/prototype/arena?mode=marathon",
+    title: "ماراتن",
+    blurb: "تا ۹۰ سؤال",
+    tone: "solo-mode-rating",
+  },
+  {
+    id: "practice",
+    href: "/prototype/arena?mode=practice",
+    title: "تمرین",
+    blurb: "بدون جایزه",
+    tone: "solo-mode-muted",
+  },
+];
 
 export default function SoloPickerPage() {
   const router = useRouter();
@@ -24,11 +157,15 @@ export default function SoloPickerPage() {
   const [diff, setDiff] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [catsOpen, setCatsOpen] = useState(false);
+  const [modesOpen, setModesOpen] = useState(false);
   const [higherOn, setHigherOn] = useState(true);
   const [mysteryOn, setMysteryOn] = useState(true);
   const [disabledModes, setDisabledModes] = useState<string[]>([]);
 
   function modeOn(id: string) {
+    if (id === "mystery") return mysteryOn;
+    if (id === "higher") return higherOn && !disabledModes.includes("higher");
     return !disabledModes.includes(id);
   }
 
@@ -73,6 +210,41 @@ export default function SoloPickerPage() {
     })();
   }, [router]);
 
+  const featuredCats = useMemo(() => {
+    const bySlug = new Map(cats.map((c) => [c.slug, c]));
+    const picked: Cat[] = [];
+    for (const slug of FEATURED_SLUGS) {
+      const hit = bySlug.get(slug);
+      if (hit) picked.push(hit);
+      if (picked.length >= 6) break;
+    }
+    if (picked.length < 6) {
+      for (const c of cats) {
+        if (picked.some((p) => p.slug === c.slug)) continue;
+        picked.push(c);
+        if (picked.length >= 6) break;
+      }
+    }
+    return picked;
+  }, [cats]);
+
+  const restCats = useMemo(() => {
+    const featured = new Set(featuredCats.map((c) => c.slug));
+    return cats.filter((c) => !featured.has(c.slug));
+  }, [cats, featuredCats]);
+
+  const selectedCatTitle = useMemo(() => {
+    if (!cat) return "همه دسته‌ها";
+    return cats.find((c) => c.slug === cat)?.titleFa ?? "دسته";
+  }, [cat, cats]);
+
+  const selectedDiffLabel = useMemo(() => {
+    return DIFFS.find((d) => d.value === diff)?.label ?? "همه";
+  }, [diff]);
+
+  const featuredModes = MODE_TILES.filter((m) => m.featured && modeOn(m.id));
+  const moreModes = MODE_TILES.filter((m) => !m.featured && modeOn(m.id));
+
   function startHref() {
     const qs = new URLSearchParams({ mode: "solo" });
     if (cat) qs.set("cat", cat);
@@ -81,176 +253,196 @@ export default function SoloPickerPage() {
   }
 
   return (
-    <div className="space-y-4 pb-4">
-      <div>
-        <p className="text-[11px] font-bold text-primary">سولو کلاسیک</p>
-        <h1 className="text-xl font-black text-text">تخصصی / لیگ‌ها</h1>
-        <p className="mt-1 text-xs font-bold text-secondary">
-          دسته و سختی را انتخاب کن، بعد وارد آرنا شو
+    <div className="solo-hub space-y-4 pb-5">
+      <header className="solo-hub-hero">
+        <div className="solo-hub-hero-grid" aria-hidden />
+        <div className="relative z-10">
+          <p className="text-[11px] font-black text-primary">سولو</p>
+          <h1 className="font-display mt-1 text-[28px] font-black leading-none text-text">
+            آرنای شخصی
+          </h1>
+          <p className="mt-1.5 text-[12px] font-bold text-secondary">
+            یک ضربه تا سوت · دسته و سختی اختیاری
+          </p>
+        </div>
+
+        <div className="solo-hub-kick relative z-10">
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-black text-coin">آماده شروع</div>
+            <div className="mt-0.5 truncate text-[13px] font-black text-text">
+              {selectedCatTitle}
+              <span className="text-secondary"> · </span>
+              {selectedDiffLabel}
+            </div>
+          </div>
+          <Link
+            href={startHref()}
+            className="game-btn-emerald solo-hub-cta inline-flex min-h-12 shrink-0 items-center justify-center px-5 text-[15px]"
+          >
+            سوت شروع
+          </Link>
+        </div>
+      </header>
+
+      {error ? (
+        <p className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
+          {error}
         </p>
-      </div>
+      ) : null}
 
-      {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
+      <section className="solo-hub-panel" aria-label="فیلتر سولو کلاسیک">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[13px] font-black text-text">سولو کلاسیک</h2>
+          <span className="text-[10px] font-bold text-secondary">۱۰ سؤال</span>
+        </div>
 
-      <section className="rounded-2xl border border-border/50 bg-bg/35 p-3">
-        <h2 className="mb-2 text-[11px] font-black text-secondary">دسته</h2>
-        {loading ? (
-          <p className="text-xs font-bold text-secondary">بارگذاری…</p>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setCat("")}
-              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition ${
-                !cat
-                  ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-border/50 text-secondary"
-              }`}
-            >
-              همه
-            </button>
-            {cats.map((c) => (
+        <div className="mt-3">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-[10px] font-black text-secondary">دسته</span>
+            {restCats.length > 0 ? (
               <button
-                key={c.slug}
                 type="button"
-                onClick={() => setCat(c.slug)}
-                className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition ${
-                  cat === c.slug
-                    ? "border-primary/50 bg-primary/15 text-primary"
-                    : "border-border/50 text-secondary"
-                }`}
+                onClick={() => setCatsOpen((v) => !v)}
+                className="text-[10px] font-black text-primary"
               >
-                {c.titleFa}
+                {catsOpen ? "بستن" : `همه (${faNum(cats.length)})`}
+              </button>
+            ) : null}
+          </div>
+
+          {loading ? (
+            <p className="text-xs font-bold text-secondary">بارگذاری…</p>
+          ) : (
+            <>
+              <div className="solo-hub-chips" role="list">
+                <button
+                  type="button"
+                  role="listitem"
+                  onClick={() => setCat("")}
+                  className={`solo-hub-chip ${!cat ? "is-on" : ""}`}
+                >
+                  همه
+                </button>
+                {featuredCats.map((c) => (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    role="listitem"
+                    onClick={() => setCat(c.slug)}
+                    className={`solo-hub-chip ${cat === c.slug ? "is-on" : ""}`}
+                  >
+                    {c.titleFa}
+                  </button>
+                ))}
+              </div>
+
+              {catsOpen && restCats.length > 0 ? (
+                <div className="solo-hub-chips solo-hub-chips-more mt-2" role="list">
+                  {restCats.map((c) => (
+                    <button
+                      key={c.slug}
+                      type="button"
+                      role="listitem"
+                      onClick={() => setCat(c.slug)}
+                      className={`solo-hub-chip ${cat === c.slug ? "is-on" : ""}`}
+                    >
+                      {c.titleFa}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        <div className="mt-3.5">
+          <div className="mb-1.5 text-[10px] font-black text-secondary">سختی</div>
+          <div className="solo-hub-diff" role="list">
+            {DIFFS.map((d) => (
+              <button
+                key={d.value || "all"}
+                type="button"
+                role="listitem"
+                onClick={() => setDiff(d.value)}
+                className={`solo-hub-diff-btn ${diff === d.value ? "is-on" : ""}`}
+              >
+                <span className="block text-[12px] font-black">{d.label}</span>
+                {d.stars ? (
+                  <span className="mt-0.5 block text-[9px] font-bold text-coin">{d.stars}</span>
+                ) : (
+                  <span className="mt-0.5 block text-[9px] font-bold text-secondary">میکس</span>
+                )}
               </button>
             ))}
           </div>
-        )}
+        </div>
+
+        <Link
+          href={startHref()}
+          className="game-btn-emerald mt-3.5 inline-flex min-h-12 w-full items-center justify-center text-[15px]"
+        >
+          شروع سولو کلاسیک
+        </Link>
       </section>
 
-      <section className="rounded-2xl border border-border/50 bg-bg/35 p-3">
-        <h2 className="mb-2 text-[11px] font-black text-secondary">سختی</h2>
-        <div className="flex flex-wrap gap-1.5">
-          {DIFFS.map((d) => (
-            <button
-              key={d.value || "all"}
-              type="button"
-              onClick={() => setDiff(d.value)}
-              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition ${
-                diff === d.value
-                  ? "border-coin/50 bg-coin/15 text-coin"
-                  : "border-border/50 text-secondary"
-              }`}
+      <section aria-label="مودهای سولو" className="space-y-2.5">
+        <div className="flex items-baseline justify-between px-0.5">
+          <h2 className="font-display text-sm font-black text-text">چالش‌ها</h2>
+          <p className="text-[10px] font-bold text-secondary">بدون حریف</p>
+        </div>
+
+        <div className="solo-hub-featured">
+          {featuredModes.map((m) => (
+            <Link
+              key={m.id}
+              href={m.href}
+              className={`solo-mode-tile ${m.tone} ${m.wide ? "is-wide" : ""}`}
             >
-              {d.label}
-            </button>
+              <span className="text-[13px] font-black text-text">{m.title}</span>
+              <span className="text-[10px] font-bold text-secondary">{m.blurb}</span>
+            </Link>
           ))}
         </div>
+
+        {moreModes.length > 0 ? (
+          <div className="solo-hub-more">
+            <button
+              type="button"
+              className="solo-hub-more-toggle"
+              aria-expanded={modesOpen}
+              onClick={() => setModesOpen((v) => !v)}
+            >
+              <span>
+                <span className="block text-[12px] font-black text-text">
+                  {modesOpen ? "بستن مودها" : "مودهای بیشتر"}
+                </span>
+                <span className="block text-[10px] font-bold text-secondary">
+                  {faNum(moreModes.length)} حالت · کیت، لوگو، مسیر…
+                </span>
+              </span>
+              <span className="text-[10px] font-black text-primary">
+                {modesOpen ? "▲" : "▼"}
+              </span>
+            </button>
+            {modesOpen ? (
+              <div className="solo-hub-more-grid">
+                {moreModes.map((m) => (
+                  <Link key={m.id} href={m.href} className={`solo-mode-tile ${m.tone}`}>
+                    <span className="text-[12px] font-black text-text">{m.title}</span>
+                    <span className="text-[10px] font-bold text-secondary">{m.blurb}</span>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </section>
 
       <Link
-        href={startHref()}
-        className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center text-base"
+        href="/prototype/play"
+        className="block text-center text-[11px] font-bold text-secondary"
       >
-        شروع سولو
-      </Link>
-
-      <div className="grid grid-cols-2 gap-2">
-        {mysteryOn ? (
-          <Link
-            href="/prototype/mystery"
-            className="col-span-2 rounded-xl border border-coin/45 bg-coin/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">من کی هستم؟</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">
-              Mystery Player · سرنخ تدریجی
-            </div>
-          </Link>
-        ) : null}
-        {modeOn("career") ? (
-          <Link
-            href="/prototype/arena?mode=career"
-            className="rounded-xl border border-xp/40 bg-xp/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">مسیر</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Career</div>
-          </Link>
-        ) : null}
-        {higherOn && modeOn("higher") ? (
-          <Link
-            href="/prototype/arena?mode=higher"
-            className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">بیشتر</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">H / L</div>
-          </Link>
-        ) : null}
-        {modeOn("missing") ? (
-          <Link
-            href="/prototype/arena?mode=missing"
-            className="rounded-xl border border-money/40 bg-money/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">ترکیب</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Missing XI</div>
-          </Link>
-        ) : null}
-        {modeOn("kit") ? (
-          <Link
-            href="/prototype/arena?mode=kit"
-            className="rounded-xl border border-coin/40 bg-coin/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">کیت</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Kit Quiz</div>
-          </Link>
-        ) : null}
-        {modeOn("logo") ? (
-          <Link
-            href="/prototype/arena?mode=logo"
-            className="rounded-xl border border-rating/40 bg-rating/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">لوگو</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Logo Quiz</div>
-          </Link>
-        ) : null}
-        {modeOn("silhouette") ? (
-          <Link
-            href="/prototype/arena?mode=silhouette"
-            className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">سایه</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Who&apos;s That?</div>
-          </Link>
-        ) : null}
-        {modeOn("stadium") ? (
-          <Link
-            href="/prototype/arena?mode=stadium"
-            className="rounded-xl border border-primary/40 bg-primary/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">استادیوم</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Stadium</div>
-          </Link>
-        ) : null}
-        {modeOn("speed") ? (
-          <Link
-            href="/prototype/arena?mode=speed"
-            className="rounded-xl border border-danger/40 bg-danger/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">سرعت</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Speed 60s</div>
-          </Link>
-        ) : null}
-        {modeOn("survival") ? (
-          <Link
-            href="/prototype/arena?mode=survival"
-            className="col-span-2 rounded-xl border border-fan/40 bg-fan/10 px-2 py-3 text-center"
-          >
-            <div className="text-[11px] font-black text-text">بقا</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">Survival · ۳ جان</div>
-          </Link>
-        ) : null}
-      </div>
-
-      <Link href="/prototype/play" className="block text-center text-[11px] font-bold text-secondary">
-        بازگشت به مرکز بازی
+        مرکز بازی
       </Link>
     </div>
   );

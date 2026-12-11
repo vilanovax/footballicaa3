@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adminJson } from "@/lib/admin-client";
 import {
   AdminBadge,
@@ -69,12 +69,22 @@ const DIFFS = [
 ] as const;
 
 const CLUE_PLACEHOLDERS = [
-  "مثال: ملیت من برزیلی است.",
-  "مثال: در پست مهاجم بازی کرده‌ام.",
-  "مثال: سابقه بازی در چلسی را دارم.",
-  "مثال: آقای گل لیگ برتر ۲۰۰۹ بوده‌ام.",
-  "مثال: لقب من ال‌نینیو است.",
+  "ملیت من … است.",
+  "در پست … بازی کرده‌ام.",
+  "سابقه بازی در … را دارم.",
+  "آقای گل / بیشترین پاس‌گل …",
+  "لقب من … است.",
 ];
+
+function nationalityClue(nation: string) {
+  return `ملیت من ${nation} است.`;
+}
+function positionClue(pos: string) {
+  return `در پست ${pos} بازی کرده‌ام.`;
+}
+function nicknameClue(alias: string) {
+  return `لقب من ${alias} است.`;
+}
 
 export default function AdminMysteryPage() {
   const [tab, setTab] = useState<Tab>("puzzles");
@@ -87,31 +97,30 @@ export default function AdminMysteryPage() {
   const [puzzles, setPuzzles] = useState<Puzzle[]>([]);
 
   const [fbQuery, setFbQuery] = useState("");
-  const debouncedFbQuery = useDebouncedValue(fbQuery, 200);
+  const debouncedFbQuery = useDebouncedValue(fbQuery, 180);
   const [fbNameFa, setFbNameFa] = useState("");
   const [fbNameEn, setFbNameEn] = useState("");
   const [fbAliases, setFbAliases] = useState("");
   const [fbNation, setFbNation] = useState("");
   const [fbPos, setFbPos] = useState("");
-  const [fbBlurb, setFbBlurb] = useState("");
-  const [showFbAdvanced, setShowFbAdvanced] = useState(false);
 
   const [puzzleId, setPuzzleId] = useState<string | null>(null);
   const [puzzleKey, setPuzzleKey] = useState("");
   const [puzzleTitle, setPuzzleTitle] = useState("");
   const [footballerId, setFootballerId] = useState("");
-  const [playerPickQuery, setPlayerPickQuery] = useState("");
-  const debouncedPick = useDebouncedValue(playerPickQuery, 160);
+  const [pickQ, setPickQ] = useState("");
+  const debouncedPick = useDebouncedValue(pickQ, 120);
+  const [pickOpen, setPickOpen] = useState(false);
+  const pickWrapRef = useRef<HTMLDivElement>(null);
   const [categorySlug, setCategorySlug] = useState("world_football");
   const [difficulty, setDifficulty] = useState("MEDIUM");
   const [clues, setClues] = useState<MysteryClue[]>(emptyClueDrafts());
   const [published, setPublished] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [showQuickPlayer, setShowQuickPlayer] = useState(false);
-  const [showPreview, setShowPreview] = useState(true);
+  const [showMore, setShowMore] = useState(false);
+  const [showQuick, setShowQuick] = useState(false);
 
   const [listQuery, setListQuery] = useState("");
-  const debouncedListQuery = useDebouncedValue(listQuery, 200);
+  const debouncedListQuery = useDebouncedValue(listQuery, 180);
   const [pubFilter, setPubFilter] = useState<PubFilter>("all");
   const [catFilter, setCatFilter] = useState("");
 
@@ -123,22 +132,20 @@ export default function AdminMysteryPage() {
   const pickOptions = useMemo(() => {
     const q = debouncedPick.trim().toLowerCase();
     const list = [...footballers].sort((a, b) => a.nameFa.localeCompare(b.nameFa, "fa"));
-    if (!q) return list.slice(0, 40);
+    if (!q) return list.slice(0, 8);
     return list
-      .filter((f) => {
-        const blob = [f.nameFa, f.nameEn ?? "", f.key, ...f.aliases].join(" ").toLowerCase();
-        return blob.includes(q);
-      })
-      .slice(0, 40);
+      .filter((f) =>
+        [f.nameFa, f.nameEn ?? "", f.key, ...f.aliases].join(" ").toLowerCase().includes(q),
+      )
+      .slice(0, 10);
   }, [footballers, debouncedPick]);
 
   const filteredFootballers = useMemo(() => {
     const q = debouncedFbQuery.trim().toLowerCase();
     if (!q) return footballers;
-    return footballers.filter((f) => {
-      const blob = [f.nameFa, f.nameEn ?? "", f.key, ...f.aliases].join(" ").toLowerCase();
-      return blob.includes(q);
-    });
+    return footballers.filter((f) =>
+      [f.nameFa, f.nameEn ?? "", f.key, ...f.aliases].join(" ").toLowerCase().includes(q),
+    );
   }, [footballers, debouncedFbQuery]);
 
   const filteredPuzzles = useMemo(() => {
@@ -148,16 +155,10 @@ export default function AdminMysteryPage() {
       if (pubFilter === "draft" && p.isPublished) return false;
       if (catFilter && p.categorySlug !== catFilter) return false;
       if (!q) return true;
-      const blob = [
-        p.titleFa ?? "",
-        p.key,
-        p.footballer?.nameFa ?? "",
-        p.footballer?.nameEn ?? "",
-        p.difficulty,
-      ]
+      return [p.titleFa ?? "", p.key, p.footballer?.nameFa ?? "", p.footballer?.nameEn ?? ""]
         .join(" ")
-        .toLowerCase();
-      return blob.includes(q);
+        .toLowerCase()
+        .includes(q);
     });
   }, [puzzles, debouncedListQuery, pubFilter, catFilter]);
 
@@ -173,6 +174,14 @@ export default function AdminMysteryPage() {
     }),
     [footballers, puzzles],
   );
+
+  useEffect(() => {
+    function onDoc(e: MouseEvent) {
+      if (!pickWrapRef.current?.contains(e.target as Node)) setPickOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
 
   const load = useCallback(async () => {
     setError("");
@@ -206,13 +215,16 @@ export default function AdminMysteryPage() {
     setPuzzleKey("");
     setPuzzleTitle("");
     setFootballerId("");
-    setPlayerPickQuery("");
+    setPickQ("");
+    setPickOpen(false);
     setCategorySlug("world_football");
     setDifficulty("MEDIUM");
     setClues(emptyClueDrafts());
     setPublished(false);
-    setShowAdvanced(false);
-    setShowQuickPlayer(false);
+    setShowMore(false);
+    setShowQuick(false);
+    setError("");
+    setNotice("");
   }
 
   function editPuzzle(p: Puzzle) {
@@ -220,7 +232,8 @@ export default function AdminMysteryPage() {
     setPuzzleKey(p.key);
     setPuzzleTitle(p.titleFa ?? "");
     setFootballerId(p.footballerId);
-    setPlayerPickQuery(p.footballer?.nameFa ?? "");
+    setPickQ("");
+    setPickOpen(false);
     setCategorySlug(p.categorySlug);
     setDifficulty(p.difficulty);
     setClues(
@@ -235,14 +248,80 @@ export default function AdminMysteryPage() {
     );
     setPublished(p.isPublished);
     setTab("puzzles");
-    setShowQuickPlayer(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setShowQuick(false);
+    setError("");
   }
 
-  function pickFootballer(f: Footballer) {
+  function applyPlayer(f: Footballer, fillBasics: boolean) {
     setFootballerId(f.id);
-    setPlayerPickQuery(f.nameFa);
+    setPickQ("");
+    setPickOpen(false);
     if (!puzzleTitle.trim()) setPuzzleTitle(f.nameFa);
+    if (fillBasics) {
+      setClues((prev) => {
+        const next = [...prev];
+        if (f.nationalityFa && !next[0]?.textFa.trim()) {
+          next[0] = {
+            order: 1,
+            type: "nationality",
+            textFa: nationalityClue(f.nationalityFa),
+            baseScore: 100,
+          };
+        }
+        if (f.positionFa && !next[1]?.textFa.trim()) {
+          next[1] = {
+            order: 2,
+            type: "position",
+            textFa: positionClue(f.positionFa),
+            baseScore: 80,
+          };
+        }
+        const nick = f.aliases[0];
+        if (nick && !next[4]?.textFa.trim()) {
+          next[4] = {
+            order: 5,
+            type: "nickname",
+            textFa: nicknameClue(nick),
+            baseScore: 20,
+          };
+        }
+        return next;
+      });
+    }
+  }
+
+  function fillFromPlayer() {
+    if (!selectedPlayer) return;
+    setClues((prev) => {
+      const next = prev.map((c) => ({ ...c }));
+      if (selectedPlayer.nationalityFa) {
+        next[0] = {
+          order: 1,
+          type: "nationality",
+          textFa: nationalityClue(selectedPlayer.nationalityFa),
+          baseScore: 100,
+        };
+      }
+      if (selectedPlayer.positionFa) {
+        next[1] = {
+          order: 2,
+          type: "position",
+          textFa: positionClue(selectedPlayer.positionFa),
+          baseScore: 80,
+        };
+      }
+      const nick = selectedPlayer.aliases[0];
+      if (nick) {
+        next[4] = {
+          order: 5,
+          type: "nickname",
+          textFa: nicknameClue(nick),
+          baseScore: 20,
+        };
+      }
+      return next;
+    });
+    setNotice("سرنخ‌های پایه از پروفایل فوتبالیست پر شد — باشگاه/جایزه را دستی کامل کن");
   }
 
   function updateClue(i: number, patch: Partial<MysteryClue>) {
@@ -264,7 +343,7 @@ export default function AdminMysteryPage() {
     });
   }
 
-  async function saveFootballer(opts?: { selectAfter?: boolean }) {
+  async function saveFootballer(selectAfter?: boolean) {
     setBusy(true);
     setError("");
     setNotice("");
@@ -282,21 +361,19 @@ export default function AdminMysteryPage() {
               .filter(Boolean),
             nationalityFa: fbNation || undefined,
             positionFa: fbPos || undefined,
-            blurbFa: fbBlurb || undefined,
           }),
         },
       );
-      setNotice(`فوتبالیست «${data.footballer.nameFa}» ذخیره شد`);
+      setNotice(`«${data.footballer.nameFa}» ذخیره شد`);
       setFbNameFa("");
       setFbNameEn("");
       setFbAliases("");
       setFbNation("");
       setFbPos("");
-      setFbBlurb("");
       await load();
-      if (opts?.selectAfter) {
-        pickFootballer(data.footballer);
-        setShowQuickPlayer(false);
+      if (selectAfter) {
+        applyPlayer(data.footballer, true);
+        setShowQuick(false);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطا");
@@ -308,10 +385,11 @@ export default function AdminMysteryPage() {
   async function savePuzzle(publish?: boolean) {
     if (!footballerId) {
       setError("اول فوتبالیست پاسخ را انتخاب کن");
+      setPickOpen(true);
       return;
     }
     if (publish && clueFillCount < 5) {
-      setError("برای انتشار هر ۵ سرنخ باید پر باشد");
+      setError(`برای انتشار ${faNum(5 - clueFillCount)} سرنخ خالی مانده`);
       return;
     }
     setBusy(true);
@@ -332,7 +410,7 @@ export default function AdminMysteryPage() {
           unpublish: publish === false,
         }),
       });
-      setNotice(publish ? "معما منتشر شد ✓" : "پیش‌نویس ذخیره شد");
+      setNotice(publish ? "منتشر شد ✓" : "پیش‌نویس ذخیره شد");
       if (data.puzzle) editPuzzle(data.puzzle);
       await load();
     } catch (e) {
@@ -345,20 +423,20 @@ export default function AdminMysteryPage() {
   if (loading) {
     return (
       <div className="space-y-3">
-        <AdminPageHeader title="من کی هستم؟" subtitle="بانک فوتبالیست و معما" />
-        <AdminSkeleton rows={5} />
+        <AdminPageHeader title="من کی هستم؟" subtitle="ساخت معما" />
+        <AdminSkeleton rows={4} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <AdminPageHeader
         title="من کی هستم؟"
-        subtitle="ساخت سریع معما برای تیم محتوا"
+        subtitle="فوتبالیست → ۵ سرنخ → انتشار"
         action={
           <div className="flex flex-wrap gap-1.5">
-            <AdminStatChip label="فوتبالیست" value={faNum(stats.players)} tone="text-primary" />
+            <AdminStatChip label="بازیکن" value={faNum(stats.players)} tone="text-primary" />
             <AdminStatChip label="معما" value={faNum(stats.puzzles)} />
             <AdminStatChip label="منتشر" value={faNum(stats.published)} tone="text-primary" />
             <AdminStatChip label="پیش‌نویس" value={faNum(stats.drafts)} tone="text-coin" />
@@ -367,37 +445,40 @@ export default function AdminMysteryPage() {
       />
 
       <AdminGuide
-        defaultOpen={stats.puzzles === 0}
-        summary="فوتبالیست را انتخاب کن → ۵ سرنخ بنویس → انتشار"
+        defaultOpen={false}
+        summary="بازیکن را انتخاب کن، سرنخ‌ها را پر کن، انتشار بزن"
         steps={[
-          "اگر فوتبالیست در لیست نیست، از «افزودن سریع» یا تب فوتبالیست‌ها بساز.",
-          "سرنخ‌ها از مبهم (۱۰۰) به واضح (۲۰) مرتب شوند؛ نوع «جوایز» برای آقای گل / بیشترین پاس‌گل.",
-          "قبل از انتشار، پیش‌نمایش را چک کن و مطمئن شو مجموعه ۵ سرنخ فقط یک پاسخ منطقی دارد.",
-          "اگر خطای کلاینت دیتابیس دیدی، یک‌بار dev server را ری‌استارت کن.",
+          "با جست‌وجو فوتبالیست را انتخاب کن؛ اگر نبود از «+ بازیکن» بساز.",
+          "دکمه «پر کردن پایه» ملیت/پست/لقب را از پروفایل می‌گذارد.",
+          "سرنخ ۳ و ۴ (باشگاه و جایزه) را دستی بنویس تا معما یکتا شود.",
+          "انتشار فقط وقتی هر ۵ سرنخ پر باشد فعال است.",
         ]}
       />
 
       <AdminError message={error} />
       <AdminSuccess message={notice} />
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <AdminButton
           type="button"
           variant={tab === "puzzles" ? "primary" : "ghost"}
+          className="!py-1.5 !text-xs"
           onClick={() => setTab("puzzles")}
         >
-          معماها ({faNum(stats.puzzles)})
+          معماها
         </AdminButton>
         <AdminButton
           type="button"
           variant={tab === "footballers" ? "primary" : "ghost"}
+          className="!py-1.5 !text-xs"
           onClick={() => setTab("footballers")}
         >
-          فوتبالیست‌ها ({faNum(stats.players)})
+          فوتبالیست‌ها
         </AdminButton>
         <AdminButton
           type="button"
           variant="ghost"
+          className="!py-1.5 !text-xs"
           disabled={busy}
           onClick={() => {
             setLoading(true);
@@ -409,258 +490,227 @@ export default function AdminMysteryPage() {
           تازه‌سازی
         </AdminButton>
         {tab === "puzzles" ? (
-          <AdminButton type="button" variant="soft" onClick={resetPuzzleForm}>
-            + معمای جدید
+          <AdminButton
+            type="button"
+            variant="soft"
+            className="!py-1.5 !text-xs"
+            onClick={resetPuzzleForm}
+          >
+            + معما
           </AdminButton>
         ) : null}
       </div>
 
       {tab === "footballers" ? (
-        <div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
-          <AdminPanel className="space-y-3">
+        <div className="grid gap-3 lg:grid-cols-2">
+          <AdminPanel className="!p-3 space-y-2">
             <h2 className="text-sm font-black">فوتبالیست جدید</h2>
             <div className="grid gap-2 sm:grid-cols-2">
-              <AdminLabel label="نام فارسی *">
-                <AdminInput
-                  value={fbNameFa}
-                  placeholder="علی دایی"
-                  onChange={(e) => setFbNameFa(e.target.value)}
-                />
-              </AdminLabel>
-              <AdminLabel label="نام انگلیسی">
-                <AdminInput
-                  value={fbNameEn}
-                  placeholder="Ali Daei"
-                  onChange={(e) => setFbNameEn(e.target.value)}
-                />
-              </AdminLabel>
-            </div>
-            <AdminLabel label="جایگزین / لقب / املا (با |)">
+              <AdminInput
+                value={fbNameFa}
+                placeholder="نام فارسی *"
+                onChange={(e) => setFbNameFa(e.target.value)}
+              />
+              <AdminInput
+                value={fbNameEn}
+                placeholder="نام انگلیسی"
+                onChange={(e) => setFbNameEn(e.target.value)}
+              />
               <AdminInput
                 value={fbAliases}
-                placeholder="دایی | شهریار | Ali Daei"
+                placeholder="لقب‌ها با |"
+                className="sm:col-span-2"
                 onChange={(e) => setFbAliases(e.target.value)}
               />
-            </AdminLabel>
-            <div className="grid grid-cols-2 gap-2">
-              <AdminLabel label="ملیت">
-                <AdminInput
-                  value={fbNation}
-                  placeholder="ایران"
-                  onChange={(e) => setFbNation(e.target.value)}
-                />
-              </AdminLabel>
-              <AdminLabel label="پست">
-                <AdminInput
-                  value={fbPos}
-                  placeholder="مهاجم"
-                  onChange={(e) => setFbPos(e.target.value)}
-                />
-              </AdminLabel>
+              <AdminInput
+                value={fbNation}
+                placeholder="ملیت"
+                onChange={(e) => setFbNation(e.target.value)}
+              />
+              <AdminInput
+                value={fbPos}
+                placeholder="پست"
+                onChange={(e) => setFbPos(e.target.value)}
+              />
             </div>
-            <button
-              type="button"
-              className="text-[11px] font-bold text-secondary underline-offset-2 hover:underline"
-              onClick={() => setShowFbAdvanced((v) => !v)}
-            >
-              {showFbAdvanced ? "بستن توضیح" : "توضیح کوتاه (اختیاری)"}
-            </button>
-            {showFbAdvanced ? (
-              <AdminLabel label="توضیح کوتاه صفحه نتیجه">
-                <AdminInput
-                  value={fbBlurb}
-                  onChange={(e) => setFbBlurb(e.target.value)}
-                />
-              </AdminLabel>
-            ) : null}
             <AdminButton
               type="button"
               disabled={busy || !fbNameFa.trim()}
               onClick={() => void saveFootballer()}
             >
-              ذخیره فوتبالیست
+              ذخیره
             </AdminButton>
           </AdminPanel>
-
-          <AdminPanel className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-black">بانک ({faNum(filteredFootballers.length)})</h2>
-              <AdminInput
-                className="!w-48"
-                value={fbQuery}
-                placeholder="جست‌وجوی نام…"
-                onChange={(e) => setFbQuery(e.target.value)}
-              />
-            </div>
-            <AdminList>
-              {filteredFootballers.length === 0 ? (
-                <AdminEmpty>فوتبالیستی پیدا نشد</AdminEmpty>
-              ) : (
-                filteredFootballers.map((f, i) => (
-                  <AdminListItem key={f.id} first={i === 0} className="justify-between">
-                    <div className="min-w-0">
-                      <div className="text-sm font-black text-text">{f.nameFa}</div>
-                      <div className="text-[10px] font-bold text-secondary">
-                        {[f.nameEn, f.nationalityFa, f.positionFa]
-                          .filter(Boolean)
-                          .join(" · ") || f.key}
-                        {" · "}
-                        معما {faNum(f.puzzleCount)}
-                      </div>
-                      {f.aliases.length ? (
-                        <div className="mt-0.5 truncate text-[10px] text-secondary">
-                          {f.aliases.join(" · ")}
+          <AdminPanel className="!p-3 space-y-2">
+            <AdminInput
+              value={fbQuery}
+              placeholder="جست‌وجو…"
+              onChange={(e) => setFbQuery(e.target.value)}
+            />
+            <div className="max-h-[28rem] overflow-y-auto">
+              <AdminList>
+                {filteredFootballers.length === 0 ? (
+                  <AdminEmpty>چیزی نیست</AdminEmpty>
+                ) : (
+                  filteredFootballers.map((f, i) => (
+                    <AdminListItem key={f.id} first={i === 0} className="!py-2 justify-between">
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-black">{f.nameFa}</div>
+                        <div className="truncate text-[10px] font-bold text-secondary">
+                          {[f.nameEn, f.nationalityFa, f.positionFa].filter(Boolean).join(" · ")}
                         </div>
-                      ) : null}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <AdminBadge tone={f.isActive ? "ok" : "danger"}>
-                        {f.isActive ? "فعال" : "خاموش"}
-                      </AdminBadge>
+                      </div>
                       <AdminButton
                         type="button"
                         variant="soft"
                         className="!px-2 !py-1 !text-[10px]"
                         onClick={() => {
-                          pickFootballer(f);
+                          applyPlayer(f, true);
                           setTab("puzzles");
-                          setNotice(`«${f.nameFa}» برای معما انتخاب شد`);
                         }}
                       >
-                        معما بساز
+                        معما
                       </AdminButton>
-                    </div>
-                  </AdminListItem>
-                ))
-              )}
-            </AdminList>
+                    </AdminListItem>
+                  ))
+                )}
+              </AdminList>
+            </div>
           </AdminPanel>
         </div>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-          <AdminPanel className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-black">
-                  {puzzleId ? "ویرایش معما" : "معمای جدید"}
-                </h2>
-                {puzzleId ? (
-                  <p className="text-[10px] font-bold text-secondary">
-                    {published ? "منتشر" : "پیش‌نویس"} · v{faNum(
-                      puzzles.find((p) => p.id === puzzleId)?.version ?? 1,
-                    )}
-                  </p>
+        <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          {/* Editor */}
+          <AdminPanel className="!p-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-black">
+                {puzzleId ? "ویرایش معما" : "معمای جدید"}
+                {selectedPlayer ? (
+                  <span className="mr-2 text-[11px] font-bold text-primary">
+                    · {selectedPlayer.nameFa}
+                  </span>
                 ) : null}
-              </div>
-              <div className="flex gap-2">
-                <AdminButton type="button" variant="ghost" onClick={resetPuzzleForm}>
-                  فرم خالی
-                </AdminButton>
-              </div>
+              </h2>
+              <span className="text-[10px] font-bold tabular-nums text-secondary">
+                سرنخ {faNum(clueFillCount)}/۵
+              </span>
             </div>
 
-            {/* Player picker */}
-            <div className="space-y-2 rounded-xl border border-border/45 bg-[#0f1824]/55 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-black text-secondary">فوتبالیست پاسخ *</span>
+            {/* Compact player pick */}
+            <div ref={pickWrapRef} className="relative space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-black text-secondary">پاسخ *</span>
+                {selectedPlayer ? (
+                  <div className="inline-flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-xs font-black text-text">
+                        {selectedPlayer.nameFa}
+                      </div>
+                      <div className="truncate text-[10px] text-secondary">
+                        {[selectedPlayer.nameEn, selectedPlayer.nationalityFa, selectedPlayer.positionFa]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="shrink-0 text-[10px] font-black text-secondary hover:text-danger"
+                      onClick={() => {
+                        setFootballerId("");
+                        setPickOpen(true);
+                      }}
+                    >
+                      عوض کن
+                    </button>
+                  </div>
+                ) : (
+                  <AdminInput
+                    className="!flex-1"
+                    value={pickQ}
+                    placeholder="جست‌وجوی فوتبالیست…"
+                    onFocus={() => setPickOpen(true)}
+                    onChange={(e) => {
+                      setPickQ(e.target.value);
+                      setPickOpen(true);
+                    }}
+                  />
+                )}
                 <button
                   type="button"
-                  className="text-[11px] font-black text-primary"
-                  onClick={() => setShowQuickPlayer((v) => !v)}
+                  className="text-[10px] font-black text-coin"
+                  onClick={() => setShowQuick((v) => !v)}
                 >
-                  {showQuickPlayer ? "بستن افزودن سریع" : "+ افزودن سریع"}
+                  {showQuick ? "بستن" : "+ بازیکن"}
                 </button>
-              </div>
-              {selectedPlayer ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/35 bg-primary/10 px-3 py-2">
-                  <div>
-                    <div className="text-sm font-black text-text">{selectedPlayer.nameFa}</div>
-                    <div className="text-[10px] font-bold text-secondary">
-                      {[selectedPlayer.nameEn, selectedPlayer.nationalityFa, selectedPlayer.positionFa]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </div>
-                  </div>
-                  <AdminButton
+                {selectedPlayer ? (
+                  <button
                     type="button"
-                    variant="ghost"
-                    className="!px-2 !py-1 !text-[10px]"
-                    onClick={() => {
-                      setFootballerId("");
-                      setPlayerPickQuery("");
-                    }}
+                    className="text-[10px] font-black text-primary"
+                    onClick={fillFromPlayer}
                   >
-                    عوض کردن
-                  </AdminButton>
-                </div>
-              ) : (
-                <>
-                  <AdminInput
-                    value={playerPickQuery}
-                    placeholder="جست‌وجو: مسی · دایی · CR7…"
-                    onChange={(e) => setPlayerPickQuery(e.target.value)}
-                  />
-                  <div className="max-h-40 overflow-y-auto rounded-lg border border-border/40">
-                    {pickOptions.length === 0 ? (
-                      <p className="px-3 py-4 text-center text-[11px] font-bold text-secondary">
-                        پیدا نشد — از افزودن سریع استفاده کن
-                      </p>
-                    ) : (
-                      pickOptions.map((f) => (
-                        <button
-                          key={f.id}
-                          type="button"
-                          onClick={() => pickFootballer(f)}
-                          className="flex w-full items-center justify-between gap-2 border-b border-border/30 px-3 py-2 text-right last:border-0 hover:bg-primary/10"
-                        >
-                          <span className="text-xs font-black text-text">{f.nameFa}</span>
-                          <span className="text-[10px] font-bold text-secondary">
-                            {f.nameEn || f.nationalityFa || ""}
-                          </span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </>
-              )}
+                    پر کردن پایه
+                  </button>
+                ) : null}
+              </div>
 
-              {showQuickPlayer ? (
-                <div className="space-y-2 rounded-lg border border-coin/30 bg-coin/5 p-2.5">
-                  <p className="text-[10px] font-black text-coin">فوتبالیست جدید → انتخاب خودکار</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <AdminInput
-                      value={fbNameFa}
-                      placeholder="نام فارسی *"
-                      onChange={(e) => setFbNameFa(e.target.value)}
-                    />
-                    <AdminInput
-                      value={fbNameEn}
-                      placeholder="نام انگلیسی"
-                      onChange={(e) => setFbNameEn(e.target.value)}
-                    />
-                  </div>
+              {pickOpen && !selectedPlayer ? (
+                <div className="absolute z-20 mt-0.5 max-h-52 w-full overflow-y-auto rounded-xl border border-border/60 bg-[#0f1824] shadow-xl">
+                  {pickOptions.length === 0 ? (
+                    <p className="px-3 py-3 text-center text-[11px] font-bold text-secondary">
+                      پیدا نشد — از «+ بازیکن» بساز
+                    </p>
+                  ) : (
+                    pickOptions.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className="flex w-full items-center justify-between gap-2 border-b border-border/25 px-3 py-2 text-right last:border-0 hover:bg-primary/15"
+                        onClick={() => applyPlayer(f, true)}
+                      >
+                        <span className="text-xs font-black text-text">{f.nameFa}</span>
+                        <span className="truncate text-[10px] text-secondary">
+                          {f.nameEn || f.nationalityFa || ""}
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              ) : null}
+
+              {showQuick ? (
+                <div className="grid gap-1.5 rounded-lg border border-coin/30 bg-coin/5 p-2 sm:grid-cols-2">
+                  <AdminInput
+                    value={fbNameFa}
+                    placeholder="نام فارسی *"
+                    onChange={(e) => setFbNameFa(e.target.value)}
+                  />
+                  <AdminInput
+                    value={fbNameEn}
+                    placeholder="انگلیسی"
+                    onChange={(e) => setFbNameEn(e.target.value)}
+                  />
                   <AdminInput
                     value={fbAliases}
-                    placeholder="جایگزین با |"
+                    placeholder="لقب |"
+                    className="sm:col-span-2"
                     onChange={(e) => setFbAliases(e.target.value)}
                   />
-                  <div className="grid grid-cols-2 gap-2">
-                    <AdminInput
-                      value={fbNation}
-                      placeholder="ملیت"
-                      onChange={(e) => setFbNation(e.target.value)}
-                    />
-                    <AdminInput
-                      value={fbPos}
-                      placeholder="پست"
-                      onChange={(e) => setFbPos(e.target.value)}
-                    />
-                  </div>
+                  <AdminInput
+                    value={fbNation}
+                    placeholder="ملیت"
+                    onChange={(e) => setFbNation(e.target.value)}
+                  />
+                  <AdminInput
+                    value={fbPos}
+                    placeholder="پست"
+                    onChange={(e) => setFbPos(e.target.value)}
+                  />
                   <AdminButton
                     type="button"
                     variant="soft"
+                    className="sm:col-span-2 !py-1.5"
                     disabled={busy || !fbNameFa.trim()}
-                    onClick={() => void saveFootballer({ selectAfter: true })}
+                    onClick={() => void saveFootballer(true)}
                   >
                     ذخیره و انتخاب
                   </AdminButton>
@@ -668,82 +718,50 @@ export default function AdminMysteryPage() {
               ) : null}
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-2">
-              <AdminLabel label="دسته">
-                <AdminSelect
-                  value={categorySlug}
-                  onChange={(e) => setCategorySlug(e.target.value)}
-                >
-                  {MYSTERY_CATEGORIES.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.titleFa}
-                    </option>
-                  ))}
-                </AdminSelect>
-              </AdminLabel>
-              <AdminLabel label="سختی معما">
-                <AdminSelect
-                  value={difficulty}
-                  onChange={(e) => setDifficulty(e.target.value)}
-                >
-                  {DIFFS.map((d) => (
-                    <option key={d.value} value={d.value}>
-                      {d.label}
-                    </option>
-                  ))}
-                </AdminSelect>
-              </AdminLabel>
+            <div className="grid grid-cols-2 gap-2">
+              <AdminSelect
+                value={categorySlug}
+                onChange={(e) => setCategorySlug(e.target.value)}
+              >
+                {MYSTERY_CATEGORIES.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.titleFa}
+                  </option>
+                ))}
+              </AdminSelect>
+              <AdminSelect
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value)}
+              >
+                {DIFFS.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </AdminSelect>
             </div>
 
-            <button
-              type="button"
-              className="text-[11px] font-bold text-secondary underline-offset-2 hover:underline"
-              onClick={() => setShowAdvanced((v) => !v)}
-            >
-              {showAdvanced ? "بستن تنظیمات پیشرفته" : "تنظیمات پیشرفته (عنوان / کلید)"}
-            </button>
-            {showAdvanced ? (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <AdminLabel label="عنوان داخلی">
-                  <AdminInput
-                    value={puzzleTitle}
-                    onChange={(e) => setPuzzleTitle(e.target.value)}
-                  />
-                </AdminLabel>
-                <AdminLabel label="کلید یکتا">
-                  <AdminInput
-                    value={puzzleKey}
-                    placeholder="خودکار ساخته می‌شود"
-                    onChange={(e) => setPuzzleKey(e.target.value)}
-                  />
-                </AdminLabel>
-              </div>
-            ) : null}
-
-            {/* Compact clues */}
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[11px] font-black text-secondary">
-                  سرنخ‌ها · {faNum(clueFillCount)}/۵ پر شده
-                </h3>
-                <span className="text-[10px] font-bold text-secondary">
-                  جوایز = آقای گل / پاس‌گل · لقب = اسم مستعار
-                </span>
+            {/* Dense clue table */}
+            <div className="overflow-hidden rounded-xl border border-border/50">
+              <div className="grid grid-cols-[2rem_7.5rem_1fr_3rem] gap-0 border-b border-border/40 bg-[#0c1420] px-2 py-1.5 text-[9px] font-black text-secondary">
+                <span>#</span>
+                <span>نوع</span>
+                <span>متن سرنخ</span>
+                <span></span>
               </div>
               {clues.map((c, i) => (
                 <div
                   key={c.order}
-                  className="grid gap-2 rounded-xl border border-border/45 bg-[#0f1824]/45 p-2.5 sm:grid-cols-[auto_9.5rem_1fr_auto]"
+                  className={`grid grid-cols-[2rem_7.5rem_1fr_3rem] items-center gap-1 border-b border-border/25 px-2 py-1.5 last:border-0 ${
+                    c.textFa.trim() ? "bg-[#0f1824]/40" : "bg-transparent"
+                  }`}
                 >
-                  <div className="flex items-center gap-1 sm:flex-col sm:items-start">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-[11px] font-black text-primary">
-                      {faNum(i + 1)}
-                    </span>
-                    <span className="text-[10px] font-bold text-secondary">
-                      {faNum(c.baseScore)}
-                    </span>
+                  <div className="text-center">
+                    <div className="text-[11px] font-black text-primary">{faNum(i + 1)}</div>
+                    <div className="text-[8px] font-bold text-secondary">{faNum(c.baseScore)}</div>
                   </div>
                   <AdminSelect
+                    className="!rounded-lg !px-1.5 !py-1 !text-[11px]"
                     value={c.type}
                     onChange={(e) =>
                       updateClue(i, { type: e.target.value as MysteryClueType })
@@ -756,26 +774,25 @@ export default function AdminMysteryPage() {
                     ))}
                   </AdminSelect>
                   <AdminInput
+                    className="!rounded-lg !px-2 !py-1.5 !text-[12px]"
                     value={c.textFa}
                     placeholder={CLUE_PLACEHOLDERS[i]}
                     onChange={(e) => updateClue(i, { textFa: e.target.value })}
                   />
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-col gap-0.5">
                     <button
                       type="button"
-                      title="بالا"
                       disabled={i === 0}
                       onClick={() => moveClue(i, -1)}
-                      className="rounded-md border border-border/50 px-2 py-1 text-[10px] font-black text-secondary disabled:opacity-30"
+                      className="rounded border border-border/40 text-[9px] leading-none text-secondary disabled:opacity-25"
                     >
                       ↑
                     </button>
                     <button
                       type="button"
-                      title="پایین"
-                      disabled={i === clues.length - 1}
+                      disabled={i === 4}
                       onClick={() => moveClue(i, 1)}
-                      className="rounded-md border border-border/50 px-2 py-1 text-[10px] font-black text-secondary disabled:opacity-30"
+                      className="rounded border border-border/40 text-[9px] leading-none text-secondary disabled:opacity-25"
                     >
                       ↓
                     </button>
@@ -784,17 +801,45 @@ export default function AdminMysteryPage() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-border/35 pt-3">
+            <button
+              type="button"
+              className="text-[10px] font-bold text-secondary hover:text-text"
+              onClick={() => setShowMore((v) => !v)}
+            >
+              {showMore ? "− پیشرفته" : "+ پیشرفته (عنوان / کلید)"}
+            </button>
+            {showMore ? (
+              <div className="grid gap-2 sm:grid-cols-2">
+                <AdminLabel label="عنوان">
+                  <AdminInput
+                    value={puzzleTitle}
+                    onChange={(e) => setPuzzleTitle(e.target.value)}
+                  />
+                </AdminLabel>
+                <AdminLabel label="کلید">
+                  <AdminInput
+                    value={puzzleKey}
+                    placeholder="خودکار"
+                    onChange={(e) => setPuzzleKey(e.target.value)}
+                  />
+                </AdminLabel>
+              </div>
+            ) : null}
+
+            {/* Actions */}
+            <div className="sticky bottom-2 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-border/50 bg-[#121c2a]/95 px-3 py-2 backdrop-blur">
               <AdminButton
                 type="button"
                 variant="ghost"
+                className="!py-1.5 !text-xs"
                 disabled={busy || !footballerId}
                 onClick={() => void savePuzzle()}
               >
-                ذخیره پیش‌نویس
+                پیش‌نویس
               </AdminButton>
               <AdminButton
                 type="button"
+                className="!py-1.5 !text-xs"
                 disabled={busy || !canPublish}
                 onClick={() => void savePuzzle(true)}
               >
@@ -804,67 +849,32 @@ export default function AdminMysteryPage() {
                 <AdminButton
                   type="button"
                   variant="danger"
+                  className="!py-1.5 !text-xs"
                   disabled={busy}
                   onClick={() => void savePuzzle(false)}
                 >
                   لغو انتشار
                 </AdminButton>
               ) : null}
-              {!canPublish ? (
-                <span className="text-[10px] font-bold text-secondary">
-                  {!footballerId
-                    ? "فوتبالیست انتخاب نشده"
-                    : `${faNum(5 - clueFillCount)} سرنخ خالی مانده`}
-                </span>
-              ) : null}
-            </div>
-
-            {/* Live preview */}
-            <div className="rounded-xl border border-border/40 bg-bg/30">
-              <button
-                type="button"
-                className="flex w-full items-center justify-between px-3 py-2 text-[11px] font-black text-secondary"
-                onClick={() => setShowPreview((v) => !v)}
-              >
-                پیش‌نمایش بازیکن
-                <span>{showPreview ? "▲" : "▼"}</span>
-              </button>
-              {showPreview ? (
-                <div className="space-y-1.5 border-t border-border/30 px-3 pb-3 pt-2">
-                  <p className="text-[10px] font-bold text-secondary">
-                    {selectedPlayer
-                      ? `پاسخ مخفی: ${selectedPlayer.nameFa}`
-                      : "هنوز فوتبالیست انتخاب نشده"}
-                  </p>
-                  {clues.map((c, i) => (
-                    <div
-                      key={c.order}
-                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${
-                        c.textFa.trim()
-                          ? "border border-primary/25 bg-primary/8 text-text"
-                          : "border border-dashed border-border/40 text-secondary"
-                      }`}
-                    >
-                      <span className="text-primary">{faNum(i + 1)}. </span>
-                      {c.textFa.trim() || "— خالی —"}
-                      <span className="mr-2 text-[9px] text-secondary">
-                        ({MYSTERY_CLUE_TYPE_LABELS[c.type]} · {faNum(c.baseScore)})
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
+              <span className="text-[10px] font-bold text-secondary">
+                {!footballerId
+                  ? "فوتبالیست انتخاب نشده"
+                  : clueFillCount < 5
+                    ? `${faNum(5 - clueFillCount)} سرنخ خالی`
+                    : "آماده انتشار"}
+              </span>
             </div>
           </AdminPanel>
 
-          <AdminPanel className="space-y-2">
-            <h2 className="text-sm font-black">لیست معماها</h2>
+          {/* Side list */}
+          <AdminPanel className="!p-3 space-y-2 xl:sticky xl:top-3">
+            <h2 className="text-sm font-black">معماها ({faNum(filteredPuzzles.length)})</h2>
             <AdminInput
               value={listQuery}
-              placeholder="جست‌وجو در معماها…"
+              placeholder="جست‌وجو…"
               onChange={(e) => setListQuery(e.target.value)}
             />
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {(
                 [
                   ["all", "همه"],
@@ -876,10 +886,10 @@ export default function AdminMysteryPage() {
                   key={id}
                   type="button"
                   onClick={() => setPubFilter(id)}
-                  className={`rounded-lg border px-2 py-1 text-[10px] font-black ${
+                  className={`rounded-md border px-1.5 py-0.5 text-[9px] font-black ${
                     pubFilter === id
                       ? "border-primary/50 bg-primary/15 text-primary"
-                      : "border-border/50 text-secondary"
+                      : "border-border/40 text-secondary"
                   }`}
                 >
                   {label}
@@ -887,6 +897,7 @@ export default function AdminMysteryPage() {
               ))}
             </div>
             <AdminSelect
+              className="!py-1.5 !text-[11px]"
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
             >
@@ -897,21 +908,16 @@ export default function AdminMysteryPage() {
                 </option>
               ))}
             </AdminSelect>
-
-            <div className="max-h-[36rem] overflow-y-auto">
+            <div className="max-h-[min(70vh,36rem)] overflow-y-auto">
               <AdminList>
                 {filteredPuzzles.length === 0 ? (
-                  <AdminEmpty>
-                    {puzzles.length === 0
-                      ? "هنوز معمایی نیست — از فرم بساز یا seed را اجرا کن"
-                      : "با این فیلتر چیزی پیدا نشد"}
-                  </AdminEmpty>
+                  <AdminEmpty>معمایی نیست</AdminEmpty>
                 ) : (
                   filteredPuzzles.map((p, i) => (
                     <AdminListItem
                       key={p.id}
                       first={i === 0}
-                      className={`cursor-pointer transition hover:bg-primary/5 ${
+                      className={`!py-2 cursor-pointer hover:bg-primary/5 ${
                         puzzleId === p.id ? "!bg-primary/10" : ""
                       }`}
                     >
@@ -921,10 +927,10 @@ export default function AdminMysteryPage() {
                         onClick={() => editPuzzle(p)}
                       >
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-black text-text">
+                          <div className="truncate text-[11px] font-black text-text">
                             {p.footballer?.nameFa ?? p.titleFa ?? p.key}
                           </div>
-                          <div className="text-[10px] font-bold text-secondary">
+                          <div className="truncate text-[9px] font-bold text-secondary">
                             {MYSTERY_CATEGORIES.find((c) => c.slug === p.categorySlug)?.titleFa ??
                               p.categorySlug}{" "}
                             · {DIFFS.find((d) => d.value === p.difficulty)?.label ?? p.difficulty}

@@ -3,12 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AdminBadge,
-  AdminButton,
   AdminEmpty,
   AdminError,
-  AdminGuide,
   AdminInput,
-  AdminLabel,
   AdminList,
   AdminListItem,
   AdminPageHeader,
@@ -16,7 +13,6 @@ import {
   AdminPanel,
   AdminSelect,
   AdminSkeleton,
-  AdminStatChip,
   faNum,
   useDebouncedValue,
 } from "@/components/admin/adminUi";
@@ -93,6 +89,22 @@ const KIND_FA: Record<string, string> = {
   RANKED_DUEL: "رنکد",
   SOLO: "سولو",
 };
+
+const STATUS_FA: Record<string, { label: string; tone: "ok" | "warn" | "info" | "muted" | "danger" }> = {
+  COMPLETED: { label: "تمام", tone: "ok" },
+  PLAYING: { label: "در حال", tone: "info" },
+  WAITING: { label: "انتظار", tone: "warn" },
+  CANCELLED: { label: "لغو", tone: "muted" },
+  EXPIRED: { label: "منقضی", tone: "muted" },
+};
+
+function statusTone(status: string) {
+  return STATUS_FA[status]?.tone ?? "muted";
+}
+
+function statusLabel(status: string) {
+  return STATUS_FA[status]?.label ?? status;
+}
 
 export default function AdminMatchesPage() {
   const [rows, setRows] = useState<MatchListRow[]>([]);
@@ -187,74 +199,72 @@ export default function AdminMatchesPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <AdminPageHeader title="گزارش بازی" subtitle="تاریخچه مچ‌ها · انسان و بات" />
-      <AdminGuide
-        summary="لیست مچ‌ها برای دیباگ دوئل و عملکرد بات. گزارش سؤال جدا در «گزارش‌ها» است."
-        steps={[
-          "فیلتر بات/انسان، نوع و وضعیت را بزن.",
-          "روی جزئیات بزن تا جواب‌های هر seat را ببینی.",
-          "جستجو روی نام بازیکن، تلفن، slug بات یا id مچ کار می‌کند.",
-        ]}
+    <div className="space-y-3 pb-8">
+      <AdminPageHeader
+        title="گزارش بازی"
+        subtitle="تاریخچه مچ"
+        action={
+          <div className="flex flex-wrap gap-1.5">
+            <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+              کل <span className="font-black text-text">{faNum(total)}</span>
+            </span>
+            <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary">
+              بات <span className="font-black text-coin">{faNum(botMatches)}</span>
+            </span>
+          </div>
+        }
       />
-
-      <div className="flex flex-wrap gap-2">
-        <AdminStatChip label="کل" value={faNum(total)} />
-        <AdminStatChip label="بات‌مچ" value={faNum(botMatches)} tone="text-coin" />
-      </div>
 
       <AdminError message={error} />
 
-      <div className="flex flex-wrap items-end gap-2">
-        <AdminLabel label="جستجو" className="min-w-[10rem] flex-1">
-          <AdminInput
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="نام / تلفن / slug / id"
-          />
-        </AdminLabel>
-        <AdminLabel label="نوع" className="w-40">
-          <AdminSelect value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="">همه</option>
-            <option value="FRIENDLY_DUEL">دوستانه</option>
-            <option value="RANKED_DUEL">رنکد</option>
-            <option value="SOLO">سولو</option>
-          </AdminSelect>
-        </AdminLabel>
-        <AdminLabel label="وضعیت" className="w-40">
-          <AdminSelect value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">همه</option>
-            <option value="COMPLETED">COMPLETED</option>
-            <option value="WAITING">WAITING</option>
-            <option value="PLAYING">PLAYING</option>
-            <option value="CANCELLED">CANCELLED</option>
-            <option value="EXPIRED">EXPIRED</option>
-          </AdminSelect>
-        </AdminLabel>
-        <AdminLabel label="حریف" className="w-36">
-          <AdminSelect value={bot} onChange={(e) => setBot(e.target.value)}>
-            <option value="">همه</option>
-            <option value="1">بات</option>
-            <option value="0">انسان</option>
-          </AdminSelect>
-        </AdminLabel>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <AdminInput
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="جستجو: نام · تلفن · id"
+          aria-label="جستجو"
+        />
+        <AdminSelect value={kind} onChange={(e) => setKind(e.target.value)} aria-label="نوع">
+          <option value="">نوع: همه</option>
+          <option value="FRIENDLY_DUEL">دوستانه</option>
+          <option value="RANKED_DUEL">رنکد</option>
+          <option value="SOLO">سولو</option>
+        </AdminSelect>
+        <AdminSelect value={status} onChange={(e) => setStatus(e.target.value)} aria-label="وضعیت">
+          <option value="">وضعیت: همه</option>
+          <option value="COMPLETED">تمام</option>
+          <option value="WAITING">انتظار</option>
+          <option value="PLAYING">در حال</option>
+          <option value="CANCELLED">لغو</option>
+          <option value="EXPIRED">منقضی</option>
+        </AdminSelect>
+        <AdminSelect value={bot} onChange={(e) => setBot(e.target.value)} aria-label="حریف">
+          <option value="">حریف: همه</option>
+          <option value="1">بات</option>
+          <option value="0">انسان</option>
+        </AdminSelect>
       </div>
 
       {detail ? (
-        <AdminPanel className="space-y-3 !p-3">
+        <AdminPanel className="space-y-2.5 !p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-black text-text">
-              جزئیات · {detail.id.slice(0, 10)}…
-            </h2>
-            <AdminButton type="button" variant="ghost" onClick={() => setDetail(null)}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-sm font-black text-text">جزئیات</h2>
+              <AdminBadge>{KIND_FA[detail.kind] ?? detail.kind}</AdminBadge>
+              <AdminBadge tone={statusTone(detail.status)}>{statusLabel(detail.status)}</AdminBadge>
+              {detail.isBotMatch ? <AdminBadge tone="warn">بات</AdminBadge> : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => setDetail(null)}
+              className="rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary hover:text-primary"
+            >
               بستن
-            </AdminButton>
+            </button>
           </div>
-          <div className="flex flex-wrap gap-2 text-[11px] font-bold text-secondary">
-            <AdminBadge>{KIND_FA[detail.kind] ?? detail.kind}</AdminBadge>
-            <AdminBadge tone="info">{detail.status}</AdminBadge>
-            {detail.isBotMatch ? <AdminBadge tone="warn">بات</AdminBadge> : null}
-          </div>
+          <p className="font-mono text-[10px] text-secondary" dir="ltr">
+            {detail.id}
+          </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {detail.players.map((p) => (
               <div
@@ -262,7 +272,7 @@ export default function AdminMatchesPage() {
                 className="rounded-xl border border-border/40 bg-[#0f1824]/60 px-3 py-2"
               >
                 <div className="text-xs font-black text-text">
-                  Seat {p.seat} ·{" "}
+                  صندلی {faNum(p.seat)} ·{" "}
                   {p.user?.displayName ??
                     (p.botPersona
                       ? `${p.botPersona.avatarKey} ${p.botPersona.displayName}`
@@ -271,7 +281,7 @@ export default function AdminMatchesPage() {
                         : "—")}
                 </div>
                 <div className="mt-0.5 text-[10px] font-bold text-secondary">
-                  امتیاز {faNum(p.score)}
+                  {faNum(p.score)} امتیاز
                   {p.botTier ? ` · ${p.botTier}` : ""}
                   {p.user ? ` · L${faNum(p.user.level)} · Elo ${faNum(p.user.ratingClassic)}` : ""}
                   {p.botPersona ? ` · ${p.botPersona.slug}` : ""}
@@ -279,26 +289,30 @@ export default function AdminMatchesPage() {
               </div>
             ))}
           </div>
-          <div className="max-h-80 space-y-1.5 overflow-y-auto">
-            {detail.turns.map((t) => (
-              <div
-                key={`${t.seat}-${t.questionIndex}`}
-                className="rounded-lg border border-border/30 px-2.5 py-1.5 text-[11px]"
-              >
-                <span className="font-black text-secondary">
-                  S{t.seat} Q{t.questionIndex + 1}
-                </span>{" "}
-                <span className="font-bold text-text">
-                  {t.question?.promptFa?.slice(0, 60) ?? t.question?.key ?? "—"}
-                </span>
-                <span className="text-secondary">
-                  {" "}
-                  → {t.selectedKey ?? "—"}
-                  {t.isCorrect == null ? "" : t.isCorrect ? " ✓" : " ✗"}
-                  {t.timeMs != null ? ` · ${faNum(t.timeMs)}ms` : ""}
-                </span>
-              </div>
-            ))}
+          <div className="max-h-72 space-y-1 overflow-y-auto">
+            {detail.turns.length === 0 ? (
+              <p className="text-[11px] font-bold text-secondary">نوبتی ثبت نشده</p>
+            ) : (
+              detail.turns.map((t) => (
+                <div
+                  key={`${t.seat}-${t.questionIndex}`}
+                  className="rounded-lg border border-border/30 px-2 py-1.5 text-[11px]"
+                >
+                  <span className="font-black text-secondary">
+                    ص{faNum(t.seat)} س{faNum(t.questionIndex + 1)}
+                  </span>{" "}
+                  <span className="font-bold text-text">
+                    {t.question?.promptFa?.slice(0, 56) ?? t.question?.key ?? "—"}
+                  </span>
+                  <span className="text-secondary">
+                    {" "}
+                    → {t.selectedKey ?? "—"}
+                    {t.isCorrect == null ? "" : t.isCorrect ? " ✓" : " ✗"}
+                    {t.timeMs != null ? ` · ${faNum(t.timeMs)}ms` : ""}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </AdminPanel>
       ) : null}
@@ -310,40 +324,45 @@ export default function AdminMatchesPage() {
           {rows.map((m) => {
             const host = m.players.find((p) => p.seat === 0);
             const opp = m.players.find((p) => p.seat === 1);
+            const open = detail?.id === m.id;
             return (
-              <AdminListItem key={m.id}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
+              <AdminListItem key={m.id} className={open ? "!bg-primary/5" : ""}>
+                <button
+                  type="button"
+                  disabled={detailBusy}
+                  onClick={() => void openDetail(m.id)}
+                  className="flex w-full flex-wrap items-start justify-between gap-2 text-right disabled:opacity-60"
+                >
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <AdminBadge>{KIND_FA[m.kind] ?? m.kind}</AdminBadge>
-                      <AdminBadge tone="info">{m.status}</AdminBadge>
+                      <AdminBadge tone={statusTone(m.status)}>{statusLabel(m.status)}</AdminBadge>
                       {m.isBotMatch ? <AdminBadge tone="warn">بات</AdminBadge> : null}
                     </div>
                     <div className="mt-1 text-sm font-black text-text">
                       {host?.displayName ?? "میزبان"}{" "}
-                      <span className="text-secondary">
-                        ({faNum(host?.score ?? 0)})
-                      </span>{" "}
-                      vs{" "}
-                      {opp?.avatarKey ? `${opp.avatarKey} ` : ""}
-                      {opp?.displayName ?? "—"}{" "}
-                      <span className="text-secondary">
-                        ({faNum(opp?.score ?? 0)})
-                      </span>
+                      <span className="text-secondary">({faNum(host?.score ?? 0)})</span>
+                      {m.kind === "SOLO" ? null : (
+                        <>
+                          {" "}
+                          vs {opp?.avatarKey ? `${opp.avatarKey} ` : ""}
+                          {opp?.displayName ?? "—"}{" "}
+                          <span className="text-secondary">({faNum(opp?.score ?? 0)})</span>
+                        </>
+                      )}
                     </div>
                     <div className="mt-0.5 text-[10px] font-bold text-secondary">
-                      {m.id} · {new Date(m.updatedAt).toLocaleString("fa-IR")}
+                      <span dir="ltr">{m.id.slice(0, 12)}…</span>
+                      <span className="mx-1 opacity-40">·</span>
+                      {new Date(m.updatedAt).toLocaleString("fa-IR")}
+                      <span className="mx-1 opacity-40">·</span>
+                      {faNum(m.questionCount)} سؤال
                     </div>
                   </div>
-                  <AdminButton
-                    type="button"
-                    variant="ghost"
-                    disabled={detailBusy}
-                    onClick={() => void openDetail(m.id)}
-                  >
-                    جزئیات
-                  </AdminButton>
-                </div>
+                  <span className="shrink-0 rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary">
+                    {open ? "باز" : "جزئیات"}
+                  </span>
+                </button>
               </AdminListItem>
             );
           })}
