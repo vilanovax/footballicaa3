@@ -1,6 +1,6 @@
-import Profile2Client from "./Profile2Client";
+import { redirect } from "next/navigation";
 
-/** Lab route for iterating profile UX — ship stays at `/prototype/profile`. */
-export default function Profile2Page() {
-  return <Profile2Client />;
+/** Profile 2 design shipped — canonical route is `/prototype/profile`. */
+export default function Profile2Redirect() {
+  redirect("/prototype/profile");
 }

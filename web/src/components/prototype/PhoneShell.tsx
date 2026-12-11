@@ -15,7 +15,7 @@ const sideTabs = [
   { href: "/prototype/home2", label: "خانه", icon: "⌂", key: "home" },
   { href: "/prototype/missions2", label: "مأموریت", icon: "⚑", key: "missions" },
   { href: "/prototype/rankings2", label: "رتبه", icon: "◆", key: "rankings" },
-  { href: "/prototype/profile2", label: "پروفایل", icon: "☺", key: "profile" },
+  { href: "/prototype/profile", label: "پروفایل", icon: "☺", key: "profile" },
 ];
 
 function isTabActive(pathname: string, href: string) {
@@ -99,7 +99,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
 
           <div className="flex items-center justify-between gap-2">
             <Link
-              href="/prototype/profile2"
+              href="/prototype/profile"
               className="flex min-h-11 min-w-0 items-center gap-2.5"
             >
               <div className="relative shrink-0">

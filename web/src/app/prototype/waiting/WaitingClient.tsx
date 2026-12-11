@@ -150,6 +150,7 @@ export function WaitingClient() {
 
     const tactical = data.match?.ruleVersion?.startsWith("tactical");
     const rival = data.match?.ruleVersion?.startsWith("category-rival");
+    const mystery = data.match?.ruleVersion?.startsWith("mystery");
     const playMode = tactical
       ? data.match?.kind === "RANKED_DUEL"
         ? "tactical-ranked"
@@ -160,6 +161,10 @@ export function WaitingClient() {
           ? "ranked"
           : "friendly";
     if (data.match?.status === "COMPLETED") {
+      if (mystery) {
+        router.replace(`/prototype/mystery?matchId=${matchId}`);
+        return;
+      }
       router.replace(
         `/prototype/result?mode=${playMode}&matchId=${matchId}&score=${data.score ?? 0}&total=${tactical ? 30 : 10}`,
       );
@@ -171,6 +176,10 @@ export function WaitingClient() {
       return;
     }
     if (data.canPlay) {
+      if (mystery) {
+        router.replace(`/prototype/mystery?matchId=${matchId}`);
+        return;
+      }
       router.replace(`/prototype/arena?mode=${playMode}&matchId=${matchId}`);
     }
   }, [matchId, router]);
@@ -327,6 +336,10 @@ export function WaitingClient() {
         setError(data.error || "پذیرش ناموفق");
         return;
       }
+      if (data.ruleVersion?.startsWith("mystery")) {
+        router.push(`/prototype/mystery?matchId=${data.matchId}`);
+        return;
+      }
       const mode = data.ruleVersion?.startsWith("tactical")
         ? "tactical"
         : data.ruleVersion?.startsWith("category-rival")
@@ -365,6 +378,24 @@ export function WaitingClient() {
         continued?: boolean;
       };
       if (!res.ok || !data.ok) {
+        // Auto-bot may have settled during the drama wait — re-check and exit lobby.
+        const st = await fetch(`/api/duel/${encodeURIComponent(matchId)}`, {
+          cache: "no-store",
+        }).then((r) => r.json() as Promise<{
+          ok?: boolean;
+          match?: { status?: string; ruleVersion?: string };
+          score?: number;
+        }>).catch(() => null);
+        if (st?.match?.status === "COMPLETED") {
+          if (st.match.ruleVersion?.startsWith("mystery")) {
+            router.replace(`/prototype/mystery?matchId=${matchId}`);
+            return;
+          }
+          router.replace(
+            `/prototype/result?mode=friendly&matchId=${matchId}&score=${st.score ?? 0}&total=10`,
+          );
+          return;
+        }
         setError(data.error || "پیدا کردن حریف ناموفق");
         setSearching(false);
         await load();
@@ -376,6 +407,9 @@ export function WaitingClient() {
       const rival =
         data.ruleVersion?.startsWith("category-rival") ||
         state?.match?.ruleVersion?.startsWith("category-rival");
+      const mystery =
+        data.ruleVersion?.startsWith("mystery") ||
+        state?.match?.ruleVersion?.startsWith("mystery");
       const arenaMode =
         state?.match?.kind === "RANKED_DUEL" && tactical
           ? "tactical-ranked"
@@ -386,6 +420,12 @@ export function WaitingClient() {
               : "friendly";
       // Short "connected" hold so the find doesn't feel instant after the API.
       await new Promise<void>((r) => window.setTimeout(r, 700));
+      if (mystery) {
+        router.replace(
+          `/prototype/mystery?matchId=${matchId}&score=${data.hostScore ?? state?.score ?? 0}`,
+        );
+        return;
+      }
       if (tactical && (data.continued || (data.status && data.status !== "COMPLETED"))) {
         router.replace(`/prototype/arena?mode=${arenaMode}&matchId=${matchId}`);
         return;

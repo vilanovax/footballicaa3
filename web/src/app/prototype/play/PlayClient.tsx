@@ -84,6 +84,7 @@ const SPOTLIGHT_MODES: SpecialMode[] = [
 const MORE_MODES: SpecialMode[] = [
   { href: "/prototype/arena?mode=higher", title: "بیشتر/کمتر", blurb: "سولو · یک غلط = تمام", tone: "play-gate-fan", icon: "scale" },
   { href: "/prototype/arena?mode=higher-duel", title: "بیشتر · حریف", blurb: "زنجیره مشترک", tone: "play-gate-money", icon: "scale" },
+  { href: "/prototype/mystery?duel=1", title: "من کی‌ام؟ · حریف", blurb: "۵ معما · صندلی مستقل", tone: "play-gate-primary", icon: "shadow" },
   { href: "/prototype/arena?mode=practice", title: "تمرین", blurb: "بدون جایزه", tone: "play-gate-primary", icon: "path" },
   { href: "/prototype/arena?mode=survival", title: "بقا", blurb: "۳ جان", tone: "play-gate-fan", icon: "heart" },
   { href: "/prototype/arena?mode=marathon", title: "ماراتن", blurb: "تا ۹۰ سؤال", tone: "play-gate-rating", icon: "path" },
@@ -238,6 +239,9 @@ function arenaHref(d: DuelItem) {
   if (d.ruleVersion?.startsWith("higher")) {
     return `/prototype/arena?mode=higher-duel&matchId=${d.matchId}`;
   }
+  if (d.ruleVersion?.startsWith("mystery")) {
+    return `/prototype/mystery?matchId=${d.matchId}`;
+  }
   const mode = d.kind === "RANKED_DUEL" ? "ranked" : "friendly";
   return `/prototype/arena?mode=${mode}&matchId=${d.matchId}`;
 }
@@ -251,15 +255,17 @@ function duelModeLabel(d: DuelItem) {
   const tactical = d.ruleVersion?.startsWith("tactical");
   const rival = d.ruleVersion?.startsWith("category-rival");
   const higher = d.ruleVersion?.startsWith("higher");
+  const mystery = d.ruleVersion?.startsWith("mystery");
   if (tactical && ranked) return "تاکتیک رتبه‌ای";
   if (tactical) return "تاکتیک";
   if (rival) return "دربی دسته";
   if (higher) return "بیشتر/کمتر";
+  if (mystery) return "من کی هستم؟";
   if (ranked) return "رتبه‌ای";
   return "کلاسیک";
 }
 
-type InviteRule = "classic" | "tactical" | "category-rival" | "higher-duel";
+type InviteRule = "classic" | "tactical" | "category-rival" | "higher-duel" | "mystery-duel";
 
 const INVITE_RULES: { id: InviteRule; title: string; blurb: string; href: string }[] = [
   {
@@ -285,6 +291,12 @@ const INVITE_RULES: { id: InviteRule; title: string; blurb: string; href: string
     title: "بیشتر/کمتر",
     blurb: "زنجیره مشترک",
     href: "/prototype/arena?mode=higher-duel&private=1",
+  },
+  {
+    id: "mystery-duel",
+    title: "من کی هستم؟",
+    blurb: "۵ معما · صندلی مستقل",
+    href: "/prototype/mystery?duel=1&private=1",
   },
 ];
 
@@ -534,15 +546,19 @@ function RankedClimbHero() {
 function KickoffLanes({
   freeSlots,
   higherLowerEnabled,
+  mysteryPlayerDuelEnabled,
 }: {
   freeSlots: number;
   higherLowerEnabled: boolean;
+  mysteryPlayerDuelEnabled: boolean;
 }) {
   const duelLocked = freeSlots <= 0;
   const [inviteOpen, setInviteOpen] = useState(false);
-  const inviteRules = higherLowerEnabled
-    ? INVITE_RULES
-    : INVITE_RULES.filter((r) => r.id !== "higher-duel");
+  const inviteRules = INVITE_RULES.filter((r) => {
+    if (r.id === "higher-duel" && !higherLowerEnabled) return false;
+    if (r.id === "mystery-duel" && !mysteryPlayerDuelEnabled) return false;
+    return true;
+  });
 
   return (
     <section aria-label="بازی جدید" className="space-y-2.5">
@@ -652,15 +668,21 @@ function KickoffLanes({
   );
 }
 
-function SpotlightModes({ higherLowerEnabled }: { higherLowerEnabled: boolean }) {
+function SpotlightModes({
+  higherLowerEnabled,
+  mysteryPlayerDuelEnabled,
+}: {
+  higherLowerEnabled: boolean;
+  mysteryPlayerDuelEnabled: boolean;
+}) {
   const [open, setOpen] = useState(false);
-  const moreModes = higherLowerEnabled
-    ? MORE_MODES
-    : MORE_MODES.filter(
-        (m) =>
-          !m.href.includes("mode=higher") &&
-          !m.href.includes("mode=higher-duel"),
-      );
+  const moreModes = MORE_MODES.filter((m) => {
+    if (!higherLowerEnabled && (m.href.includes("mode=higher") || m.href.includes("mode=higher-duel"))) {
+      return false;
+    }
+    if (!mysteryPlayerDuelEnabled && m.href.includes("mystery?duel=1")) return false;
+    return true;
+  });
 
   return (
     <section aria-label="چالش‌های سریع" className="space-y-2">
@@ -871,8 +893,15 @@ export default function PlayClient({ initial }: { initial: PlayBootstrap }) {
         <RankedClimbHero />
       ) : null}
 
-      <KickoffLanes freeSlots={freeSlots} higherLowerEnabled={initial.higherLowerEnabled} />
-      <SpotlightModes higherLowerEnabled={initial.higherLowerEnabled} />
+      <KickoffLanes
+        freeSlots={freeSlots}
+        higherLowerEnabled={initial.higherLowerEnabled}
+        mysteryPlayerDuelEnabled={initial.mysteryPlayerDuelEnabled}
+      />
+      <SpotlightModes
+        higherLowerEnabled={initial.higherLowerEnabled}
+        mysteryPlayerDuelEnabled={initial.mysteryPlayerDuelEnabled}
+      />
       <LobbyFooter activeDuels={activeDuels} maxDuels={maxDuels} freeSlots={freeSlots} />
     </div>
   );

@@ -52,6 +52,11 @@ export const MYSTERY_RULE = "mystery-v1";
 export const DEFAULT_WRONG_PENALTY = 5;
 export const DEFAULT_MIN_CORRECT_SCORE = 5;
 
+/** True for mystery solo + duel rule versions (prefix match). */
+export function isMysteryRule(ruleVersion: string | null | undefined): boolean {
+  return typeof ruleVersion === "string" && ruleVersion.startsWith("mystery");
+}
+
 export type MysteryClue = {
   order: number;
   type: MysteryClueType;
@@ -68,6 +73,19 @@ export type MysteryPuzzleState = {
   wrongGuesses: number;
   status: MysteryPuzzleStateStatus;
   score: number;
+};
+
+/** Per-seat progress stored inside MysteryHand.states for duel (v2). */
+export type MysterySeatProgress = {
+  currentIndex: number;
+  totalScore: number;
+  status: "PLAYING" | "COMPLETED";
+  states: MysteryPuzzleState[];
+};
+
+export type MysteryHandStatesV2 = {
+  v: 2;
+  bySeat: Record<string, MysterySeatProgress>;
 };
 
 export type ClientMysteryClue = {

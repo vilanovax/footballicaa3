@@ -325,6 +325,7 @@ model GameConfig {
   /** Mystery Player («من کی هستم؟») solo classic. */
   mysteryPlayerSoloEnabled  Boolean  @default(true)
   /** Mystery Player duel — keep off until duel engine ships. */
+  /** Async sequential mystery duel (shared puzzles, independent seats). */
   mysteryPlayerDuelEnabled  Boolean  @default(false)
   /** Extra score penalty per wrong guess in Mystery Player. */
   mysteryWrongPenalty       Int      @default(5)

@@ -29,6 +29,7 @@ export type PlayBootstrap = {
   authed: boolean;
   mine: MineBootstrap | null;
   higherLowerEnabled: boolean;
+  mysteryPlayerDuelEnabled: boolean;
 };
 
 export type MissionsBootstrap = {
@@ -77,18 +78,21 @@ export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
 export async function loadPlayBootstrap(): Promise<PlayBootstrap> {
   await requireRequest();
   const user = await getSessionUser().catch(() => null);
-  const higherLowerEnabled = await getGameConfig()
-    .then((cfg) => cfg.higherLowerEnabled)
-    .catch(() => true);
+  const flags = await getGameConfig()
+    .then((cfg) => ({
+      higherLowerEnabled: cfg.higherLowerEnabled,
+      mysteryPlayerDuelEnabled: cfg.mysteryPlayerDuelEnabled,
+    }))
+    .catch(() => ({ higherLowerEnabled: true, mysteryPlayerDuelEnabled: false }));
   if (!user) {
-    return { authed: false, mine: null, higherLowerEnabled };
+    return { authed: false, mine: null, ...flags };
   }
 
   const mine = await settled(listMyDuels(user.id));
   return {
     authed: true,
     mine: mine ? { ok: true, ...mine } : null,
-    higherLowerEnabled,
+    ...flags,
   };
 }
 

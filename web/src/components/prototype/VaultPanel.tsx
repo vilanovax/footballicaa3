@@ -117,13 +117,19 @@ function applySnap(
   if (Array.isArray(data.tiers) && data.tiers.length) setters.setTiers(data.tiers);
 }
 
-export function VaultPanel() {
+export function VaultPanel({
+  startCollapsed = false,
+}: {
+  /** Profile fold: show a slim summary until the player opens the vault. */
+  startCollapsed?: boolean;
+} = {}) {
   const [wallet, setWallet] = useState(0);
   const [stored, setStored] = useState(0);
   const [level, setLevel] = useState(1);
   const [toast, setToast] = useState<string | null>(null);
   const [pulse, setPulse] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [expanded, setExpanded] = useState(!startCollapsed);
   const [tiers, setTiers] = useState<VaultTier[]>(DEFAULT_VAULT_TIERS);
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(false);
@@ -248,6 +254,51 @@ export function VaultPanel() {
     );
   }
 
+  if (startCollapsed && !expanded) {
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        className="flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-start transition active:scale-[0.99]"
+        style={{
+          borderColor: `${tier.accent}44`,
+          background:
+            "linear-gradient(165deg, #1e3044 0%, #121c28 100%)",
+        }}
+      >
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-[13px] font-black"
+          style={{
+            borderColor: `${tier.accent}66`,
+            color: tier.accent,
+            background: `${tier.accent}18`,
+          }}
+        >
+          🔒
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[13px] font-black text-text">گاوصندوق</span>
+            <span
+              className="rounded-full px-1.5 py-0.5 text-[9px] font-black"
+              style={{
+                background: `${tier.accent}22`,
+                color: tier.accent,
+              }}
+            >
+              Lv {tier.level.toLocaleString("fa-IR")}
+            </span>
+          </div>
+          <div className="mt-0.5 text-[10px] font-bold tabular-nums text-secondary">
+            {formatMoney(stored)} / {formatMoney(tier.capacity)}
+            {wallet > 0 ? ` · جیب ${formatMoney(wallet)}` : ""}
+          </div>
+        </div>
+        <span className="shrink-0 text-[10px] font-black text-primary">باز</span>
+      </button>
+    );
+  }
+
   return (
     <section
       className={`relative overflow-hidden rounded-[20px] border p-3 ${pulse ? "vault-pulse" : ""}`}
@@ -271,16 +322,27 @@ export function VaultPanel() {
             بردها را اینجا قفل کن
           </p>
         </div>
-        <span
-          className="rounded-full px-2 py-0.5 text-[10px] font-black"
-          style={{
-            background: `${tier.accent}22`,
-            color: tier.accent,
-            border: `1px solid ${tier.accent}55`,
-          }}
-        >
-          Lv {tier.level.toLocaleString("fa-IR")} · {tier.nameFa}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span
+            className="rounded-full px-2 py-0.5 text-[10px] font-black"
+            style={{
+              background: `${tier.accent}22`,
+              color: tier.accent,
+              border: `1px solid ${tier.accent}55`,
+            }}
+          >
+            Lv {tier.level.toLocaleString("fa-IR")} · {tier.nameFa}
+          </span>
+          {startCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              className="text-[10px] font-bold text-secondary"
+            >
+              جمع
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <VaultMeter

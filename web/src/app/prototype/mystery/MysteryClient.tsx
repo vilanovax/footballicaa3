@@ -21,14 +21,20 @@ type FinishPayload = {
   totalScore: number;
   solvedCount?: number;
   rewards?: { xp: number; coin: number; money: number } | null;
+  opponentScore?: number | null;
+  won?: boolean | null;
+  duel?: boolean;
 };
 
 export default function MysteryClient() {
   const router = useRouter();
   const search = useSearchParams();
   const resumeId = search.get("matchId");
+  const wantDuel = search.get("duel") === "1";
+  const wantPrivate = search.get("private") === "1";
 
   const [matchId, setMatchId] = useState<string | null>(resumeId);
+  const [duel, setDuel] = useState(wantDuel);
   const [puzzle, setPuzzle] = useState<ClientMysteryPuzzleView | null>(null);
   const [totalScore, setTotalScore] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -40,11 +46,13 @@ export default function MysteryClient() {
   const [selected, setSelected] = useState<SearchHit | null>(null);
   const [reveal, setReveal] = useState<MysteryRevealPayload | null>(null);
   const [finished, setFinished] = useState<FinishPayload | null>(null);
+  const [waitingOpp, setWaitingOpp] = useState(false);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const boot = useCallback(async () => {
     setLoading(true);
     setError("");
+    setWaitingOpp(false);
     try {
       if (resumeId) {
         const res = await fetch(`/api/mystery/state?matchId=${encodeURIComponent(resumeId)}`);
@@ -55,18 +63,73 @@ export default function MysteryClient() {
           puzzle?: ClientMysteryPuzzleView | null;
           totalScore?: number;
           finished?: boolean;
+          duel?: boolean;
+          waitingForOpponent?: boolean;
+          opponentScore?: number | null;
+          won?: boolean | null;
         };
         if (res.status === 401) {
-          router.push("/prototype/login?next=/prototype/mystery");
+          router.push(
+            `/prototype/login?next=${encodeURIComponent(`/prototype/mystery?matchId=${resumeId}`)}`,
+          );
           return;
         }
         if (!res.ok || !data.ok) throw new Error(data.error || "بارگذاری ناموفق");
         setMatchId(data.matchId ?? resumeId);
+        setDuel(Boolean(data.duel));
         setPuzzle(data.puzzle ?? null);
         setTotalScore(data.totalScore ?? 0);
-        if (data.finished) {
-          setFinished({ totalScore: data.totalScore ?? 0 });
+        if (data.waitingForOpponent) {
+          router.replace(`/prototype/waiting?matchId=${data.matchId ?? resumeId}`);
+          return;
         }
+        if (data.finished) {
+          setFinished({
+            totalScore: data.totalScore ?? 0,
+            opponentScore: data.opponentScore ?? null,
+            won: data.won ?? null,
+            duel: Boolean(data.duel),
+          });
+        }
+      } else if (wantDuel) {
+        const res = await fetch("/api/duel/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: "FRIENDLY_DUEL",
+            rule: "mystery",
+            private: wantPrivate,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          matchId?: string;
+        };
+        if (res.status === 401) {
+          router.push("/prototype/login?next=/prototype/mystery?duel=1");
+          return;
+        }
+        if (!res.ok || !data.ok || !data.matchId) {
+          throw new Error(data.error || "شروع دوئل ناموفق");
+        }
+        setDuel(true);
+        setMatchId(data.matchId);
+        router.replace(`/prototype/mystery?matchId=${data.matchId}`);
+        const stateRes = await fetch(
+          `/api/mystery/state?matchId=${encodeURIComponent(data.matchId)}`,
+        );
+        const stateData = (await stateRes.json()) as {
+          ok?: boolean;
+          error?: string;
+          puzzle?: ClientMysteryPuzzleView | null;
+          totalScore?: number;
+        };
+        if (!stateRes.ok || !stateData.ok) {
+          throw new Error(stateData.error || "بارگذاری معما ناموفق");
+        }
+        setPuzzle(stateData.puzzle ?? null);
+        setTotalScore(stateData.totalScore ?? 0);
       } else {
         const res = await fetch("/api/mystery/start", {
           method: "POST",
@@ -86,6 +149,7 @@ export default function MysteryClient() {
         if (!res.ok || !data.ok || !data.matchId || !data.puzzle) {
           throw new Error(data.error || "شروع ناموفق");
         }
+        setDuel(false);
         setMatchId(data.matchId);
         setPuzzle(data.puzzle);
         router.replace(`/prototype/mystery?matchId=${data.matchId}`);
@@ -95,7 +159,7 @@ export default function MysteryClient() {
     } finally {
       setLoading(false);
     }
-  }, [resumeId, router]);
+  }, [resumeId, router, wantDuel, wantPrivate]);
 
   useEffect(() => {
     void boot();
@@ -237,19 +301,30 @@ export default function MysteryClient() {
         ok?: boolean;
         error?: string;
         matchDone?: boolean;
+        waitingForOpponent?: boolean;
         puzzle?: ClientMysteryPuzzleView;
         totalScore?: number;
         solvedCount?: number;
         rewards?: { xp: number; coin: number; money: number } | null;
+        opponentScore?: number | null;
+        won?: boolean | null;
       };
       if (!res.ok || !data.ok) throw new Error(data.error || "خطا");
       setReveal(null);
       if (typeof data.totalScore === "number") setTotalScore(data.totalScore);
+      if (data.waitingForOpponent && matchId) {
+        setWaitingOpp(true);
+        router.replace(`/prototype/waiting?matchId=${matchId}`);
+        return;
+      }
       if (data.matchDone) {
         setFinished({
           totalScore: data.totalScore ?? totalScore,
           solvedCount: data.solvedCount,
           rewards: data.rewards,
+          opponentScore: data.opponentScore ?? null,
+          won: data.won ?? null,
+          duel,
         });
         setPuzzle(null);
       } else if (data.puzzle) {
@@ -271,14 +346,37 @@ export default function MysteryClient() {
     );
   }
 
+  if (waitingOpp) {
+    return (
+      <div className="space-y-3 py-8 text-center">
+        <p className="text-sm font-black text-secondary">در انتظار حریف…</p>
+      </div>
+    );
+  }
+
   if (finished) {
     return (
       <div className="space-y-4 pb-6">
-        <p className="text-[11px] font-bold text-primary">من کی هستم؟</p>
-        <h1 className="text-2xl font-black text-text">پایان مسابقه</h1>
+        <p className="text-[11px] font-bold text-primary">
+          {finished.duel ? "من کی هستم؟ · دوئل" : "من کی هستم؟"}
+        </p>
+        <h1 className="text-2xl font-black text-text">
+          {finished.duel
+            ? finished.won === true
+              ? "برد!"
+              : finished.won === false
+                ? "باخت"
+                : "پایان دوئل"
+            : "پایان مسابقه"}
+        </h1>
         <div className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-center">
-          <p className="text-[11px] font-bold text-secondary">امتیاز کل</p>
+          <p className="text-[11px] font-bold text-secondary">امتیاز تو</p>
           <p className="text-4xl font-black text-primary">{faNum(finished.totalScore)}</p>
+          {typeof finished.opponentScore === "number" ? (
+            <p className="mt-2 text-xs font-bold text-secondary">
+              حریف: {faNum(finished.opponentScore)}
+            </p>
+          ) : null}
           {typeof finished.solvedCount === "number" ? (
             <p className="mt-1 text-xs font-bold text-secondary">
               حل‌شده: {faNum(finished.solvedCount)} معما
@@ -299,7 +397,7 @@ export default function MysteryClient() {
           </div>
         ) : null}
         <Link
-          href="/prototype/mystery"
+          href={finished.duel ? "/prototype/mystery?duel=1" : "/prototype/mystery"}
           className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center"
           onClick={() => {
             setFinished(null);
@@ -309,10 +407,10 @@ export default function MysteryClient() {
           بازی دوباره
         </Link>
         <Link
-          href="/prototype/solo"
+          href={finished.duel ? "/prototype/play" : "/prototype/solo"}
           className="block text-center text-[11px] font-bold text-secondary"
         >
-          بازگشت به سولو
+          {finished.duel ? "بازگشت به پلی" : "بازگشت به سولو"}
         </Link>
       </div>
     );

@@ -63,6 +63,11 @@ import {
   loadCategoryRivalMeta,
   CATEGORY_RIVAL_RULE,
 } from "./category-rival";
+import { isMysteryRule } from "@/lib/mystery/types";
+import {
+  acceptMysteryDuel,
+  fillMysteryBot,
+} from "@/lib/mystery/duel";
 
 const MAINT_INTERVAL_MS = 15_000;
 let lastMaintAt = 0;
@@ -553,6 +558,9 @@ export async function acceptDuelInvite(opts: {
   }
   if (isTacticalRule(match.ruleVersion)) {
     return acceptTacticalInvite(opts);
+  }
+  if (isMysteryRule(match.ruleVersion)) {
+    return acceptMysteryDuel(opts);
   }
   if (match.status !== "WAITING") {
     throw Object.assign(
@@ -1081,6 +1089,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
   const grid = await loadGridPublic(match.id, me.seat);
   const gridOpen = grid?.status === "OPEN";
   const gridTurn = Boolean(gridOpen && grid?.yourTurn);
+  const mystery = isMysteryRule(match.ruleVersion);
 
   return {
     match: {
@@ -1101,32 +1110,40 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
     score: me.score,
     correctCount,
     nextIndex,
-    canPlay: gridTurn
-      ? true
-      : !me.finished &&
-        (status === "PLAYING" || status === "YOUR_TURN") &&
-        nextIndex !== null,
+    canPlay: mystery
+      ? !me.finished && (status === "PLAYING" || status === "YOUR_TURN")
+      : gridTurn
+        ? true
+        : !me.finished &&
+          (status === "PLAYING" || status === "YOUR_TURN") &&
+          nextIndex !== null,
     waitingForOpponent: gridOpen
       ? !gridTurn
       : me.finished && status === "WAITING",
-    step: gridTurn
-      ? ("grid" as const)
-      : gridOpen
-        ? ("wait" as const)
-        : me.finished
-          ? status === "COMPLETED"
-            ? ("done" as const)
-            : ("wait" as const)
-          : ("play" as const),
+    step: mystery
+      ? me.finished
+        ? status === "COMPLETED"
+          ? ("done" as const)
+          : ("wait" as const)
+        : ("play" as const)
+      : gridTurn
+        ? ("grid" as const)
+        : gridOpen
+          ? ("wait" as const)
+          : me.finished
+            ? status === "COMPLETED"
+              ? ("done" as const)
+              : ("wait" as const)
+            : ("play" as const),
     // Always expose the hand while OPEN/SCORED so the arena can stay on the board
     // during the opponent's turn (instead of the join lobby).
-    grid: grid ?? null,
+    grid: mystery ? null : grid ?? null,
     categoryTitle: rivalMeta?.categoryTitle ?? null,
     categorySlug: rivalMeta?.categorySlug ?? null,
     friendlyBotAfterSeconds: config.friendlyBotAfterSeconds,
     botEtaSeconds,
-    secondsPerQuestion: isHigherSuddenRule(match.ruleVersion) ? 0 : 15,
-    questions,
+    secondsPerQuestion: mystery || isHigherSuddenRule(match.ruleVersion) ? 0 : 15,
+    questions: mystery ? [] : questions,
     elo:
       revealScores && me.ratingBefore != null && me.ratingDelta != null
         ? {
@@ -1359,8 +1376,8 @@ export async function joinOpenDuel(opts: {
   guestUserId: string;
   guestLevel: number;
   kind: MatchKind;
-  /** classic = default 10Q. higher / tactical / category-rival = specialty queues. */
-  rule?: "classic" | "higher" | "tactical" | "category-rival";
+  /** classic = default 10Q. higher / tactical / category-rival / mystery = specialty queues. */
+  rule?: "classic" | "higher" | "tactical" | "category-rival" | "mystery";
 }) {
   if (!isDuelKind(opts.kind)) {
     throw Object.assign(new Error("نوع مچ دوئل نیست"), { status: 400 });
@@ -1371,10 +1388,17 @@ export async function joinOpenDuel(opts: {
   const tactical = opts.rule === "tactical";
   const rival = opts.rule === "category-rival";
   const higher = opts.rule === "higher";
+  const mystery = opts.rule === "mystery";
   if (higher) {
     const cfg = await loadGameConfig();
     if (!cfg.higherLowerEnabled) {
       throw Object.assign(new Error("مود بیشتر یا کمتر الان خاموش است"), { status: 403 });
+    }
+  }
+  if (mystery) {
+    const cfg = await loadGameConfig();
+    if (!cfg.mysteryPlayerDuelEnabled) {
+      throw Object.assign(new Error("دوئل «من کی هستم؟» الان خاموش است"), { status: 403 });
     }
   }
   const candidates = await prisma.match.findMany({
@@ -1388,17 +1412,20 @@ export async function joinOpenDuel(opts: {
           ? { ruleVersion: CATEGORY_RIVAL_RULE }
           : higher
             ? { ruleVersion: { startsWith: "higher" } }
-            : {
-                NOT: {
-                  OR: [
-                    { ruleVersion: { startsWith: "tactical" } },
-                    { ruleVersion: { startsWith: "category-rival" } },
-                    { ruleVersion: { startsWith: "higher" } },
-                  ],
-                },
-              }),
+            : mystery
+              ? { ruleVersion: { startsWith: "mystery" } }
+              : {
+                  NOT: {
+                    OR: [
+                      { ruleVersion: { startsWith: "tactical" } },
+                      { ruleVersion: { startsWith: "category-rival" } },
+                      { ruleVersion: { startsWith: "higher" } },
+                      { ruleVersion: { startsWith: "mystery" } },
+                    ],
+                  },
+                }),
       deadlineAt: { gt: new Date() },
-      // Classic / higher / rival: host finished seat. Tactical: host waiting after round handoff.
+      // Classic / higher / rival / mystery: host finished seat. Tactical: host waiting after round handoff.
       ...(tactical
         ? { players: { none: { seat: 1 } } }
         : { players: { some: { seat: 0, finished: true } } }),
@@ -1494,6 +1521,9 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
   }
   if (isTacticalRule(match.ruleVersion)) {
     return runTacticalBotFill({ matchId: opts.matchId, hostUserId: opts.hostUserId });
+  }
+  if (isMysteryRule(match.ruleVersion)) {
+    return fillMysteryBot(opts);
   }
   if (!canUseBot(match.kind, config.rankedBotEnabled)) {
     throw Object.assign(new Error("این مود جستجوی سریع ندارد"), { status: 400 });

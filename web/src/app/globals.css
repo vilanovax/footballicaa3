@@ -1040,12 +1040,21 @@ button {
 
 .profile2-player-card.profile-card {
   width: 100%;
-  max-width: 22rem;
+  max-width: 20.5rem;
+}
+
+.profile2-player-card .profile-card__tile {
+  aspect-ratio: 5 / 5.4;
 }
 
 .profile2-player-card .profile-card__name {
   font-family: var(--font-display);
   font-weight: 900;
+  font-size: 1.15rem;
+}
+
+.profile2-player-card .profile-card__footer {
+  padding: 4px 14px 6px;
 }
 
 .profile2-player-card .profile-card__contact {
@@ -1849,6 +1858,42 @@ button {
     0 3px 0 #2d8e5d,
     0 6px 14px rgba(105, 221, 160, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Farsify Folder experiment — toggle via TACTIC_PICK_UI in ArenaClient */
+.tactic-pick-board.is-folder {
+  overflow: visible;
+  gap: 0.55rem;
+}
+
+.tactic-pick-folder-wrap {
+  position: relative;
+  display: flex;
+  min-height: 17.5rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  padding: 0.75rem 0.25rem 0.35rem;
+}
+
+.tactic-pick-folder {
+  max-width: 100%;
+}
+
+.tactic-pick-folder.is-busy {
+  pointer-events: none;
+  opacity: 0.72;
+  filter: saturate(0.85);
+}
+
+.tactic-pick-folder-hint {
+  margin-top: 0.85rem;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(232, 240, 236, 0.72);
 }
 
 @keyframes tacticPickCardIn {

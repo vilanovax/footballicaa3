@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { MatchKind } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
 import { createCategoryRivalDuel, createDuelInvite, createTacticalDuel } from "@/lib/duel";
+import { createMysteryDuel } from "@/lib/mystery/duel";
 import {
   assertSameOrigin,
   rateLimitOrThrow,
@@ -37,12 +38,47 @@ export async function POST(req: Request) {
       body.mode === "higher" ||
       body.mode === "higher-duel" ||
       body.rule === "higher-duel";
+    const mystery =
+      body.rule === "mystery" ||
+      body.mode === "mystery" ||
+      body.mode === "mystery-duel" ||
+      body.rule === "mystery-duel";
     const categoryRival =
       body.rule === "category-rival" ||
       body.mode === "category-rival" ||
       body.rule === "rival" ||
       body.mode === "rival";
     const kind = (body.kind ?? "FRIENDLY_DUEL") as MatchKind;
+    if (mystery) {
+      if (kind !== "FRIENDLY_DUEL") {
+        return NextResponse.json(
+          { ok: false, error: "دوئل من کی هستم؟ فعلاً فقط دوستانه است" },
+          { status: 400 },
+        );
+      }
+      const created = await createMysteryDuel({
+        hostUserId: user.id,
+        hostLevel: user.level,
+        kind,
+        isPrivate: body.isPrivate === true || body.private === true,
+      });
+      return NextResponse.json({
+        ok: true,
+        matchId: created.match.id,
+        kind: created.match.kind,
+        status: created.match.status,
+        ruleVersion: created.ruleVersion,
+        questionCount: created.questionCount,
+        deadlineAt: created.match.deadlineAt,
+        deadlineHours: created.deadlineHours,
+        seat: created.seat,
+        inviteCode: created.inviteCode,
+        isPrivate: created.isPrivate,
+        handId: created.handId,
+        secondsPerQuestion: 0,
+        questions: [],
+      });
+    }
     if (categoryRival) {
       if (kind !== "FRIENDLY_DUEL") {
         return NextResponse.json(

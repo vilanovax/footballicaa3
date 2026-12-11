@@ -306,6 +306,148 @@ async function main() {
     assert(on.res.ok && on.json.ok, `re-enable: ${JSON.stringify(on.json)}`);
   });
 
+  // —— Duel: host plays → WAITING → bot fill → COMPLETED ——
+  let duelMatchId = null;
+
+  await step("duel-enable-flag", async () => {
+    const cfgGet = await api(jar, "/api/admin/config");
+    if (!cfgGet.res.ok || !cfgGet.json.ok) {
+      console.log("(not admin — assume duel flag) ");
+      return;
+    }
+    const on = await api(jar, "/api/admin/config", {
+      method: "PATCH",
+      body: { mysteryPlayerDuelEnabled: true },
+    });
+    assert(on.res.ok && on.json.ok, `duel enable: ${JSON.stringify(on.json)}`);
+  });
+
+  await step("duel-clear-active", async () => {
+    const mine = await api(jar, "/api/duel/mine");
+    if (!mine.res.ok || !mine.json.ok) {
+      console.log("(mine unavailable — skip clear) ");
+      return;
+    }
+    for (const item of mine.json.items || []) {
+      await api(jar, "/api/duel/cancel", {
+        method: "POST",
+        body: { matchId: item.matchId, action: "CANCEL" },
+      });
+    }
+  });
+
+  await step("duel-create", async () => {
+    const c = await api(jar, "/api/duel/create", {
+      method: "POST",
+      body: { kind: "FRIENDLY_DUEL", rule: "mystery" },
+    });
+    assert(c.res.ok && c.json.ok, `duel create: ${JSON.stringify(c.json)}`);
+    assert(c.json.ruleVersion?.startsWith("mystery"), "rule mystery");
+    assert(typeof c.json.matchId === "string", "duel matchId");
+    duelMatchId = c.json.matchId;
+    const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(duelMatchId)}`);
+    assert(st.res.ok && st.json.ok && st.json.duel === true, `duel state: ${JSON.stringify(st.json)}`);
+    assert(st.json.puzzle?.cluesRevealed === 1, "duel first clue");
+  });
+
+  await step("duel-host-finish-seat", async () => {
+    const { PrismaClient } = await import("@prisma/client");
+    const prisma = new PrismaClient();
+    try {
+      let guard = 0;
+      while (guard++ < 16) {
+        const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(duelMatchId)}`);
+        assert(st.res.ok && st.json.ok, `duel mid state: ${JSON.stringify(st.json)}`);
+        if (st.json.waitingForOpponent || st.json.matchStatus === "WAITING") {
+          assert(st.json.waitingForOpponent === true || st.json.seatFinished === true, "waiting");
+          return;
+        }
+        if (st.json.finished) {
+          throw new Error("duel finished before bot — unexpected");
+        }
+        if (st.json.puzzle?.status === "ACTIVE") {
+          const hand = await prisma.mysteryHand.findUnique({ where: { matchId: duelMatchId } });
+          assert(hand, "duel hand");
+          const raw = hand.states;
+          let puzzleId = null;
+          if (raw && typeof raw === "object" && raw.v === 2) {
+            const seat = raw.bySeat?.["0"];
+            puzzleId = seat?.states?.[seat.currentIndex ?? 0]?.puzzleId;
+          } else if (Array.isArray(raw)) {
+            puzzleId = raw[hand.currentIndex]?.puzzleId;
+          }
+          assert(puzzleId, "duel current puzzleId");
+          const puzzle = await prisma.mysteryPuzzle.findUnique({
+            where: { id: puzzleId },
+            select: { footballerId: true },
+          });
+          const g = await api(jar, "/api/mystery/guess", {
+            method: "POST",
+            body: { matchId: duelMatchId, footballerId: puzzle.footballerId },
+          });
+          assert(g.res.ok && g.json.ok && g.json.correct === true, `duel guess: ${JSON.stringify(g.json)}`);
+        }
+        const adv = await api(jar, "/api/mystery/advance", {
+          method: "POST",
+          body: { matchId: duelMatchId },
+        });
+        assert(adv.res.ok && adv.json.ok, `duel advance: ${JSON.stringify(adv.json)}`);
+        if (adv.json.waitingForOpponent) {
+          return;
+        }
+        if (adv.json.matchDone) {
+          throw new Error("host seat settled whole match without opponent");
+        }
+      }
+      throw new Error("duel host seat did not reach WAITING");
+    } finally {
+      await prisma.$disconnect();
+    }
+  });
+
+  await step("duel-fill-bot", async () => {
+    const f = await api(jar, "/api/duel/fill-bot", {
+      method: "POST",
+      body: { matchId: duelMatchId },
+    });
+    assert(f.res.ok && f.json.ok, `fill-bot: ${JSON.stringify(f.json)}`);
+    assert(f.json.status === "COMPLETED", `status ${f.json.status}`);
+    assert(typeof f.json.botScore === "number", "botScore");
+    assert(typeof f.json.hostScore === "number", "hostScore");
+    assert(f.json.rewards, "host rewards after bot");
+  });
+
+  await step("duel-finished-state", async () => {
+    const st = await api(jar, `/api/mystery/state?matchId=${encodeURIComponent(duelMatchId)}`);
+    assert(st.res.ok && st.json.ok, `duel final: ${JSON.stringify(st.json)}`);
+    assert(st.json.finished === true, "duel finished");
+    assert(st.json.matchStatus === "COMPLETED", "match COMPLETED");
+    assert(typeof st.json.opponentScore === "number", "opponentScore revealed");
+  });
+
+  await step("duel-toggle-rejects-create", async () => {
+    const cfgGet = await api(jar, "/api/admin/config");
+    if (!cfgGet.res.ok || !cfgGet.json.ok) {
+      console.log("(not admin — skip duel toggle) ");
+      return;
+    }
+    const off = await api(jar, "/api/admin/config", {
+      method: "PATCH",
+      body: { mysteryPlayerDuelEnabled: false },
+    });
+    assert(off.res.ok && off.json.ok, `duel disable: ${JSON.stringify(off.json)}`);
+    const blocked = await api(jar, "/api/duel/create", {
+      method: "POST",
+      body: { kind: "FRIENDLY_DUEL", rule: "mystery" },
+    });
+    assert(blocked.res.status === 403, `expected 403 got ${blocked.res.status}`);
+    const on = await api(jar, "/api/admin/config", {
+      method: "PATCH",
+      body: { mysteryPlayerDuelEnabled: true },
+    });
+    assert(on.res.ok && on.json.ok, `duel re-enable: ${JSON.stringify(on.json)}`);
+  });
+
   console.log(`\nOK ${steps.length} steps` + (correctId ? ` (solved id=${correctId.slice(0, 8)}…)` : ""));
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * FINAL profile UI (Ship) — live user + edit sheet (name / username / avatar).
+ * Ship profile — holographic player card + compact career strip.
  */
 
 import Link from "next/link";
@@ -9,12 +9,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DarkButton } from "@/components/prototype/ui";
 import { VaultPanel } from "@/components/prototype/VaultPanel";
-import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import {
   ProfileEditSheet,
   type ProfileEditValues,
 } from "@/components/prototype/ProfileEditSheet";
+import ProfileCard from "@/components/farsify/profile-card";
 import { demoPlayer } from "@/lib/prototype-data";
+import { avatarSrcResolved } from "@/lib/avatars";
 import { leagueFromRating } from "@/lib/league";
 import { faNum, faPercent, faRatio } from "@/lib/fa-num";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
@@ -45,12 +46,6 @@ type CategoryStat = {
   accuracyPct: number;
 };
 
-const trophies = [
-  { id: "classic", icon: "🏅", label: "کلاسیک" },
-  { id: "speed", icon: "⚡", label: "سرعت" },
-  { id: "streak", icon: "🔥", label: "زنجیره" },
-];
-
 function fallbackUser(): ProfileUser {
   return {
     displayName: demoPlayer.displayName,
@@ -73,6 +68,7 @@ export default function ProfilePage() {
   const [user, setUser] = useState<ProfileUser | null>(null);
   const [categoryStats, setCategoryStats] = useState<CategoryStat[]>([]);
   const [loading, setLoading] = useState(true);
+  const [catsOpen, setCatsOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -155,11 +151,23 @@ export default function ProfilePage() {
   const winRate = Math.round(
     (demoPlayer.wins / Math.max(demoPlayer.wins + demoPlayer.losses, 1)) * 100,
   );
-  const usernameLabel = view?.username
-    ? view.username.startsWith("@")
-      ? view.username
-      : `@${view.username}`
-    : null;
+  const handleClean = view?.username?.replace(/^@/, "") || "player";
+  const avatarUrl = view
+    ? avatarSrcResolved(view.avatarKey, view.displayName || handleClean)
+    : "";
+  const cardTitle = view
+    ? `${view.league} · سطح ${view.level.toLocaleString("fa-IR")}`
+    : "";
+
+  const rankedCats = useMemo(() => {
+    return [...categoryStats].sort((a, b) => {
+      const scoreA = a.roundsWon * 3 + a.accuracyPct + a.attemptCount;
+      const scoreB = b.roundsWon * 3 + b.accuracyPct + b.attemptCount;
+      return scoreB - scoreA;
+    });
+  }, [categoryStats]);
+
+  const visibleCats = catsOpen ? rankedCats : rankedCats.slice(0, 3);
 
   const editInitial = useMemo<ProfileEditValues>(
     () => ({
@@ -241,118 +249,80 @@ export default function ProfilePage() {
   if (!view) {
     return (
       <div className="space-y-3 pb-2" aria-busy="true">
-        <div className="h-36 animate-pulse rounded-[24px] border border-border/40 bg-elevated/40" />
-        <div className="h-24 animate-pulse rounded-2xl border border-border/40 bg-elevated/30" />
+        <div className="mx-auto h-72 w-full max-w-[22rem] animate-pulse rounded-[28px] border border-border/40 bg-elevated/40" />
         <div className="h-20 animate-pulse rounded-2xl border border-border/40 bg-elevated/30" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-3 pb-2">
+    <div className="profile-ship space-y-2.5 pb-2">
       {toast ? (
         <div className="rounded-xl border border-primary/40 bg-primary/15 px-3 py-2 text-center text-[11px] font-black text-primary">
           {toast}
         </div>
       ) : null}
 
+      <section className="profile2-card-stage" aria-labelledby="profile-name">
+        <h1 id="profile-name" className="sr-only">
+          {view.displayName}
+        </h1>
+        <ProfileCard
+          className="profile2-player-card mx-auto"
+          avatarUrl={avatarUrl}
+          miniAvatarUrl={avatarUrl}
+          name={view.displayName}
+          title={cardTitle}
+          handle={handleClean}
+          status={`Elo ${view.ratingClassic.toLocaleString("fa-IR")} · آنلاین`}
+          statusColor="#69dda0"
+          contactText="ویرایش"
+          onContactClick={() => {
+            setError("");
+            setEditOpen(true);
+          }}
+          theme="dark"
+          backdropColor="#1a5c40"
+          radius={18}
+          holo={0.8}
+          glare={0.55}
+          enableTilt
+          tiltStrength={12}
+          parallax={8}
+          enableMobileTilt
+          autoPreview={false}
+          intro
+        />
+      </section>
+
       <section
-        className="hero-matchday-card relative overflow-hidden p-3.5"
-        aria-labelledby="profile-name"
+        aria-label="کارنامه و سطح"
+        className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
       >
-        <div className="pointer-events-none absolute -left-10 -top-8 h-32 w-32 rounded-full bg-primary/16 blur-3xl" />
-        <div className="pointer-events-none absolute -right-8 bottom-0 h-28 w-28 rounded-full bg-rating/12 blur-3xl" />
-
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="relative shrink-0">
-            <PlayerAvatar
-              name={view.displayName}
-              avatarKey={view.avatarKey}
-              size="lg"
-            />
-            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-xp px-1.5 py-0.5 text-[10px] font-black leading-none text-bg shadow">
-              {view.level.toLocaleString("fa-IR")}
-            </span>
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <h1 id="profile-name" className="truncate text-base font-black leading-tight text-text">
-              {view.displayName}
-            </h1>
-            <p className="mt-0.5 truncate text-[11px] font-extrabold text-primary">
-              {demoPlayer.title}
-            </p>
-            <p className="mt-0.5 truncate text-[10px] font-bold text-secondary">
-              {usernameLabel ?? "بدون یوزرنیم"}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <div className="rounded-xl border border-rating/45 bg-rating/10 px-2.5 py-1.5 text-center shadow-[0_0_16px_rgba(110,168,254,0.2)]">
-              <div className="text-[10px] font-black text-rating/80">{view.league}</div>
-              <div className="mt-0.5 text-base font-black tabular-nums leading-none text-rating">
-                {view.ratingClassic.toLocaleString("fa-IR")}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setEditOpen(true);
-              }}
-              className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/12 px-3 text-[10px] font-black text-primary"
-            >
-              ویرایش
-            </button>
-          </div>
-        </div>
-
-        <div className="relative z-10 mt-3">
-          <div className="mb-1 text-[11px] font-black text-xp">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-black text-xp">
             {xpLeft > 0
               ? `تا سطح ${nextLevel.toLocaleString("fa-IR")}`
               : "آماده ارتقا سطح"}
-          </div>
-          <div
-            className="h-2 overflow-hidden rounded-full border border-border/70 bg-bg p-0.5"
-            aria-label={`پیشرفت سطح ${xpPct} درصد`}
-          >
-            <div
-              className="h-full rounded-full bg-gradient-to-l from-xp to-[#9F82E8] shadow-[0_0_10px_rgba(196,173,242,0.45)]"
-              style={{ width: `${xpPct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="relative z-10 mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {trophies.map((t) => (
-            <span
-              key={t.id}
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-border/70 bg-bg/55 px-2 py-1 text-[10px] font-extrabold text-text"
-            >
-              <span aria-hidden>{t.icon}</span>
-              {t.label}
+          </span>
+          <div className="flex items-center gap-2">
+            <span className="num-fa text-[10px] font-bold text-secondary">
+              {xpPct.toLocaleString("fa-IR")}٪
             </span>
-          ))}
+            <Link href="/prototype/rankings2" className="text-[10px] font-black text-rating">
+              رتبه
+            </Link>
+          </div>
         </div>
-      </section>
-
-      <VaultPanel />
-
-      <section
-        aria-label="آمار حرفه"
-        className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
-      >
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-xs font-black text-text">کارنامه</h2>
-          <Link
-            href="/prototype/rankings2"
-            className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-[11px] font-black text-rating"
-          >
-            جدول رتبه
-          </Link>
+        <div
+          className="mb-2.5 h-1.5 overflow-hidden rounded-full bg-bg"
+          aria-label={`پیشرفت سطح ${xpPct} درصد`}
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-l from-xp to-[#9F82E8]"
+            style={{ width: `${xpPct}%` }}
+          />
         </div>
-
         <div className="grid grid-cols-3 gap-1.5">
           {[
             {
@@ -371,111 +341,93 @@ export default function ProfilePage() {
               color: "text-coin",
             },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-xl bg-bg/50 px-1 py-2 text-center">
-              <div className={`text-sm font-black tabular-nums leading-none ${stat.color}`}>
+            <div key={stat.label} className="rounded-xl bg-bg/50 px-1 py-1.5 text-center">
+              <div className={`text-[13px] font-black tabular-nums leading-none ${stat.color}`}>
                 {stat.value}
               </div>
-              <div className="mt-1 text-[10px] font-bold text-secondary">{stat.label}</div>
+              <div className="mt-1 text-[9px] font-bold text-secondary">{stat.label}</div>
             </div>
           ))}
         </div>
       </section>
 
-      <section
-        aria-label="آمار دسته‌ها"
-        className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
-      >
+      <section aria-label="آمار دسته‌ها" className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xs font-black text-text">قدرت دسته‌ها</h2>
-            <p className="mt-0.5 text-[10px] font-bold text-secondary">
-              درست و برد راند تاکتیک
-            </p>
-          </div>
-          <Link
-            href="/prototype/arena?mode=tactical"
-            className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-[11px] font-black text-primary"
-          >
+          <h2 className="text-xs font-black text-text">قدرت دسته‌ها</h2>
+          <Link href="/prototype/arena?mode=tactical" className="text-[11px] font-black text-primary">
             تاکتیک
           </Link>
         </div>
 
         {loading ? (
-          <div className="space-y-2" aria-hidden>
-            <div className="h-12 animate-pulse rounded-xl bg-elevated/40" />
-            <div className="h-12 animate-pulse rounded-xl bg-elevated/30" />
+          <div className="space-y-1.5" aria-hidden>
+            <div className="h-10 animate-pulse rounded-xl bg-elevated/40" />
+            <div className="h-10 animate-pulse rounded-xl bg-elevated/30" />
           </div>
-        ) : categoryStats.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border/55 bg-bg/30 px-3 py-4 text-center">
+        ) : rankedCats.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border/55 bg-bg/30 px-3 py-3 text-center">
             <p className="text-[12px] font-black text-text">هنوز آمار دسته‌ای نداری</p>
-            <p className="mt-1 text-[10px] font-bold text-secondary">
-              یک دوئل تاکتیک بزن تا پیشرفت اینجا بنشیند
-            </p>
             <Link
               href="/prototype/arena?mode=tactical"
-              className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-primary/40 bg-primary/12 px-3 text-[11px] font-black text-primary"
+              className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-primary/40 bg-primary/12 px-3 text-[11px] font-black text-primary"
             >
               شروع تاکتیک
             </Link>
           </div>
         ) : (
-          <div className="space-y-1.5">
-            {categoryStats.map((stat) => {
-              const hot = stat.roundsWon > 0 || stat.accuracyPct >= 60;
-              return (
-                <div
-                  key={stat.categoryId}
-                  className={`rounded-xl border px-2.5 py-2 ${
-                    hot
-                      ? "border-primary/35 bg-primary/8"
-                      : "border-border/45 bg-bg/35"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
+          <>
+            <div className="space-y-1">
+              {visibleCats.map((stat) => {
+                const hot = stat.roundsWon > 0 || stat.accuracyPct >= 60;
+                return (
+                  <div
+                    key={stat.categoryId}
+                    className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${
+                      hot
+                        ? "border-primary/30 bg-primary/8"
+                        : "border-border/40 bg-bg/30"
+                    }`}
+                  >
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[12px] font-black text-text">
                         {stat.titleFa}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-bold text-secondary">
+                      <div className="mt-0.5 text-[10px] font-bold text-secondary">
                         <span className="num-fa text-text">
                           {stat.attemptCount > 0
                             ? faRatio(stat.correctCount, stat.attemptCount)
                             : faNum(stat.correctCount)}
                         </span>
-                        <span>درست</span>
-                        <span aria-hidden>·</span>
-                        <span className="num-fa text-primary">
-                          {faNum(stat.roundsWon)}
-                        </span>
-                        <span>
-                          برد راند
-                          {stat.roundsPlayed > 0
-                            ? ` از ${faNum(stat.roundsPlayed)}`
-                            : ""}
-                        </span>
+                        {" درست · "}
+                        <span className="num-fa text-primary">{faNum(stat.roundsWon)}</span>
+                        {" برد"}
                       </div>
                     </div>
                     <div className="shrink-0 text-end">
                       <div className="num-fa text-[12px] font-black text-coin">
                         {faPercent(stat.accuracyPct)}
                       </div>
-                      <div className="text-[9px] font-bold text-secondary">دقت</div>
                     </div>
                   </div>
-                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-bg">
-                    <div
-                      className={`h-full rounded-full ${
-                        hot ? "bg-primary" : "bg-secondary/50"
-                      }`}
-                      style={{ width: `${Math.min(100, stat.accuracyPct)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+            {rankedCats.length > 3 ? (
+              <button
+                type="button"
+                onClick={() => setCatsOpen((v) => !v)}
+                className="mt-1.5 w-full py-1.5 text-[11px] font-black text-secondary"
+              >
+                {catsOpen
+                  ? "بستن"
+                  : `همه · ${faNum(rankedCats.length)} دسته`}
+              </button>
+            ) : null}
+          </>
         )}
       </section>
+
+      <VaultPanel startCollapsed />
 
       <DarkButton
         onClick={logout}

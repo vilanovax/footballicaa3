@@ -1,39 +1,31 @@
-import type { MysteryHand, MysteryPuzzle, Prisma } from "@prisma/client";
+import type { MatchPlayer, MysteryHand, MysteryPuzzle, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getGameConfig } from "@/lib/game-config";
-import { loadBalanceConfig, soloRewards } from "@/lib/balance";
+import { duelSeatRewards, loadBalanceConfig, soloRewards } from "@/lib/balance";
 import { bumpMissions, syncUserLevel, updateSoloBestScore } from "@/lib/missions";
+import { nextStatus } from "@/lib/duel/transitions";
 import { parseClues, clueTypeLabel } from "./clues";
 import { mysteryTables } from "./db";
+import {
+  freshSeatProgress,
+  persistSeatProgress,
+  readSeatProgress,
+} from "./hand-state";
 import { potentialScoreNow, scoreCorrectGuess } from "./scoring";
 import {
   MYSTERY_CATEGORIES,
   MYSTERY_CLUE_COUNT,
   MYSTERY_PUZZLES_PER_MATCH,
   MYSTERY_RULE,
+  isMysteryRule,
   type ClientMysteryPuzzleView,
   type MysteryPuzzleState,
   type MysteryRevealPayload,
+  type MysterySeatProgress,
 } from "./types";
 
 function categoryTitle(slug: string): string {
   return MYSTERY_CATEGORIES.find((c) => c.slug === slug)?.titleFa ?? slug;
-}
-
-function asStates(raw: unknown): MysteryPuzzleState[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((s): s is MysteryPuzzleState => {
-    if (!s || typeof s !== "object") return false;
-    const o = s as MysteryPuzzleState;
-    return (
-      typeof o.puzzleId === "string" &&
-      typeof o.version === "number" &&
-      typeof o.cluesRevealed === "number" &&
-      typeof o.wrongGuesses === "number" &&
-      (o.status === "ACTIVE" || o.status === "SOLVED" || o.status === "FAILED") &&
-      typeof o.score === "number"
-    );
-  });
 }
 
 function pickRandom<T>(arr: T[], n: number): T[] {
@@ -49,6 +41,14 @@ export async function assertMysterySoloEnabled() {
   const config = await getGameConfig();
   if (!config.mysteryPlayerSoloEnabled) {
     throw Object.assign(new Error("مود «من کی هستم؟» الان خاموش است"), { status: 403 });
+  }
+  return config;
+}
+
+export async function assertMysteryDuelEnabled() {
+  const config = await getGameConfig();
+  if (!config.mysteryPlayerDuelEnabled) {
+    throw Object.assign(new Error("دوئل «من کی هستم؟» الان خاموش است"), { status: 403 });
   }
   return config;
 }
@@ -151,6 +151,44 @@ function revealFromPuzzle(
   };
 }
 
+export async function pickMysteryPuzzlePool(opts?: {
+  categorySlug?: string;
+  difficulty?: string;
+  take?: number;
+}): Promise<{ id: string; footballerId: string; version: number }[]> {
+  const where: Prisma.MysteryPuzzleWhereInput = {
+    isPublished: true,
+    status: "PUBLISHED",
+    locale: "fa",
+    footballer: { isActive: true },
+  };
+  if (opts?.categorySlug?.trim()) {
+    where.categorySlug = opts.categorySlug.trim();
+  }
+  if (
+    opts?.difficulty &&
+    ["EASY", "MEDIUM", "HARD", "EXPERT", "LEGENDARY"].includes(opts.difficulty)
+  ) {
+    where.difficulty = opts.difficulty as Prisma.EnumQuestionDifficultyFilter["equals"];
+  }
+
+  const { mysteryPuzzle } = mysteryTables();
+  const pool = await mysteryPuzzle.findMany({
+    where,
+    select: { id: true, footballerId: true, version: true },
+    take: opts?.take ?? 80,
+  });
+
+  const seenPlayers = new Set<string>();
+  const unique: typeof pool = [];
+  for (const p of pool) {
+    if (seenPlayers.has(p.footballerId)) continue;
+    seenPlayers.add(p.footballerId);
+    unique.push(p);
+  }
+  return unique;
+}
+
 export async function startMysterySolo(opts: {
   userId: string;
   categorySlug?: string;
@@ -162,37 +200,10 @@ export async function startMysterySolo(opts: {
   puzzle: ClientMysteryPuzzleView;
 }> {
   const config = await assertMysterySoloEnabled();
-  const where: Prisma.MysteryPuzzleWhereInput = {
-    isPublished: true,
-    status: "PUBLISHED",
-    locale: "fa",
-    footballer: { isActive: true },
-  };
-  if (opts.categorySlug?.trim()) {
-    where.categorySlug = opts.categorySlug.trim();
-  }
-  if (
-    opts.difficulty &&
-    ["EASY", "MEDIUM", "HARD", "EXPERT", "LEGENDARY"].includes(opts.difficulty)
-  ) {
-    where.difficulty = opts.difficulty as Prisma.EnumQuestionDifficultyFilter["equals"];
-  }
-
-  const { mysteryPuzzle } = mysteryTables();
-  const pool = await mysteryPuzzle.findMany({
-    where,
-    select: { id: true, footballerId: true, version: true },
-    take: 80,
+  const unique = await pickMysteryPuzzlePool({
+    categorySlug: opts.categorySlug,
+    difficulty: opts.difficulty,
   });
-
-  // Unique footballers only
-  const seenPlayers = new Set<string>();
-  const unique: typeof pool = [];
-  for (const p of pool) {
-    if (seenPlayers.has(p.footballerId)) continue;
-    seenPlayers.add(p.footballerId);
-    unique.push(p);
-  }
 
   if (unique.length < 1) {
     throw Object.assign(new Error("معمای منتشرشده‌ای برای این فیلتر نیست"), { status: 400 });
@@ -200,14 +211,7 @@ export async function startMysterySolo(opts: {
 
   const count = Math.min(MYSTERY_PUZZLES_PER_MATCH, unique.length);
   const picked = pickRandom(unique, count);
-  const states: MysteryPuzzleState[] = picked.map((p) => ({
-    puzzleId: p.id,
-    version: p.version,
-    cluesRevealed: 1,
-    wrongGuesses: 0,
-    status: "ACTIVE",
-    score: 0,
-  }));
+  const seat = freshSeatProgress(picked);
 
   const match = await prisma.match.create({
     data: {
@@ -223,7 +227,7 @@ export async function startMysterySolo(opts: {
           puzzleIds: picked.map((p) => p.id),
           currentIndex: 0,
           status: "PLAYING",
-          states,
+          states: seat.states,
           totalScore: 0,
         },
       },
@@ -237,110 +241,178 @@ export async function startMysterySolo(opts: {
     throw Object.assign(new Error("معما پیدا نشد"), { status: 500 });
   }
 
-  const wrongPenalty = config.mysteryWrongPenalty;
   return {
     matchId: match.id,
     handId: hand.id,
     puzzleCount: count,
     puzzle: buildClientView({
       puzzle,
-      state: states[0]!,
+      state: seat.states[0]!,
       index: 0,
       total: count,
-      wrongPenalty,
+      wrongPenalty: config.mysteryWrongPenalty,
     }),
   };
 }
 
-async function getOwnedHand(matchId: string, userId: string) {
+type OwnedContext = {
+  match: {
+    id: string;
+    kind: string;
+    status: string;
+    ruleVersion: string;
+    questionCount: number;
+  };
+  hand: MysteryHand;
+  player: MatchPlayer;
+  seat: number;
+  duel: boolean;
+  progress: MysterySeatProgress;
+};
+
+async function getOwnedHand(matchId: string, userId: string): Promise<OwnedContext> {
   const match = await prisma.match.findUnique({
     where: { id: matchId },
     include: {
       mysteryHand: true,
-      players: { where: { userId, seat: 0 } },
+      players: { where: { userId } },
     },
   });
-  if (!match || match.kind !== "SOLO" || !match.ruleVersion.startsWith("mystery")) {
+  if (!match || !isMysteryRule(match.ruleVersion) || !match.mysteryHand) {
+    throw Object.assign(new Error("مسابقه پیدا نشد"), { status: 404 });
+  }
+  const isSolo = match.kind === "SOLO";
+  const isDuel = match.kind === "FRIENDLY_DUEL" || match.kind === "RANKED_DUEL";
+  if (!isSolo && !isDuel) {
     throw Object.assign(new Error("مسابقه پیدا نشد"), { status: 404 });
   }
   if (!match.players.length) {
     throw Object.assign(new Error("دسترسی نداری"), { status: 403 });
   }
-  if (!match.mysteryHand) {
-    throw Object.assign(new Error("دست معما نیست"), { status: 404 });
-  }
-  return { match, hand: match.mysteryHand, player: match.players[0]! };
+  const player = match.players[0]!;
+  const progress = readSeatProgress(match.mysteryHand, player.seat);
+  return {
+    match: {
+      id: match.id,
+      kind: match.kind,
+      status: match.status,
+      ruleVersion: match.ruleVersion,
+      questionCount: match.questionCount,
+    },
+    hand: match.mysteryHand,
+    player,
+    seat: player.seat,
+    duel: isDuel,
+    progress,
+  };
 }
 
 export async function getMysteryState(opts: { matchId: string; userId: string }) {
   const config = await getGameConfig();
-  const { match, hand } = await getOwnedHand(opts.matchId, opts.userId);
-  const states = asStates(hand.states);
-  const idx = hand.currentIndex;
-  const state = states[idx];
-  if (!state) {
-    return {
-      matchId: match.id,
-      status: hand.status,
-      totalScore: hand.totalScore,
-      currentIndex: idx,
-      puzzleCount: hand.puzzleIds.length,
-      puzzle: null as ClientMysteryPuzzleView | null,
-      finished: hand.status === "COMPLETED",
-    };
+  const ctx = await getOwnedHand(opts.matchId, opts.userId);
+  const { match, progress, duel, player } = ctx;
+
+  const opponent =
+    duel
+      ? await prisma.matchPlayer.findFirst({
+          where: { matchId: match.id, seat: { not: player.seat } },
+          select: {
+            seat: true,
+            score: true,
+            finished: true,
+            isBot: true,
+            user: { select: { displayName: true, avatarKey: true } },
+          },
+        })
+      : null;
+
+  const revealOpp = match.status === "COMPLETED";
+  const base = {
+    matchId: match.id,
+    kind: match.kind,
+    matchStatus: match.status,
+    duel,
+    seat: player.seat,
+    seatFinished: player.finished || progress.status === "COMPLETED",
+    waitingForOpponent:
+      duel && (player.finished || progress.status === "COMPLETED") && match.status === "WAITING",
+    status: progress.status,
+    totalScore: progress.totalScore,
+    currentIndex: progress.currentIndex,
+    puzzleCount: ctx.hand.puzzleIds.length,
+    finished:
+      progress.status === "COMPLETED" &&
+      (!duel || match.status === "COMPLETED"),
+    opponentScore: revealOpp && opponent ? opponent.score : null,
+    won:
+      revealOpp && opponent
+        ? progress.totalScore === opponent.score
+          ? null
+          : progress.totalScore > opponent.score
+        : null,
+    opponent: opponent
+      ? {
+          seat: opponent.seat,
+          finished: opponent.finished,
+          displayName: opponent.user?.displayName ?? "حریف",
+          avatarKey: opponent.user?.avatarKey ?? null,
+          score: revealOpp ? opponent.score : null,
+        }
+      : null,
+  };
+
+  const state = progress.states[progress.currentIndex];
+  if (!state || progress.status === "COMPLETED") {
+    return { ...base, puzzle: null as ClientMysteryPuzzleView | null };
   }
+
   const puzzle = await loadPuzzle(state.puzzleId);
   if (!puzzle) {
     throw Object.assign(new Error("معما پیدا نشد"), { status: 500 });
   }
+
   return {
-    matchId: match.id,
-    status: hand.status,
-    totalScore: hand.totalScore,
-    currentIndex: idx,
-    puzzleCount: hand.puzzleIds.length,
+    ...base,
     puzzle: buildClientView({
       puzzle,
       state,
-      index: idx,
-      total: hand.puzzleIds.length,
+      index: progress.currentIndex,
+      total: ctx.hand.puzzleIds.length,
       wrongPenalty: config.mysteryWrongPenalty,
     }),
-    finished: hand.status === "COMPLETED",
   };
 }
 
-async function persistHand(
-  hand: MysteryHand,
-  states: MysteryPuzzleState[],
-  patch: Partial<{ currentIndex: number; status: string; totalScore: number }>,
+async function saveProgress(
+  ctx: OwnedContext,
+  progress: MysterySeatProgress,
 ) {
-  const { mysteryHand } = mysteryTables();
-  if (!mysteryHand || typeof mysteryHand.update !== "function") {
-    throw Object.assign(
-      new Error("کلاینت دیتابیس قدیمی است — سرور را ری‌استارت کن"),
-      { status: 503 },
-    );
-  }
-  return mysteryHand.update({
-    where: { id: hand.id },
-    data: {
-      states,
-      ...(patch.currentIndex !== undefined ? { currentIndex: patch.currentIndex } : {}),
-      ...(patch.status !== undefined ? { status: patch.status } : {}),
-      ...(patch.totalScore !== undefined ? { totalScore: patch.totalScore } : {}),
-    },
+  const updated = await persistSeatProgress({
+    hand: ctx.hand,
+    seat: ctx.seat,
+    progress,
+    duel: ctx.duel,
+  });
+  ctx.hand = updated;
+  ctx.progress = progress;
+  await prisma.matchPlayer.update({
+    where: { id: ctx.player.id },
+    data: { score: progress.totalScore },
   });
 }
 
 export async function requestNextClue(opts: { matchId: string; userId: string }) {
   const config = await getGameConfig();
-  const { hand } = await getOwnedHand(opts.matchId, opts.userId);
-  if (hand.status !== "PLAYING") {
+  const ctx = await getOwnedHand(opts.matchId, opts.userId);
+  if (ctx.progress.status !== "PLAYING" || ctx.player.finished) {
     throw Object.assign(new Error("مسابقه تمام شده"), { status: 400 });
   }
-  const states = asStates(hand.states);
-  const state = states[hand.currentIndex];
+  if (ctx.duel && ctx.match.status !== "PLAYING" && ctx.match.status !== "YOUR_TURN") {
+    throw Object.assign(new Error("الان نوبت بازی این دوئل نیست"), { status: 400 });
+  }
+
+  const progress = { ...ctx.progress, states: [...ctx.progress.states] };
+  const state = progress.states[progress.currentIndex];
   if (!state || state.status !== "ACTIVE") {
     throw Object.assign(new Error("معمای فعال نیست"), { status: 400 });
   }
@@ -348,19 +420,19 @@ export async function requestNextClue(opts: { matchId: string; userId: string })
     throw Object.assign(new Error("همه سرنخ‌ها باز شده‌اند"), { status: 400 });
   }
 
-  state.cluesRevealed += 1;
-  states[hand.currentIndex] = state;
-  await persistHand(hand, states, {});
+  const nextState = { ...state, cluesRevealed: state.cluesRevealed + 1 };
+  progress.states[progress.currentIndex] = nextState;
+  await saveProgress(ctx, progress);
 
-  const puzzle = await loadPuzzle(state.puzzleId);
+  const puzzle = await loadPuzzle(nextState.puzzleId);
   if (!puzzle) throw Object.assign(new Error("معما پیدا نشد"), { status: 500 });
 
   return {
     puzzle: buildClientView({
       puzzle,
-      state,
-      index: hand.currentIndex,
-      total: hand.puzzleIds.length,
+      state: nextState,
+      index: progress.currentIndex,
+      total: ctx.hand.puzzleIds.length,
       wrongPenalty: config.mysteryWrongPenalty,
     }),
   };
@@ -372,13 +444,17 @@ export async function submitMysteryGuess(opts: {
   footballerId: string;
 }) {
   const config = await getGameConfig();
-  const { hand, player } = await getOwnedHand(opts.matchId, opts.userId);
-  if (hand.status !== "PLAYING") {
+  const ctx = await getOwnedHand(opts.matchId, opts.userId);
+  if (ctx.progress.status !== "PLAYING" || ctx.player.finished) {
     throw Object.assign(new Error("مسابقه تمام شده"), { status: 400 });
   }
-  const states = asStates(hand.states);
-  const idx = hand.currentIndex;
-  const state = states[idx];
+  if (ctx.duel && ctx.match.status !== "PLAYING" && ctx.match.status !== "YOUR_TURN") {
+    throw Object.assign(new Error("الان نوبت بازی این دوئل نیست"), { status: 400 });
+  }
+
+  const progress = { ...ctx.progress, states: [...ctx.progress.states] };
+  const idx = progress.currentIndex;
+  const state = progress.states[idx];
   if (!state || state.status !== "ACTIVE") {
     throw Object.assign(new Error("معمای فعال نیست"), { status: 400 });
   }
@@ -386,73 +462,77 @@ export async function submitMysteryGuess(opts: {
   const puzzle = await loadPuzzle(state.puzzleId);
   if (!puzzle) throw Object.assign(new Error("معما پیدا نشد"), { status: 500 });
 
-  const correct = puzzle.footballerId === opts.footballerId;
-  if (correct) {
+  if (puzzle.footballerId === opts.footballerId) {
     const score = scoreCorrectGuess({
       cluesRevealed: state.cluesRevealed,
       wrongGuesses: state.wrongGuesses,
       wrongPenalty: puzzle.wrongAnswerPenalty || config.mysteryWrongPenalty,
       minimumCorrectScore: puzzle.minimumCorrectScore,
     });
-    state.status = "SOLVED";
-    state.score = score;
-    states[idx] = state;
-    const totalScore = states.reduce((s, x) => s + x.score, 0);
-    await persistHand(hand, states, { totalScore });
-    await prisma.matchPlayer.update({
-      where: { id: player.id },
-      data: { score: totalScore },
-    });
+    const nextState: MysteryPuzzleState = {
+      ...state,
+      status: "SOLVED",
+      score,
+    };
+    progress.states[idx] = nextState;
+    progress.totalScore = progress.states.reduce((s, x) => s + x.score, 0);
+    await saveProgress(ctx, progress);
 
     return {
       correct: true as const,
-      reveal: revealFromPuzzle(puzzle, state),
-      totalScore,
+      reveal: revealFromPuzzle(puzzle, nextState),
+      totalScore: progress.totalScore,
       puzzleDone: true,
       matchDone: false,
+      waitingForOpponent: false,
       nextIndex: idx,
     };
   }
 
-  // Wrong guess: penalty + auto open next clue (or fail on last)
-  state.wrongGuesses += 1;
+  const wrongGuesses = state.wrongGuesses + 1;
   if (state.cluesRevealed >= MYSTERY_CLUE_COUNT) {
-    state.status = "FAILED";
-    state.score = 0;
-    states[idx] = state;
-    const totalScore = states.reduce((s, x) => s + x.score, 0);
-    await persistHand(hand, states, { totalScore });
-    await prisma.matchPlayer.update({
-      where: { id: player.id },
-      data: { score: totalScore },
-    });
+    const nextState: MysteryPuzzleState = {
+      ...state,
+      wrongGuesses,
+      status: "FAILED",
+      score: 0,
+    };
+    progress.states[idx] = nextState;
+    progress.totalScore = progress.states.reduce((s, x) => s + x.score, 0);
+    await saveProgress(ctx, progress);
     return {
       correct: false as const,
-      reveal: revealFromPuzzle(puzzle, state),
-      totalScore,
+      reveal: revealFromPuzzle(puzzle, nextState),
+      totalScore: progress.totalScore,
       puzzleDone: true,
       matchDone: false,
+      waitingForOpponent: false,
       nextIndex: idx,
       puzzle: null as ClientMysteryPuzzleView | null,
     };
   }
 
-  state.cluesRevealed += 1;
-  states[idx] = state;
-  await persistHand(hand, states, {});
+  const nextState: MysteryPuzzleState = {
+    ...state,
+    wrongGuesses,
+    cluesRevealed: state.cluesRevealed + 1,
+  };
+  progress.states[idx] = nextState;
+  await saveProgress(ctx, progress);
 
   return {
     correct: false as const,
     reveal: null,
-    totalScore: hand.totalScore,
+    totalScore: progress.totalScore,
     puzzleDone: false,
     matchDone: false,
+    waitingForOpponent: false,
     nextIndex: idx,
     puzzle: buildClientView({
       puzzle,
-      state,
+      state: nextState,
       index: idx,
-      total: hand.puzzleIds.length,
+      total: ctx.hand.puzzleIds.length,
       wrongPenalty: config.mysteryWrongPenalty,
     }),
     message: "پاسخ اشتباه — سرنخ بعدی باز شد",
@@ -460,99 +540,145 @@ export async function submitMysteryGuess(opts: {
 }
 
 export async function revealMysteryAnswer(opts: { matchId: string; userId: string }) {
-  const { hand, player } = await getOwnedHand(opts.matchId, opts.userId);
-  if (hand.status !== "PLAYING") {
+  const ctx = await getOwnedHand(opts.matchId, opts.userId);
+  if (ctx.progress.status !== "PLAYING" || ctx.player.finished) {
     throw Object.assign(new Error("مسابقه تمام شده"), { status: 400 });
   }
-  const states = asStates(hand.states);
-  const idx = hand.currentIndex;
-  const state = states[idx];
+  if (ctx.duel && ctx.match.status !== "PLAYING" && ctx.match.status !== "YOUR_TURN") {
+    throw Object.assign(new Error("الان نوبت بازی این دوئل نیست"), { status: 400 });
+  }
+
+  const progress = { ...ctx.progress, states: [...ctx.progress.states] };
+  const idx = progress.currentIndex;
+  const state = progress.states[idx];
   if (!state || state.status !== "ACTIVE") {
     throw Object.assign(new Error("معمای فعال نیست"), { status: 400 });
   }
   const puzzle = await loadPuzzle(state.puzzleId);
   if (!puzzle) throw Object.assign(new Error("معما پیدا نشد"), { status: 500 });
 
-  state.status = "FAILED";
-  state.score = 0;
-  states[idx] = state;
-  const totalScore = states.reduce((s, x) => s + x.score, 0);
-  await persistHand(hand, states, { totalScore });
-  await prisma.matchPlayer.update({
-    where: { id: player.id },
-    data: { score: totalScore },
-  });
+  const nextState: MysteryPuzzleState = {
+    ...state,
+    status: "FAILED",
+    score: 0,
+  };
+  progress.states[idx] = nextState;
+  progress.totalScore = progress.states.reduce((s, x) => s + x.score, 0);
+  await saveProgress(ctx, progress);
 
   return {
-    reveal: revealFromPuzzle(puzzle, state),
-    totalScore,
+    reveal: revealFromPuzzle(puzzle, nextState),
+    totalScore: progress.totalScore,
     puzzleDone: true,
   };
 }
 
 export async function advanceMysteryPuzzle(opts: { matchId: string; userId: string }) {
   const config = await getGameConfig();
-  const { match, hand, player } = await getOwnedHand(opts.matchId, opts.userId);
-  const states = asStates(hand.states);
-  const idx = hand.currentIndex;
-  const state = states[idx];
+  const ctx = await getOwnedHand(opts.matchId, opts.userId);
+  const progress = { ...ctx.progress, states: [...ctx.progress.states] };
+  const idx = progress.currentIndex;
+  const state = progress.states[idx];
   if (!state || state.status === "ACTIVE") {
     throw Object.assign(new Error("اول این معما را تمام کن"), { status: 400 });
   }
 
   const next = idx + 1;
-  if (next >= hand.puzzleIds.length) {
-    return finishMysteryMatch({ matchId: match.id, userId: opts.userId, hand, states, playerId: player.id });
+  if (next >= ctx.hand.puzzleIds.length) {
+    return finishMysterySeat({
+      ctx,
+      progress,
+      userId: opts.userId,
+    });
   }
 
-  await persistHand(hand, states, { currentIndex: next });
-  const nextState = states[next]!;
+  progress.currentIndex = next;
+  await saveProgress(ctx, progress);
+  const nextState = progress.states[next]!;
   const puzzle = await loadPuzzle(nextState.puzzleId);
   if (!puzzle) throw Object.assign(new Error("معما پیدا نشد"), { status: 500 });
 
   return {
     matchDone: false as const,
+    waitingForOpponent: false as const,
     puzzle: buildClientView({
       puzzle,
       state: nextState,
       index: next,
-      total: hand.puzzleIds.length,
+      total: ctx.hand.puzzleIds.length,
       wrongPenalty: config.mysteryWrongPenalty,
     }),
-    totalScore: hand.totalScore,
+    totalScore: progress.totalScore,
   };
 }
 
-async function finishMysteryMatch(opts: {
+async function finishMysterySeat(opts: {
+  ctx: OwnedContext;
+  progress: MysterySeatProgress;
+  userId: string;
+}) {
+  const { ctx } = opts;
+  const progress: MysterySeatProgress = {
+    ...opts.progress,
+    status: "COMPLETED",
+    totalScore: opts.progress.states.reduce((s, x) => s + x.score, 0),
+  };
+  const solvedCount = progress.states.filter((s) => s.status === "SOLVED").length;
+
+  if (!ctx.duel) {
+    return finishMysterySolo({
+      matchId: ctx.match.id,
+      userId: opts.userId,
+      hand: ctx.hand,
+      progress,
+      playerId: ctx.player.id,
+      solvedCount,
+    });
+  }
+
+  return finishMysteryDuelSeat({
+    ctx,
+    progress,
+    userId: opts.userId,
+    solvedCount,
+  });
+}
+
+async function finishMysterySolo(opts: {
   matchId: string;
   userId: string;
   hand: MysteryHand;
-  states: MysteryPuzzleState[];
+  progress: MysterySeatProgress;
   playerId: string;
+  solvedCount: number;
 }) {
-  const totalScore = opts.states.reduce((s, x) => s + x.score, 0);
-  const solvedCount = opts.states.filter((s) => s.status === "SOLVED").length;
-
+  const totalScore = opts.progress.totalScore;
   const already = await prisma.match.findUnique({ where: { id: opts.matchId } });
   if (already?.status === "COMPLETED") {
     return {
       matchDone: true as const,
+      waitingForOpponent: false as const,
       totalScore,
-      solvedCount,
+      solvedCount: opts.solvedCount,
       rewards: null as { xp: number; coin: number; money: number; fan: number } | null,
       record: null as { updated: boolean; soloBestScore?: number } | null,
+      opponentScore: null as number | null,
+      won: null as boolean | null,
     };
   }
 
-  // Reward: treat each 100 mystery points ≈ 1 classic correct for economy feel,
-  // but at least solvedCount so completing puzzles always pays something.
-  const rewardUnits = Math.max(solvedCount, Math.round(totalScore / 100));
+  const rewardUnits = Math.max(opts.solvedCount, Math.round(totalScore / 100));
   const rewards = soloRewards(rewardUnits, await loadBalanceConfig());
 
   await prisma.$transaction(async (tx) => {
     await tx.mysteryHand.update({
       where: { id: opts.hand.id },
-      data: { status: "COMPLETED", totalScore, states: opts.states },
+      data: {
+        status: "COMPLETED",
+        totalScore,
+        currentIndex: opts.progress.currentIndex,
+        states: opts.progress.states,
+      },
     });
     await tx.match.updateMany({
       where: { id: opts.matchId, status: "PLAYING" },
@@ -578,15 +704,217 @@ async function finishMysteryMatch(opts: {
     classicMatch: 1,
     contentModeMatch: 1,
     soloScore: totalScore,
-    correctAnswers: solvedCount,
+    correctAnswers: opts.solvedCount,
   });
 
   return {
     matchDone: true as const,
+    waitingForOpponent: false as const,
     totalScore,
-    solvedCount,
+    solvedCount: opts.solvedCount,
     rewards,
     record,
     missionsTouched,
+    opponentScore: null as number | null,
+    won: null as boolean | null,
   };
 }
+
+async function finishMysteryDuelSeat(opts: {
+  ctx: OwnedContext;
+  progress: MysterySeatProgress;
+  userId: string;
+  solvedCount: number;
+}) {
+  const { ctx, progress, userId, solvedCount } = opts;
+  const totalScore = progress.totalScore;
+
+  await persistSeatProgress({
+    hand: ctx.hand,
+    seat: ctx.seat,
+    progress,
+    duel: true,
+  });
+  await prisma.matchPlayer.update({
+    where: { id: ctx.player.id },
+    data: { score: totalScore, finished: true },
+  });
+
+  const refreshed = await prisma.matchPlayer.findMany({
+    where: { matchId: ctx.match.id },
+  });
+  const allFinished = refreshed.length >= 2 && refreshed.every((p) => p.finished);
+
+  if (!allFinished) {
+    const toWaiting = nextStatus(
+      ctx.match.status === "YOUR_TURN" ? "YOUR_TURN" : "PLAYING",
+      { type: "WAIT_OPPONENT" },
+    );
+    await prisma.match.updateMany({
+      where: { id: ctx.match.id, status: { in: ["PLAYING", "YOUR_TURN"] } },
+      data: { status: toWaiting },
+    });
+    return {
+      matchDone: false as const,
+      waitingForOpponent: true as const,
+      totalScore,
+      solvedCount,
+      rewards: null as { xp: number; coin: number; money: number; fan: number } | null,
+      record: null,
+      opponentScore: null as number | null,
+      won: null as boolean | null,
+    };
+  }
+
+  return settleMysteryDuel({
+    matchId: ctx.match.id,
+    handId: ctx.hand.id,
+    actorUserId: userId,
+    ranked: ctx.match.kind === "RANKED_DUEL",
+  });
+}
+
+export async function settleMysteryDuel(opts: {
+  matchId: string;
+  handId: string;
+  actorUserId: string;
+  ranked: boolean;
+}) {
+  const players = await prisma.matchPlayer.findMany({
+    where: { matchId: opts.matchId },
+    orderBy: { seat: "asc" },
+  });
+  const balance = await loadBalanceConfig();
+
+  const already = await prisma.match.findUnique({ where: { id: opts.matchId } });
+  if (already?.status === "COMPLETED") {
+    const me = players.find((p) => p.userId === opts.actorUserId);
+    const opp = players.find((p) => p.userId !== opts.actorUserId);
+    return {
+      matchDone: true as const,
+      waitingForOpponent: false as const,
+      totalScore: me?.score ?? 0,
+      solvedCount: 0,
+      rewards: null as { xp: number; coin: number; money: number; fan: number } | null,
+      record: null,
+      opponentScore: opp?.score ?? null,
+      won: me && opp ? me.score > opp.score : null,
+    };
+  }
+
+  type Paid = {
+    playerId: string;
+    userId: string | null;
+    score: number;
+    solvedUnits: number;
+    rewards: { xp: number; coin: number; money: number; fan: number };
+  };
+
+  const paid: Paid[] = [];
+  for (const p of players) {
+    const units = Math.max(1, Math.round(p.score / 100));
+    paid.push({
+      playerId: p.id,
+      userId: p.userId,
+      score: p.score,
+      solvedUnits: units,
+      rewards: p.userId
+        ? duelSeatRewards(units, balance, { ranked: opts.ranked })
+        : { xp: 0, coin: 0, money: 0, fan: 0 },
+    });
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.mysteryHand.update({
+      where: { id: opts.handId },
+      data: { status: "COMPLETED" },
+    });
+    const done = await tx.match.updateMany({
+      where: { id: opts.matchId, status: { in: ["PLAYING", "WAITING", "YOUR_TURN"] } },
+      data: { status: "COMPLETED" },
+    });
+    if (done.count === 0) {
+      throw Object.assign(new Error("وضعیت دوئل عوض شد"), { status: 409 });
+    }
+    for (const row of paid) {
+      if (!row.userId) continue;
+      await tx.user.update({
+        where: { id: row.userId },
+        data: {
+          xp: { increment: row.rewards.xp },
+          coin: { increment: row.rewards.coin },
+          money: { increment: row.rewards.money },
+        },
+      });
+    }
+  });
+
+  for (const row of paid) {
+    if (!row.userId) continue;
+    await syncUserLevel(row.userId);
+    await bumpMissions(row.userId, {
+      classicMatch: 1,
+      contentModeMatch: 1,
+      correctAnswers: row.solvedUnits,
+    });
+  }
+
+  const me = paid.find((p) => p.userId === opts.actorUserId);
+  const opp = paid.find((p) => p.userId !== opts.actorUserId);
+  return {
+    matchDone: true as const,
+    waitingForOpponent: false as const,
+    totalScore: me?.score ?? 0,
+    solvedCount: me?.solvedUnits ?? 0,
+    rewards: me?.rewards ?? null,
+    record: null,
+    opponentScore: opp?.score ?? null,
+    won: me && opp ? me.score > opp.score : null,
+  };
+}
+
+/** Offline bot seat simulation for mystery duel. */
+export function simulateMysteryBotProgress(
+  puzzles: { id: string; version: number }[],
+  accuracyPct: number,
+  wrongPenalty = 5,
+): MysterySeatProgress {
+  const progress = freshSeatProgress(puzzles);
+  const clampAcc = Math.min(95, Math.max(25, accuracyPct));
+
+  for (let i = 0; i < progress.states.length; i++) {
+    const state = progress.states[i]!;
+    const hit = Math.random() * 100 < clampAcc;
+    if (hit) {
+      // Stronger bots open fewer clues
+      const clueBias = clampAcc >= 80 ? 1 : clampAcc >= 65 ? 2 : 3;
+      const cluesRevealed = Math.min(
+        MYSTERY_CLUE_COUNT,
+        Math.max(1, clueBias + (Math.random() < 0.35 ? 1 : 0)),
+      );
+      const wrongGuesses = Math.random() < 0.25 ? 1 : 0;
+      state.cluesRevealed = cluesRevealed;
+      state.wrongGuesses = wrongGuesses;
+      state.status = "SOLVED";
+      state.score = scoreCorrectGuess({
+        cluesRevealed,
+        wrongGuesses,
+        wrongPenalty,
+        minimumCorrectScore: 5,
+      });
+    } else {
+      state.cluesRevealed = MYSTERY_CLUE_COUNT;
+      state.wrongGuesses = 2;
+      state.status = "FAILED";
+      state.score = 0;
+    }
+    progress.states[i] = state;
+  }
+
+  progress.currentIndex = progress.states.length - 1;
+  progress.totalScore = progress.states.reduce((s, x) => s + x.score, 0);
+  progress.status = "COMPLETED";
+  return progress;
+}
+
+export { freshSeatProgress, pickRandom };

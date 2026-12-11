@@ -8,6 +8,10 @@ import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
 import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPanel";
+import { TacticFolderPick } from "@/components/prototype/TacticFolderPick";
+
+/** `"folder"` = Farsify experiment; `"list"` = previous card list (rollback). */
+const TACTIC_PICK_UI: "list" | "folder" = "folder";
 
 const VisualAssetPanel = dynamic(
   () =>
@@ -2175,13 +2179,14 @@ export function ArenaClient() {
       if (!best || rate > best.rate) return { slug: offer.slug, rate };
       return best;
     }, null)?.slug;
+    const useFolderPick = TACTIC_PICK_UI === "folder";
 
     return (
       <div className="tactic-pick-stage">
         <div className="tactic-pick-grid" aria-hidden />
 
         <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2.5">
-          <div className="tactic-pick-board">
+          <div className={`tactic-pick-board${useFolderPick ? " is-folder" : ""}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="arena-live-dot" aria-hidden />
@@ -2199,9 +2204,13 @@ export function ArenaClient() {
                 انتخاب زمین
               </h1>
               <p className="mt-1.5 text-[11px] font-bold text-secondary">
-                {isCategoryRival
-                  ? "لمس کارت = ۱۰ سؤال از همان دسته"
-                  : "لمس کارت = شروع راند · برد راند یک گل"}
+                {useFolderPick
+                  ? isCategoryRival
+                    ? "لمس کاغذ = ۱۰ سؤال از همان دسته"
+                    : "لمس کاغذ = شروع راند · برد راند یک گل"
+                  : isCategoryRival
+                    ? "لمس کارت = ۱۰ سؤال از همان دسته"
+                    : "لمس کارت = شروع راند · برد راند یک گل"}
               </p>
             </div>
 
@@ -2211,71 +2220,80 @@ export function ArenaClient() {
               </p>
             ) : null}
 
-            <div className="flex flex-col gap-2">
-              {offers.map((offer, i) => {
-                const mastered =
-                  offer.attemptCount > 0
-                    ? Math.round((offer.correctCount / offer.attemptCount) * 100)
-                    : 0;
-                const isHot = hotSlug === offer.slug;
-                return (
-                  <button
-                    key={offer.id}
-                    type="button"
-                    disabled={pickBusy}
-                    onClick={() => void chooseCategory(offer.id)}
-                    className={`tactic-pick-card ${isHot ? "is-hot" : ""}`}
-                  >
-                    <span className="tactic-pick-num num-fa">{faNum(i + 1)}</span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          className={`flex h-7 w-7 items-center justify-center rounded-lg border ${
-                            isHot
-                              ? "border-primary/45 bg-primary/15 text-primary"
-                              : "border-border/50 bg-bg/40 text-coin"
-                          }`}
-                        >
-                          <TacticCatGlyph slug={offer.slug} />
-                        </span>
-                        <span className="truncate text-[15px] font-black text-text">
-                          {offer.titleFa}
-                        </span>
-                        {isHot ? (
-                          <span className="shrink-0 rounded-md bg-primary/20 px-1.5 py-0.5 text-[9px] font-black text-primary">
-                            قوی‌ترین
+            {useFolderPick ? (
+              <TacticFolderPick
+                offers={offers}
+                hotSlug={hotSlug}
+                busy={pickBusy}
+                onPick={(categoryId) => void chooseCategory(categoryId)}
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                {offers.map((offer, i) => {
+                  const mastered =
+                    offer.attemptCount > 0
+                      ? Math.round((offer.correctCount / offer.attemptCount) * 100)
+                      : 0;
+                  const isHot = hotSlug === offer.slug;
+                  return (
+                    <button
+                      key={offer.id}
+                      type="button"
+                      disabled={pickBusy}
+                      onClick={() => void chooseCategory(offer.id)}
+                      className={`tactic-pick-card ${isHot ? "is-hot" : ""}`}
+                    >
+                      <span className="tactic-pick-num num-fa">{faNum(i + 1)}</span>
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className={`flex h-7 w-7 items-center justify-center rounded-lg border ${
+                              isHot
+                                ? "border-primary/45 bg-primary/15 text-primary"
+                                : "border-border/50 bg-bg/40 text-coin"
+                            }`}
+                          >
+                            <TacticCatGlyph slug={offer.slug} />
                           </span>
-                        ) : null}
-                      </span>
-                      <span className="mt-1 block text-[10px] font-bold text-secondary">
-                        {offer.attemptCount > 0
-                          ? `${faNum(offer.correctCount)} درست از ${faNum(offer.attemptCount)} · ${faNum(offer.roundsWon)} گل`
-                          : "زمین تازه · هنوز سابقه‌ای نیست"}
-                      </span>
-                      {offer.attemptCount > 0 ? (
-                        <span className="tactic-pick-meter" aria-hidden>
-                          <span style={{ width: `${Math.min(100, mastered)}%` }} />
+                          <span className="truncate text-[15px] font-black text-text">
+                            {offer.titleFa}
+                          </span>
+                          {isHot ? (
+                            <span className="shrink-0 rounded-md bg-primary/20 px-1.5 py-0.5 text-[9px] font-black text-primary">
+                              قوی‌ترین
+                            </span>
+                          ) : null}
                         </span>
-                      ) : (
-                        <span className="tactic-pick-meter" aria-hidden>
-                          <span style={{ width: "8%", opacity: 0.35 }} />
+                        <span className="mt-1 block text-[10px] font-bold text-secondary">
+                          {offer.attemptCount > 0
+                            ? `${faNum(offer.correctCount)} درست از ${faNum(offer.attemptCount)} · ${faNum(offer.roundsWon)} گل`
+                            : "زمین تازه · هنوز سابقه‌ای نیست"}
                         </span>
-                      )}
-                    </span>
-                    <span className="tactic-pick-cta">
-                      {pickBusy ? (
-                        "…"
-                      ) : (
-                        <>
-                          برو
-                          <PlayIcon className="h-3.5 w-3.5" />
-                        </>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                        {offer.attemptCount > 0 ? (
+                          <span className="tactic-pick-meter" aria-hidden>
+                            <span style={{ width: `${Math.min(100, mastered)}%` }} />
+                          </span>
+                        ) : (
+                          <span className="tactic-pick-meter" aria-hidden>
+                            <span style={{ width: "8%", opacity: 0.35 }} />
+                          </span>
+                        )}
+                      </span>
+                      <span className="tactic-pick-cta">
+                        {pickBusy ? (
+                          "…"
+                        ) : (
+                          <>
+                            برو
+                            <PlayIcon className="h-3.5 w-3.5" />
+                          </>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {deckError ? (
