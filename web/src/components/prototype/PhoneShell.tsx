@@ -78,9 +78,15 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
   const showIdentity = mounted && ready && player;
 
   return (
-    <div className="phone-shell">
-      <div className="stadium-bg" />
-      <div className="pitch-lines" />
+    <div className={`phone-shell${isLogin ? " is-login" : ""}`}>
+      {!isLogin ? (
+        <>
+          <div className="stadium-bg" />
+          <div className="pitch-lines" />
+        </>
+      ) : (
+        <div className="login-shell-frame" aria-hidden />
+      )}
 
       {showChrome ? (
         <header className="relative z-20 shrink-0 border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
@@ -159,13 +165,15 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
 
       <main
         className={`relative z-10 flex min-h-0 flex-1 flex-col ${
-          isArena ? "overflow-hidden" : "overflow-y-auto no-scrollbar"
-        } ${showChrome ? "pb-24" : isArena ? "pb-0" : "pb-4"} ${
-          isLogin ? "px-4 py-4" : isArena ? "" : "px-3.5 py-3.5"
+          isArena || isLogin ? "overflow-hidden" : "overflow-y-auto no-scrollbar"
+        } ${showChrome ? "pb-24" : isArena || isLogin ? "pb-0" : "pb-4"} ${
+          isLogin ? "px-3.5" : isArena ? "" : "px-3.5 py-3.5"
         }`}
       >
         <div
-          className={`animate-fade-pop ${isArena ? "flex min-h-0 flex-1 flex-col" : ""}`}
+          className={`animate-fade-pop ${
+            isArena || isLogin ? "flex min-h-0 flex-1 flex-col" : ""
+          }`}
         >
           {children}
         </div>

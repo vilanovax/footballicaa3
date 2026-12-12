@@ -2,16 +2,24 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { BrandLogo } from "@/components/prototype/BrandLogo";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
+import { faNum } from "@/lib/fa-num";
 
 function safeNext(raw: string | null) {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/prototype/home2";
   return raw;
 }
 
+function maskPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 7) return phone;
+  return `${digits.slice(0, 4)}***${digits.slice(-2)}`;
+}
+
 /**
- * Login — phone → OTP → session cookie (Phase 01).
- * OTP still from GameConfig.otpDevCode until SMS is wired.
+ * Login — phone → OTP → session cookie.
+ * OTP from GameConfig.otpDevCode until SMS is wired.
  */
 function LoginForm() {
   const router = useRouter();
@@ -20,7 +28,6 @@ function LoginForm() {
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("09123456789");
   const [otp, setOtp] = useState("");
-  /** Only set when server returns otpHint (dev / ALLOW_OTP_HINT). */
   const [otpHint, setOtpHint] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,6 +51,7 @@ function LoginForm() {
         return;
       }
       setOtpHint(typeof data.otpHint === "string" && data.otpHint ? data.otpHint : null);
+      setOtp("");
       setStep("otp");
     } catch {
       setError("اتصال برقرار نشد");
@@ -74,96 +82,177 @@ function LoginForm() {
     }
   }
 
-  return (
-    <div className="relative flex min-h-[78vh] flex-col justify-center overflow-hidden">
-      <div className="pointer-events-none absolute -left-16 top-8 h-40 w-40 rounded-full bg-primary/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-12 bottom-20 h-36 w-36 rounded-full bg-rating/15 blur-3xl" />
+  const isAdminNext = nextPath.startsWith("/admin");
 
-      <div className="relative z-10 mb-7 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-[22px] border-2 border-primary/50 bg-gradient-to-b from-primary/25 to-primary/5 font-[family-name:var(--font-display)] text-2xl text-primary shadow-[0_0_28px_rgba(105,221,160,0.3)]">
-          F
-        </div>
-        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-[0.14em] text-text">
-          FOOTBALLICA
-        </h1>
-        <p className="mt-1.5 text-sm font-bold text-secondary">
-          کوییز فوتبال نوبتی · ورود با موبایل
-        </p>
+  return (
+    <div className="login-stage">
+      <div className="login-hero" aria-hidden>
+        <picture>
+          <source srcSet="/brand/login-hero.webp" type="image/webp" />
+          <img
+            src="/brand/login-hero.jpg"
+            alt=""
+            className="login-hero-img"
+            width={1280}
+            height={853}
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
+        <div className="login-hero-scrim" />
       </div>
 
-      <div className="game-card relative z-10 space-y-3.5 p-4">
-        {step === "phone" ? (
-          <>
-            <label className="block text-sm font-bold text-secondary">
-              شماره موبایل
-              <input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                inputMode="tel"
-                autoComplete="tel"
-                className="mt-2 min-h-12 w-full rounded-xl border border-border bg-bg px-3.5 text-base font-bold text-text outline-none focus:border-primary"
-                dir="ltr"
-              />
-            </label>
-            {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
-            <EmeraldButton onClick={requestOtp} disabled={busy} className="min-h-12">
-              {busy ? "…" : "دریافت کد"}
-            </EmeraldButton>
-            <p className="text-center text-[11px] font-bold text-secondary">
-              بدون مهمان · فقط OTP · سشن روی سرور
-            </p>
-          </>
-        ) : (
-          <>
-            <label className="block text-sm font-bold text-secondary">
-              کد ۶ رقمی
+      <div className="login-shell">
+        <header className="login-brand">
+          <BrandLogo href={null} height={48} className="login-brand-mark" />
+          {step === "otp" ? (
+            <p className="login-brand-otp-hint">کد برای {maskPhone(phone)}</p>
+          ) : null}
+          <h1 className="sr-only">
+            {step === "phone" ? "ورود با موبایل" : "تأیید کد"}
+          </h1>
+        </header>
+
+        <section className="login-card" aria-label="فرم ورود">
+          <div className="login-card-accent" aria-hidden />
+
+          {step === "phone" ? (
+            <div className="login-form">
+              <label className="login-label">
+                <span>شماره موبایل</span>
+                <span className="login-label-hint">ایران · ۱۱ رقم</span>
+              </label>
+              <div className="login-phone-field">
+                <span className="login-phone-flag" aria-hidden>
+                  +۹۸
+                </span>
+                <input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !busy) void requestOtp();
+                  }}
+                  inputMode="tel"
+                  autoComplete="tel"
+                  className="login-input"
+                  dir="ltr"
+                  placeholder="0912…"
+                />
+              </div>
+
+              {error ? (
+                <p className="login-error" role="alert">
+                  {error}
+                </p>
+              ) : null}
+
+              <EmeraldButton
+                onClick={requestOtp}
+                disabled={busy || phone.replace(/\D/g, "").length < 10}
+                className="login-cta min-h-12"
+              >
+                {busy ? "در حال ارسال…" : "دریافت کد"}
+              </EmeraldButton>
+
+              <ul className="login-trust">
+                <li>بدون مهمان</li>
+                <li>فقط OTP</li>
+                <li>سشن امن روی سرور</li>
+              </ul>
+            </div>
+          ) : (
+            <div className="login-form">
+              <label className="login-label">
+                <span>کد ۶ رقمی</span>
+                <span className="login-label-hint">SMS / Dev</span>
+              </label>
               <input
                 value={otp}
                 onChange={(e) => {
                   setError("");
                   setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && otp.length >= 6 && !busy) void verify();
+                }}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
-                placeholder={otpHint ?? "------"}
-                className="mt-2 min-h-12 w-full rounded-xl border border-border bg-bg px-3.5 text-center text-2xl font-black tracking-[0.35em] text-text outline-none focus:border-primary"
+                placeholder="------"
+                className="login-input login-input-otp"
                 dir="ltr"
+                autoFocus
               />
-            </label>
-            {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
-            {otpHint ? (
-              <p className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary">
-                کد تست Dev: {otpHint.split("").join(" ")}
-              </p>
-            ) : (
-              <p className="text-center text-[11px] font-bold text-secondary">
-                کد به شمارهٔ شما ارسال شد
-              </p>
-            )}
-            <EmeraldButton onClick={verify} disabled={busy || otp.length < 6} className="min-h-12">
-              {busy ? "…" : nextPath.startsWith("/admin") ? "ورود · ادمین" : "ورود · برو خانه"}
-            </EmeraldButton>
-            <DarkButton
-              onClick={() => {
-                setStep("phone");
-                setOtp("");
-                setError("");
-              }}
-              className="h-10 text-sm"
-            >
-              تغییر شماره
-            </DarkButton>
-          </>
-        )}
+
+              <div className="login-otp-dots" aria-hidden>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`login-otp-dot${otp.length > i ? " is-on" : ""}`}
+                  />
+                ))}
+              </div>
+
+              {error ? (
+                <p className="login-error" role="alert">
+                  {error}
+                </p>
+              ) : null}
+
+              {otpHint ? (
+                <p className="login-dev-hint">
+                  کد تست Dev:{" "}
+                  <span className="num-fa tracking-[0.2em]">
+                    {otpHint.split("").map((c) => faNum(Number(c) || 0)).join(" ")}
+                  </span>
+                </p>
+              ) : (
+                <p className="login-hint-quiet">کد به شمارهٔ شما ارسال شد</p>
+              )}
+
+              <EmeraldButton
+                onClick={verify}
+                disabled={busy || otp.length < 6}
+                className="login-cta min-h-12"
+              >
+                {busy
+                  ? "در حال ورود…"
+                  : isAdminNext
+                    ? "ورود به ادمین"
+                    : "ورود به بازی"}
+              </EmeraldButton>
+
+              <DarkButton
+                onClick={() => {
+                  setStep("phone");
+                  setOtp("");
+                  setError("");
+                  setOtpHint(null);
+                }}
+                className="h-10 text-sm"
+              >
+                تغییر شماره
+              </DarkButton>
+            </div>
+          )}
+        </section>
+
       </div>
+
+      <p className="login-foot">فوتبالیکا · Ship MVP</p>
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-center text-sm font-bold text-secondary">…</div>}>
+    <Suspense
+      fallback={
+        <div className="login-stage">
+          <p className="p-8 text-center text-sm font-bold text-secondary">بارگذاری…</p>
+        </div>
+      }
+    >
       <LoginForm />
     </Suspense>
   );

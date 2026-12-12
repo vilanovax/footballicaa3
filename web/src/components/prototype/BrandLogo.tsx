@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 type BrandLogoProps = {
-  href?: string;
+  /** Pass `null` to render the mark without a link (e.g. login hero). */
+  href?: string | null;
   className?: string;
   /** CSS height of the wordmark in the header. */
   height?: number;
@@ -23,6 +24,11 @@ export function BrandLogo({
 }: BrandLogoProps) {
   // Source md asset is 215×72 (@~2.5× for 28–30 CSS px height)
   const width = Math.round((215 / 72) * height);
+  const useLg = height >= 40;
+  const src = useLg
+    ? "/brand/footballica-wordmark-lg.png"
+    : "/brand/footballica-wordmark-md.png";
+  const intrinsic = useLg ? { w: 286, h: 96 } : { w: 215, h: 72 };
 
   const mark = (
     <span
@@ -30,10 +36,10 @@ export function BrandLogo({
       style={{ height, width }}
     >
       <Image
-        src="/brand/footballica-wordmark-md.png"
+        src={src}
         alt="فوتبالیکا"
-        width={215}
-        height={72}
+        width={intrinsic.w}
+        height={intrinsic.h}
         priority={priority}
         className="brand-logo-img h-full w-auto"
         sizes={`${width}px`}
@@ -41,7 +47,7 @@ export function BrandLogo({
     </span>
   );
 
-  if (!href) return mark;
+  if (href == null || href === "") return mark;
 
   return (
     <Link
