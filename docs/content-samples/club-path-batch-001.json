@@ -1,0 +1,1721 @@
+{
+  "version": 2,
+  "mode": "upsert",
+  "dryRun": false,
+  "notes": "بستهٔ اختصاصی هفت‌خان باشگاهی ۱ — ۸۴ سؤال جدید (۱۴ سؤال برای هر یک از ۶ باشگاه با الگوی ۲E+۲M+۳H × ۲). تگ اول = slug باشگاه. | archived to docs/content-samples; soft spelling: جیمنازیوم سوله",
+  "questions": [
+    {
+      "key": "qz-cp-prs-founder-abdo-boxing",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "iran"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "علی عبدو، بنیان‌گذار پرسپولیس، پیش از آن در کدام رشتهٔ ورزشی قهرمان بود؟",
+      "options": [
+        "دو و میدانی",
+        "وزنه‌برداری",
+        "بوکس",
+        "کشتی"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-crest-apadana-bull",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "iran"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "در آرم پرسپولیس که از ستون‌های تخت جمشید الهام گرفته شده، سر کدام جانور دیده می‌شود؟",
+      "options": [
+        "اسب",
+        "شیر",
+        "عقاب",
+        "گاو"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-1995-96-comeback-bahman",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس در فصل ۱۹۹۵–۹۶ قهرمان لیگ شد؛ در مقطعی از آن فصل ۱۰ امتیاز از کدام تیم عقب بود؟",
+      "options": [
+        "بهمن",
+        "پاس",
+        "استقلال",
+        "سایپا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-captain-hadi-norouzi",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "legends",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام کاپیتان پرسپولیس در اکتبر ۲۰۱۵ در ۳۰ سالگی درگذشت؟",
+      "options": [
+        "جلال حسینی",
+        "محمد نوری",
+        "هادی نوروزی",
+        "وحید امیری"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-first-iranian-club-asian-thailand",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "asia"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس نخستین باشگاه ایرانی بود که در جام باشگاه‌های آسیا شرکت کرد؛ آن دوره در کدام کشور برگزار شد؟",
+      "options": [
+        "ایران",
+        "تایلند",
+        "ژاپن",
+        "مالزی"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-apadana-sold-rahahan-1975",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "iran"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه آپادانا که علی عبدو در اکباتان ساخته بود، در سال ۱۹۷۵ به کدام باشگاه فروخته شد و امروز ورزشگاه همان باشگاه است؟",
+      "options": [
+        "پاس",
+        "پیکان",
+        "راه‌آهن",
+        "شاهین"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-renamed-pirouzi-1987",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "iran"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سازمان تربیت بدنی در ۱۶ فوریهٔ ۱۹۸۷ نام باشگاه پرسپولیس را با موافقت بازیکنان به چه نامی تغییر داد؟",
+      "options": [
+        "پیروزی",
+        "شاهین",
+        "آزادی",
+        "استقلال"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-name-origin-achaemenid",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "iran"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس نام خود را از پایتخت کدام سلسلهٔ باستانی گرفته است؟",
+      "options": [
+        "ساسانیان",
+        "صفویان",
+        "اشکانیان",
+        "هخامنشیان"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-home-before-azadi-amjadieh",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس پیش از ساخت ورزشگاه آزادی در سال ۱۹۷۱، بازی‌هایش را در کدام ورزشگاه انجام می‌داد؟",
+      "options": [
+        "امجدیه",
+        "درفشی‌فر",
+        "تختی",
+        "شهید کاظمی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-acl-2017-semi-al-hilal",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "asia"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس در نیمه‌نهایی لیگ قهرمانان آسیا ۲۰۱۷ مجموعاً ۲–۶ مقابل کدام باشگاه عربستانی شکست خورد؟",
+      "options": [
+        "الاهلی",
+        "الهلال",
+        "النصر",
+        "الاتحاد"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-first-takht-jamshid-cup-champion",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "pgpl",
+        "records"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین دورهٔ لیگ تخت جمشید در فصل ۱۹۷۳–۷۴ را کدام باشگاه قهرمان شد؟",
+      "options": [
+        "تاج",
+        "پیکان",
+        "پاس",
+        "پرسپولیس"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-asian-cup-winners-cup-1990-91",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "asia",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس در کدام فصل نخستین قهرمان جام برندگان جام‌های آسیا شد؟",
+      "options": [
+        "۱۹۹۲–۹۳",
+        "۱۹۸۹–۹۰",
+        "۱۹۹۰–۹۱",
+        "۱۹۹۱–۹۲"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-ghotbi-2007-08-title",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "coaches",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مربی ایرانی‌آمریکایی پرسپولیس را در فصل ۲۰۰۷–۰۸ به قهرمانی لیگ برتر رساند؟",
+      "options": [
+        "علی دایی",
+        "حمید استیلی",
+        "یحیی گل‌محمدی",
+        "افشین قطبی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-prs-first-manager-dehdari-1968",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "coaches",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس فصل ۱۹۶۸ را با کدام سرمربی آغاز کرد که بسیاری از بازیکنان سابق شاهین را جذب کرد؟",
+      "options": [
+        "علی پروین",
+        "علی عبدو",
+        "پرویز دهداری",
+        "محمود خردبین"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-second-colour-white",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رنگ دوم رسمی پیراهن استقلال، در کنار آبی، کدام است؟",
+      "options": [
+        "قرمز",
+        "زرد",
+        "سفید",
+        "سبز"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-first-crest-cyclist",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "iran"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین آرم باشگاه دوچرخه‌سواران (استقلال امروز) در سال ۱۹۴۶ چه تصویری داشت؟",
+      "options": [
+        "ستارهٔ سه‌پر",
+        "شیر و خورشید",
+        "تاج طلایی",
+        "دوچرخه‌سوار آبی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-crest-1950-pahlavi-crown",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "iran"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آرم باشگاه استقلال پس از تغییر نام به تاج در سال ۱۹۵۰ چه شکلی داشت؟",
+      "options": [
+        "ستارهٔ پنج‌پر",
+        "دوچرخه‌سوار آبی",
+        "دو حلقهٔ درهم‌تنیده در دو سوی تاج پهلوی",
+        "شیر و خورشید"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-acl-2013-semi-fc-seoul",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "asia"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در نیمه‌نهایی لیگ قهرمانان آسیا ۲۰۱۳ از کدام تیم کره‌ای شکست خورد؟",
+      "options": [
+        "اولسان هیوندای",
+        "پوهانگ استیلرز",
+        "جئونبوک هیوندای",
+        "اف‌سی سئول"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-1970-captain-ali-jabbari",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "legends",
+        "asia"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کاپیتان و ستارهٔ تاج (استقلال) در قهرمانی آسیایی ۱۹۷۰ کدام بازیکن بود؟",
+      "options": [
+        "جعفر کاشانی",
+        "حسین کلانی",
+        "علی دانایی‌فرد",
+        "علی جباری"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-first-ipl-final-day-malavan",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "pgpl",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در روز آخر نخستین فصل لیگ برتر ایران (۲۰۰۱–۰۲) با شکست مقابل کدام تیم قهرمانی را از دست داد؟",
+      "options": [
+        "ملوان",
+        "فجر سپاسی",
+        "پاس",
+        "سپاهان"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-1973-74-top-scorer-mazloumi",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "legends",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام بازیکن تاج در فصل ۱۹۷۳–۷۴ با ۱۵ گل آقای گل لیگ شد؟",
+      "options": [
+        "پرویز مظلومی",
+        "غلامحسین مظلومی",
+        "علی جباری",
+        "ناصر حجازی"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-first-asian-title-host-tehran",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "asia"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین قهرمانی آسیایی تاج (استقلال) در سال ۱۹۷۰ در کدام شهر برگزار شد؟",
+      "options": [
+        "تهران",
+        "توکیو",
+        "سئول",
+        "بانکوک"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-first-manager-khosravani",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "iran"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین مدیر باشگاه دوچرخه‌سواران (استقلال امروز) در سال ۱۹۴۵ کدام افسر ۲۳ ساله بود؟",
+      "options": [
+        "اصغر نواب",
+        "پرویز خسروانی",
+        "عنایت جانان‌پور",
+        "علی دانایی‌فرد"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-stramaccioni-2019",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "coaches",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مربی ایتالیایی در ژوئن ۲۰۱۹ سرمربی استقلال شد و در دسامبر همان سال به دلیل مشکلات مالی باشگاه را ترک کرد؟",
+      "options": [
+        "کارلو آنچلوتی",
+        "روبرتو مانچینی",
+        "فابیو کاپلو",
+        "آندره‌آ استراماچونی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-ghalenoi-appointed-2003",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "coaches",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مربی در ژوئیهٔ ۲۰۰۳ سرمربی استقلال شد و در فصل ۲۰۰۵–۰۶ این تیم را به نخستین قهرمانی لیگ برتر رساند؟",
+      "options": [
+        "امیر قلعه‌نویی",
+        "ناصر حجازی",
+        "پرویز مظلومی",
+        "صمد مرفاوی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-qods-league-1989-90-final",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "derbies",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در فینال لیگ قدس ۱۹۸۹–۹۰ با نتیجهٔ ۲–۱ کدام تیم را شکست داد؟",
+      "options": [
+        "ملوان",
+        "ذوب‌آهن",
+        "پیکان",
+        "پرسپولیس"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-hazfi-2001-02-final-fajr",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "finals",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در فینال جام حذفی ۲۰۰۱–۰۲ در مجموع ۴–۳ کدام تیم را شکست داد؟",
+      "options": [
+        "ذوب‌آهن",
+        "سپاهان",
+        "فجر سپاسی",
+        "پاس"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-est-foreign-referees-derby-since-1995",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "derbies",
+        "iran"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "از سال ۱۹۹۵ برای کاهش بدگمانی دربارهٔ داوری دربی تهران، فدراسیون چه کسانی را برای قضاوت دعوت کرد؟",
+      "options": [
+        "داوران خارجی",
+        "داوران بازنشستهٔ تهرانی",
+        "داوران زن ایرانی",
+        "داوران نوجوانان"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-fifa-club-of-the-century",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "awards"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید در سال ۲۰۰۰ از سوی کدام نهاد به‌عنوان بهترین باشگاه قرن بیستم برگزیده شد؟",
+      "options": [
+        "کنفدراسیون فوتبال آفریقا",
+        "فیفا",
+        "کنفدراسیون فوتبال آسیا",
+        "کنفدراسیون فوتبال اقیانوسیه"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-anthem-hala-madrid",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نام سرود رسمی باشگاه رئال مادرید کدام است؟",
+      "options": [
+        "کانت دل بارسا",
+        "هالا مادرید",
+        "گلوری گلوری من‌یونایتد",
+        "یو ول نور واک الون"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-founding-meeting-al-capricho",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "جلسهٔ تأسیس رسمی مادرید فوتبال کلاب در سال ۱۹۰۲ در اتاق پشتی کدام کسب‌وکار خانوادگی پادروس‌ها برگزار شد؟",
+      "options": [
+        "کازا لویو",
+        "هتل ریتز",
+        "کافه ژیجون",
+        "ال کاپریچو"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-royal-title-alfonso-xiii",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پسوند «رئال» (به معنی سلطنتی) را در سال ۱۹۲۰ کدام پادشاه به این باشگاه داد؟",
+      "options": [
+        "آلفونسوی سیزدهم",
+        "فیلیپ پنجم",
+        "فرناندوی هفتم",
+        "خوان کارلوس یکم"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-european-cup-1956-final-reims",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "ucl",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید در فینال نخستین دورهٔ جام باشگاه‌های اروپا (۱۹۵۶ پاریس) با نتیجهٔ ۴–۳ کدام تیم را شکست داد؟",
+      "options": [
+        "میلان",
+        "رنس",
+        "فیورنتینا",
+        "هیبرنیان"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-quinta-del-buitre",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "legends",
+        "la-liga"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نسل خانگی رئال مادرید در دههٔ ۱۹۸۰ که امیلیو بوتراگنیو، مانولو سانچیس، مارتین وازکز، میچل و میگل پاردسا عضو آن بودند، چه نام داشت؟",
+      "options": [
+        "کینتا دل بوئیتره",
+        "لوس بلانکوس",
+        "یه‌یه",
+        "گالاکتیکوس"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-record-appearances-raul",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "records",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رکورددار بیشترین بازی رسمی برای رئال مادرید (۷۴۱ بازی بین ۱۹۹۴ تا ۲۰۱۰) کیست؟",
+      "options": [
+        "کریستیانو رونالدو",
+        "رائول گونسالس",
+        "ایکر کاسیاس",
+        "سرخیو راموس"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-first-president-palacios",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین رئیس باشگاه رئال مادرید (۱۹۰۰ تا ۱۹۰۲) چه کسی بود؟",
+      "options": [
+        "کارلوس پادروس",
+        "خولیو پالاسیوس",
+        "خوان پادروس",
+        "سانتیاگو برنابئو"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-founded-1902",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید در چه سالی رسماً تأسیس شد؟",
+      "options": [
+        "۱۹۰۲",
+        "۱۹۱۰",
+        "۱۹۲۰",
+        "۱۸۹۹"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-first-title-1905-copa-bilbao",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید نخستین جام خود را در سال ۱۹۰۵ با شکست کدام تیم در فینال جام اسپانیا به دست آورد؟",
+      "options": [
+        "بارسلونا",
+        "اسپانیول",
+        "اتلتیکو مادرید",
+        "اتلتیک بیلبائو"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-first-league-title-1931-32",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga",
+        "records"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید نخستین قهرمانی خود در لیگ اسپانیا را در کدام فصل به دست آورد؟",
+      "options": [
+        "۱۹۳۳–۳۴",
+        "۱۹۲۸–۲۹",
+        "۱۹۳۵–۳۶",
+        "۱۹۳۱–۳۲"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-ye-ye-team-1966",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "ucl",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تیم رئال مادرید که در ۱۹۶۶ ششمین جام اروپا را با بازیکنانی کاملاً هم‌ملیت برد، به چه نامی معروف شد؟",
+      "options": [
+        "تیم رویایی",
+        "کینتا دل بوئیتره",
+        "یه‌یه",
+        "گالاکتیکوس"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-training-stadium-di-stefano-2006",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه آلفردو دی‌استفانو در مجموعهٔ تمرینی رئال مادرید در چه سالی افتتاح شد؟",
+      "options": [
+        "۲۰۱۰",
+        "۱۹۹۸",
+        "۲۰۰۶",
+        "۲۰۰۲"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-rma-bernabeu-home-since-1947",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید از چه سالی بازی‌های خانگی خود را در ورزشگاه برنابئو برگزار می‌کند؟",
+      "options": [
+        "۱۹۴۳",
+        "۱۹۴۷",
+        "۱۹۵۲",
+        "۱۹۶۰"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-founder-joan-gamper",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بارسلونا در سال ۱۸۹۹ با رهبری کدام بازیکن سوئیسی تأسیس شد؟",
+      "options": [
+        "خوان گامپر",
+        "یوهان کرایف",
+        "فرانتس پلاتکو",
+        "لازلو کوبالا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-first-president-walter-wild",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین رئیس باشگاه بارسلونا (۱۸۹۹ تا ۱۹۰۱) چه کسی بود؟",
+      "options": [
+        "لوییس ده اوسو",
+        "خوان گامپر",
+        "والتر وایلد",
+        "بارتومه تراداس"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-founding-meeting-gimnasio-sole",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "جلسهٔ تأسیس بارسلونا در ۲۹ نوامبر ۱۸۹۹ در کدام سالن ورزشی برگزار شد؟",
+      "options": [
+        "کمپ نو",
+        "لس کورتس",
+        "کمپ ده لا ایندوستریا",
+        "جیمنازیوم سوله"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-european-cup-1992-koeman-free-kick",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "ucl",
+        "finals"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام بازیکن هلندی با ضربهٔ آزاد در فینال ۱۹۹۲ ومبلی، بارسلونا را قهرمان اروپا کرد؟",
+      "options": [
+        "رومارئو",
+        "هریستو استویچکوف",
+        "رونالد کومان",
+        "میکل لاودروپ"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-cup-winners-cup-1989-sampdoria",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بارسلونا در فینال جام برندگان جام‌های اروپا ۱۹۸۹ کدام تیم ایتالیایی را شکست داد؟",
+      "options": [
+        "سمپدوریا",
+        "یوونتوس",
+        "میلان",
+        "ناپولی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-record-appearances-messi",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "records",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رکورددار بیشترین بازی رسمی در تاریخ بارسلونا با ۷۷۸ بازی کیست؟",
+      "options": [
+        "لیونل مسی",
+        "آندرس اینیستا",
+        "چاوی هرناندز",
+        "سرخیو بوسکتس"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-first-full-time-manager-greenwell",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "coaches"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین سرمربی تمام‌وقت بارسلونا که در سال ۱۹۱۷ استخدام شد چه کسی بود؟",
+      "options": [
+        "النیو هررا",
+        "جک گرینول",
+        "ژوزپ سمیتیر",
+        "فردیناند داوچیک"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-academy-la-masia",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "legends"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آکادمی معروف بارسلونا که مسی، چاوی و اینیستا از آن بیرون آمدند چه نام دارد؟",
+      "options": [
+        "کاستیا",
+        "لا فابریکا",
+        "لا ماسیا",
+        "لا روخا"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-region-catalonia",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه بارسلونا در کدام منطقهٔ خودمختار اسپانیا قرار دارد؟",
+      "options": [
+        "کاتالونیا",
+        "کشور باسک",
+        "آندلس",
+        "گالیسیا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-crest-designer-comamala-1910",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "طرح برندهٔ مسابقهٔ آرم بارسلونا در سال ۱۹۱۰ که با تغییرات جزئی هنوز آرم باشگاه است، از چه کسی بود؟",
+      "options": [
+        "ژوزپ سگارا",
+        "خوان گامپر",
+        "کارلس کومامالا",
+        "پائولینو آلکانتارا"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-previous-stadium-les-corts",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بارسلونا پیش از انتقال به کمپ نو در سال ۱۹۵۷، در کدام ورزشگاه بازی می‌کرد؟",
+      "options": [
+        "سارریا",
+        "لس کورتس",
+        "کمپ ده لا ایندوستریا",
+        "مونتجوئیک"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-first-elected-president-nunez-1978",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین رئیس منتخب بارسلونا که در سال ۱۹۷۸ انتخاب شد چه کسی بود؟",
+      "options": [
+        "ژوزپ لوئیس نونیس",
+        "خوان لاپورتا",
+        "ساندرو روسل",
+        "ژوزپ سانژول"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-kubala-1950s-star",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مهاجم بارسلونا را در دههٔ ۱۹۵۰ به موفقیت رساند و مجسمه‌اش بیرون کمپ نو است؟",
+      "options": [
+        "یوهان کرایف",
+        "لازلو کوبالا",
+        "رونالدینیو",
+        "لوئیس سوارس"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-bar-club-world-cup-2009-estudiantes",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بارسلونا در فینال جام باشگاه‌های جهان ۲۰۰۹ ابوظبی در وقت اضافه ۲–۱ کدام تیم آرژانتینی را شکست داد؟",
+      "options": [
+        "بوکا جونیورز",
+        "استودیانتس",
+        "ایندپندینته",
+        "ریور پلیت"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-original-name-newton-heath",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "premier-league"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "منچستریونایتد در سال ۱۸۷۸ با چه نامی تأسیس شد؟",
+      "options": [
+        "سنت مارکس",
+        "اردویک",
+        "سالفورد",
+        "نیوتن هیث"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-first-kit-green-gold",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "premier-league"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نیوتن هیث در نخستین بازی ثبت‌شدهٔ خود در نوامبر ۱۸۸۰ با رنگ‌های شرکت راه‌آهن، یعنی چه رنگ‌هایی، بازی کرد؟",
+      "options": [
+        "مشکی و سفید",
+        "آبی و سفید",
+        "سبز و طلایی",
+        "قرمز و سفید"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-european-cup-1968-manager-busby",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "coaches",
+        "ucl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مربی اسکاتلندی یونایتد را در سال ۱۹۶۸ قهرمان اروپا کرد؟",
+      "options": [
+        "جوزه مورینیو",
+        "الکس فرگوسن",
+        "مت بازبی",
+        "رون اتکینسون"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-record-appearances-giggs",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "records",
+        "legends"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رکورددار بیشترین بازی برای منچستریونایتد با ۹۶۳ بازی کیست؟",
+      "options": [
+        "رایان گیگز",
+        "گری نویل",
+        "پل اسکولز",
+        "بابی چارلتون"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-united-trinity-statue",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "مجسمهٔ «ترینیتی یونایتد» بیرون اولدترافورد، جورج بست و بابی چارلتون را کنار کدام بازیکن نشان می‌دهد؟",
+      "options": [
+        "بابی مور",
+        "برایان رابسون",
+        "دنیس لا",
+        "رایان گیگز"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-all-time-top-scorer-rooney",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "records",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بهترین گلزن تاریخ منچستریونایتد با ۲۵۳ گل کیست؟",
+      "options": [
+        "دنیس لا",
+        "روود فن نیستلروی",
+        "وین رونی",
+        "بابی چارلتون"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-robson-captain-12-years",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "legends",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام بازیکن ۱۲ سال کاپیتان منچستریونایتد بود، بیشتر از هر بازیکن دیگر باشگاه؟",
+      "options": [
+        "بابی چارلتون",
+        "برایان رابسون",
+        "روی کین",
+        "گری نویل"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-busby-played-for-city-liverpool",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "legends",
+        "coaches"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "مت بازبی پیش از مربیگری، برای دو رقیب بزرگ منچستریونایتد بازی کرد؛ این دو باشگاه کدام بودند؟",
+      "options": [
+        "منچسترسیتی و اورتون",
+        "لیورپول و لیدز یونایتد",
+        "منچسترسیتی و لیورپول",
+        "آرسنال و تاتنهام"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-king-cantona-number-7",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "legends"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام ستارهٔ فرانسوی یونایتد با پیراهن شمارهٔ ۷ و یقهٔ برگشته در دههٔ ۱۹۹۰ «شاه» هواداران بود؟",
+      "options": [
+        "اریک کانتونا",
+        "تیری آنری",
+        "پل پوگبا",
+        "پاتریس اورا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-ballon-dor-1966-charlton",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "awards",
+        "legends"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام اسطورهٔ یونایتد در سال ۱۹۶۶ توپ طلا را برد؟",
+      "options": [
+        "جورج بست",
+        "دنیس لا",
+        "ریان گیگز",
+        "بابی چارلتون"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-davies-president-1902",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "premier-league"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام تاجر پس از نجات باشگاه از ورشکستگی در ۱۹۰۲ رئیس باشگاه شد و نام آن به منچستریونایتد تغییر کرد؟",
+      "options": [
+        "ارنست منگنال",
+        "مت بازبی",
+        "هری استافورد",
+        "جان هنری دیویس"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-cup-winners-cup-1991-final-barcelona",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "یونایتد در فینال جام برندگان جام‌های اروپا ۱۹۹۱ روتردام با نتیجهٔ ۲–۱ کدام تیم را شکست داد؟",
+      "options": [
+        "بارسلونا",
+        "آژاکس",
+        "یوونتوس",
+        "رئال مادرید"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-murphy-caretaker-munich",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "coaches"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پس از فاجعهٔ هوایی مونیخ ۱۹۵۸، کدام دستیار مت بازبی هدایت موقت تیم را بر عهده گرفت؟",
+      "options": [
+        "جیمی مورفی",
+        "ویل مک‌گینس",
+        "مت بازبی",
+        "تامى داکرٹی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-mun-intercontinental-cup-1999-palmeiras",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "یونایتد در نوامبر ۱۹۹۹ در توکیو با نتیجهٔ ۱–۰ کدام تیم برزیلی را شکست داد و قهرمان جام بین‌قاره‌ای شد؟",
+      "options": [
+        "سائوپائولو",
+        "پالمیراس",
+        "سانتوس",
+        "فلامنگو"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-founded-cricket-club-name",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آث میلان در سال ۱۸۹۹ با چه نامی تأسیس شد؟",
+      "options": [
+        "میلان اسپورتینگ",
+        "میلان فوتبال اند کریکت کلاب",
+        "اینتر میلان",
+        "میلان فوتبال کلاب"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-mascot-milanello",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ماسکوت رسمی آث میلان که یک شیطان سرخ است، چه نام دارد؟",
+      "options": [
+        "میلانلو",
+        "میلانینو",
+        "روسونه",
+        "دیاولو"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-gre-no-li-trio",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "legends",
+        "serie-a"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سه‌گانهٔ سوئدی دههٔ ۱۹۵۰ آث میلان (گرن، نوردال و لیدهولم) به چه نامی معروف بود؟",
+      "options": [
+        "ام‌اس‌ان",
+        "سه تفنگدار",
+        "ترینیتی",
+        "گر‌نو‌لی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-rivera-debut-1960",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "legends",
+        "serie-a"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "جانی ریورا، اسطورهٔ آث میلان، در چه سالی نخستین بازی خود را برای این باشگاه انجام داد؟",
+      "options": [
+        "۱۹۵۵",
+        "۱۹۶۸",
+        "۱۹۶۰",
+        "۱۹۶۳"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-totonero-relegation-1980",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آث میلان در سال ۱۹۸۰ به دلیل رسوایی توتونرو برای نخستین بار در تاریخش به کدام دسته سقوط کرد؟",
+      "options": [
+        "سری‌ب",
+        "سری‌آ",
+        "سری‌سی",
+        "لیگ دستهٔ سوم"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-first-pitch-trotter",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آث میلان نخستین بازی‌هایش را در کدام زمین برگزار کرد که بعدها ایستگاه مرکزی راه‌آهن میلان در همان محل ساخته شد؟",
+      "options": [
+        "سن‌سیرو",
+        "زمین تروتر",
+        "آرنا چیویکا",
+        "زمین آکوابلا"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-immortals-nickname-1988-90",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تیم آث میلان فصل‌های ۱۹۸۸ تا ۱۹۹۰ در رسانه‌های ایتالیا با چه لقبی شناخته می‌شد؟",
+      "options": [
+        "کهکشان‌ها",
+        "فناناپذیران",
+        "شیرهای میلان",
+        "شیاطین سرخ"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-fascist-era-milano-spelling",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "در دورهٔ حکومت فاشیستی، باشگاه میلان مجبور شد نام شهر را با کدام املای ایتالیایی بنویسد؟",
+      "options": [
+        "میلان",
+        "ملانو",
+        "میلانی",
+        "میلانو"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-anthem-milan-milan-1988",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سرود رسمی آث میلان با نام «میلان میلان» در چه سالی منتشر شد؟",
+      "options": [
+        "۲۰۰۳",
+        "۱۹۹۴",
+        "۱۹۷۹",
+        "۱۹۸۸"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-ancelotti-champions-2003-2007",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "coaches",
+        "ucl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مربی ایتالیایی میلان را در سال‌های ۲۰۰۳ و ۲۰۰۷ قهرمان اروپا کرد؟",
+      "options": [
+        "آریگو ساکی",
+        "کارلو آنچلوتی",
+        "فابیو کاپلو",
+        "مارچلو لیپی"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-tenth-scudetto-star-1979",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a",
+        "records"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آث میلان دهمین اسکودتوی خود را که حق نصب ستاره روی پیراهن می‌دهد، در کدام سال به دست آورد؟",
+      "options": [
+        "۱۹۸۸",
+        "۱۹۷۳",
+        "۱۹۷۹",
+        "۱۹۶۸"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-first-italian-european-cup-1955-56",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "ucl",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آث میلان در فصل ۱۹۵۵–۵۶ نخستین باشگاه ایتالیایی بود که در کدام رقابت اروپایی شرکت کرد؟",
+      "options": [
+        "جام لاتین",
+        "جام باشگاه‌های اروپا",
+        "جام برندگان جام‌ها",
+        "جام یوفا"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-all-time-top-scorer-nordahl",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "records",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بهترین گلزن تاریخ آث میلان با ۲۲۱ گل کیست؟",
+      "options": [
+        "جانی ریورا",
+        "مارکو فن باستن",
+        "آندری شوچنکو",
+        "گونار نوردال"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "qz-cp-acm-rivera-ballon-dor-1969",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "awards",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام اسطورهٔ آث میلان در سال ۱۹۶۹ توپ طلا را برد؟",
+      "options": [
+        "پائولو مالدینی",
+        "گونار نوردال",
+        "فرانکو بارزی",
+        "جانی ریورا"
+      ],
+      "correct": "D",
+      "payload": null
+    }
+  ]
+}
