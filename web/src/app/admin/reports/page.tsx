@@ -5,12 +5,18 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AdminBadge,
   AdminError,
+  AdminGuide,
   AdminPageHeader,
   AdminPanel,
   AdminSkeleton,
   AdminSuccess,
   faNum,
 } from "@/components/admin/adminUi";
+import {
+  QUESTION_REPORT_REASON_FA,
+  QUESTION_REPORT_REASONS,
+  QUESTION_REPORT_STATUS_FA,
+} from "@/lib/question-reports";
 
 type ReportRow = {
   id: string;
@@ -23,91 +29,99 @@ type ReportRow = {
     id: string;
     key: string;
     promptFa: string;
+    optionA: string;
+    optionB: string;
+    optionC: string;
+    optionD: string;
     correctKey: string;
+    difficulty: string;
+    template: string;
     isPublished: boolean;
+    locale: string;
   };
   user: { id: string; phone: string; displayName: string };
 };
 
-const REASON_FA: Record<string, string> = {
-  typo: "غلط املایی",
-  wrong_answer: "پاسخ اشتباه",
-  offensive: "محتوای نامناسب",
-  duplicate: "تکراری",
-  other: "سایر",
-};
-
-const STATUS_FA: Record<string, string> = {
-  OPEN: "باز",
-  REVIEWED: "بررسی‌شده",
-  DISMISSED: "رد",
-};
-
-const FILTERS = [
+const STATUS_FILTERS = [
   { value: "OPEN", label: "باز" },
   { value: "REVIEWED", label: "بررسی‌شده" },
-  { value: "DISMISSED", label: "رد" },
+  { value: "DISMISSED", label: "رد شده" },
   { value: "ALL", label: "همه" },
 ] as const;
 
+const OPTION_KEYS = ["A", "B", "C", "D"] as const;
+
+function optionText(
+  q: ReportRow["question"],
+  key: (typeof OPTION_KEYS)[number],
+) {
+  if (key === "A") return q.optionA;
+  if (key === "B") return q.optionB;
+  if (key === "C") return q.optionC;
+  return q.optionD;
+}
+
 export default function AdminReportsPage() {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>("OPEN");
+  const [filter, setFilter] = useState<(typeof STATUS_FILTERS)[number]["value"]>("OPEN");
+  const [reasonFilter, setReasonFilter] = useState("ALL");
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [openCount, setOpenCount] = useState(0);
+  const [openWrongCount, setOpenWrongCount] = useState(0);
+  const [reasonCounts, setReasonCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busyId, setBusyId] = useState("");
 
-  useEffect(() => {
-    const ac = new AbortController();
-    if (reports.length === 0) setLoading(true);
-    void (async () => {
-      try {
-        const res = await fetch(`/api/admin/reports?status=${filter}&take=50`, {
-          signal: ac.signal,
-        });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          error?: string;
-          reports?: ReportRow[];
-          openCount?: number;
-        };
-        if (ac.signal.aborted) return;
-        if (!res.ok || !data.ok) {
-          setError(data.error || "بارگذاری ناموفق");
-          return;
-        }
-        setReports(data.reports ?? []);
-        setOpenCount(data.openCount ?? 0);
-        setError("");
-      } catch {
-        if (!ac.signal.aborted) setError("اتصال برقرار نشد");
-      } finally {
-        if (!ac.signal.aborted) setLoading(false);
-      }
-    })();
-    return () => ac.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
-
-  const load = useCallback(async () => {
-    const res = await fetch(`/api/admin/reports?status=${filter}&take=50`);
+  const load = useCallback(async (signal?: AbortSignal) => {
+    const qs = new URLSearchParams({
+      status: filter,
+      reason: reasonFilter,
+      take: "50",
+    });
+    const res = await fetch(`/api/admin/reports?${qs}`, {
+      signal,
+      cache: "no-store",
+    });
     const data = (await res.json()) as {
       ok?: boolean;
       error?: string;
       reports?: ReportRow[];
       openCount?: number;
+      openWrongCount?: number;
+      reasonCounts?: Record<string, number>;
     };
     if (!res.ok || !data.ok) {
-      setError(data.error || "بارگذاری ناموفق");
-      return;
+      throw new Error(data.error || "بارگذاری ناموفق");
     }
     setReports(data.reports ?? []);
     setOpenCount(data.openCount ?? 0);
-  }, [filter]);
+    setOpenWrongCount(data.openWrongCount ?? 0);
+    setReasonCounts(data.reasonCounts ?? {});
+  }, [filter, reasonFilter]);
 
-  async function setStatus(id: string, status: "REVIEWED" | "DISMISSED" | "OPEN") {
+  useEffect(() => {
+    const ac = new AbortController();
+    setLoading(true);
+    setError("");
+    void (async () => {
+      try {
+        await load(ac.signal);
+      } catch (e) {
+        if (ac.signal.aborted) return;
+        setError(e instanceof Error ? e.message : "اتصال برقرار نشد");
+      } finally {
+        if (!ac.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => ac.abort();
+  }, [load]);
+
+  async function setStatus(
+    id: string,
+    status: "REVIEWED" | "DISMISSED" | "OPEN",
+    unpublish = false,
+  ) {
     setBusyId(id);
     setOkMsg("");
     setError("");
@@ -115,16 +129,19 @@ export default function AdminReportsPage() {
       const res = await fetch("/api/admin/reports", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status }),
+        body: JSON.stringify({ id, status, unpublish }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as { ok?: boolean; error?: string; unpublished?: boolean };
       if (!res.ok || !data.ok) {
         setError(data.error || "به‌روزرسانی ناموفق");
         return;
       }
-      setOkMsg(
-        status === "REVIEWED" ? "بررسی شد" : status === "DISMISSED" ? "رد شد" : "دوباره باز شد",
-      );
+      const parts: string[] = [];
+      if (status === "REVIEWED") parts.push("بررسی شد");
+      else if (status === "DISMISSED") parts.push("رد شد");
+      else parts.push("دوباره باز شد");
+      if (data.unpublished) parts.push("سؤال از انتشار خارج شد");
+      setOkMsg(parts.join(" · "));
       await load();
     } finally {
       setBusyId("");
@@ -135,16 +152,33 @@ export default function AdminReportsPage() {
     <div className="space-y-3 pb-10">
       <AdminPageHeader
         title="گزارش سؤال"
-        subtitle="گزارش بازیکنان روی بانک"
+        subtitle="صف گزارش بازیکنان برای تیم محتوا — درستی پاسخ، غلط املا، قدیمی بودن"
         action={
-          <AdminBadge tone={openCount > 0 ? "warn" : "muted"}>
-            {faNum(openCount)} باز
-          </AdminBadge>
+          <div className="flex flex-wrap gap-1.5">
+            <AdminBadge tone={openCount > 0 ? "warn" : "muted"}>
+              {faNum(openCount)} باز
+            </AdminBadge>
+            {openWrongCount > 0 ? (
+              <AdminBadge tone="danger">
+                {faNum(openWrongCount)} پاسخ اشتباه
+              </AdminBadge>
+            ) : null}
+          </div>
         }
       />
 
+      <AdminGuide
+        summary="پلیرها از داخل کوییز سؤال را گزارش می‌کنند؛ اینجا درستی را چک کن و سؤال را درست کن یا از انتشار خارج کن."
+        steps={[
+          "اول گزارش‌های «پاسخ اشتباه» و «قدیمی» را ببین — اولویت محتوایی همین‌هاست.",
+          "گزینه‌ها و کلید درست را با منبع مقایسه کن؛ اگر اشتباه بود سؤال را در بخش سؤالات اصلاح کن.",
+          "اگر سؤال خطرناک/غلط قطعی است با «تأیید + توقف انتشار» از بازی خارجش کن.",
+          "گزارش‌های بی‌مورد را «رد» کن تا صف تمیز بماند.",
+        ]}
+      />
+
       <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/50 bg-[#121c2a] p-1">
-        {FILTERS.map((f) => (
+        {STATUS_FILTERS.map((f) => (
           <button
             key={f.value}
             type="button"
@@ -167,6 +201,40 @@ export default function AdminReportsPage() {
         ))}
       </div>
 
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/40 bg-[#0f1824]/80 p-1">
+        <button
+          type="button"
+          onClick={() => setReasonFilter("ALL")}
+          className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[10px] font-black transition ${
+            reasonFilter === "ALL"
+              ? "bg-elevated text-text"
+              : "text-secondary hover:text-text"
+          }`}
+        >
+          همه دلایل
+        </button>
+        {QUESTION_REPORT_REASONS.map((r) => {
+          const count = reasonCounts[r.id] ?? 0;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setReasonFilter(r.id)}
+              className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[10px] font-black transition ${
+                reasonFilter === r.id
+                  ? r.group === "accuracy"
+                    ? "bg-danger/25 text-danger"
+                    : "bg-elevated text-text"
+                  : "text-secondary hover:text-text"
+              }`}
+            >
+              {r.shortFa}
+              {count > 0 ? <span className="mr-1 opacity-80">{faNum(count)}</span> : null}
+            </button>
+          );
+        })}
+      </div>
+
       <AdminError message={error} />
       <AdminSuccess message={okMsg} />
 
@@ -177,94 +245,149 @@ export default function AdminReportsPage() {
           <p className="text-sm font-bold text-secondary">گزارشی در این فیلتر نیست.</p>
         </AdminPanel>
       ) : (
-        <ul className="overflow-hidden divide-y divide-border/30 rounded-2xl border border-border/50 bg-[#152032]">
+        <ul className="space-y-2.5">
           {reports.map((row) => {
             const busy = busyId === row.id;
+            const correct = row.question.correctKey?.toUpperCase?.() || row.question.correctKey;
             return (
-              <li key={row.id} className="space-y-2 px-3 py-3 hover:bg-[#0f1824]/40">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {filter === "ALL" || row.status !== filter ? (
-                        <AdminBadge
-                          tone={
-                            row.status === "OPEN"
-                              ? "warn"
-                              : row.status === "REVIEWED"
-                                ? "ok"
-                                : "muted"
-                          }
-                        >
-                          {STATUS_FA[row.status] ?? row.status}
-                        </AdminBadge>
-                      ) : null}
-                      <AdminBadge tone="muted">
-                        {REASON_FA[row.reason] ?? row.reason}
+              <li
+                key={row.id}
+                className="overflow-hidden rounded-2xl border border-border/50 bg-[#152032]"
+              >
+                <div className="space-y-2.5 px-3 py-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                      <AdminBadge
+                        tone={
+                          row.status === "OPEN"
+                            ? "warn"
+                            : row.status === "REVIEWED"
+                              ? "ok"
+                              : "muted"
+                        }
+                      >
+                        {QUESTION_REPORT_STATUS_FA[row.status] ?? row.status}
+                      </AdminBadge>
+                      <AdminBadge
+                        tone={
+                          row.reason === "wrong_answer" || row.reason === "outdated"
+                            ? "danger"
+                            : "muted"
+                        }
+                      >
+                        {QUESTION_REPORT_REASON_FA[row.reason] ?? row.reason}
                       </AdminBadge>
                       {!row.question.isPublished ? (
-                        <AdminBadge tone="danger">پیش‌نویس</AdminBadge>
-                      ) : null}
+                        <AdminBadge tone="danger">غیرمنتشر</AdminBadge>
+                      ) : (
+                        <AdminBadge tone="ok">منتشر</AdminBadge>
+                      )}
+                      <AdminBadge tone="muted">{row.question.difficulty}</AdminBadge>
                     </div>
-                    <p className="text-sm font-black leading-snug text-text">
-                      {row.question.promptFa}
-                    </p>
-                    <p className="text-[10px] font-bold text-secondary">
-                      {row.user.displayName}
-                      <span className="mx-1 opacity-40">·</span>
-                      {row.user.phone}
-                      <span className="mx-1 opacity-40">·</span>
-                      {new Date(row.createdAt).toLocaleString("fa-IR")}
-                      <span className="mx-1 opacity-40">·</span>
-                      جواب {row.question.correctKey}
-                    </p>
+                    <Link
+                      href={`/admin/questions?q=${encodeURIComponent(row.question.key)}`}
+                      className="shrink-0 font-mono text-[10px] font-bold text-primary/80 hover:text-primary"
+                      dir="ltr"
+                      title="ویرایش سؤال"
+                    >
+                      {row.question.key}
+                    </Link>
                   </div>
-                  <Link
-                    href={`/admin/questions?q=${encodeURIComponent(row.question.key)}`}
-                    className="shrink-0 font-mono text-[10px] font-bold text-primary/80 hover:text-primary"
-                    dir="ltr"
-                    title="رفتن به سؤال"
-                  >
-                    {row.question.key}
-                  </Link>
-                </div>
 
-                {row.note ? (
-                  <p className="rounded-lg bg-[#0f1824]/80 px-2.5 py-1.5 text-[11px] font-bold text-secondary">
-                    {row.note}
+                  <p className="text-sm font-black leading-snug text-text">
+                    {row.question.promptFa}
                   </p>
-                ) : null}
 
-                <div className="flex flex-wrap gap-1.5">
-                  {row.status !== "REVIEWED" ? (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void setStatus(row.id, "REVIEWED")}
-                      className="rounded-lg bg-primary px-2.5 py-1 text-[10px] font-black text-bg transition hover:brightness-110 disabled:opacity-50"
-                    >
-                      تأیید
-                    </button>
+                  <ul className="grid gap-1 sm:grid-cols-2">
+                    {OPTION_KEYS.map((key) => {
+                      const isCorrect = correct === key;
+                      return (
+                        <li
+                          key={key}
+                          className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold ${
+                            isCorrect
+                              ? "border-primary/45 bg-primary/12 text-primary"
+                              : "border-border/40 bg-[#0f1824]/70 text-secondary"
+                          }`}
+                        >
+                          <span className="ml-1 font-black opacity-70">{key})</span>
+                          {optionText(row.question, key)}
+                          {isCorrect ? (
+                            <span className="mr-1 text-[10px] font-black">· درست</span>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {row.note ? (
+                    <p className="rounded-xl border border-coin/25 bg-coin/8 px-2.5 py-1.5 text-[11px] font-bold text-coin">
+                      توضیح پلیر: {row.note}
+                    </p>
                   ) : null}
-                  {row.status !== "DISMISSED" ? (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void setStatus(row.id, "DISMISSED")}
-                      className="rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary transition hover:border-danger/40 hover:text-danger disabled:opacity-50"
+
+                  <p className="text-[10px] font-bold text-secondary">
+                    {row.user.displayName}
+                    <span className="mx-1 opacity-40">·</span>
+                    {row.user.phone}
+                    <span className="mx-1 opacity-40">·</span>
+                    {new Date(row.createdAt).toLocaleString("fa-IR")}
+                    {row.reviewedAt ? (
+                      <>
+                        <span className="mx-1 opacity-40">·</span>
+                        بررسی {new Date(row.reviewedAt).toLocaleString("fa-IR")}
+                      </>
+                    ) : null}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {row.status !== "REVIEWED" ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void setStatus(row.id, "REVIEWED")}
+                        className="rounded-lg bg-primary px-2.5 py-1.5 text-[10px] font-black text-bg transition hover:brightness-110 disabled:opacity-50"
+                      >
+                        تأیید بررسی
+                      </button>
+                    ) : null}
+                    {row.status === "OPEN" && row.question.isPublished ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void setStatus(row.id, "REVIEWED", true)}
+                        className="rounded-lg border border-danger/45 bg-danger/15 px-2.5 py-1.5 text-[10px] font-black text-danger transition hover:bg-danger/25 disabled:opacity-50"
+                      >
+                        تأیید + توقف انتشار
+                      </button>
+                    ) : null}
+                    {row.status !== "DISMISSED" ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void setStatus(row.id, "DISMISSED")}
+                        className="rounded-lg border border-border/50 px-2.5 py-1.5 text-[10px] font-black text-secondary transition hover:border-danger/40 hover:text-danger disabled:opacity-50"
+                      >
+                        رد گزارش
+                      </button>
+                    ) : null}
+                    {row.status !== "OPEN" ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void setStatus(row.id, "OPEN")}
+                        className="rounded-lg border border-border/50 px-2.5 py-1.5 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                      >
+                        باز کردن دوباره
+                      </button>
+                    ) : null}
+                    <Link
+                      href={`/admin/questions?q=${encodeURIComponent(row.question.key)}`}
+                      className="inline-flex items-center rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-1.5 text-[10px] font-black text-primary"
                     >
-                      رد
-                    </button>
-                  ) : null}
-                  {row.status !== "OPEN" ? (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void setStatus(row.id, "OPEN")}
-                      className="rounded-lg border border-border/50 px-2.5 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
-                    >
-                      باز کردن
-                    </button>
-                  ) : null}
+                      ویرایش سؤال
+                    </Link>
+                  </div>
                 </div>
               </li>
             );

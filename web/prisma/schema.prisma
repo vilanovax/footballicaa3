@@ -177,10 +177,10 @@ model QuestionReport {
   question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
   userId     String
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /** typo | wrong_answer | offensive | duplicate | other */
+  /** typo | wrong_answer | outdated | unclear | offensive | duplicate | other */
   reason     String
   note       String?
-  /** OPEN | REVIEWED | DISMISSED */
+  /** OPEN | REVIEWED | DISMISSED — content team queue in /admin/reports */
   status     String    @default("OPEN")
   createdAt  DateTime  @default(now())
   reviewedAt DateTime?

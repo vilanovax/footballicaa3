@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import { ReportQuestionButton } from "@/components/prototype/ReportQuestionButton";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
 import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPanel";
@@ -519,9 +520,6 @@ export function ArenaClient() {
   const [floatText, setFloatText] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [kickFlash, setKickFlash] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportBusy, setReportBusy] = useState(false);
-  const [reportMsg, setReportMsg] = useState("");
   const [hlReveal, setHlReveal] = useState<{ anchorValue: number; challengeValue: number } | null>(
     null,
   );
@@ -552,8 +550,6 @@ export function ArenaClient() {
     setHlReveal(null);
     setFloatText(null);
     setShake(false);
-    setReportOpen(false);
-    setReportMsg("");
     setDeckError("");
   }
 
@@ -3093,67 +3089,11 @@ export function ArenaClient() {
               </button>
             </div>
           ) : null}
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              className="text-[10px] font-bold text-secondary underline-offset-2 hover:text-text hover:underline"
-              onClick={() => {
-                setReportMsg("");
-                setReportOpen((v) => !v);
-              }}
-            >
-              گزارش سؤال
-            </button>
-            {reportMsg ? (
-              <span className="text-[10px] font-bold text-primary">{reportMsg}</span>
-            ) : null}
-          </div>
-          {reportOpen ? (
-            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-              {(
-                [
-                  ["typo", "غلط املا"],
-                  ["wrong_answer", "پاسخ اشتباه"],
-                  ["offensive", "نامناسب"],
-                  ["duplicate", "تکراری"],
-                  ["other", "سایر"],
-                ] as const
-              ).map(([reason, label]) => (
-                <button
-                  key={reason}
-                  type="button"
-                  disabled={reportBusy}
-                  className="rounded-lg border border-border/50 bg-bg/70 px-2 py-1 text-[10px] font-black text-secondary disabled:opacity-50"
-                  onClick={() => {
-                    void (async () => {
-                      setReportBusy(true);
-                      setReportMsg("");
-                      try {
-                        const res = await fetch("/api/questions/report", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ questionId: q.id, reason }),
-                        });
-                        const data = (await res.json()) as { ok?: boolean; error?: string };
-                        if (!res.ok || !data.ok) {
-                          setReportMsg(data.error || "گزارش ثبت نشد");
-                          return;
-                        }
-                        setReportMsg("گزارش ثبت شد");
-                        setReportOpen(false);
-                      } catch {
-                        setReportMsg("اتصال برقرار نشد");
-                      } finally {
-                        setReportBusy(false);
-                      }
-                    })();
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          ) : null}
+          <ReportQuestionButton
+            questionId={q.id}
+            resetKey={`${q.id}-${index}`}
+            className="mt-2"
+          />
         </div>
 
         <div

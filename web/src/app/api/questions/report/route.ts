@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import { QUESTION_REPORT_REASON_IDS } from "@/lib/question-reports";
 import {
   assertSameOrigin,
   rateLimitOrThrow,
@@ -8,9 +9,7 @@ import {
   userOrIpKey,
 } from "@/lib/security";
 
-const REASONS = new Set(["typo", "wrong_answer", "offensive", "duplicate", "other"]);
-
-/** Player report against a published question (Phase 06). */
+/** Player report against a published question — content team reviews in /admin/reports. */
 export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
@@ -33,7 +32,7 @@ export async function POST(req: Request) {
     if (!questionId) {
       return NextResponse.json({ ok: false, error: "سؤال مشخص نیست" }, { status: 400 });
     }
-    if (!REASONS.has(reason)) {
+    if (!QUESTION_REPORT_REASON_IDS.has(reason)) {
       return NextResponse.json({ ok: false, error: "دلیل گزارش نامعتبر" }, { status: 400 });
     }
 
@@ -67,7 +66,7 @@ export async function POST(req: Request) {
         note: note || null,
         status: "OPEN",
       },
-      select: { id: true, status: true, createdAt: true },
+      select: { id: true, status: true, createdAt: true, reason: true },
     });
 
     return NextResponse.json({ ok: true, report });

@@ -2403,6 +2403,124 @@ button {
   transform: scale(0.985);
 }
 
+/* —— In-quiz question report —— */
+.report-q {
+  width: 100%;
+}
+
+.report-q-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.report-q-trigger {
+  min-height: 2rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(237, 139, 145, 0.35);
+  background: rgba(237, 139, 145, 0.1);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: rgba(237, 180, 184, 0.95);
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.report-q-trigger:hover,
+.report-q-trigger.is-open {
+  border-color: rgba(237, 139, 145, 0.55);
+  background: rgba(237, 139, 145, 0.18);
+  color: #ffd4d7;
+}
+
+.report-q-msg {
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.report-q-msg.is-ok {
+  color: rgba(105, 221, 160, 0.95);
+}
+
+.report-q-msg.is-err {
+  color: rgba(237, 139, 145, 0.95);
+}
+
+.report-q-panel {
+  margin-top: 0.55rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(237, 139, 145, 0.28);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(237, 139, 145, 0.12), transparent 55%),
+    rgba(10, 16, 24, 0.88);
+  padding: 0.7rem 0.65rem 0.75rem;
+}
+
+.report-q-lead {
+  margin: 0 0 0.5rem;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(200, 214, 226, 0.88);
+}
+
+.report-q-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.report-q-reason {
+  border-radius: 0.65rem;
+  border: 1px solid rgba(120, 148, 172, 0.35);
+  background: rgba(18, 28, 40, 0.9);
+  padding: 0.35rem 0.55rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: rgba(200, 214, 226, 0.9);
+}
+
+.report-q-reason.is-accuracy {
+  border-color: rgba(237, 139, 145, 0.4);
+  color: rgba(255, 200, 204, 0.95);
+}
+
+.report-q-reason.is-picked,
+.report-q-reason:disabled {
+  opacity: 0.55;
+}
+
+.report-q-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: rgba(168, 196, 214, 0.85);
+}
+
+.report-q-note textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 2.6rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(105, 140, 170, 0.35);
+  background: rgba(8, 14, 22, 0.85);
+  padding: 0.45rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(230, 238, 246, 0.95);
+  outline: none;
+}
+
+.report-q-note textarea:focus {
+  border-color: rgba(105, 221, 160, 0.45);
+}
+
 @keyframes optionIdleIn {
   from {
     opacity: 0;
