@@ -27,13 +27,29 @@
 | `POST` | `/api/content/v1/import` | upsert واقعی |
 | `GET` | `/api/content/v1/export?category=slug&published=false` | دانلود JSON برای retag/QA |
 | `GET` | `/api/content/v1/questions?keyPrefix=qz-cp-&limit=100` | لیست کلیدها برای جلوگیری از تکراری |
+| `POST` | `/api/content/v1/delete` | حذف سمپل/پیش‌نویس unpublished |
 
 قوانین این API:
 
 - سؤال جدید همیشه `isPublished: false` (حتی اگر JSON بگوید `true`)
 - آپدیت سؤال publish‌شدهٔ قبلی، وضعیت publish را عوض نمی‌کند
 - ساخت دستهٔ جدید مجاز نیست — فقط slugهای موجود
-- publish / purge فقط از پنل ادمین
+- حذف فقط unpublished با `keys` و/یا `keyPrefix`؛ برای حذف واقعی `confirm: "DELETE"`
+- سؤال publish‌شده با این API پاک نمی‌شود؛ purge گسترده فقط از پنل ادمین
+
+نمونهٔ حذف سمپل (اول dryRun، بعد واقعی):
+
+```bash
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"keyPrefix":"prs-cp-","dryRun":true}' \
+  "https://game.footballica.ir/api/content/v1/delete"
+
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"keyPrefix":"prs-cp-","confirm":"DELETE"}' \
+  "https://game.footballica.ir/api/content/v1/delete"
+```
 
 نمونهٔ curl:
 

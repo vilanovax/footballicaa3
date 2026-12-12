@@ -262,6 +262,81 @@ export async function purgeInScope(
   return { matched, deleted: result.count, dryRun: false };
 }
 
+export const CONTENT_DELETE_MAX_KEYS = 500;
+
+/**
+ * Content-team safe delete: unpublished questions only, by exact keys and/or keyPrefix.
+ * Never touches published rows.
+ */
+export async function deleteUnpublishedQuestions(opts: {
+  keys?: string[];
+  keyPrefix?: string;
+  dryRun: boolean;
+}): Promise<{
+  matched: number;
+  deleted: number;
+  dryRun: boolean;
+  skippedPublished: number;
+  keys: string[];
+}> {
+  const keys = Array.from(
+    new Set((opts.keys ?? []).map((k) => String(k).trim()).filter(Boolean)),
+  );
+  const keyPrefix = (opts.keyPrefix ?? "").trim();
+  if (!keys.length && !keyPrefix) {
+    throw Object.assign(new Error("keys یا keyPrefix لازم است"), { status: 400 });
+  }
+  if (keys.length > CONTENT_DELETE_MAX_KEYS) {
+    throw Object.assign(
+      new Error(`حداکثر ${CONTENT_DELETE_MAX_KEYS} کلید در هر درخواست`),
+      { status: 400 },
+    );
+  }
+
+  const or: Prisma.QuestionWhereInput[] = [];
+  if (keys.length) or.push({ key: { in: keys } });
+  if (keyPrefix) or.push({ key: { startsWith: keyPrefix } });
+
+  const matchedRows = await prisma.question.findMany({
+    where: { OR: or },
+    select: { key: true, isPublished: true },
+    take: CONTENT_DELETE_MAX_KEYS + 1,
+  });
+  if (matchedRows.length > CONTENT_DELETE_MAX_KEYS) {
+    throw Object.assign(
+      new Error(
+        `بیش از ${CONTENT_DELETE_MAX_KEYS} سؤال با این فیلتر؛ keyPrefix را محدودتر کنید`,
+      ),
+      { status: 400 },
+    );
+  }
+
+  const unpublished = matchedRows.filter((q) => !q.isPublished);
+  const skippedPublished = matchedRows.length - unpublished.length;
+  const targetKeys = unpublished.map((q) => q.key);
+
+  if (opts.dryRun || targetKeys.length === 0) {
+    return {
+      matched: unpublished.length,
+      deleted: 0,
+      dryRun: opts.dryRun,
+      skippedPublished,
+      keys: targetKeys,
+    };
+  }
+
+  const result = await prisma.question.deleteMany({
+    where: { key: { in: targetKeys }, isPublished: false },
+  });
+  return {
+    matched: unpublished.length,
+    deleted: result.count,
+    dryRun: false,
+    skippedPublished,
+    keys: targetKeys,
+  };
+}
+
 export async function getContentHubOverview() {
   const disabled = await getDisabledSoloModes();
   const cfg = await getGameConfig();
