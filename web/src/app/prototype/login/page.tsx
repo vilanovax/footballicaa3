@@ -3,6 +3,8 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BrandLogo } from "@/components/prototype/BrandLogo";
+import { APP_VERSION, faAppVersion } from "@/lib/app-build";
+import { NUM_FA_CLASS } from "@/lib/fa-num";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { faNum } from "@/lib/fa-num";
 
@@ -239,7 +241,12 @@ function LoginForm() {
 
       </div>
 
-      <p className="login-foot">فوتبالیکا · Ship MVP</p>
+      <p className="login-foot">
+        فوتبالیکا ·{" "}
+        <span className={NUM_FA_CLASS} title={APP_VERSION}>
+          {faAppVersion()}
+        </span>
+      </p>
     </div>
   );
 }

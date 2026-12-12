@@ -7,7 +7,9 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "BUMP_REASON=prebuild node scripts/bump-app-build.mjs",
     "build": "next build",
+    "bump:build": "BUMP_REASON=manual node scripts/bump-app-build.mjs",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "prisma generate",

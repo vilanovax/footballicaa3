@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { APP_VERSION, faAppVersion } from "@/lib/app-build";
+import { NUM_FA_CLASS } from "@/lib/fa-num";
 
 type BrandLogoProps = {
   /** Pass `null` to render the mark without a link (e.g. login hero). */
@@ -10,6 +12,8 @@ type BrandLogoProps = {
   /** CSS height of the wordmark in the header. */
   height?: number;
   priority?: boolean;
+  /** Show build version chip beside the mark (default true). */
+  showVersion?: boolean;
 };
 
 /**
@@ -21,6 +25,7 @@ export function BrandLogo({
   className = "",
   height = 28,
   priority = true,
+  showVersion = true,
 }: BrandLogoProps) {
   // Source md asset is 215×72 (@~2.5× for 28–30 CSS px height)
   const width = Math.round((215 / 72) * height);
@@ -47,15 +52,32 @@ export function BrandLogo({
     </span>
   );
 
-  if (href == null || href === "") return mark;
+  const versionChip = showVersion ? (
+    <span
+      className={`brand-build ${NUM_FA_CLASS}`}
+      title={`نسخه بیلد ${APP_VERSION}`}
+      aria-label={`نسخه ${APP_VERSION}`}
+    >
+      {faAppVersion()}
+    </span>
+  ) : null;
+
+  const cluster = (
+    <span className="brand-lockup inline-flex items-center gap-1.5">
+      {mark}
+      {versionChip}
+    </span>
+  );
+
+  if (href == null || href === "") return cluster;
 
   return (
     <Link
       href={href}
       className="inline-flex min-h-11 items-center"
-      aria-label="فوتبالیکا — خانه"
+      aria-label={`فوتبالیکا — خانه — نسخه ${APP_VERSION}`}
     >
-      {mark}
+      {cluster}
     </Link>
   );
 }
