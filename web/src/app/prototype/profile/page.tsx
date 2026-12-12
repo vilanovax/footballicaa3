@@ -16,9 +16,11 @@ import {
 import ProfileCard from "@/components/farsify/profile-card";
 import { demoPlayer } from "@/lib/prototype-data";
 import { avatarSrcResolved } from "@/lib/avatars";
+import { sampleShowcaseBadges } from "@/lib/badges";
 import { leagueFromRating } from "@/lib/league";
 import { faNum, faPercent, faRatio } from "@/lib/fa-num";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
+import { BadgeMedal } from "@/components/prototype/BadgeMedal";
 
 type ProfileUser = {
   displayName: string;
@@ -49,6 +51,8 @@ type CategoryStat = {
 type ClubBadge = {
   tierCode: string;
   titleFa: string;
+  khan?: number | null;
+  badgeKey?: string;
   clubSlug: string;
   clubTitleFa: string;
   unlockedAt: string;
@@ -369,32 +373,64 @@ export default function ProfilePage() {
         className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
       >
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-xs font-black text-text">ویترین باشگاه</h2>
+          <h2 className="text-xs font-black text-text">ویترین بج</h2>
           <Link href="/prototype/clubs" className="text-[11px] font-black text-coin">
             مسیر باشگاه
           </Link>
         </div>
         {clubBadges.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border/55 bg-bg/30 px-3 py-3 text-center">
-            <p className="text-[12px] font-black text-text">هنوز بج باشگاهی نداری</p>
+          <>
+            <p className="profile-vitrin-empty-hint">
+              نمونه بج‌ها — با رد کردن خان‌های مسیر باشگاه آنلاک می‌شن
+            </p>
+            <div className="badge-vitrin" role="list">
+              {sampleShowcaseBadges().map((b) => (
+                <div key={b.key} role="listitem">
+                  <BadgeMedal
+                    badgeKey={b.key}
+                    titleFa={b.titleFa}
+                    subtitleFa={b.rarityFa}
+                    locked
+                    size="sm"
+                  />
+                </div>
+              ))}
+            </div>
             <Link
               href="/prototype/clubs"
-              className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-coin/40 bg-coin/12 px-3 text-[11px] font-black text-coin"
+              className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-coin/40 bg-coin/12 px-3 text-[11px] font-black text-coin"
             >
               شروع مسیر باشگاه
             </Link>
-          </div>
+          </>
         ) : (
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="badge-vitrin" role="list">
             {clubBadges.map((b) => (
-              <div
-                key={`${b.clubSlug}-${b.tierCode}-${b.unlockedAt}`}
-                className="club-badge-chip shrink-0"
-              >
-                <span className="block text-[10px] font-black text-coin">{b.titleFa}</span>
-                <span className="block text-[11px] font-black text-text">{b.clubTitleFa}</span>
+              <div key={`${b.clubSlug}-${b.tierCode}-${b.unlockedAt}`} role="listitem">
+                <BadgeMedal
+                  badgeKey={b.badgeKey}
+                  tierCode={b.tierCode}
+                  khan={b.khan}
+                  titleFa={b.titleFa}
+                  subtitleFa={b.clubTitleFa}
+                  size="md"
+                />
               </div>
             ))}
+            {sampleShowcaseBadges()
+              .filter((s) => !clubBadges.some((u) => u.badgeKey === s.key))
+              .slice(0, 6)
+              .map((b) => (
+                <div key={`sample-${b.key}`} role="listitem">
+                  <BadgeMedal
+                    badgeKey={b.key}
+                    titleFa={b.titleFa}
+                    subtitleFa="قفل"
+                    locked
+                    size="sm"
+                  />
+                </div>
+              ))}
           </div>
         )}
       </section>

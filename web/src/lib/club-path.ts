@@ -608,6 +608,7 @@ export async function creditClubPathRun(opts: {
 }
 
 export async function listPlayerClubBadges(userId: string) {
+  const { badgeKeyForTier } = await import("@/lib/badges");
   const tiers = await clubKhansFromConfig();
   const titleByCode = new Map(tiers.map((t) => [t.code, t.titleFa]));
   const khanByCode = new Map(tiers.map((t) => [t.code, t.khan]));
@@ -621,14 +622,18 @@ export async function listPlayerClubBadges(userId: string) {
   });
   return rows
     .filter((r) => r.category.kind === "CLUB")
-    .map((r) => ({
-      tierCode: r.tierCode,
-      titleFa: titleByCode.get(r.tierCode) ?? r.tierCode,
-      khan: khanByCode.get(r.tierCode) ?? null,
-      clubSlug: r.category.slug,
-      clubTitleFa: r.category.titleFa,
-      unlockedAt: r.unlockedAt.toISOString(),
-    }));
+    .map((r) => {
+      const khan = khanByCode.get(r.tierCode) ?? null;
+      return {
+        tierCode: r.tierCode,
+        titleFa: titleByCode.get(r.tierCode) ?? r.tierCode,
+        khan,
+        badgeKey: badgeKeyForTier(r.tierCode, khan),
+        clubSlug: r.category.slug,
+        clubTitleFa: r.category.titleFa,
+        unlockedAt: r.unlockedAt.toISOString(),
+      };
+    });
 }
 
 export type ClubBadgeTiersJson = Prisma.InputJsonValue;

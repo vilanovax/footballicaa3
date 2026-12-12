@@ -1323,6 +1323,157 @@ button {
   padding: 0.55rem 0.65rem;
 }
 
+/* —— Badge medals (ویترین) —— */
+.badge-vitrin {
+  display: flex;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.badge-vitrin::-webkit-scrollbar {
+  height: 0;
+}
+
+.badge-medal {
+  scroll-snap-align: start;
+  display: flex;
+  width: 4.85rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.badge-medal.size-lg {
+  width: 6.25rem;
+}
+
+.badge-medal-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+.badge-medal-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.badge-medal.is-locked .badge-medal-img {
+  filter: grayscale(0.85) brightness(0.55);
+  opacity: 0.72;
+}
+
+.badge-medal-lock {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 55%, transparent 34%, rgba(6, 10, 16, 0.55) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.badge-medal-lock::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 12%;
+  bottom: 14%;
+  width: 0.55rem;
+  height: 0.42rem;
+  border-radius: 0.12rem;
+  background: rgba(220, 230, 240, 0.92);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.badge-medal-lock::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: calc(12% + 0.08rem);
+  bottom: calc(14% + 0.32rem);
+  width: 0.38rem;
+  height: 0.28rem;
+  border: 2px solid rgba(220, 230, 240, 0.92);
+  border-bottom: none;
+  border-radius: 0.35rem 0.35rem 0 0;
+  box-sizing: border-box;
+}
+
+.badge-medal-cap {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-align: center;
+}
+
+.badge-medal-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.25;
+  color: rgba(236, 244, 250, 0.95);
+}
+
+.badge-medal-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: rgba(168, 196, 214, 0.78);
+}
+
+.badge-medal.is-locked .badge-medal-title {
+  color: rgba(170, 186, 200, 0.7);
+}
+
+.club-showcase-strip {
+  margin-top: 0.85rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(105, 221, 160, 0.22);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(105, 221, 160, 0.12), transparent 55%),
+    rgba(10, 16, 24, 0.72);
+  padding: 0.7rem 0.65rem 0.55rem;
+}
+
+.club-showcase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  padding-inline: 0.15rem;
+}
+
+.club-showcase-head h2 {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: rgba(220, 236, 244, 0.95);
+}
+
+.profile-vitrin-empty-hint {
+  margin: 0 0 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(168, 196, 214, 0.82);
+  text-align: center;
+}
+
 /* —— Club Path campaign (game trail) —— */
 .club-campaign {
   --club-glow: rgba(105, 221, 160, 0.38);

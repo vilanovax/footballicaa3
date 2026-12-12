@@ -9,6 +9,7 @@ import {
   GoldButton,
 } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import { BadgeMedal } from "@/components/prototype/BadgeMedal";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, faPercent, faRatio, faSigned } from "@/lib/fa-num";
 import { demoPlayer } from "@/lib/prototype-data";
@@ -812,14 +813,16 @@ export function ResultClient() {
             </p>
           ) : null}
           {clubUnlocks.length > 0 ? (
-            <div className="space-y-1.5">
+            <div className="badge-vitrin justify-center py-1">
               {clubUnlocks.map((b) => (
-                <div
+                <BadgeMedal
                   key={b.code}
-                  className="rounded-xl border border-coin/40 bg-bg/40 px-2.5 py-2 text-[12px] font-black text-coin"
-                >
-                  بج: {b.titleFa}
-                </div>
+                  tierCode={b.code}
+                  khan={b.khan}
+                  titleFa={b.titleFa}
+                  subtitleFa={`خان ${faNum(b.khan)}`}
+                  size="md"
+                />
               ))}
             </div>
           ) : clubLifetime && clubLifetime.clearedThisRun ? (

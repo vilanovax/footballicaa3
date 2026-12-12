@@ -7,6 +7,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BadgeMedal } from "@/components/prototype/BadgeMedal";
+import { sampleShowcaseBadges } from "@/lib/badges";
 import { faNum } from "@/lib/fa-num";
 
 type KhanRow = {
@@ -31,6 +33,8 @@ type ClubRow = {
 type ShowcaseBadge = {
   tierCode: string;
   titleFa: string;
+  khan?: number | null;
+  badgeKey?: string;
   clubSlug: string;
   clubTitleFa: string;
   unlockedAt: string;
@@ -300,15 +304,54 @@ export default function ClubsPathPage() {
         </section>
       ) : null}
 
+      <section className="club-showcase-strip" aria-label="ویترین بج">
+        <div className="club-showcase-head">
+          <h2>ویترین بج</h2>
+          <Link href="/prototype/profile" className="text-[10px] font-black text-coin">
+            {showcase.length > 0
+              ? `پروفایل · ${faNum(showcase.length)}`
+              : "نمونه · پروفایل"}
+          </Link>
+        </div>
+        <div className="badge-vitrin" role="list">
+          {showcase.length > 0
+            ? showcase.map((b) => (
+                <div key={`${b.clubSlug}-${b.tierCode}-${b.unlockedAt}`} role="listitem">
+                  <BadgeMedal
+                    badgeKey={b.badgeKey}
+                    tierCode={b.tierCode}
+                    khan={b.khan}
+                    titleFa={b.titleFa}
+                    subtitleFa={b.clubTitleFa}
+                    size="sm"
+                  />
+                </div>
+              ))
+            : null}
+          {sampleShowcaseBadges()
+            .filter((s) => !showcase.some((u) => u.badgeKey === s.key))
+            .slice(0, showcase.length > 0 ? 5 : 16)
+            .map((b) => (
+              <div key={`sample-${b.key}`} role="listitem">
+                <BadgeMedal
+                  badgeKey={b.key}
+                  titleFa={b.titleFa}
+                  subtitleFa={showcase.length > 0 ? "قفل" : b.rarityFa}
+                  locked
+                  size="sm"
+                />
+              </div>
+            ))}
+        </div>
+      </section>
+
       <div className="mt-3.5 flex items-center justify-center gap-4 px-1">
         <Link href="/prototype/shop" className="club-footer-link is-coin">
           شاپ کارت
         </Link>
-        {showcase.length > 0 ? (
-          <Link href="/prototype/profile" className="club-footer-link is-primary">
-            ویترین ({faNum(showcase.length)})
-          </Link>
-        ) : null}
+        <Link href="/prototype/profile" className="club-footer-link is-primary">
+          ویترین
+        </Link>
         <Link href="/prototype/solo" className="club-footer-link">
           سولو
         </Link>
