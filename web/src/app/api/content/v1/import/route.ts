@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       policy: {
         forceUnpublished: true,
         allowCategoryCreate: false,
-        publishViaThisApi: false,
+        publishEndpoint: "/api/content/v1/publish",
       },
       totals: report.totals,
       rows: report.rows,

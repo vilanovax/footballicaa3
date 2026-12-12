@@ -28,16 +28,20 @@
 | `GET` | `/api/content/v1/export?category=slug&published=false` | دانلود JSON برای retag/QA |
 | `GET` | `/api/content/v1/questions?keyPrefix=qz-cp-&limit=100` | لیست کلیدها برای جلوگیری از تکراری |
 | `POST` | `/api/content/v1/delete` | حذف سمپل/پیش‌نویس unpublished |
+| `POST` | `/api/content/v1/publish` | انتشار unpublished → playable |
 
 قوانین این API:
 
-- سؤال جدید همیشه `isPublished: false` (حتی اگر JSON بگوید `true`)
-- آپدیت سؤال publish‌شدهٔ قبلی، وضعیت publish را عوض نمی‌کند
+- سؤال جدید با import همیشه `isPublished: false` (حتی اگر JSON بگوید `true`)
+- آپدیت import روی سؤال publish‌شدهٔ قبلی، وضعیت publish را عوض نمی‌کند
 - ساخت دستهٔ جدید مجاز نیست — فقط slugهای موجود
 - حذف فقط unpublished با `keys` و/یا `keyPrefix`؛ برای حذف واقعی `confirm: "DELETE"`
-- سؤال publish‌شده با این API پاک نمی‌شود؛ purge گسترده فقط از پنل ادمین
+- انتشار با همان فیلترها و `confirm: "PUBLISH"` (فقط unpublished → published)
+- سؤال publish‌شده با delete پاک نمی‌شود؛ purge گسترده فقط از پنل ادمین
 
-نمونهٔ حذف سمپل (اول dryRun، بعد واقعی):
+جریان پیشنهادی: `dryRun import` → `import` → QA → `dryRun publish` → `publish`
+
+نمونهٔ حذف سمپل:
 
 ```bash
 curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
@@ -49,6 +53,20 @@ curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{"keyPrefix":"prs-cp-","confirm":"DELETE"}' \
   "https://game.footballica.ir/api/content/v1/delete"
+```
+
+نمونهٔ انتشار بچ:
+
+```bash
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"keyPrefix":"qz-cp-","dryRun":true}' \
+  "https://game.footballica.ir/api/content/v1/publish"
+
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"keyPrefix":"qz-cp-","confirm":"PUBLISH"}' \
+  "https://game.footballica.ir/api/content/v1/publish"
 ```
 
 نمونهٔ curl:
@@ -145,8 +163,8 @@ curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
 | `verified_by` | نام تأییدکننده |
 | `verified_at` | تاریخ |
 
-- **ایمپورت API:** تیم محتوا با توکن Content API مستقیم `dryRun` و `upsert` می‌زند (بدون پنل ادمین).  
-  جریان: JSON + شیت QA → `POST /api/content/v1/import?dryRun=1` → `POST /api/content/v1/import` → ریویو ادمین → publish از پنل.  
+- **ایمپورت API:** تیم محتوا با توکن Content API مستقیم `dryRun`، `upsert`، `delete` و `publish` می‌زند (بدون پنل ادمین).  
+  جریان: JSON + شیت QA → `import?dryRun=1` → `import` → ریویو → `publish?` dryRun → `publish` با `confirm=PUBLISH`.  
 - به تیم محتوا دسترسی ادمین ندهید؛ توکن Content API کافی است.
 
 ### تأیید نمونهٔ راستی‌آزمایی (dev-sample-001)

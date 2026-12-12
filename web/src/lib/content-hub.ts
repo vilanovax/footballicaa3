@@ -263,6 +263,43 @@ export async function purgeInScope(
 }
 
 export const CONTENT_DELETE_MAX_KEYS = 500;
+export const CONTENT_PUBLISH_MAX_KEYS = 500;
+
+async function resolveQuestionsByKeysOrPrefix(opts: {
+  keys?: string[];
+  keyPrefix?: string;
+  max: number;
+}): Promise<{ key: string; isPublished: boolean }[]> {
+  const keys = Array.from(
+    new Set((opts.keys ?? []).map((k) => String(k).trim()).filter(Boolean)),
+  );
+  const keyPrefix = (opts.keyPrefix ?? "").trim();
+  if (!keys.length && !keyPrefix) {
+    throw Object.assign(new Error("keys یا keyPrefix لازم است"), { status: 400 });
+  }
+  if (keys.length > opts.max) {
+    throw Object.assign(new Error(`حداکثر ${opts.max} کلید در هر درخواست`), {
+      status: 400,
+    });
+  }
+
+  const or: Prisma.QuestionWhereInput[] = [];
+  if (keys.length) or.push({ key: { in: keys } });
+  if (keyPrefix) or.push({ key: { startsWith: keyPrefix } });
+
+  const matchedRows = await prisma.question.findMany({
+    where: { OR: or },
+    select: { key: true, isPublished: true },
+    take: opts.max + 1,
+  });
+  if (matchedRows.length > opts.max) {
+    throw Object.assign(
+      new Error(`بیش از ${opts.max} سؤال با این فیلتر؛ keyPrefix را محدودتر کنید`),
+      { status: 400 },
+    );
+  }
+  return matchedRows;
+}
 
 /**
  * Content-team safe delete: unpublished questions only, by exact keys and/or keyPrefix.
@@ -279,37 +316,11 @@ export async function deleteUnpublishedQuestions(opts: {
   skippedPublished: number;
   keys: string[];
 }> {
-  const keys = Array.from(
-    new Set((opts.keys ?? []).map((k) => String(k).trim()).filter(Boolean)),
-  );
-  const keyPrefix = (opts.keyPrefix ?? "").trim();
-  if (!keys.length && !keyPrefix) {
-    throw Object.assign(new Error("keys یا keyPrefix لازم است"), { status: 400 });
-  }
-  if (keys.length > CONTENT_DELETE_MAX_KEYS) {
-    throw Object.assign(
-      new Error(`حداکثر ${CONTENT_DELETE_MAX_KEYS} کلید در هر درخواست`),
-      { status: 400 },
-    );
-  }
-
-  const or: Prisma.QuestionWhereInput[] = [];
-  if (keys.length) or.push({ key: { in: keys } });
-  if (keyPrefix) or.push({ key: { startsWith: keyPrefix } });
-
-  const matchedRows = await prisma.question.findMany({
-    where: { OR: or },
-    select: { key: true, isPublished: true },
-    take: CONTENT_DELETE_MAX_KEYS + 1,
+  const matchedRows = await resolveQuestionsByKeysOrPrefix({
+    keys: opts.keys,
+    keyPrefix: opts.keyPrefix,
+    max: CONTENT_DELETE_MAX_KEYS,
   });
-  if (matchedRows.length > CONTENT_DELETE_MAX_KEYS) {
-    throw Object.assign(
-      new Error(
-        `بیش از ${CONTENT_DELETE_MAX_KEYS} سؤال با این فیلتر؛ keyPrefix را محدودتر کنید`,
-      ),
-      { status: 400 },
-    );
-  }
 
   const unpublished = matchedRows.filter((q) => !q.isPublished);
   const skippedPublished = matchedRows.length - unpublished.length;
@@ -333,6 +344,54 @@ export async function deleteUnpublishedQuestions(opts: {
     deleted: result.count,
     dryRun: false,
     skippedPublished,
+    keys: targetKeys,
+  };
+}
+
+/**
+ * Content-team publish: set isPublished=true for matching unpublished questions.
+ * Already-published keys are skipped (reported).
+ */
+export async function publishQuestionsByKeys(opts: {
+  keys?: string[];
+  keyPrefix?: string;
+  dryRun: boolean;
+}): Promise<{
+  matched: number;
+  published: number;
+  dryRun: boolean;
+  skippedAlreadyPublished: number;
+  keys: string[];
+}> {
+  const matchedRows = await resolveQuestionsByKeysOrPrefix({
+    keys: opts.keys,
+    keyPrefix: opts.keyPrefix,
+    max: CONTENT_PUBLISH_MAX_KEYS,
+  });
+
+  const unpublished = matchedRows.filter((q) => !q.isPublished);
+  const skippedAlreadyPublished = matchedRows.length - unpublished.length;
+  const targetKeys = unpublished.map((q) => q.key);
+
+  if (opts.dryRun || targetKeys.length === 0) {
+    return {
+      matched: unpublished.length,
+      published: 0,
+      dryRun: opts.dryRun,
+      skippedAlreadyPublished,
+      keys: targetKeys,
+    };
+  }
+
+  const result = await prisma.question.updateMany({
+    where: { key: { in: targetKeys }, isPublished: false },
+    data: { isPublished: true },
+  });
+  return {
+    matched: unpublished.length,
+    published: result.count,
+    dryRun: false,
+    skippedAlreadyPublished,
     keys: targetKeys,
   };
 }
