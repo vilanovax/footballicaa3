@@ -28,6 +28,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/mystery", label: "من کی هستم؟" },
       { href: "/admin/tic-tac-toe", label: "جدول XO" },
+      { href: "/admin/clubs", label: "هفت خان باشگاهی" },
     ],
   },
   {
@@ -36,6 +37,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/reports", label: "گزارش سؤال" },
       { href: "/admin/matches", label: "گزارش بازی" },
+      { href: "/admin/shop", label: "شاپ کارت" },
     ],
   },
   {

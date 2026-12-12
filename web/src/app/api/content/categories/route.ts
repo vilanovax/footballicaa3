@@ -8,10 +8,12 @@ export async function GET(req: Request) {
   const market = parseMarket(url.searchParams.get("market"));
   const locale = parseLocale(url.searchParams.get("locale") ?? "fa");
 
+  const includeClubs = url.searchParams.get("includeClubs") === "1";
   const categories = await prisma.category.findMany({
     where: {
       isActive: true,
       allowedLocales: { has: locale },
+      ...(includeClubs ? {} : { kind: { not: "CLUB" } }),
       ...(market === "GLOBAL" ? { scope: "GLOBAL" } : {}),
     },
     orderBy: { sortOrder: "asc" },
@@ -20,6 +22,7 @@ export async function GET(req: Request) {
       titleFa: true,
       titleEn: true,
       scope: true,
+      kind: true,
       sortOrder: true,
       _count: { select: { questions: true } },
     },
@@ -34,6 +37,7 @@ export async function GET(req: Request) {
       titleFa: c.titleFa,
       titleEn: c.titleEn,
       scope: c.scope,
+      kind: c.kind,
       questionLinks: c._count.questions,
     })),
   });

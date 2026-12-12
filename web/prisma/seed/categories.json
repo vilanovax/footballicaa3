@@ -166,5 +166,84 @@
     "scope": "GLOBAL",
     "allowedLocales": ["fa", "en", "ar"],
     "sortOrder": 170
+  },
+  {
+    "slug": "euro",
+    "titleFa": "یورو",
+    "titleEn": "UEFA European Championship",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 180
+  },
+  {
+    "slug": "copa-america",
+    "titleFa": "کوپا آمریکا",
+    "titleEn": "Copa América",
+    "scope": "GLOBAL",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 190
+  },
+  {
+    "slug": "club-real-madrid",
+    "titleFa": "رئال مادرید",
+    "titleEn": "Real Madrid",
+    "scope": "GLOBAL",
+    "kind": "CLUB",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 200
+  },
+  {
+    "slug": "club-barcelona",
+    "titleFa": "بارسلونا",
+    "titleEn": "Barcelona",
+    "scope": "GLOBAL",
+    "kind": "CLUB",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 210
+  },
+  {
+    "slug": "club-man-united",
+    "titleFa": "منچستریونایتد",
+    "titleEn": "Manchester United",
+    "scope": "GLOBAL",
+    "kind": "CLUB",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 220
+  },
+  {
+    "slug": "club-ac-milan",
+    "titleFa": "آث میلان",
+    "titleEn": "AC Milan",
+    "scope": "GLOBAL",
+    "kind": "CLUB",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 230
+  },
+  {
+    "slug": "club-persepolis",
+    "titleFa": "پرسپولیس",
+    "titleEn": "Persepolis",
+    "scope": "IRAN_ONLY",
+    "kind": "CLUB",
+    "allowedLocales": ["fa"],
+    "sortOrder": 240
+  },
+  {
+    "slug": "club-esteghlal",
+    "titleFa": "استقلال",
+    "titleEn": "Esteghlal",
+    "scope": "IRAN_ONLY",
+    "kind": "CLUB",
+    "allowedLocales": ["fa"],
+    "sortOrder": 250
+  },
+  {
+    "slug": "club-liverpool",
+    "titleFa": "لیورپول",
+    "titleEn": "Liverpool",
+    "scope": "GLOBAL",
+    "kind": "CLUB",
+    "allowedLocales": ["fa", "en", "ar"],
+    "sortOrder": 260
   }
 ]

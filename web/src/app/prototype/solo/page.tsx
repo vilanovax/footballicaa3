@@ -46,13 +46,21 @@ type ModeTile = {
 
 const MODE_TILES: ModeTile[] = [
   {
+    id: "clubs",
+    href: "/prototype/clubs",
+    title: "مسیر باشگاه",
+    blurb: "بج تخصصی",
+    tone: "solo-mode-coin",
+    featured: true,
+    wide: true,
+  },
+  {
     id: "mystery",
     href: "/prototype/mystery",
     title: "من کی هستم؟",
     blurb: "سرنخ تدریجی",
-    tone: "solo-mode-coin",
+    tone: "solo-mode-xp",
     featured: true,
-    wide: true,
   },
   {
     id: "speed",
@@ -161,9 +169,11 @@ export default function SoloPickerPage() {
   const [modesOpen, setModesOpen] = useState(false);
   const [higherOn, setHigherOn] = useState(true);
   const [mysteryOn, setMysteryOn] = useState(true);
+  const [clubsOn, setClubsOn] = useState(true);
   const [disabledModes, setDisabledModes] = useState<string[]>([]);
 
   function modeOn(id: string) {
+    if (id === "clubs") return clubsOn;
     if (id === "mystery") return mysteryOn;
     if (id === "higher") return higherOn && !disabledModes.includes("higher");
     return !disabledModes.includes(id);
@@ -182,6 +192,7 @@ export default function SoloPickerPage() {
         const econData = (await econ.json()) as {
           higherLowerEnabled?: boolean;
           mysteryPlayerSoloEnabled?: boolean;
+          clubPathEnabled?: boolean;
           disabledSoloModes?: string[];
         };
         if (typeof econData.higherLowerEnabled === "boolean") {
@@ -189,6 +200,9 @@ export default function SoloPickerPage() {
         }
         if (typeof econData.mysteryPlayerSoloEnabled === "boolean") {
           setMysteryOn(econData.mysteryPlayerSoloEnabled);
+        }
+        if (typeof econData.clubPathEnabled === "boolean") {
+          setClubsOn(econData.clubPathEnabled);
         }
         if (Array.isArray(econData.disabledSoloModes)) {
           setDisabledModes(econData.disabledSoloModes.map((m) => String(m).toLowerCase()));

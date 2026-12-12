@@ -1,0 +1,870 @@
+{
+  "version": 2,
+  "mode": "upsert",
+  "notes": "نمونه Classic برای هفت‌خان باشگاهی. هر باشگاه ۷ سؤال با سختی خان‌ها: EASY,EASY,MEDIUM,MEDIUM,HARD,HARD,HARD. تگ اول = slug باشگاه (kind=CLUB). isPublished=false تا ادمین publish کند.",
+  "questions": [
+    {
+      "key": "prs-cp-color-red",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رنگ اصلی پیراهن خانگی پرسپولیس کدام است؟",
+      "options": [
+        "سبز",
+        "آبی",
+        "زرد",
+        "قرمز"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "prs-cp-city-tehran",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه پرسپولیس متعلق به کدام شهر است؟",
+      "options": [
+        "اصفهان",
+        "مشهد",
+        "تبریز",
+        "تهران"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "prs-cp-derby-rival",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "derbies",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رقیب سنتی پرسپولیس در دربی بزرگ تهران کیست؟",
+      "options": [
+        "سپاهان",
+        "تراکتور",
+        "فولاد",
+        "استقلال"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "prs-cp-nickname-red-army",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام لقب بیشتر برای هواداران پرسپولیس به‌کار می‌رود؟",
+      "options": [
+        "آبی‌های پایتخت",
+        "موج زرد",
+        "ارتش سرخ",
+        "شیران زرد"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "prs-cp-acl-finals-count",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "asia",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس تا قبل از ۲۰۲۵ چند بار به فینال لیگ قهرمانان آسیا رسیده است؟",
+      "options": [
+        "۳",
+        "۱",
+        "۲",
+        "۴"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "prs-cp-first-pgpl-title-year",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "pgpl",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "اولین قهرمانی پرسپولیس در لیگ برتر (پس از تأسیس لیگ برتر حرفه‌ای) مربوط به کدام فصل است؟",
+      "options": [
+        "۱۳۸۱–۸۲",
+        "۱۳۸۶–۸۷",
+        "۱۳۸۰–۸۱",
+        "۱۳۹۵–۹۶"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "prs-cp-branko-treble-era",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-persepolis",
+        "coaches",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مربی پرسپولیس را به سه قهرمانی متوالی لیگ برتر از ۱۳۹۵–۹۶ تا ۱۳۹۷–۹۸ رساند؟",
+      "options": [
+        "علی دایی",
+        "یحیی گل‌محمدی",
+        "افشین قطبی",
+        "برانکو ایوانکوویچ"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "est-cp-color-blue",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رنگ اصلی پیراهن خانگی استقلال کدام است؟",
+      "options": [
+        "قرمز",
+        "آبی",
+        "سفید",
+        "بنفش"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "est-cp-old-name-taj",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "iran"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نام قدیمی باشگاه استقلال چه بود؟",
+      "options": [
+        "تاج",
+        "پرسپولیس",
+        "شاهین",
+        "دارایی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "est-cp-stadium-azadi",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه خانگی اصلی استقلال معمولاً کدام است؟",
+      "options": [
+        "نقش جهان",
+        "آزادی",
+        "یادگار امام تبریز",
+        "فولادشهر"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "est-cp-asia-titles-decades",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "asia",
+        "records"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال چند بار قهرمان باشگاه‌های آسیا (جام باشگاه‌ها / لیگ قهرمانان سابق) شده است؟",
+      "options": [
+        "۱",
+        "۳",
+        "۲",
+        "۰"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "est-cp-1970-asia-win",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "asia",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "اولین قهرمانی آسیایی تاج/استقلال در کدام سال رخ داد؟",
+      "options": [
+        "۱۹۶۸",
+        "۱۹۹۱",
+        "۱۹۷۰",
+        "۱۹۹۰"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "est-cp-1991-asia-final",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "asia",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در فینال جام باشگاه‌های آسیا ۱۹۹۰–۹۱ مقابل کدام تیم قهرمان شد؟",
+      "options": [
+        "لیائونینگ",
+        "الهلال",
+        "النصر",
+        "جوبیلو ایواتا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "est-cp-1991-acc-runner-up",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-esteghlal",
+        "asia",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در فینال جام باشگاه‌های آسیا ۱۹۹۱ مقابل کدام تیم با پنالتی باخت؟",
+      "options": [
+        "لیائونینگ",
+        "النصر",
+        "الهلال",
+        "الشباب"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "rma-cp-city-madrid",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید باشگاه کدام شهر است؟",
+      "options": [
+        "مادرید",
+        "سویا",
+        "بارسلونا",
+        "والنسیا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "rma-cp-stadium-bernabeu",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه خانگی رئال مادرید چه نام دارد؟",
+      "options": [
+        "کامپ نو",
+        "المپیکو",
+        "واندا متروپولیتانو",
+        "سانتیاگو برنابئو"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "rma-cp-el-clasico-rival",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "derbies",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رقیب سنتی رئال مادرید در ال‌کلاسیکو کیست؟",
+      "options": [
+        "والنسیا",
+        "اتلتیکو مادرید",
+        "سویا",
+        "بارسلونا"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "rma-cp-nickname-blancos",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "la-liga"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام لقب برای رئال مادرید رایج است؟",
+      "options": [
+        "بلاگرانا",
+        "لوس بلانکوس",
+        "نراتزوری",
+        "کولچونروس"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "rma-cp-ucl-record-titles",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "ucl",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رکورددار قهرمانی لیگ قهرمانان اروپا کدام باشگاه است؟",
+      "options": [
+        "بارسلونا",
+        "میلان",
+        "رئال مادرید",
+        "لیورپول"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "rma-cp-ucl-2014-decima",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "ucl",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رئال مادرید دهمین قهرمانی اروپا (لا دسیما) را در کدام سال کسب کرد؟",
+      "options": [
+        "۲۰۱۰",
+        "۲۰۱۸",
+        "۲۰۱۶",
+        "۲۰۱۴"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "rma-cp-zinedine-coach-ucl",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-real-madrid",
+        "ucl",
+        "coaches"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مربی رئال را به سه قهرمانی متوالی لیگ قهرمانان ۲۰۱۶ تا ۲۰۱۸ رساند؟",
+      "options": [
+        "ژوزه مورینیو",
+        "زین‌الدین زیدان",
+        "کارلو آنچلوتی",
+        "ویسنته دل‌بوسکه"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "bar-cp-colors-blaugrana",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رنگ‌های سنتی پیراهن بارسلونا کدام‌اند؟",
+      "options": [
+        "سفید خالص",
+        "آبی و قرمز",
+        "سیاه و طلایی",
+        "سبز و سفید"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "bar-cp-city-barcelona",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بارسلونا باشگاه کدام شهر اسپانیا است؟",
+      "options": [
+        "بارسلونا",
+        "سویا",
+        "مادرید",
+        "بیلبائو"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "bar-cp-messi-goals-club",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "legends",
+        "records"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بهترین گلزن تاریخ باشگاه بارسلونا کیست؟",
+      "options": [
+        "رونالدینیو",
+        "لوییس سوارز",
+        "ساموئل اتوئو",
+        "لیونل مسی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "bar-cp-cruyff-philosophy",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "coaches",
+        "legends"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام اسطوره با مربیگری، هویت مدرن بارسا و تیکی‌تاکا را شکل داد؟",
+      "options": [
+        "یوهان کرویف",
+        "پپ گواردیولا",
+        "لوئیس انریکه",
+        "فرانک رایکارد"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "bar-cp-ucl-2009-treble",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "ucl",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بارسلونا در فصل سه‌گانه ۲۰۰۸–۰۹ فینال لیگ قهرمانان را مقابل کدام تیم برد؟",
+      "options": [
+        "چلسی",
+        "منچستریونایتد",
+        "آرسنال",
+        "اینتر"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "bar-cp-guardiola-sextuple-year",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "records",
+        "coaches"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سال تقویمی که بارسای گواردیولا شش جام گرفت (سکس‌تاپل) کدام است؟",
+      "options": [
+        "۲۰۰۸",
+        "۲۰۰۹",
+        "۲۰۱۱",
+        "۲۰۱۵"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "bar-cp-motto-mes-que-un-club",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-barcelona",
+        "la-liga"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "شعار معروف باشگاه بارسلونا چیست؟",
+      "options": [
+        "Hala Madrid",
+        "You'll Never Walk Alone",
+        "Més que un club",
+        "The Special One"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "mun-cp-color-red",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "premier-league"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رنگ اصلی پیراهن خانگی منچستریونایتد کدام است؟",
+      "options": [
+        "قرمز",
+        "آبی",
+        "سفید",
+        "مشکی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "mun-cp-stadium-old-trafford",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "premier-league"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه خانگی منچستریونایتد چه نام دارد؟",
+      "options": [
+        "آنفیلد",
+        "اولدترافورد",
+        "استمفورد بریج",
+        "امارات"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "mun-cp-nickname-red-devils",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "premier-league"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "لقب معروف منچستریونایتد چیست؟",
+      "options": [
+        "The Citizens",
+        "The Gunners",
+        "The Blues",
+        "The Red Devils"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "mun-cp-ferguson-era",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "coaches",
+        "legends"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "مربی‌ای که بیش از دو دهه منچستریونایتد را به عصر طلایی برد کیست؟",
+      "options": [
+        "ژوزه مورینیو",
+        "اوله گونار سولسشیر",
+        "سر الکس فرگوسن",
+        "لوئی ون خال"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "mun-cp-ucl-1999-treble",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "ucl",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "منچستریونایتد در فینال لیگ قهرمانان ۱۹۹۹ مقابل کدام تیم با دو گل دقایق آخر قهرمان شد؟",
+      "options": [
+        "بایرن مونیخ",
+        "یوونتوس",
+        "بارسلونا",
+        "دورتموند"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "mun-cp-busby-babes-munich",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "legends"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "فاجعه هوایی مونیخ ۱۹۵۸ با کدام نسل منچستریونایتد گره خورده است؟",
+      "options": [
+        "Busby Babes",
+        "Class of 92",
+        "Fergie's Fledglings",
+        "Galácticos"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "mun-cp-premier-record-titles",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-man-united",
+        "premier-league",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رکورددار قهرمانی لیگ برتر انگلیس (از ۱۹۹۲ به بعد) کدام باشگاه است؟",
+      "options": [
+        "منچستریونایتد",
+        "چلسی",
+        "لیورپول",
+        "آرسنال"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "acm-cp-colors-red-black",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رنگ‌های سنتی آث میلان کدام‌اند؟",
+      "options": [
+        "آبی و مشکی",
+        "بنفش و سفید",
+        "سفید و طلایی",
+        "قرمز و مشکی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "acm-cp-city-milan",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آث میلان باشگاه کدام شهر است؟",
+      "options": [
+        "رم",
+        "تورین",
+        "میلان",
+        "ناپل"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "acm-cp-stadium-san-siro",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "serie-a"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه مشترک آث میلان و اینتر چه نامی دارد؟",
+      "options": [
+        "سان سیرو / جوزپه مه آتزا",
+        "المپیکو",
+        "یوونتوس استادیوم",
+        "دیه‌گو آرماندو مارادونا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "acm-cp-derby-della-madonnina",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "derbies",
+        "serie-a"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رقیب شهری آث میلان در دربی دلا مادونینا کیست؟",
+      "options": [
+        "اینتر میلان",
+        "رم",
+        "یوونتوس",
+        "لاتزیو"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "acm-cp-ucl-2007-athens",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "ucl",
+        "finals"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "میلان در فینال لیگ قهرمانان ۲۰۰۷ آتن مقابل کدام تیم انتقام ۲۰۰۵ را گرفت؟",
+      "options": [
+        "بارسلونا",
+        "لیورپول",
+        "چلسی",
+        "منچستریونایتد"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "acm-cp-maldini-legend",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "legends",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام مدافع اسطوره‌ای تمام دوران حرفه‌ای خود را در آث میلان گذراند؟",
+      "options": [
+        "تیاگو سیلوا",
+        "پائولو مالدینی",
+        "آلساندرو نستا",
+        "کافو"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "acm-cp-ucl-titles-seven",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "club-ac-milan",
+        "ucl",
+        "records"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "آث میلان چند بار قهرمان جام باشگاه‌ها / لیگ قهرمانان اروپا شده است؟",
+      "options": [
+        "۵",
+        "۷",
+        "۶",
+        "۸"
+      ],
+      "correct": "B",
+      "payload": null
+    }
+  ]
+}

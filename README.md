@@ -21,7 +21,7 @@
 
 ## پیش‌نیاز
 
-- Node 20+
+- Node **20.19+** (پیشنهادی: 22 LTS) — استک: Next.js 16.5 · React 19 · Prisma 6 · Tailwind 4 · Postgres 16
 - Docker Desktop (برای DB؛ پروتوتایپ UI بدون DB هم بالا می‌آید)
 
 ## دیتابیس

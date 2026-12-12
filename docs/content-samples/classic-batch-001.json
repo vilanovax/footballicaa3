@@ -1,0 +1,1961 @@
+{
+  "version": 2,
+  "mode": "upsert",
+  "dryRun": true,
+  "questions": [
+    {
+      "key": "tm-wc-first-appearance-year",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تیم ملی ایران نخستین بار در کدام سال در جام جهانی فوتبال شرکت کرد؟",
+      "options": [
+        "۱۹۷۴",
+        "۱۹۸۶",
+        "۱۹۹۴",
+        "۱۹۷۸"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-wc-best-result-group-stage",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بهترین نتیجهٔ تیم ملی ایران در تاریخ حضورش در جام جهانی چیست؟",
+      "options": [
+        "حذف در مرحلهٔ گروهی",
+        "رسیدن به یک‌هشتم نهایی",
+        "رسیدن به یک‌چهارم نهایی",
+        "رسیدن به نیمه‌نهایی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2014-messi-argentina",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گل پیروزی آرژانتین مقابل ایران در جام جهانی ۲۰۱۴ را چه کسی در دقیقهٔ ۹۰+۱ زد؟",
+      "options": [
+        "سرخیو آگوئرو",
+        "آنخل دی‌ماریا",
+        "گونسالو هیگواین",
+        "لیونل مسی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2022-england-defeat-score",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در نخستین بازی جام جهانی ۲۰۲۲ مقابل انگلیس با چه نتیجه‌ای شکست خورد؟",
+      "options": [
+        "۶–۲ به سود انگلیس",
+        "۴–۲ به سود انگلیس",
+        "۳–۰ به سود انگلیس",
+        "۵–۱ به سود انگلیس"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2006-captain-daei",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کاپیتان تیم ملی ایران در جام جهانی ۲۰۰۶ آلمان چه کسی بود؟",
+      "options": [
+        "علی دایی",
+        "مهدی مهدوی‌کیا",
+        "جواد نکونام",
+        "علی کریمی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1978-captain-parvin",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کاپیتان ایران در نخستین جام جهانی ۱۹۷۸ آرژانتین چه کسی بود؟",
+      "options": [
+        "پرویز قلیچ‌خانی",
+        "علی پروین",
+        "ناصر حجازی",
+        "حسن روشن"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2006-coach-ivankovic",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سرمربی تیم ملی ایران در جام جهانی ۲۰۰۶ آلمان چه کسی بود؟",
+      "options": [
+        "امیر قلعه‌نویی",
+        "برانکو ایوانکوویچ",
+        "جلال طالبی",
+        "علی دایی"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2022-coach-queiroz",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "چه کسی در جام جهانی ۲۰۲۲ قطر سرمربی تیم ملی ایران بود؟",
+      "options": [
+        "دراگان اسکوچیچ",
+        "امیر قلعه‌نویی",
+        "کارلوس کی‌روش",
+        "مارک ویلموتس"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-ac-titles-count",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تیم ملی ایران تاکنون چند بار قهرمان جام ملت‌های آسیا شده است؟",
+      "options": [
+        "۳ بار",
+        "۱ بار",
+        "۲ بار",
+        "۴ بار"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-ac-title-years",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در کدام سال‌ها قهرمان جام ملت‌های آسیا شد؟",
+      "options": [
+        "۱۹۶۴، ۱۹۶۸ و ۱۹۷۲",
+        "۱۹۶۸، ۱۹۷۲ و ۱۹۷۶",
+        "۱۹۷۲، ۱۹۷۶ و ۱۹۸۰",
+        "۱۹۶۸، ۱۹۷۶ و ۱۹۹۶"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-ac2023-coach-ghalenoei",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سرمربی ایران در جام ملت‌های آسیا ۲۰۲۳ قطر که تیم را به نیمه‌نهایی رساند، چه کسی بود؟",
+      "options": [
+        "کارلوس کی‌روش",
+        "دراگان اسکوچیچ",
+        "برانکو ایوانکوویچ",
+        "امیر قلعه‌نویی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-daei-108-international-goals",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "علی دایی طبق آمار فیفا در مجموع چند گل برای تیم ملی ایران زد؟",
+      "options": [
+        "۹۱ گل",
+        "۹۹ گل",
+        "۱۰۸ گل",
+        "۱۱۵ گل"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-daei-bayern-1998-99",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "علی دایی در فصل ۱۹۹۸–۹۹ برای کدام باشگاه آلمانی بازی می‌کرد؟",
+      "options": [
+        "بایر لورکوزن",
+        "بایرن مونیخ",
+        "وردر برمن",
+        "شالکه"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-daei-birthplace-ardabil",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "علی دایی در کدام شهر ایران متولد شد؟",
+      "options": [
+        "تبریز",
+        "رشت",
+        "اردبیل",
+        "مشهد"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-daei-national-coach-2008",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام ستارهٔ سابق تیم ملی در سال‌های ۲۰۰۸ و ۲۰۰۹ سرمربی تیم ملی ایران بود؟",
+      "options": [
+        "علی پروین",
+        "جواد نکونام",
+        "مهدی مهدوی‌کیا",
+        "علی دایی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-azadi-original-name-aryamehr",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه آزادی هنگام افتتاح در سال ۱۹۷۱ چه نامی داشت؟",
+      "options": [
+        "امجدیه",
+        "تختی",
+        "نقش جهان",
+        "آریامهر"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ac2023-host-qatar",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "جام ملت‌های آسیا ۲۰۲۳ که ایران در آن به نیمه‌نهایی رسید، در کدام کشور برگزار شد؟",
+      "options": [
+        "امارات",
+        "استرالیا",
+        "قطر",
+        "چین"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2022-taremi-two-goals-england",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "مهدی طارمی در بازی ایران و انگلیس در جام جهانی ۲۰۲۲ چند گل زد؟",
+      "options": [
+        "۱ گل",
+        "۲ گل",
+        "۳ گل",
+        "هیچ گل"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-germany-defeat-score",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در سومین بازی جام جهانی ۱۹۹۸ مقابل آلمان با چه نتیجه‌ای شکست خورد؟",
+      "options": [
+        "۱–۰ به سود آلمان",
+        "۲–۰ به سود آلمان",
+        "۳–۱ به سود آلمان",
+        "۴–۰ به سود آلمان"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-host-france",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "جام جهانی ۱۹۹۸ که ایران در آن به آمریکا پیروز شد، در کدام کشور برگزار شد؟",
+      "options": [
+        "فرانسه",
+        "آمریکا",
+        "ایتالیا",
+        "ژاپن"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "pgpl-first-champion-2001-02",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین قهرمان لیگ برتر ایران در فصل ۲۰۰۱–۰۲ کدام باشگاه بود؟",
+      "options": [
+        "پرسپولیس",
+        "استقلال",
+        "سپاهان",
+        "پاس تهران"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "pgpl-sepahan-2002-03-champion",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام باشگاه اصفهانی در فصل ۲۰۰۲–۰۳ سلطهٔ پرسپولیس و استقلال را شکست و قهرمان لیگ برتر شد؟",
+      "options": [
+        "ذوب‌آهن",
+        "فولاد",
+        "پاس تهران",
+        "سپاهان"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "pgpl-tractor-first-title-2024-25",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام باشگاه در فصل ۲۰۲۴–۲۵ برای نخستین بار در تاریخش قهرمان لیگ برتر ایران شد؟",
+      "options": [
+        "سپاهان",
+        "تراکتور",
+        "فولاد",
+        "سایپا"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "pgpl-persepolis-five-straight-titles",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام باشگاه از فصل ۲۰۱۶–۱۷ تا ۲۰۲۰–۲۱ پنج بار پیاپی قهرمان لیگ برتر شد؟",
+      "options": [
+        "استقلال",
+        "سپاهان",
+        "پرسپولیس",
+        "فولاد"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "pgpl-esteghlal-unbeaten-2021-22",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام باشگاه در فصل ۲۰۲۱–۲۲ بدون هیچ باختی قهرمان لیگ برتر شد؟",
+      "options": [
+        "پرسپولیس",
+        "استقلال",
+        "سپاهان",
+        "تراکتور"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "pgpl-founded-year-2001",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "لیگ برتر حرفه‌ای ایران در چه سالی تأسیس شد؟",
+      "options": [
+        "۱۹۸۹",
+        "۱۹۹۵",
+        "۲۰۰۶",
+        "۲۰۰۱"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "iran-hazfi-former-name-pahlavi",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "جام حذفی ایران در آغاز با چه نامی شناخته می‌شد؟",
+      "options": [
+        "جام آزادگان",
+        "جام پهلوی",
+        "جام تختی",
+        "جام قهرمانان"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "iran-hazfi-record-holder-esteghlal",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام باشگاه تا پایان فصل ۲۰۲۴–۲۵ بیشترین قهرمانی را در جام حذفی ایران داشت؟",
+      "options": [
+        "پرسپولیس",
+        "استقلال",
+        "سپاهان",
+        "ذوب‌آهن"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "iran-derby-tehran-clubs",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "شهرآورد تهران (شهرآورد سرخابی) بین کدام دو باشگاه برگزار می‌شود؟",
+      "options": [
+        "پاس و استقلال",
+        "پرسپولیس و سایپا",
+        "استقلال و نفت تهران",
+        "استقلال و پرسپولیس"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "iran-derby-main-venue-azadi",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بیشتر بازی‌های شهرآورد تهران در کدام ورزشگاه برگزار شده است؟",
+      "options": [
+        "آزادی",
+        "تختی",
+        "شهید دستگردی",
+        "نقش جهان"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "iran-persepolis-founder-ali-abdo",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بنیان‌گذار باشگاه پرسپولیس چه کسی بود؟",
+      "options": [
+        "علی پروین",
+        "ناصر حجازی",
+        "پرویز دهداری",
+        "علی عبده"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "iran-esteghlal-taj-name-1949-1979",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه استقلال از ۱۹۴۹ تا ۱۹۷۹ با کدام نام فعالیت می‌کرد؟",
+      "options": [
+        "شاهین",
+        "تاج",
+        "پاس",
+        "هما"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "iran-esteghlal-two-asian-titles",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه استقلال چند بار قهرمان آسیا شده است؟",
+      "options": [
+        "۱ بار",
+        "۳ بار",
+        "۲ بار",
+        "۴ بار"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "iran-sepahan-home-stadium-naghsh-jahan",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ورزشگاه خانگی باشگاه سپاهان کدام است؟",
+      "options": [
+        "نقش جهان",
+        "فولادشهر",
+        "آزادی",
+        "سهند"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "iran-foolad-city-ahvaz",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه فولاد خوزستان در کدام شهر مستقر است؟",
+      "options": [
+        "آبادان",
+        "اصفهان",
+        "شیراز",
+        "اهواز"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "iran-zobahan-city-fooladshahr",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه ذوب‌آهن اصفهان در کدام شهر مستقر است؟",
+      "options": [
+        "فولادشهر",
+        "نجف‌آباد",
+        "شاهین‌شهر",
+        "کاشان"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "iran-malavan-city-bandar-anzali",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه ملوان در کدام شهر مستقر است؟",
+      "options": [
+        "بندر عباس",
+        "رشت",
+        "بندر انزلی",
+        "ساری"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "iran-persepolis-2018-acl-final-kashima",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پرسپولیس در فینال لیگ قهرمانان آسیا ۲۰۱۸ با کدام باشگاه ژاپنی روبه‌رو شد؟",
+      "options": [
+        "اوراوا رد دیاموندز",
+        "کاوازاکی فرونتاله",
+        "کاشیما آنتلرز",
+        "گامبا اوساکا"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "iran-tractor-city-tabriz",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "باشگاه تراکتور در کدام شهر مستقر است؟",
+      "options": [
+        "ارومیه",
+        "اردبیل",
+        "تبریز",
+        "زنجان"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "iran-derby-kit-colors",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "رنگ پیراهن اصلی پرسپولیس و استقلال در شهرآورد تهران به‌ترتیب چیست؟",
+      "options": [
+        "آبی و سرخ",
+        "زرد و آبی",
+        "سرخ و آبی",
+        "سرخ و سبز"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1978-first-opponent-netherlands",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین رقیب ایران در جام جهانی ۱۹۷۸ آرژانتین کدام تیم بود؟",
+      "options": [
+        "هلند",
+        "پرو",
+        "اسکاتلند",
+        "برزیل"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1978-scotland-draw-score",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در جام جهانی ۱۹۷۸ مقابل اسکاتلند با چه نتیجه‌ای مساوی کرد؟",
+      "options": [
+        "۰–۰",
+        "۱–۱",
+        "۲–۲",
+        "۳–۳"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-usa-scorers",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گلزنان ایران در پیروزی ۲–۱ مقابل آمریکا در جام جهانی ۱۹۹۸ چه کسانی بودند؟",
+      "options": [
+        "حمید استیلی و مهدی مهدوی‌کیا",
+        "علی دایی و خداداد عزیزی",
+        "کریم باقری و حمید استیلی",
+        "مهدی مهدوی‌کیا و علی دایی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-yugoslavia-scorer-mihajlovic",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گل پیروزی یوگسلاوی مقابل ایران در جام جهانی ۱۹۹۸ را چه کسی زد؟",
+      "options": [
+        "پردراگ میاتوویچ",
+        "درگان استویکوویچ",
+        "سینیشا میهایلوویچ",
+        "دیان ساویچویچ"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2006-golmohammadi-mexico",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تنها گل ایران به مکزیک در جام جهانی ۲۰۰۶ را چه کسی در دقیقهٔ ۳۶ زد؟",
+      "options": [
+        "یحیی گل‌محمدی",
+        "علی دایی",
+        "جواد نکونام",
+        "مهدی مهدوی‌کیا"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2006-angola-draw",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در سومین بازی جام جهانی ۲۰۰۶ مقابل کدام تیم ۱–۱ مساوی کرد؟",
+      "options": [
+        "مکزیک",
+        "آنگولا",
+        "پرتغال",
+        "غنا"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2014-nigeria-draw",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در نخستین بازی جام جهانی ۲۰۱۴ مقابل نیجریه با چه نتیجه‌ای مساوی کرد؟",
+      "options": [
+        "۱–۱",
+        "۰–۰",
+        "۲–۲",
+        "۳–۳"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2014-ghoochannejhad-bosnia",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تنها گل ایران در جام جهانی ۲۰۱۴ (برابر بوسنی و هرزگوین) را چه کسی زد؟",
+      "options": [
+        "رضا قوچان‌نژاد",
+        "کریم انصاری‌فرد",
+        "اشکان دژاگه",
+        "جواد نکونام"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2018-ansarifard-penalty-portugal",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گل پنالتی ایران مقابل پرتغال در جام جهانی ۲۰۱۸ در دقیقهٔ ۹۰+۳ را چه کسی زد؟",
+      "options": [
+        "کریم انصاری‌فرد",
+        "مهدی طارمی",
+        "سردار آزمون",
+        "علیرضا جهانبخش"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2022-wales-scorers",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گلزنان ایران در پیروزی ۲–۰ مقابل ولز در جام جهانی ۲۰۲۲ چه کسانی بودند؟",
+      "options": [
+        "مهدی طارمی و سردار آزمون",
+        "علیرضا جهانبخش و مهدی طارمی",
+        "سامان قدوس و رامین رضاییان",
+        "روزبه چشمی و رامین رضاییان"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2022-usa-pulisic",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گل آمریکا در بازی ایران و آمریکا (۰–۱) در جام جهانی ۲۰۲۲ را چه کسی زد؟",
+      "options": [
+        "تیموتی وی‌آ",
+        "وستون مک‌کنی",
+        "کریستین پولیسیچ",
+        "جیووانی ریینا"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-wc-iran-wins-three-opponents",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در تاریخ جام جهانی فقط بر کدام سه تیم پیروز شده است؟",
+      "options": [
+        "آمریکا، مراکش و آنگولا",
+        "آمریکا، ولز و اسکاتلند",
+        "آمریکا، مراکش و ولز",
+        "مراکش، ولز و نیجریه"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-wc-biggest-win-wales",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بزرگ‌ترین پیروزی ایران در تاریخ جام جهانی مقابل کدام تیم و با چه نتیجه‌ای بود؟",
+      "options": [
+        "ولز ۲–۰",
+        "آمریکا ۲–۱",
+        "مراکش ۱–۰",
+        "آنگولا ۲–۰"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-playoff-australia-away-goals",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در پلی‌آف صعود به جام جهانی ۱۹۹۸ با قانون گل زده در زمین حریف از سد کدام تیم گذشت؟",
+      "options": [
+        "ژاپن",
+        "استرالیا",
+        "عربستان",
+        "کره جنوبی"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2002-qualifier-eliminated-by-ireland",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در پلی‌آف صعود به جام جهانی ۲۰۰۲ مقابل کدام تیم حذف شد؟",
+      "options": [
+        "ترکیه",
+        "اوکراین",
+        "جمهوری چک",
+        "جمهوری ایرلند"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1972-final-opponent-south-korea",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در فینال جام ملت‌های آسیا ۱۹۷۲ با گل در وقت اضافه کدام تیم را ۲–۱ شکست داد؟",
+      "options": [
+        "کویت",
+        "کره جنوبی",
+        "ژاپن",
+        "عراق"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1976-final-opponent-kuwait",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در فینال جام ملت‌های آسیا ۱۹۷۶ تهران کدام تیم را ۱–۰ شکست داد؟",
+      "options": [
+        "کره جنوبی",
+        "چین",
+        "عراق",
+        "کویت"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1976-final-venue-aryamehr",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "فینال جام ملت‌های آسیا ۱۹۷۶ در کدام ورزشگاه برگزار شد؟",
+      "options": [
+        "امجدیه",
+        "تختی تهران",
+        "آریامهر (آزادی کنونی)",
+        "نقش جهان"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-ac2019-semifinal-japan",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در نیمه‌نهایی جام ملت‌های آسیا ۲۰۱۹ مقابل کدام تیم ۳–۰ شکست خورد؟",
+      "options": [
+        "قطر",
+        "استرالیا",
+        "کره جنوبی",
+        "ژاپن"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ac2023-semifinal-qatar",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در نیمه‌نهایی جام ملت‌های آسیا ۲۰۲۳ مقابل کدام تیم ۳–۲ شکست خورد؟",
+      "options": [
+        "قطر",
+        "اردن",
+        "ژاپن",
+        "ازبکستان"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-ac2023-quarterfinal-japan-result",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در یک‌چهارم نهایی جام ملت‌های آسیا ۲۰۲۳ مقابل ژاپن چه نتیجه‌ای گرفت؟",
+      "options": [
+        "پیروزی ۱–۰",
+        "شکست ۲–۱",
+        "تساوی ۱–۱ و برد در پنالتی",
+        "پیروزی ۲–۱"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1996-daei-four-goals-korea",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "علی دایی در جام ملت‌های آسیا ۱۹۹۶ در برد ۶–۲ مقابل کدام تیم چهار گل زد؟",
+      "options": [
+        "عربستان",
+        "ژاپن",
+        "کویت",
+        "کره جنوبی"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1996-coach-mayeli-kohan",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سرمربی تیم ملی ایران در جام ملت‌های آسیا ۱۹۹۶ که با مقام سوم تمام شد چه کسی بود؟",
+      "options": [
+        "محمد مایلی‌کهن",
+        "علی پروین",
+        "جلال طالبی",
+        "منصور پورحیدری"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-ac2004-semifinal-penalties-china",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در نیمه‌نهایی جام ملت‌های آسیا ۲۰۰۴ با ضربات پنالتی مقابل کدام میزبان حذف شد؟",
+      "options": [
+        "ژاپن",
+        "کره جنوبی",
+        "چین",
+        "بحرین"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-ntm-biggest-win-guam-19-0",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تیم ملی ایران بزرگ‌ترین پیروزی تاریخ خود (۱۹–۰) را در سال ۲۰۰۰ مقابل کدام تیم کسب کرد؟",
+      "options": [
+        "مالدیو",
+        "بنگلادش",
+        "گوام",
+        "هنگ‌کنگ"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-ntm-fourth-top-scorer-bagheri",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام بازیکن با ۵۰ گل ملی در فهرست برترین گلزنان تاریخ تیم ملی ایران چهارم است؟",
+      "options": [
+        "علی کریمی",
+        "کریم باقری",
+        "جواد نکونام",
+        "مهدی مهدوی‌کیا"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2014-captain-nekounam",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کاپیتان تیم ملی ایران در جام جهانی ۲۰۱۴ برزیل چه کسی بود؟",
+      "options": [
+        "اندرانیک تیموریان",
+        "مسعود شجاعی",
+        "جواد نکونام",
+        "احسان حاج‌صفی"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-captain-abedzadeh",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کاپیتان تیم ملی ایران در جام جهانی ۱۹۹۸ فرانسه چه کسی بود؟",
+      "options": [
+        "علی دایی",
+        "کریم باقری",
+        "احمدرضا عابدزاده",
+        "مهدی مهدوی‌کیا"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-asian-games-football-gold-years",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در کدام سال‌ها در فوتبال بازی‌های آسیایی مدال طلا گرفت؟",
+      "options": [
+        "۱۹۵۱، ۱۹۶۶ و ۱۹۷۴",
+        "۱۹۷۴، ۱۹۸۶ و ۱۹۹۸",
+        "۱۹۷۴، ۱۹۹۰ و ۱۹۹۸",
+        "۱۹۹۰، ۱۹۹۴ و ۲۰۰۲"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-olympics-1976-quarterfinal",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران در کدام دورهٔ بازی‌های المپیک به بهترین نتیجهٔ فوتبال خود یعنی یک‌چهارم نهایی رسید؟",
+      "options": [
+        "۱۹۷۲",
+        "۱۹۷۶",
+        "۱۹۶۴",
+        "۱۹۸۸"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-ghalenoei-2006-replaced-ivankovic",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "امیر قلعه‌نویی در تابستان ۲۰۰۶ جانشین کدام سرمربی تیم ملی ایران شد؟",
+      "options": [
+        "برانکو ایوانکوویچ",
+        "جلال طالبی",
+        "میروسلاو بلاژویچ",
+        "علی دایی"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc-seven-appearances",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران تا پایان جام جهانی ۲۰۲۶ در مجموع چند بار در جام جهانی حضور داشته است؟",
+      "options": [
+        "۵ بار",
+        "۶ بار",
+        "۸ بار",
+        "۷ بار"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "pgpl-pas-champion-2003-04",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "پاس تهران در کدام فصل لیگ برتر قهرمان شد؟",
+      "options": [
+        "۲۰۰۲–۰۳",
+        "۲۰۰۴–۰۵",
+        "۲۰۰۳–۰۴",
+        "۲۰۰۵–۰۶"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "pgpl-foolad-first-title-2004-05",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "فولاد خوزستان نخستین قهرمانی خود در لیگ برتر را در کدام فصل کسب کرد؟",
+      "options": [
+        "۲۰۰۳–۰۴",
+        "۲۰۰۶–۰۷",
+        "۲۰۱۳–۱۴",
+        "۲۰۰۴–۰۵"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "pgpl-saipa-champion-2006-07",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام باشگاه در فصل ۲۰۰۶–۰۷ قهرمان لیگ جام خلیج فارس شد؟",
+      "options": [
+        "سایپا",
+        "پاس تهران",
+        "فولاد",
+        "ذوب‌آهن"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "pgpl-2007-08-sepahan-runner-up",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "در فصل ۲۰۰۷–۰۸ لیگ برتر پرسپولیس قهرمان شد؛ نایب‌قهرمان کدام تیم بود؟",
+      "options": [
+        "سپاهان",
+        "استقلال",
+        "ذوب‌آهن",
+        "فولاد"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "pgpl-sepahan-three-in-a-row",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "سپاهان در کدام فصل‌ها سه قهرمانی پیاپی در لیگ برتر کسب کرد؟",
+      "options": [
+        "۲۰۰۲–۰۳ تا ۲۰۰۴–۰۵",
+        "۲۰۱۰–۱۱ تا ۲۰۱۲–۱۳",
+        "۲۰۱۲–۱۳ تا ۲۰۱۴–۱۵",
+        "۲۰۰۹–۱۰ تا ۲۰۱۱–۱۲"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "pgpl-foolad-second-title-2013-14",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "فولاد خوزستان دومین قهرمانی لیگ برتر خود را در کدام فصل کسب کرد؟",
+      "options": [
+        "۲۰۱۱–۱۲",
+        "۲۰۱۲–۱۳",
+        "۲۰۱۳–۱۴",
+        "۲۰۱۴–۱۵"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "pgpl-2015-16-champion-esteghlal-khuzestan",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "قهرمان لیگ برتر در فصل ۲۰۱۵–۱۶ کدام باشگاه بود؟",
+      "options": [
+        "پرسپولیس",
+        "استقلال خوزستان",
+        "تراکتور",
+        "استقلال"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "iran-hazfi-2024-25-final-esteghlal-malavan",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در فینال جام حذفی ۲۰۲۴–۲۵ کدام تیم را ۱–۰ شکست داد؟",
+      "options": [
+        "پرسپولیس",
+        "ملوان",
+        "سپاهان",
+        "تراکتور"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1978-rensenbrink-hat-trick",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کدام بازیکن هلند هر سه گل بازی هلند و ایران (۳–۰) را در جام جهانی ۱۹۷۸ زد؟",
+      "options": [
+        "روب رنزنبرینک",
+        "یوهان نیسکنس",
+        "جانی رپ",
+        "آری هان"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-usa-venue-lyon",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بازی ایران و آمریکا در جام جهانی ۱۹۹۸ در کدام شهر فرانسه برگزار شد؟",
+      "options": [
+        "لیون",
+        "مون‌پلیه",
+        "سنت‌اتین",
+        "پاریس"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-wc1998-germany-scorers",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گلزنان آلمان در برد ۲–۰ مقابل ایران در جام جهانی ۱۹۹۸ چه کسانی بودند؟",
+      "options": [
+        "لوتار ماتئوس و اولیور بیرهوف",
+        "یورگن کلینزمان و آندریاس مولر",
+        "اولیور بیرهوف و یورگن کلینزمان",
+        "اولیور بیرهوف و یورگن کولر"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2018-morocco-own-goal",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تنها گل بازی ایران و مراکش در جام جهانی ۲۰۱۸ (دقیقهٔ ۹۰+۵) چگونه به ثمر رسید؟",
+      "options": [
+        "ضربهٔ سر سردار آزمون",
+        "پنالتی کریم انصاری‌فرد",
+        "ضربهٔ آزاد علیرضا جهانبخش",
+        "گل به خودی عزیز بوحدوز"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-wc2018-captain-shojaei",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "کاپیتان تیم ملی ایران در جام جهانی ۲۰۱۸ روسیه چه کسی بود؟",
+      "options": [
+        "مسعود شجاعی",
+        "جلال حسینی",
+        "احسان حاج‌صفی",
+        "علیرضا بیرانوند"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1976-final-goal-parvin",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "گل پیروزی ایران در فینال ۱–۰ مقابل کویت در جام ملت‌های ۱۹۷۶ را چه کسی در دقیقهٔ ۷۱ زد؟",
+      "options": [
+        "غلامحسین مظلومی",
+        "حسن روشن",
+        "ناصر نورایی",
+        "علی پروین"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1972-final-city-bangkok",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "فینال جام ملت‌های آسیا ۱۹۷۲ که ایران قهرمان شد، در کدام شهر برگزار شد؟",
+      "options": [
+        "تهران",
+        "بانکوک",
+        "کویت سیتی",
+        "سئول"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-ac1968-first-match-hong-kong",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "ایران نخستین بازی خود را در جام ملت‌های آسیا ۱۹۶۸ مقابل کدام تیم و با چه نتیجه‌ای انجام داد؟",
+      "options": [
+        "تایوان ۴–۰",
+        "برمه ۳–۱",
+        "اسرائیل ۲–۱",
+        "هنگ‌کنگ ۲–۰"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "tm-ntm-first-fifa-match-afghanistan-1941",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین بازی بین‌المللی ایران در فهرست فیفا (۱۹۴۱ در کابل) مقابل کدام تیم بود؟",
+      "options": [
+        "عراق",
+        "افغانستان",
+        "ترکیه",
+        "شوروی"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "tm-daei-100th-goal-laos-2004",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "علی دایی در ۲۰۰۴ با چهار گل به کدام تیم نخستین مرد جهان با ۱۰۰ گل ملی شد؟",
+      "options": [
+        "لائوس",
+        "کامبوج",
+        "هنگ‌کنگ",
+        "گوام"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "tm-ntm-fifa-ranking-highest-15",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "team-melli"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بهترین رتبهٔ تاریخی تیم ملی ایران در رده‌بندی فیفا چند است؟",
+      "options": [
+        "۸",
+        "۱۵",
+        "۱۰",
+        "۲۰"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "pgpl-renamed-pro-league-2014",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "لیگ برتر ایران از چه سالی «لیگ برتر خلیج فارس» نامیده شد؟",
+      "options": [
+        "۲۰۰۶",
+        "۲۰۱۰",
+        "۲۰۱۶",
+        "۲۰۱۴"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "pgpl-18-teams-2007-08-to-2012-13",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "لیگ برتر ایران از فصل ۲۰۰۷–۰۸ تا ۲۰۱۲–۱۳ با چند تیم برگزار می‌شد؟",
+      "options": [
+        "۱۴ تیم",
+        "۱۸ تیم",
+        "۱۶ تیم",
+        "۲۰ تیم"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "pgpl-2014-15-tractor-fans-false-celebration",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "در پایان فصل ۲۰۱۴–۱۵ هواداران کدام تیم به‌اشتباه جشن قهرمانی گرفتند، در حالی که سپاهان قهرمان شده بود؟",
+      "options": [
+        "تراکتور",
+        "نفت تهران",
+        "ذوب‌آهن",
+        "پرسپولیس"
+      ],
+      "correct": "A",
+      "payload": null
+    },
+    {
+      "key": "iran-hazfi-first-champion-malavan-1976",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین قهرمان جام حذفی ایران (جام پهلوی ۱۹۷۶) کدام تیم بود؟",
+      "options": [
+        "پرسپولیس",
+        "ملوان",
+        "پاس",
+        "شاهین"
+      ],
+      "correct": "B",
+      "payload": null
+    },
+    {
+      "key": "iran-derby-first-match-1968-draw",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین شهرآورد تهران در ۱۹۶۸ در امجدیه با چه نتیجه‌ای تمام شد؟",
+      "options": [
+        "۱–۰ به سود تاج",
+        "۱–۱",
+        "۰–۰",
+        "۲–۱ به سود پرسپولیس"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "iran-derby-biggest-win-6-0-1973",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "بزرگ‌ترین پیروزی تاریخ شهرآورد تهران (۱۹۷۳) با چه نتیجه‌ای رقم خورد؟",
+      "options": [
+        "پرسپولیس ۴، تاج ۱",
+        "تاج ۳، پرسپولیس ۰",
+        "پرسپولیس ۶، تاج ۰",
+        "پرسپولیس ۵، استقلال ۰"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "iran-esteghlal-1970-asian-final-israeli-club",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "تاج (استقلال) در فینال جام باشگاه‌های آسیا ۱۹۷۰ با نتیجهٔ ۲–۱ بر نمایندهٔ کدام کشور غلبه کرد؟",
+      "options": [
+        "ژاپن",
+        "هند",
+        "اسرائیل",
+        "عربستان"
+      ],
+      "correct": "C",
+      "payload": null
+    },
+    {
+      "key": "iran-esteghlal-1999-acl-final-jubilo",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "استقلال در فینال لیگ قهرمانان آسیا ۱۹۹۸–۹۹ در تهران به کدام باشگاه ژاپنی ۲–۱ باخت؟",
+      "options": [
+        "کاشیما آنتلرز",
+        "اوراوا رد دیاموندز",
+        "یوکوهاما اف ماریونوس",
+        "ژوبیلو ایواتا"
+      ],
+      "correct": "D",
+      "payload": null
+    },
+    {
+      "key": "iran-super-cup-first-edition-2005-saba",
+      "template": "CLASSIC_MCQ",
+      "categories": [
+        "iran",
+        "pgpl"
+      ],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "نخستین سوپرجام ایران در سال ۲۰۰۵ را کدام تیم با نتیجهٔ ۴–۰ مقابل فولاد برد؟",
+      "options": [
+        "پرسپولیس",
+        "سپاهان",
+        "استقلال",
+        "صبا باتری"
+      ],
+      "correct": "D",
+      "payload": null
+    }
+  ]
+}

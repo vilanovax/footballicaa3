@@ -67,6 +67,15 @@ const INT_RULES: Record<string, { min: number; max: number }> = {
   eloProvisionalGames: { min: 0, max: 100 },
   xpPerLevel: { min: 1, max: 100_000 },
   mysteryWrongPenalty: { min: 0, max: 50 },
+  clubMinPool: { min: 1, max: 50 },
+  clubQuestionCount: { min: 5, max: 30 },
+  clubMaxWrongs: { min: 1, max: 10 },
+  shopSkipCoinCost: { min: 0, max: 500 },
+  shopEliminateCoinCost: { min: 0, max: 500 },
+  shopExtraLifeCoinCost: { min: 0, max: 500 },
+  shopStarterSkip: { min: 0, max: 20 },
+  shopStarterEliminate: { min: 0, max: 20 },
+  shopStarterExtraLife: { min: 0, max: 20 },
 };
 
 const BALANCE_KEYS = Object.keys(BALANCE_DEFAULTS) as (keyof typeof BALANCE_DEFAULTS)[];
@@ -263,6 +272,9 @@ export async function PATCH(req: Request) {
     }
     if (typeof body.mysteryPlayerDuelEnabled === "boolean") {
       data.mysteryPlayerDuelEnabled = body.mysteryPlayerDuelEnabled;
+    }
+    if (typeof body.clubPathEnabled === "boolean") {
+      data.clubPathEnabled = body.clubPathEnabled;
     }
 
     if (body.vaultTiers !== undefined) {

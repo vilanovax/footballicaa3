@@ -18,6 +18,7 @@ export async function GET() {
       higherLowerEnabled: row.higherLowerEnabled,
       mysteryPlayerSoloEnabled: row.mysteryPlayerSoloEnabled,
       mysteryPlayerDuelEnabled: row.mysteryPlayerDuelEnabled,
+      clubPathEnabled: row.clubPathEnabled !== false,
       disabledSoloModes: Array.isArray(row.disabledSoloModes)
         ? row.disabledSoloModes
         : [],
@@ -31,6 +32,7 @@ export async function GET() {
         higherLowerEnabled: true,
         mysteryPlayerSoloEnabled: true,
         mysteryPlayerDuelEnabled: false,
+        clubPathEnabled: true,
         disabledSoloModes: [],
       },
       { status: 200 },

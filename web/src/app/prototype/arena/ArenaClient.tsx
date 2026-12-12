@@ -185,7 +185,15 @@ export function ArenaClient() {
   const isPractice = mode === "practice";
   const isVision =
     isSpeed || isSurvival || isStreak || isMarathon || isPenalty || isPractice;
-  const isLivesMode = isSurvival || isStreak;
+  const [clubPath, setClubPath] = useState(
+    () => Boolean(catParam && catParam.startsWith("club-")),
+  );
+  const [clubKhan, setClubKhan] = useState(1);
+  const [lifelines, setLifelines] = useState({ skip: 0, eliminate: 0, extraLife: 0 });
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
+  const [lifelineBusy, setLifelineBusy] = useState(false);
+  const [maxLives, setMaxLives] = useState(3);
+  const isLivesMode = isSurvival || isStreak || clubPath;
   /** Server-graded single-player paths (solo content + vision + daily). */
   const isSolo =
     mode === "solo" ||
@@ -439,6 +447,16 @@ export function ArenaClient() {
     }
     const catLabel = catParam ? ` · ${catParam}` : "";
     const diffLabel = diffParam ? ` · ${diffParam}` : "";
+    if (clubPath) {
+      return {
+        titleEn: "CLUB PATH",
+        titleFa: "مسیر باشگاه",
+        accent: "text-coin border-coin/50 bg-coin/15",
+        badge: `خان ${clubKhan} از ۷ · جان محدود · بج تخصصی`,
+        kickCta: `سوت شروع · خان ${clubKhan}`,
+        exitNote: "خروج الان = اگر خان پاک نشود روی همین خان می‌مانی",
+      };
+    }
     return {
       titleEn: "SOLO",
       titleFa: "سولو کلاسیک",
@@ -468,6 +486,8 @@ export function ArenaClient() {
     isMarathon,
     isPenalty,
     isPractice,
+    clubPath,
+    clubKhan,
     catParam,
     diffParam,
   ]);
@@ -483,6 +503,7 @@ export function ArenaClient() {
   const [sessionLeft, setSessionLeft] = useState(60);
   const [lives, setLives] = useState(3);
   const [ending, setEnding] = useState(false);
+  const canUseLifelines = mode === "solo" && Boolean(matchId);
 
   const [phase, setPhase] = useState<Phase>("rules");
   const [gridView, setGridView] = useState<GridView | null>(null);
@@ -556,8 +577,17 @@ export function ArenaClient() {
       setSessionLeft(60);
       setSessionSeconds(60);
       setLives(3);
+      setMaxLives(3);
+      setClubPath(Boolean(catParam && catParam.startsWith("club-")));
+      setClubKhan(1);
+      setHiddenKeys([]);
+      setLifelines({ skip: 0, eliminate: 0, extraLife: 0 });
     }
   }
+
+  useEffect(() => {
+    setHiddenKeys([]);
+  }, [index]);
 
   // Mode / lobby filters changed → drop paint from the previous run.
   // Do NOT depend on matchId: startMatch may replace the URL mid-run.
@@ -760,7 +790,10 @@ export function ArenaClient() {
         };
         if (soloApiMode === "classic") {
           if (catParam) body.categorySlugs = [catParam];
-          if (diffParam) body.difficulty = diffParam;
+          // Club Path ignores client difficulty — server picks by current khan.
+          if (diffParam && !(catParam && catParam.startsWith("club-"))) {
+            body.difficulty = diffParam;
+          }
         }
         const res = await fetch("/api/solo/start", {
           method: "POST",
@@ -777,6 +810,9 @@ export function ArenaClient() {
           timerMode?: "question" | "session";
           sessionSeconds?: number | null;
           lives?: number | null;
+          clubPath?: boolean;
+          clubKhan?: number | null;
+          lifelines?: { skip?: number; eliminate?: number; extraLife?: number };
         };
         if (res.status === 401) {
           router.push("/prototype/login");
@@ -796,8 +832,18 @@ export function ArenaClient() {
           setSessionSeconds(data.sessionSeconds);
           setSessionLeft(data.sessionSeconds);
         }
+        setClubPath(Boolean(data.clubPath));
+        if (typeof data.clubKhan === "number") setClubKhan(data.clubKhan);
         if (typeof data.lives === "number") {
           setLives(data.lives);
+          setMaxLives(data.lives);
+        }
+        if (data.lifelines) {
+          setLifelines({
+            skip: data.lifelines.skip ?? 0,
+            eliminate: data.lifelines.eliminate ?? 0,
+            extraLife: data.lifelines.extraLife ?? 0,
+          });
         }
         setTimeLeft(data.timerMode === "session" ? 0 : secs);
       } else if (isTactical || isCategoryRival) {
@@ -1184,6 +1230,10 @@ export function ArenaClient() {
     if (typeof opts?.eloBefore === "number") qs.set("eloBefore", String(opts.eloBefore));
     if (typeof opts?.eloDelta === "number") qs.set("eloDelta", String(opts.eloDelta));
     if (typeof opts?.eloAfter === "number") qs.set("eloAfter", String(opts.eloAfter));
+    if (clubPath) {
+      qs.set("club", "1");
+      if (catParam) qs.set("cat", catParam);
+    }
     router.push(`/prototype/result?${qs.toString()}`);
   }
 
@@ -1236,6 +1286,67 @@ export function ArenaClient() {
       });
     }
     finish(finalScore, finalCorrect, { matchId });
+  }
+
+  async function useLifeline(kind: "skip" | "eliminate") {
+    if (!canUseLifelines || !matchId || locked || ending || lifelineBusy) return;
+    const q = deck[index];
+    if (!q) return;
+    const questionIndex =
+      typeof q.serverIndex === "number" ? q.serverIndex : index;
+    setLifelineBusy(true);
+    try {
+      const res = await fetch("/api/solo/lifeline", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ matchId, questionIndex, kind }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        remaining?: number;
+        hiddenKeys?: string[];
+        done?: boolean;
+        finishing?: boolean;
+        score?: number;
+      };
+      if (!res.ok || !data.ok) {
+        setFloatText(data.error || "کارت استفاده نشد");
+        window.setTimeout(() => setFloatText(null), 900);
+        return;
+      }
+      if (kind === "eliminate") {
+        setLifelines((prev) => ({ ...prev, eliminate: data.remaining ?? prev.eliminate }));
+        setHiddenKeys(data.hiddenKeys ?? []);
+        setFloatText("دو گزینه حذف شد");
+        window.setTimeout(() => setFloatText(null), 800);
+        return;
+      }
+      setLifelines((prev) => ({ ...prev, skip: data.remaining ?? prev.skip }));
+      setFloatText("سؤال رد شد");
+      window.setTimeout(() => setFloatText(null), 700);
+      if (data.done || data.finishing) {
+        finish(
+          typeof data.score === "number" ? data.score : score,
+          correctCount,
+          { matchId },
+        );
+        return;
+      }
+      const next = index + 1;
+      if (next >= deck.length) {
+        finish(score, correctCount, { matchId });
+        return;
+      }
+      setIndex(next);
+      setTimeLeft(secondsPerQ);
+      clearAnswerPaint();
+    } catch {
+      setFloatText("اتصال برقرار نشد");
+      window.setTimeout(() => setFloatText(null), 900);
+    } finally {
+      setLifelineBusy(false);
+    }
   }
 
   function unlockAfterAnswerFailure(opts?: { keepLockedOnTimeout?: boolean }) {
@@ -1352,7 +1463,9 @@ export function ArenaClient() {
         setFloatText(
           isStreak
             ? "استریک شکست"
-            : `جان ${nextLives.toLocaleString("fa-IR")}`,
+            : clubPath
+              ? `جان ${nextLives.toLocaleString("fa-IR")}/${maxLives.toLocaleString("fa-IR")}`
+              : `جان ${nextLives.toLocaleString("fa-IR")}`,
         );
         window.setTimeout(() => setFloatText(null), 700);
       }
@@ -1855,7 +1968,9 @@ export function ArenaClient() {
         setFloatText(
           isStreak
             ? "استریک شکست"
-            : `جان ${nextLives.toLocaleString("fa-IR")}`,
+            : clubPath
+              ? `جان ${nextLives.toLocaleString("fa-IR")}/${maxLives.toLocaleString("fa-IR")}`
+              : `جان ${nextLives.toLocaleString("fa-IR")}`,
         );
         window.setTimeout(() => setFloatText(null), 700);
       }
@@ -2745,12 +2860,14 @@ export function ArenaClient() {
                     </span>
                   </span>
                 </>
-              ) : isSurvival ? (
+              ) : isSurvival || clubPath ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">جان</span>
                   <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-fan">
                     {"♥".repeat(Math.max(0, lives))}
-                    <span className="text-border">{"♡".repeat(Math.max(0, 3 - lives))}</span>
+                    <span className="text-border">
+                      {"♡".repeat(Math.max(0, maxLives - lives))}
+                    </span>
                   </span>
                 </>
               ) : isDuel ? (
@@ -2956,6 +3073,26 @@ export function ArenaClient() {
           {deckError ? (
             <p className="mt-2 text-[11px] font-bold text-danger">{deckError}</p>
           ) : null}
+          {canUseLifelines && !locked ? (
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+              <button
+                type="button"
+                disabled={lifelineBusy || lifelines.eliminate < 1}
+                onClick={() => void useLifeline("eliminate")}
+                className="rounded-lg border border-rating/40 bg-rating/10 px-2.5 py-1.5 text-[10px] font-black text-rating disabled:opacity-40"
+              >
+                حذف ۲ گزینه · {faNum(lifelines.eliminate)}
+              </button>
+              <button
+                type="button"
+                disabled={lifelineBusy || lifelines.skip < 1}
+                onClick={() => void useLifeline("skip")}
+                className="rounded-lg border border-coin/40 bg-coin/10 px-2.5 py-1.5 text-[10px] font-black text-coin disabled:opacity-40"
+              >
+                رد سؤال · {faNum(lifelines.skip)}
+              </button>
+            </div>
+          ) : null}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
@@ -3025,6 +3162,23 @@ export function ArenaClient() {
           style={{ animationDelay: "40ms" }}
         >
           {q.options.map((opt, idx) => {
+            const eliminated = hiddenKeys.includes(opt.key.toUpperCase());
+            if (eliminated && !locked) {
+              return (
+                <div
+                  key={opt.key}
+                  className="arena-option arena-option-fill flex w-full flex-1 items-center gap-3 px-3.5 py-3 text-right opacity-35"
+                  aria-hidden
+                >
+                  <span className="hex-badge hex-badge-lg shrink-0 border border-border/40 text-secondary">
+                    {LETTERS[idx]}
+                  </span>
+                  <span className="flex-1 text-[16px] font-black leading-snug text-secondary line-through">
+                    {opt.text}
+                  </span>
+                </div>
+              );
+            }
             const graded = locked && correctIdx !== null;
             const pending = locked && !graded && idx === selected;
             let cls = "arena-option arena-option-fill arena-option-playable";

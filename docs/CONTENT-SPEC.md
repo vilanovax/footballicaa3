@@ -61,7 +61,8 @@
 
 جمع تقریبی اسپرینت ۱: **~۷۸۰ سؤال جدید** (علاوه بر seed موجود).
 
-لایه B فعلاً تولید نشود مگر درخواست جدا: `transfers`, `records`, `laws`, `nations`, `finals`.
+لایه B کامل فعلاً تولید نشود: `transfers`, `laws`, `nations`، نوستالژی دهه‌ها، و دستهٔ ترکیبی ورزشگاه/شهر/لقب.  
+برای موج موازی تگ‌های ثانویه → بخش **۱.۲** پایین.
 
 ### مورد ۳ — Visual / SVG
 
@@ -111,6 +112,47 @@
 - `pgpl`: در `categories.json` هست؛ از ۱۱ دسامبر ۲۰۲۶ در `content-matrix.json` هم داخل `categories` و `iranOnlySlugs` است — برای اسپرینت ۱ قابل استفاده
 
 نکتهٔ محتوایی برای بچ‌های بعدی: قبل از ساخت Classic، نزدیک‌ترین `key`/موضوع را در seed جستجو کنید تا سؤال تقریباً تکراری نسازید (نمونهٔ `iran-wc1998-first-win-usa` از نظر معنایی نزدیک `iran-wc-first-win` و `iran-wc-1998-usa` است؛ برای smoke قالب قابل قبول، برای بانک نهایی بهتر است زاویهٔ جدید باشد).
+
+### ۱.۲ موج موازی تگ‌های ثانویه (از ۱۱ دسامبر ۲۰۲۶ — تا شنبه ۱۰:۰۰)
+
+سه خط موازی، بدون قفل کردن Classic اسپرینت ۱:
+
+| خط | کار | هدف |
+|--|--|--|
+| **A** | ادامه Classic لایه A | طبق جدول اسپرینت ۱ |
+| **B** | retag بانک موجود | `finals` + `records` + ۶ باشگاه محبوب (upsert با **آبجکت کامل** سؤال؛ نه فقط `key`+`categories`) |
+| **C** | سؤال جدید محدود | `euro` ≈۴۰ · `copa-america` ≈۴۰ |
+
+**retag / upsert (خط B):** فایل ورودی باید کل فیلدهای سؤال را داشته باشد (`key`, `template`, `categories`, `difficulty`, `locale`, `isPublished`, `prompt`, `options`, `correct`, `payload`). فقط `key`+`categories` کافی نیست — اعتبارسنجی رد می‌کند، و در صورت عبور فرضی، `update` همهٔ فیلدها را با مقدار ارسالی بازنویسی می‌کند.  
+اگر سؤال از قبل publish شده، در فایل retag حتماً `isPublished: true` بگذارید وگرنه unpublished می‌شود. `payload` مودهای غیرClassic را هم عیناً حفظ کنید.
+
+**شش باشگاه محبوب (فقط این موج):**
+
+| slug | عنوان | scope |
+|------|--------|--------|
+| `club-real-madrid` | رئال مادرید | GLOBAL |
+| `club-barcelona` | بارسلونا | GLOBAL |
+| `club-man-united` | منچستریونایتد | GLOBAL |
+| `club-ac-milan` | آث میلان | GLOBAL |
+| `club-persepolis` | پرسپولیس | IRAN_ONLY |
+| `club-esteghlal` | استقلال | IRAN_ONLY |
+
+**قوانین تگ این موج**
+
+- دستهٔ اصلی همان موضوع اصلی بماند (`world-cup`, `ucl`, `team-melli`، …).
+- `finals` / `records` / باشگاه‌ها معمولاً تگ ۲ یا ۳ باشند.
+- حداکثر ۳ تگ.
+- باشگاه محبوب فقط وقتی موضوع واقعاً همان باشگاه است.
+- مثال: فینال UCL ۲۰۰۶ بارسا → `ucl` + `finals` + `club-barcelona`.
+
+**فعلاً نه (فاز ۲ بعد از شنبه)**
+
+- `transfers` (زود کهنه می‌شود؛ تاریخ در متن/`key`)
+- نوستالژی دهه‌ها (`era-90s` / …)
+- `laws` (+ حاشیه/داوری)
+- دستهٔ ترکیبی «ورزشگاه + شهر + لقب» — استادیوم در مود Visual `stadium`؛ لقب/شهر در صورت نیاز بعداً به‌صورت تگ جدا
+
+**کف ماتریس:** این slugهای جدید هنوز داخل `content-matrix.json → categories` (کف ۲۵) نیستند؛ فقط در `categories.json` ثبت شده‌اند تا ایمپورت/retag بدون خطای «دسته ناشناخته» کار کند.
 
 ---
 
@@ -195,11 +237,23 @@
 
 | slug | scope |
 |------|--------|
-| `iran`, `team-melli`, `pgpl` | `IRAN_ONLY` |
-| بقیه | `GLOBAL` |
+| `iran`, `team-melli`, `pgpl`, `club-persepolis`, `club-esteghlal` | `IRAN_ONLY` |
+| بقیه (از جمله `finals`, `records`, `euro`, `copa-america`, باشگاه‌های اروپایی) | `GLOBAL` |
 
-اگر سؤال باید در بازار `GLOBAL` هم دیده شود، فقط دسته‌های GLOBAL بزنید.  
-ترکیب `iran` + `ucl` برای محصول ایران (`market=IR`) درست است؛ در `market=GLOBAL` آن سؤال حذف می‌شود.
+**قانون واقعی (نه ممنوعیت ایمپورت):** ایمپورتر ترکیب تگ‌ها را رد نمی‌کند. فیلتر بازی (`findPlayableQuestions`) برای `market=GLOBAL` هر سؤالی را که **حتی یک** دستهٔ `IRAN_ONLY` داشته باشد حذف می‌کند (`categories.every`).
+
+| ترکیب | `market=IR` | `market=GLOBAL` |
+|--------|:-----------:|:---------------:|
+| فقط GLOBAL (مثلاً `ucl` + `finals`) | ✓ | ✓ |
+| IRAN_ONLY + GLOBAL (مثلاً `iran` + `finals`، یا `club-persepolis` + `records`) | ✓ | ✕ حذف کل سؤال |
+| فقط IRAN_ONLY | ✓ | ✕ |
+
+**باشگاه‌های ایرانی:** `club-persepolis` و `club-esteghlal` مثل `iran` / `team-melli` / `pgpl` داخلی‌اند (`IRAN_ONLY`).
+
+**`finals` و `records`:** GLOBAL هستند و **روی سؤال‌های ایران هم مجاز**؛ برای محصول فارسی (`market=IR`) عالی‌اند. فقط اگر همان سؤال باید در بازار جهانی هم بیاید، هیچ تگ IRAN_ONLY نزنید.
+
+مثال OK برای ایران: `team-melli` + `finals` + `asia`  
+مثال برای GLOBAL-safe: `world-cup` + `finals` + `records`
 
 ---
 
@@ -228,6 +282,14 @@
 | `laws` | قوانین بازی | GLOBAL |
 | `nations` | تیم‌های ملی | GLOBAL |
 | `finals` | فینال‌ها | GLOBAL |
+| `euro` | یورو | GLOBAL |
+| `copa-america` | کوپا آمریکا | GLOBAL |
+| `club-real-madrid` | رئال مادرید | GLOBAL |
+| `club-barcelona` | بارسلونا | GLOBAL |
+| `club-man-united` | منچستریونایتد | GLOBAL |
+| `club-ac-milan` | آث میلان | GLOBAL |
+| `club-persepolis` | پرسپولیس | IRAN_ONLY |
+| `club-esteghlal` | استقلال | IRAN_ONLY |
 
 ---
 

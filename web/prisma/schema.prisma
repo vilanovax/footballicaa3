@@ -47,6 +47,13 @@ enum ContentScope {
   IRAN_ONLY
 }
 
+/** Category taxonomy — Club Path filters on CLUB only. */
+enum CategoryKind {
+  THEME
+  LEAGUE
+  CLUB
+}
+
 model User {
   id            String   @id @default(cuid())
   phone         String   @unique
@@ -68,6 +75,10 @@ model User {
   soloBestScore Int      @default(0)
   /** Best Higher-or-Lower solo streak (correct answers until first miss). */
   higherBestStreak Int   @default(0)
+  /** Lifeline inventory (shop + starter grants). */
+  cardSkip        Int      @default(1)
+  cardEliminate   Int      @default(1)
+  cardExtraLife   Int      @default(0)
   /** Consecutive Tehran calendar days with a sync (Home / check-in). */
   loginStreak     Int      @default(0)
   loginStreakBest Int      @default(0)
@@ -88,6 +99,9 @@ model User {
   dailyAttempts DailyAttempt[]
   categoryStats PlayerCategoryStat[]
   weeklyCupScores WeeklyCupScore[]
+  clubBadges    PlayerClubBadge[]
+  clubProgress  PlayerClubProgress[]
+  shopEvents    ShopLifelineEvent[]
 
   @@index([isActive])
   @@index([ratingClassic])
@@ -111,6 +125,8 @@ model Category {
   titleEn        String?
   /** GLOBAL = all markets; IRAN_ONLY = FA/IR product only */
   scope          ContentScope     @default(GLOBAL)
+  /** THEME/LEAGUE for hub filters; CLUB for Club Path. */
+  kind           CategoryKind     @default(THEME)
   /** Locales that may surface this category, e.g. ["fa"] for Iran packs */
   allowedLocales String[]         @default(["fa", "en", "ar"])
   isActive       Boolean          @default(true)
@@ -119,8 +135,12 @@ model Category {
   rounds         MatchRound[]
   roundOffers    MatchRoundOffer[]
   playerStats    PlayerCategoryStat[]
+  clubBadges     PlayerClubBadge[]
+  clubProgress   PlayerClubProgress[]
   ticTacToes     TicTacToe[]
   createdAt      DateTime         @default(now())
+
+  @@index([kind, isActive, sortOrder])
 }
 
 model Question {
@@ -366,7 +386,55 @@ model GameConfig {
   vaultTiers                Json?
   /// Solo content modes turned off in Play (classic|career|higher|…).
   disabledSoloModes         String[] @default([])
+  /** Club Path (classic solo filtered to CLUB categories). */
+  clubPathEnabled           Boolean  @default(true)
+  /** Min published classic questions before a club appears in the picker. */
+  clubMinPool               Int      @default(5)
+  /** Questions per Club Path run (classic solo). */
+  clubQuestionCount         Int      @default(10)
+  /** Max wrong answers per Club Path run before match ends (lives). */
+  clubMaxWrongs             Int      @default(3)
+  /**
+   * Seven Khans badge ladder JSON:
+   * [{ khan, code, titleFa, sortOrder }] — null = DEFAULT_CLUB_KHANS in code.
+   * Legacy rows with minCorrect are ignored for Club Path v2.
+   */
+  clubBadgeTiers            Json?
+  /** Shop lifeline prices (coin). 0 = disabled for that currency path. */
+  shopSkipCoinCost          Int      @default(40)
+  shopEliminateCoinCost     Int      @default(30)
+  shopExtraLifeCoinCost     Int      @default(55)
+  /** Master switch for /prototype/shop purchases. */
+  shopEnabled               Boolean  @default(true)
+  /** Starter grant for new accounts (defaults match User field defaults). */
+  shopStarterSkip           Int      @default(1)
+  shopStarterEliminate      Int      @default(1)
+  shopStarterExtraLife      Int      @default(0)
   updatedAt                 DateTime @updatedAt
+}
+
+/**
+ * Ledger for helper-card economy: buys, in-match uses, grants, admin adjusts.
+ * action: BUY | USE | GRANT | ADMIN_ADJUST
+ * kind: skip | eliminate | extra_life
+ */
+model ShopLifelineEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  action    String
+  qty       Int      @default(1)
+  coinSpent Int      @default(0)
+  matchId   String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([kind, action])
+  @@index([action, createdAt])
+  @@index([userId, createdAt])
+  @@index([matchId])
 }
 
 /** Admin-managed duel bot persona (not a User). */
@@ -398,6 +466,10 @@ model Match {
   status        MatchStatus @default(CREATED)
   ruleVersion   String      @default("classic-v1")
   questionCount Int         @default(10)
+  /** Solo category filter slug (e.g. club-barcelona). */
+  categorySlug  String?
+  /** Solo difficulty filter when set (EASY|MEDIUM|HARD|…). */
+  difficultyFilter String?
   deadlineAt    DateTime?
   isBotMatch    Boolean     @default(false)
   /** Private/custom friendly: share code with a friend; excluded from open matchmaking. */
@@ -418,6 +490,7 @@ model Match {
   @@index([kind, status, updatedAt])
   @@index([isBotMatch, updatedAt])
   @@index([isPrivate, status, updatedAt])
+  @@index([categorySlug, kind, status])
 }
 
 /** Canonical footballer identity for typed-answer modes (Mystery, future search). */
@@ -586,6 +659,41 @@ model PlayerCategoryStat {
   @@unique([userId, categoryId])
   @@index([categoryId, correctCount])
   @@index([userId, roundsWon])
+}
+
+/** Checkpoint for Club Path Seven Khans (per player × club). */
+model PlayerClubProgress {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  /** Highest cleared khan 0–7. Next playable = min(clearedKhans+1, 7). */
+  clearedKhans Int      @default(0)
+  /** Lifetime correct / attempt in Club Path for this club. */
+  correctCount Int      @default(0)
+  attemptCount Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, categoryId])
+  @@index([userId, clearedKhans])
+  @@index([categoryId, clearedKhans])
+}
+
+/** Unlocked Club Path badge (one per khan) for a player × club category. */
+model PlayerClubBadge {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  /** Matches clubBadgeTiers[].code — e.g. khan1 | khan7 */
+  tierCode   String
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, categoryId, tierCode])
+  @@index([userId, unlockedAt])
+  @@index([categoryId, tierCode])
 }
 
 /** Phase 08: one Daily Challenge attempt per Tehran calendar day. */

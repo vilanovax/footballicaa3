@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import { isClubRule } from "@/lib/club-path";
+import { getGameConfig } from "@/lib/game-config";
 import { finishSoloMatch } from "@/lib/solo-finish";
 import { higherValuesFromPayload, isHigherSuddenRule } from "@/lib/modes";
 import {
@@ -128,10 +130,14 @@ export async function POST(req: Request) {
     }
 
     const higherSudden = isHigherSuddenRule(match.ruleVersion);
+    const clubPath = isClubRule(match.ruleVersion);
     const timedOut = selectedKey === "TIMEOUT";
     const isCorrect = !timedOut && selectedKey === question.correctKey;
     const scoreDelta = higherSudden ? (isCorrect ? 1 : 0) : isCorrect ? 100 : 0;
     const reveal = higherSudden ? higherValuesFromPayload(question.payload) : null;
+    const clubMaxWrongs = clubPath
+      ? Math.max(1, Math.min(10, (await getGameConfig()).clubMaxWrongs || 3))
+      : 0;
 
     const result = await prisma.$transaction(async (tx) => {
       const claimed = await tx.matchTurn.updateMany({
@@ -156,13 +162,24 @@ export async function POST(req: Request) {
       const answeredCount = await tx.matchTurn.count({
         where: { matchId, seat: 0, answeredAt: { not: null } },
       });
+      const wrongCount = await tx.matchTurn.count({
+        where: {
+          matchId,
+          seat: 0,
+          answeredAt: { not: null },
+          isCorrect: false,
+        },
+      });
       const suddenEnd = higherSudden && !isCorrect;
-      const lastQuestion = suddenEnd || answeredCount >= match.questionCount;
+      const clubLivesDead = clubPath && !isCorrect && wrongCount >= clubMaxWrongs;
+      const lastQuestion =
+        suddenEnd || clubLivesDead || answeredCount >= match.questionCount;
 
       return {
         conflict: false as const,
         score: updatedPlayer.score,
         lastQuestion,
+        wrongCount,
       };
     });
 
@@ -218,6 +235,7 @@ export async function POST(req: Request) {
         correctKey: question.correctKey,
         score: result.score,
         done: true,
+        wrongCount: result.wrongCount,
         rewards: null,
         record: null,
         missionsTouched: [],
@@ -231,6 +249,7 @@ export async function POST(req: Request) {
       correctKey: question.correctKey,
       score: result.score,
       done: false,
+      wrongCount: result.wrongCount,
       reveal,
       rewards: null,
       record: null,

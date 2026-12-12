@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
 import { isValidAvatarKey } from "@/lib/avatars";
+import { listPlayerClubBadges } from "@/lib/club-path";
 import { prisma } from "@/lib/db";
 import { leagueFromRating } from "@/lib/league";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
@@ -67,6 +68,8 @@ export async function GET() {
     };
   });
 
+  const clubBadges = await listPlayerClubBadges(user.id);
+
   return NextResponse.json({
     ok: true,
     user: {
@@ -88,6 +91,7 @@ export async function GET() {
       league: leagueFromRating(user.ratingClassic),
     },
     categoryStats,
+    clubBadges,
   });
 }
 

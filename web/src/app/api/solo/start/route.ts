@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { QuestionDifficulty } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   findPlayableQuestions,
@@ -8,6 +9,12 @@ import {
   poolTakeFor,
   toClientQuestion,
 } from "@/lib/content";
+import {
+  clubKhansFromConfig,
+  clubRuleForKhan,
+  difficultyForKhan,
+  getPlayerClubKhan,
+} from "@/lib/club-path";
 import {
   parseDifficulty,
   parseSoloMode,
@@ -30,7 +37,7 @@ import { VISION_MODE_META, type VisionMode } from "@/lib/vision";
  *   mode?: classic|…|speed|survival|streak|marathon|penalty|practice,
  *   market?, locale?,
  *   categorySlugs?: string[],
- *   difficulty?: EASY|MEDIUM|HARD|...
+ *   difficulty?: EASY|MEDIUM|HARD|...  (ignored for Club Path — khan decides)
  * }
  */
 export async function POST(req: Request) {
@@ -71,35 +78,100 @@ export async function POST(req: Request) {
     const vision = VISION_MODE_META[mode as VisionMode];
     const market = parseMarket(body.market);
     const locale = parseLocale(body.locale ?? "fa");
-    const difficulty = parseDifficulty(body.difficulty);
+    let difficulty = parseDifficulty(body.difficulty);
     const categorySlugs = Array.isArray(body.categorySlugs)
       ? body.categorySlugs.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim())
       : undefined;
 
     // Category filter only for classic (career/higher/visual have smaller banks).
     const slugs = mode === "classic" ? categorySlugs : undefined;
+    const primarySlug = slugs?.length === 1 ? slugs[0]! : null;
 
-    const pool = await findPlayableQuestions({
-      market,
-      locale,
-      categorySlugs: slugs?.length ? slugs : undefined,
-      difficulty,
-      template: meta.template,
-      visualKind:
-        mode === "kit"
-          ? "kit"
-          : mode === "logo"
-            ? "logo"
-            : mode === "silhouette"
-              ? "silhouette"
-              : mode === "stadium"
-                ? "stadium"
-                : undefined,
-      take: poolTakeFor(meta.questionCount),
-    });
+    let clubPath = false;
+    let clubKhan = 1;
+    let clubCompleted = false;
+    if (mode === "classic" && primarySlug) {
+      const cat = await prisma.category.findUnique({
+        where: { slug: primarySlug },
+        select: { kind: true, isActive: true },
+      });
+      if (cat?.kind === "CLUB" && cat.isActive) {
+        if (gameConfig.clubPathEnabled === false) {
+          return NextResponse.json(
+            { ok: false, error: "مسیر باشگاه الان خاموش است" },
+            { status: 403 },
+          );
+        }
+        const progress = await getPlayerClubKhan({
+          userId: user.id,
+          categorySlug: primarySlug,
+        });
+        if (!progress) {
+          return NextResponse.json(
+            { ok: false, error: "باشگاه پیدا نشد" },
+            { status: 404 },
+          );
+        }
+        if (progress.completed) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: "هر ۷ خان این باشگاه را رد کرده‌ای",
+              clubCompleted: true,
+              clearedKhans: progress.clearedKhans,
+            },
+            { status: 400 },
+          );
+        }
+        clubPath = true;
+        clubKhan = progress.currentKhan;
+        clubCompleted = false;
+        const khanTiers = await clubKhansFromConfig(gameConfig);
+        difficulty = difficultyForKhan(clubKhan, khanTiers);
+      }
+    }
 
-    const filteredClassic = mode === "classic" && Boolean(slugs?.length || difficulty);
-    const minNeeded = filteredClassic ? 5 : Math.min(meta.minPool, meta.questionCount);
+    const clubQuestionCount = Math.max(
+      5,
+      Math.min(30, gameConfig.clubQuestionCount || meta.questionCount),
+    );
+    const clubMaxWrongs = Math.max(1, Math.min(10, gameConfig.clubMaxWrongs || 3));
+    const desiredCount = clubPath ? clubQuestionCount : meta.questionCount;
+
+    async function loadPool(diff: QuestionDifficulty | undefined) {
+      return findPlayableQuestions({
+        market,
+        locale,
+        categorySlugs: slugs?.length ? slugs : undefined,
+        difficulty: diff,
+        template: meta.template,
+        visualKind:
+          mode === "kit"
+            ? "kit"
+            : mode === "logo"
+              ? "logo"
+              : mode === "silhouette"
+                ? "silhouette"
+                : mode === "stadium"
+                  ? "stadium"
+                  : undefined,
+        take: poolTakeFor(desiredCount),
+      });
+    }
+
+    let pool = await loadPool(difficulty);
+    // Club Path: if preferred difficulty is thin, fall back to full club bank.
+    if (clubPath && pool.length < Math.min(desiredCount, 5)) {
+      pool = await loadPool(undefined);
+    }
+
+    const filteredClassic =
+      mode === "classic" && Boolean(slugs?.length || (!clubPath && difficulty));
+    const minNeeded = clubPath
+      ? Math.max(5, Math.min(desiredCount, gameConfig.clubMinPool || 5))
+      : filteredClassic
+        ? 5
+        : Math.min(meta.minPool, meta.questionCount);
     if (pool.length < minNeeded) {
       return NextResponse.json(
         {
@@ -110,14 +182,17 @@ export async function POST(req: Request) {
           template: meta.template,
           difficulty: difficulty ?? null,
           categorySlugs: slugs ?? [],
+          clubKhan: clubPath ? clubKhan : null,
         },
         { status: 400 },
       );
     }
 
-    const targetCount = filteredClassic
-      ? Math.min(meta.questionCount, Math.max(5, pool.length))
-      : meta.questionCount;
+    const targetCount = clubPath
+      ? Math.min(desiredCount, Math.max(minNeeded, pool.length))
+      : filteredClassic
+        ? Math.min(meta.questionCount, Math.max(5, pool.length))
+        : meta.questionCount;
     const count = Math.min(targetCount, pool.length);
     const shuffled = pickRandom(pool, count);
     const secondsPerQuestion =
@@ -127,12 +202,16 @@ export async function POST(req: Request) {
           ? vision.defaultSeconds
           : secondsForDifficulty(difficulty, meta.defaultSeconds);
 
+    const ruleVersion = clubPath ? clubRuleForKhan(clubKhan) : meta.ruleVersion;
+
     const match = await prisma.match.create({
       data: {
         kind: "SOLO",
         status: "PLAYING",
-        ruleVersion: meta.ruleVersion,
+        ruleVersion,
         questionCount: count,
+        categorySlug: primarySlug,
+        difficultyFilter: difficulty ?? null,
         players: {
           create: {
             userId: user.id,
@@ -150,20 +229,36 @@ export async function POST(req: Request) {
       },
     });
 
+    const inventory = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { cardSkip: true, cardEliminate: true, cardExtraLife: true, coin: true },
+    });
+
     return NextResponse.json({
       ok: true,
       matchId: match.id,
       mode,
-      ruleVersion: meta.ruleVersion,
+      ruleVersion,
+      clubPath,
+      clubKhan: clubPath ? clubKhan : null,
+      clubCompleted,
       market,
       locale,
       difficulty: difficulty ?? null,
       categorySlugs: slugs ?? [],
+      categorySlug: primarySlug,
       questionCount: count,
       secondsPerQuestion,
       timerMode: vision?.timerMode ?? "question",
       sessionSeconds: vision?.sessionSeconds ?? null,
-      lives: vision?.lives ?? null,
+      lives: clubPath ? clubMaxWrongs : (vision?.lives ?? null),
+      maxWrongs: clubPath ? clubMaxWrongs : null,
+      lifelines: {
+        skip: inventory?.cardSkip ?? 0,
+        eliminate: inventory?.cardEliminate ?? 0,
+        extraLife: inventory?.cardExtraLife ?? 0,
+      },
+      coin: inventory?.coin ?? 0,
       questions: shuffled.map((q, index) =>
         toClientQuestion(q, index, { includeSvg: index === 0 }),
       ),

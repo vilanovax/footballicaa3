@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import {
+  CategoryKind,
   ContentScope,
   Prisma,
   PrismaClient,
@@ -18,6 +19,7 @@ type CatRow = {
   titleFa: string;
   titleEn?: string;
   scope: "GLOBAL" | "IRAN_ONLY";
+  kind?: "THEME" | "LEAGUE" | "CLUB";
   allowedLocales: string[];
   sortOrder: number;
 };
@@ -566,6 +568,7 @@ async function main() {
     ...loadJson<QRow[]>("questions-extra.json"),
     ...loadJson<QRow[]>("questions-extra-2.json"),
     ...loadJson<QRow[]>("questions-tactical.json"),
+    ...loadJson<QRow[]>("club-questions.json"),
   ];
   const career = loadJson<QRow[]>("career.json");
   const higher = loadJson<QRow[]>("higher.json");
@@ -578,6 +581,7 @@ async function main() {
   const catIdBySlug = new Map<string, string>();
 
   for (const c of categories) {
+    const kind = CategoryKind[c.kind ?? "THEME"];
     const row = await prisma.category.upsert({
       where: { slug: c.slug },
       create: {
@@ -585,6 +589,7 @@ async function main() {
         titleFa: c.titleFa,
         titleEn: c.titleEn,
         scope: ContentScope[c.scope],
+        kind,
         allowedLocales: c.allowedLocales,
         sortOrder: c.sortOrder,
         isActive: true,
@@ -593,6 +598,7 @@ async function main() {
         titleFa: c.titleFa,
         titleEn: c.titleEn,
         scope: ContentScope[c.scope],
+        kind,
         allowedLocales: c.allowedLocales,
         sortOrder: c.sortOrder,
         isActive: true,

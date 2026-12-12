@@ -33,6 +33,13 @@ type Config = {
   mysteryPlayerSoloEnabled: boolean;
   mysteryPlayerDuelEnabled: boolean;
   mysteryWrongPenalty: number;
+  clubPathEnabled: boolean;
+  clubMinPool: number;
+  clubQuestionCount: number;
+  clubMaxWrongs: number;
+  shopSkipCoinCost: number;
+  shopEliminateCoinCost: number;
+  shopExtraLifeCoinCost: number;
   botEasyAccuracyPct: number;
   botFairAccuracyPct: number;
   botHardAccuracyPct: number;
@@ -102,6 +109,13 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
       "higherLowerEnabled",
       "mysteryPlayerSoloEnabled",
       "mysteryWrongPenalty",
+      "clubPathEnabled",
+      "clubMinPool",
+      "clubQuestionCount",
+      "clubMaxWrongs",
+      "shopSkipCoinCost",
+      "shopEliminateCoinCost",
+      "shopExtraLifeCoinCost",
       "soloXpBase",
       "soloXpPerCorrect",
       "soloCoinBase",
@@ -581,6 +595,7 @@ export default function AdminConfigPage() {
         higherLowerEnabled: Boolean(config.higherLowerEnabled),
         mysteryPlayerSoloEnabled: Boolean(config.mysteryPlayerSoloEnabled),
         mysteryPlayerDuelEnabled: Boolean(config.mysteryPlayerDuelEnabled),
+        clubPathEnabled: Boolean(config.clubPathEnabled),
         vaultTiers: config.vaultTiers.map((t) => ({
           level: t.level,
           capacity: t.capacity,
@@ -936,6 +951,14 @@ export default function AdminConfigPage() {
                   tone="primary"
                   onChange={(v) => setConfig({ ...config, mysteryPlayerSoloEnabled: v })}
                 />
+                <ToggleCard
+                  checked={config.clubPathEnabled !== false}
+                  dirty={dirtyKeys.has("clubPathEnabled")}
+                  title="مسیر باشگاه · هفت خان"
+                  subtitle="از آسان تا سخت · سیو per-club · هر خان یک بج"
+                  tone="primary"
+                  onChange={(v) => setConfig({ ...config, clubPathEnabled: v })}
+                />
                 <div className="max-w-xs">
                   <NumField
                     label="جریمه پاسخ اشتباه (من کی هستم؟)"
@@ -944,6 +967,65 @@ export default function AdminConfigPage() {
                     min={0}
                     max={50}
                     onChange={(n) => setNum("mysteryWrongPenalty", n)}
+                  />
+                </div>
+                <div className="grid max-w-2xl gap-2 sm:grid-cols-3">
+                  <NumField
+                    label="حداقل بانک باشگاه"
+                    value={config.clubMinPool ?? 5}
+                    dirty={dirtyKeys.has("clubMinPool")}
+                    min={1}
+                    max={50}
+                    onChange={(n) => setNum("clubMinPool", n)}
+                  />
+                  <NumField
+                    label="تعداد سؤال هر ران"
+                    value={config.clubQuestionCount ?? 10}
+                    dirty={dirtyKeys.has("clubQuestionCount")}
+                    min={5}
+                    max={30}
+                    onChange={(n) => setNum("clubQuestionCount", n)}
+                  />
+                  <NumField
+                    label="حداکثر غلط (جان)"
+                    value={config.clubMaxWrongs ?? 3}
+                    dirty={dirtyKeys.has("clubMaxWrongs")}
+                    min={1}
+                    max={10}
+                    onChange={(n) => setNum("clubMaxWrongs", n)}
+                  />
+                </div>
+                <div className="rounded-xl border border-coin/25 bg-coin/5 px-3 py-2.5 text-[11px] font-bold text-secondary">
+                  قیمت و گزارش شاپ کارت‌های کمکی را از{" "}
+                  <a href="/admin/shop" className="font-black text-coin underline-offset-2 hover:underline">
+                    /admin/shop
+                  </a>{" "}
+                  مدیریت کن. فیلدهای زیر فقط میانبر سریع قیمت‌اند.
+                </div>
+                <div className="grid max-w-2xl gap-2 sm:grid-cols-3">
+                  <NumField
+                    label="قیمت رد سؤال (سکه)"
+                    value={config.shopSkipCoinCost ?? 40}
+                    dirty={dirtyKeys.has("shopSkipCoinCost")}
+                    min={0}
+                    max={500}
+                    onChange={(n) => setNum("shopSkipCoinCost", n)}
+                  />
+                  <NumField
+                    label="قیمت حذف گزینه"
+                    value={config.shopEliminateCoinCost ?? 30}
+                    dirty={dirtyKeys.has("shopEliminateCoinCost")}
+                    min={0}
+                    max={500}
+                    onChange={(n) => setNum("shopEliminateCoinCost", n)}
+                  />
+                  <NumField
+                    label="قیمت جان اضافه"
+                    value={config.shopExtraLifeCoinCost ?? 55}
+                    dirty={dirtyKeys.has("shopExtraLifeCoinCost")}
+                    min={0}
+                    max={500}
+                    onChange={(n) => setNum("shopExtraLifeCoinCost", n)}
                   />
                 </div>
                 <RewardMatrix

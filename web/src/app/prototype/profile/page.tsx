@@ -46,6 +46,14 @@ type CategoryStat = {
   accuracyPct: number;
 };
 
+type ClubBadge = {
+  tierCode: string;
+  titleFa: string;
+  clubSlug: string;
+  clubTitleFa: string;
+  unlockedAt: string;
+};
+
 function fallbackUser(): ProfileUser {
   return {
     displayName: demoPlayer.displayName,
@@ -67,6 +75,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<ProfileUser | null>(null);
   const [categoryStats, setCategoryStats] = useState<CategoryStat[]>([]);
+  const [clubBadges, setClubBadges] = useState<ClubBadge[]>([]);
   const [loading, setLoading] = useState(true);
   const [catsOpen, setCatsOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -95,6 +104,7 @@ export default function ProfilePage() {
           money: number;
         };
         categoryStats?: CategoryStat[];
+        clubBadges?: ClubBadge[];
       };
       if (res.status === 401) {
         router.replace("/prototype/login?next=/prototype/profile");
@@ -104,6 +114,7 @@ export default function ProfilePage() {
         setError(data.error || "بارگذاری پروفایل ناموفق");
         setUser(fallbackUser());
         setCategoryStats([]);
+        setClubBadges([]);
         return;
       }
       const u = data.user;
@@ -122,11 +133,13 @@ export default function ProfilePage() {
         money: u.money,
       });
       setCategoryStats(Array.isArray(data.categoryStats) ? data.categoryStats : []);
+      setClubBadges(Array.isArray(data.clubBadges) ? data.clubBadges : []);
       setError("");
     } catch {
       setError("اتصال برقرار نشد");
       setUser(fallbackUser());
       setCategoryStats([]);
+      setClubBadges([]);
     } finally {
       setLoading(false);
     }
@@ -351,6 +364,41 @@ export default function ProfilePage() {
         </div>
       </section>
 
+      <section
+        aria-label="ویترین بج باشگاه"
+        className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
+      >
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-xs font-black text-text">ویترین باشگاه</h2>
+          <Link href="/prototype/clubs" className="text-[11px] font-black text-coin">
+            مسیر باشگاه
+          </Link>
+        </div>
+        {clubBadges.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border/55 bg-bg/30 px-3 py-3 text-center">
+            <p className="text-[12px] font-black text-text">هنوز بج باشگاهی نداری</p>
+            <Link
+              href="/prototype/clubs"
+              className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-coin/40 bg-coin/12 px-3 text-[11px] font-black text-coin"
+            >
+              شروع مسیر باشگاه
+            </Link>
+          </div>
+        ) : (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {clubBadges.map((b) => (
+              <div
+                key={`${b.clubSlug}-${b.tierCode}-${b.unlockedAt}`}
+                className="club-badge-chip shrink-0"
+              >
+                <span className="block text-[10px] font-black text-coin">{b.titleFa}</span>
+                <span className="block text-[11px] font-black text-text">{b.clubTitleFa}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <section aria-label="آمار دسته‌ها" className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="text-xs font-black text-text">قدرت دسته‌ها</h2>
@@ -428,6 +476,21 @@ export default function ProfilePage() {
       </section>
 
       <VaultPanel startCollapsed />
+
+      <Link
+        href="/prototype/roadmap"
+        className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-border/55 bg-bg/40 px-3.5 py-2.5"
+      >
+        <div className="min-w-0">
+          <div className="text-[13px] font-black text-text">نقشه راه</div>
+          <div className="mt-0.5 text-[10px] font-bold text-secondary">
+            Ship در برابر Vision · مسیر محصول
+          </div>
+        </div>
+        <span className="shrink-0 text-[12px] font-black text-primary" aria-hidden>
+          ←
+        </span>
+      </Link>
 
       <DarkButton
         onClick={logout}

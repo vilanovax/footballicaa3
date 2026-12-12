@@ -36,6 +36,8 @@ const SHORTCUTS = [
   { href: "/admin/content", label: "ورود / بک‌آپ" },
   { href: "/admin/reports", label: "گزارش‌ها" },
   { href: "/admin/matches", label: "مچ‌ها" },
+  { href: "/admin/shop", label: "شاپ کارت" },
+  { href: "/admin/clubs", label: "هفت خان باشگاهی" },
   { href: "/admin/bots", label: "بات‌ها" },
   { href: "/admin/config", label: "تنظیمات" },
 ] as const;

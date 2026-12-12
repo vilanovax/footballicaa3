@@ -4,7 +4,13 @@
   "minPerCategory": 25,
   "difficultyMixHint": { "EASY": 0.4, "MEDIUM": 0.4, "HARD": 0.2 },
   "maxTagsPerQuestion": 3,
-  "iranOnlySlugs": ["iran", "team-melli", "pgpl"],
+  "iranOnlySlugs": [
+    "iran",
+    "team-melli",
+    "pgpl",
+    "club-persepolis",
+    "club-esteghlal"
+  ],
   "categories": [
     "iran",
     "team-melli",

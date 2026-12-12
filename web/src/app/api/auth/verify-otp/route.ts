@@ -47,12 +47,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "کد نادرست است" }, { status: 401 });
     }
 
+    const starterSkip = Math.max(0, Math.min(20, config.shopStarterSkip ?? 1));
+    const starterEliminate = Math.max(0, Math.min(20, config.shopStarterEliminate ?? 1));
+    const starterExtraLife = Math.max(0, Math.min(20, config.shopStarterExtraLife ?? 0));
+
     let user = await prisma.user.upsert({
       where: { phone },
       create: {
         phone,
         displayName: defaultDisplayName(phone),
         avatarKey: pickSampleAvatarKey(phone),
+        cardSkip: starterSkip,
+        cardEliminate: starterEliminate,
+        cardExtraLife: starterExtraLife,
       },
       update: {},
     });

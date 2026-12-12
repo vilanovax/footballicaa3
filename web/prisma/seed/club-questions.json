@@ -1,0 +1,610 @@
+[
+  {
+    "key": "esteghlal-nickname-blues",
+    "categories": ["club-esteghlal", "iran", "pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب هواداری معروف باشگاه استقلال تهران چیست؟",
+    "options": ["سرخ‌ها", "آبی‌ها", "زردها", "سبزها"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-stadium-azadi",
+    "categories": ["club-esteghlal", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی اصلی استقلال معمولاً کدام است؟",
+    "options": ["نقش جهان", "آزادی", "تختی", "امام رضا"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-acl-2013",
+    "categories": ["club-esteghlal", "asia", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "استقلال در کدام دهه دو بار قهرمان باشگاه‌های آسیا شده است؟",
+    "options": ["۱۹۶۰", "۱۹۷۰", "۱۹۹۰", "۲۰۰۰"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-founder-name-taj",
+    "categories": ["club-esteghlal", "iran"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نام قبلی باشگاه استقلال چه بود؟",
+    "options": ["شاهین", "تاج", "پاس", "راه‌آهن"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-derby-rival",
+    "categories": ["club-esteghlal", "derbies", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقیب سنتی استقلال در دربی تهران کیست؟",
+    "options": ["سپاهان", "پرسپولیس", "تراکتور", "فولاد"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-color-primary",
+    "categories": ["club-esteghlal", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ اصلی پیراهن استقلال کدام است؟",
+    "options": ["قرمز", "آبی", "زرد", "سفید خالص"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-pgpl-titles-era",
+    "categories": ["club-esteghlal", "pgpl", "iran"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "استقلال یکی از پرافتخارترین باشگاه‌های کدام لیگ داخلی است؟",
+    "options": ["لیگ دسته یک", "لیگ برتر خلیج فارس", "لیگ آزادگان فقط", "لیگ فوتسال"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-fans-west",
+    "categories": ["club-esteghlal", "iran"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "در آزادی، هواداران استقلال معمولاً در کدام سمت تجمع می‌کنند؟",
+    "options": ["شرق", "غرب", "شمال فقط", "جنوب فقط"],
+    "correct": "B"
+  },
+
+  {
+    "key": "persepolis-nickname-reds",
+    "categories": ["club-persepolis", "iran", "pgpl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب هواداری معروف پرسپولیس چیست؟",
+    "options": ["آبی‌ها", "سرخ‌ها", "زردها", "بنفش‌ها"],
+    "correct": "B"
+  },
+  {
+    "key": "persepolis-stadium-azadi",
+    "categories": ["club-persepolis", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی اصلی پرسپولیس معمولاً کدام است؟",
+    "options": ["آزادی", "نقش جهان", "یادگار امام تبریز", "ثامن"],
+    "correct": "A"
+  },
+  {
+    "key": "persepolis-derby-rival",
+    "categories": ["club-persepolis", "derbies", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقیب سنتی پرسپولیس در دربی تهران کیست؟",
+    "options": ["استقلال", "سپاهان", "ذوب‌آهن", "ملوان"],
+    "correct": "A"
+  },
+  {
+    "key": "persepolis-color-primary",
+    "categories": ["club-persepolis", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ اصلی پیراهن پرسپولیس کدام است؟",
+    "options": ["آبی", "قرمز", "سبز", "نارنجی"],
+    "correct": "B"
+  },
+  {
+    "key": "persepolis-acl-finals",
+    "categories": ["club-persepolis", "asia"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پرسپولیس در لیگ قهرمانان آسیا چند بار به فینال رسیده است؟",
+    "options": ["هیچ‌وقت", "حداقل دو بار", "فقط یک‌بار در دهه ۶۰", "ده بار"],
+    "correct": "B"
+  },
+  {
+    "key": "persepolis-pgpl-dominant",
+    "categories": ["club-persepolis", "pgpl", "iran"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "پرسپولیس در دوران لیگ برتر به‌خاطر چه شناخته می‌شود؟",
+    "options": ["قهرمانی‌های پرتعداد", "فقط جام حذفی", "فقط آسیا", "بدون جام داخلی"],
+    "correct": "A"
+  },
+  {
+    "key": "persepolis-east-stand",
+    "categories": ["club-persepolis", "iran"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "هواداران پرسپولیس در آزادی معمولاً در کدام سمت هستند؟",
+    "options": ["غرب", "شرق", "فقط VIP", "بیرون ورزشگاه"],
+    "correct": "B"
+  },
+  {
+    "key": "persepolis-city-tehran",
+    "categories": ["club-persepolis", "iran"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پرسپولیس باشگاه کدام شهر است؟",
+    "options": ["اصفهان", "تهران", "تبریز", "اهواز"],
+    "correct": "B"
+  },
+
+  {
+    "key": "barca-camp-nou",
+    "categories": ["club-barcelona", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی تاریخی بارسلونا چه نامی دارد؟",
+    "options": ["برنابئو", "کمپ نو", "آنفیلد", "اولا ترافورد"],
+    "correct": "B"
+  },
+  {
+    "key": "barca-messi-era",
+    "categories": ["club-barcelona", "legends", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "کدام اسطوره بیشترین گل تاریخ بارسلونا را زده است؟",
+    "options": ["رونالدینیو", "لیونل مسی", "سوآرز", "اینییستا"],
+    "correct": "B"
+  },
+  {
+    "key": "barca-colors",
+    "categories": ["club-barcelona", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ‌های سنتی بارسلونا کدام‌اند؟",
+    "options": ["قرمز و سفید", "آبی و زرشکی (بلوگرانا)", "تمام‌سیاه", "زرد و آبی"],
+    "correct": "B"
+  },
+  {
+    "key": "barca-motto",
+    "categories": ["club-barcelona", "la-liga"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "شعار معروف بارسلونا «Més que un club» یعنی چه؟",
+    "options": ["فقط یک باشگاه", "بیش از یک باشگاه", "قهرمان اروپا", "تیم کاتالونیا نیست"],
+    "correct": "B"
+  },
+  {
+    "key": "barca-cruyff",
+    "categories": ["club-barcelona", "coaches", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کدام مربی با فلسفه تیکی‌تاکا هویت مدرن بارسا را شکل داد؟",
+    "options": ["مورینیو", "یوهان کرایف", "سیمونه", "آنتونیو کونته"],
+    "correct": "B"
+  },
+  {
+    "key": "barca-ucl-2009",
+    "categories": ["club-barcelona", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "بارسلونا در فصل ۰۹–۲۰۰۸ تحت هدایت چه کسی سه‌گانه گرفت؟",
+    "options": ["گواردیولا", "مورینیو", "لوئیس انریکه", "فن خال"],
+    "correct": "A"
+  },
+  {
+    "key": "barca-la-masia",
+    "categories": ["club-barcelona", "la-liga"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "آکادمی جوانان معروف بارسلونا چه نامی دارد؟",
+    "options": ["لا ماسیا", "آکادمی آژاکس", "کلر فونتین", "اینترناسیونال"],
+    "correct": "A"
+  },
+  {
+    "key": "barca-el-clasico",
+    "categories": ["club-barcelona", "derbies", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقیب سنتی بارسلونا در ال‌کلاسیکو کیست؟",
+    "options": ["اتلتیکو", "رئال مادرید", "سویا", "والنسیا"],
+    "correct": "B"
+  },
+
+  {
+    "key": "utd-old-trafford",
+    "categories": ["club-man-united", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی منچستر یونایتد چیست؟",
+    "options": ["آنامت", "اولا ترافورد", "استمفورد بریج", "امارات"],
+    "correct": "B"
+  },
+  {
+    "key": "utd-nickname-red-devils",
+    "categories": ["club-man-united", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب معروف منچستر یونایتد چیست؟",
+    "options": ["آبی‌های آسمانی", "شیاطین سرخ", "تفنگداران", "سپرها"],
+    "correct": "B"
+  },
+  {
+    "key": "utd-ferguson",
+    "categories": ["club-man-united", "coaches", "legends"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مربی افسانه‌ای که طولانی‌ترین دوران موفقیت یونایتد را ساخت کیست؟",
+    "options": ["مورینیو", "سر الکس فرگوسن", "ون خال", "سولسشر"],
+    "correct": "B"
+  },
+  {
+    "key": "utd-treble-1999",
+    "categories": ["club-man-united", "ucl", "premier-league"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "یونایتد سه‌گانه تاریخی خود را در کدام سال کامل کرد؟",
+    "options": ["۱۹۹۴", "۱۹۹۹", "۲۰۰۸", "۲۰۱۳"],
+    "correct": "B"
+  },
+  {
+    "key": "utd-busby-babes",
+    "categories": ["club-man-united", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "نسل جوان تیم مت باسبی با چه لقبی شناخته می‌شد؟",
+    "options": ["کلاس ۹۲", "باسبی بیز", "گالاکتیکوس", "اینوگیبلز"],
+    "correct": "B"
+  },
+  {
+    "key": "utd-rival-liverpool",
+    "categories": ["club-man-united", "derbies", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "یکی از بزرگ‌ترین رقابت‌های ملی یونایتد با کدام باشگاه است؟",
+    "options": ["لیورپول", "آرسنال فقط", "چلسی فقط", "لیدز فقط"],
+    "correct": "A"
+  },
+  {
+    "key": "utd-color-red",
+    "categories": ["club-man-united", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ اصلی خانگی منچستر یونایتد کدام است؟",
+    "options": ["آبی", "قرمز", "سبز", "بنفش"],
+    "correct": "B"
+  },
+  {
+    "key": "utd-ronaldo-era",
+    "categories": ["club-man-united", "legends", "premier-league"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "کریستیانو رونالدو اولین دوره حضورش در یونایتد را در کدام دهه آغاز کرد؟",
+    "options": ["۱۹۹۰", "۲۰۰۰", "۲۰۱۰", "۲۰۲۰ فقط"],
+    "correct": "B"
+  },
+
+  {
+    "key": "madrid-bernabeu",
+    "categories": ["club-real-madrid", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی رئال مادرید چیست؟",
+    "options": ["کمپ نو", "سانتیاگو برنابئو", "متropolitانو", "موندیال"],
+    "correct": "B"
+  },
+  {
+    "key": "madrid-ucl-record",
+    "categories": ["club-real-madrid", "ucl"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پرافتخارترین باشگاه تاریخ لیگ قهرمانان اروپا کدام است؟",
+    "options": ["میلان", "رئال مادرید", "بارسلونا", "بایرن"],
+    "correct": "B"
+  },
+  {
+    "key": "madrid-white",
+    "categories": ["club-real-madrid", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رنگ سنتی پیراهن خانگی رئال مادرید چیست؟",
+    "options": ["آبی", "سفید", "قرمز", "مشکی"],
+    "correct": "B"
+  },
+  {
+    "key": "madrid-galacticos",
+    "categories": ["club-real-madrid", "legends", "la-liga"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "دوران خرید ستاره‌های بزرگ رئال در اوایل ۲۰۰۰ با چه لقبی شناخته شد؟",
+    "options": ["باسبی بیز", "گالاکتیکوس", "کلاس ۹۲", "اینوگیبلز"],
+    "correct": "B"
+  },
+  {
+    "key": "madrid-el-clasico",
+    "categories": ["club-real-madrid", "derbies", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقیب سنتی رئال در ال‌کلاسیکو کیست؟",
+    "options": ["اتلتیکو مادرید", "بارسلونا", "سویا", "بیلبائو"],
+    "correct": "B"
+  },
+  {
+    "key": "madrid-zizou-coach",
+    "categories": ["club-real-madrid", "coaches", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "زیدان به‌عنوان مربی رئال چند قهرمانی متوالی لیگ قهرمانان گرفت؟",
+    "options": ["۱", "۳", "۵", "۰"],
+    "correct": "B"
+  },
+  {
+    "key": "madrid-city",
+    "categories": ["club-real-madrid", "la-liga"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رئال مادرید باشگاه کدام شهر است؟",
+    "options": ["بارسلونا", "مادرید", "والنسیا", "سویا"],
+    "correct": "B"
+  },
+  {
+    "key": "madrid-la-decima",
+    "categories": ["club-real-madrid", "ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "«لادسیما» به کدام دستاورد رئال اشاره دارد؟",
+    "options": ["دهمین قهرمانی اروپا", "دهمین لالیگا", "ده گل رونالدو", "ده دربی"],
+    "correct": "A"
+  },
+
+  {
+    "key": "liverpool-anfield",
+    "categories": ["club-liverpool", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "ورزشگاه خانگی لیورپول چیست؟",
+    "options": ["اولا ترافورد", "آنفیلد", "اتیهاد", "گودیسون"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-ynwa",
+    "categories": ["club-liverpool", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "سرود معروف هواداران لیورپول چیست؟",
+    "options": ["Blue Moon", "You'll Never Walk Alone", "Glory Glory", "Come On You Spurs"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-klopp",
+    "categories": ["club-liverpool", "coaches", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "مربی آلمانی که لیورپول را به قهرمانی پریمیرلیگ و اروپا رساند کیست؟",
+    "options": ["مورینیو", "یورگن کلوپ", "گواردیولا", "توخل"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-ucl-2019",
+    "categories": ["club-liverpool", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیورپول در فینال لیگ قهرمانان ۲۰۱۹ برابر کدام تیم قهرمان شد؟",
+    "options": ["رئال مادرید", "تاتنهام", "چلسی", "بایرن"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-reds",
+    "categories": ["club-liverpool", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب رایج لیورپول چیست؟",
+    "options": ["سیتی‌زنز", "ردز (قرمزها)", "مگز", "بیس"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-rival-utd",
+    "categories": ["club-liverpool", "derbies", "premier-league"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "یکی از بزرگ‌ترین رقابت‌های لیورپول با کدام باشگاه انگلیسی است؟",
+    "options": ["منچستر یونایتد", "برایتون", "بورنموث", "فولام"],
+    "correct": "A"
+  },
+  {
+    "key": "liverpool-european-cups",
+    "categories": ["club-liverpool", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "لیورپول از پرافتخارترین باشگاه‌های انگلیس در کدام رقابت اروپایی است؟",
+    "options": ["لیگ اروپا فقط", "لیگ قهرمانان / جام باشگاه‌های اروپا", "کنفرانس لیگ", "سوپرجام فقط"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-salah",
+    "categories": ["club-liverpool", "premier-league", "legends"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "محمد صلاح بیشتر دوران اوج گلزنی‌اش را با کدام باشگاه انگلیسی گذراند؟",
+    "options": ["چلسی", "لیورپول", "آرسنال", "اتورتون"],
+    "correct": "B"
+  },
+  {
+    "key": "esteghlal-hard-acl-final-loss",
+    "categories": ["club-esteghlal", "asia"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "استقلال در فینال لیگ قهرمانان آسیا ۲۰۱۳ مقابل کدام تیم شکست خورد؟",
+    "options": ["گوانگژو", "سئول", "الهلال", "الاهلی جده"],
+    "correct": "A"
+  },
+  {
+    "key": "esteghlal-hard-first-acl",
+    "categories": ["club-esteghlal", "asia"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "استقلال اولین قهرمانی آسیایی‌اش را در کدام دهه به‌دست آورد؟",
+    "options": ["۱۹۵۰", "۱۹۷۰", "۱۹۹۰", "۲۰۱۰"],
+    "correct": "B"
+  },
+  {
+    "key": "persepolis-hard-acl-final",
+    "categories": ["club-persepolis", "asia"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "پرسپولیس در فینال‌های لیگ قهرمانان آسیا ۲۰۱۸ و ۲۰۲۰ مقابل کدام تیم‌ها شکست خورد؟",
+    "options": ["کاشیما و اولسان", "الهلال و سئول", "گوانگژو و ججو", "السد و الدحیل"],
+    "correct": "A"
+  },
+  {
+    "key": "persepolis-hard-coach-golmohammadi",
+    "categories": ["club-persepolis", "coaches", "iran"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "یحیی گل‌محمدی در کدام باشگاه ایرانی چند عنوان لیگ برتر پی‌درپی گرفت؟",
+    "options": ["استقلال", "پرسپولیس", "سپاهان", "تراکتور"],
+    "correct": "B"
+  },
+  {
+    "key": "barcelona-hard-cruyff",
+    "categories": ["club-barcelona", "legends", "coaches"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "یوهان کرایف به‌عنوان مربی، فلسفهٔ بازی بارسا را بیشتر با کدام نسل گره زد؟",
+    "options": ["تیم رویایی دهه ۹۰", "تیم ۱۹۸۶", "تیم ۲۰۰۹ گواردیولا", "تیم ۱۹۵۰ کوباکو"],
+    "correct": "A"
+  },
+  {
+    "key": "barcelona-hard-msnn",
+    "categories": ["club-barcelona", "la-liga"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "سه‌گانهٔ معروف MSN بارسا شامل مسی، سوارز و کدام بازیکن بود؟",
+    "options": ["نیمار", "رونالدینیو", "اتوئو", "ویا"],
+    "correct": "A"
+  },
+  {
+    "key": "man-united-hard-ferguson-treble",
+    "categories": ["club-man-united", "premier-league", "ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "منچستریونایتد سه‌گانهٔ تاریخی‌اش را در کدام فصل کامل کرد؟",
+    "options": ["۱۹۹۸/۹۹", "۲۰۰۷/۰۸", "۱۹۹۳/۹۴", "۲۰۱۲/۱۳"],
+    "correct": "A"
+  },
+  {
+    "key": "man-united-hard-busby-babes",
+    "categories": ["club-man-united", "legends"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "«بچه‌های باسبی» اشاره به نسل جوان کدام باشگاه دارد؟",
+    "options": ["لیورپول", "منچستریونایتد", "آرسنال", "تاتنهام"],
+    "correct": "B"
+  },
+  {
+    "key": "real-madrid-hard-la-decima",
+    "categories": ["club-real-madrid", "ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "«لادیسیما» (دهمین جام اروپایی) رئال مادرید در کدام سال به‌دست آمد؟",
+    "options": ["۲۰۱۴", "۲۰۱۶", "۲۰۱۸", "۲۰۰۲"],
+    "correct": "A"
+  },
+  {
+    "key": "real-madrid-hard-bernabeu",
+    "categories": ["club-real-madrid", "la-liga"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "استادیوم خانگی رئال مادرید به نام کدام رئیس‌جمهور باشگاه است؟",
+    "options": ["فلورنتینو پرز", "سانتیاگو برنابئو", "آلفردو دی‌استفانو", "رایمون کاله"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-hard-istanbul",
+    "categories": ["club-liverpool", "ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "کام‌بک معروف ۳–۰ نیمه‌اول لیورپول در فینال ۲۰۰۵ مقابل میلان در کدام شهر رخ داد؟",
+    "options": ["مادرید", "استانبول", "رُم", "آتن"],
+    "correct": "B"
+  },
+  {
+    "key": "liverpool-hard-klopp",
+    "categories": ["club-liverpool", "coaches", "premier-league"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "یورگن کلوپ قبل از لیورپول بیشتر با موفقیت در کدام باشگاه آلمانی شناخته می‌شد؟",
+    "options": ["بایرن", "دورتموند", "شالکه‌", "لایپزیگ"],
+    "correct": "B"
+  },
+  {
+    "key": "ac-milan-nickname",
+    "categories": ["club-ac-milan", "serie-a"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "لقب رایج آث میلان چیست؟",
+    "options": ["نراتزوری", "روسونری", "بیانکونری", "جالوروسی"],
+    "correct": "B"
+  },
+  {
+    "key": "ac-milan-derby",
+    "categories": ["club-ac-milan", "derbies", "serie-a"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "رقیب شهری آث میلان کدام باشگاه است؟",
+    "options": ["یوونتوس", "اینتر میلان", "ناپولی", "رم"],
+    "correct": "B"
+  },
+  {
+    "key": "ac-milan-stadium",
+    "categories": ["club-ac-milan", "serie-a"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آث میلان و اینتر معمولاً کدام استادیوم را به‌اشتراک می‌گذارند؟",
+    "options": ["اولیمپیکو", "سان‌سیرو", "یوونتوس استادیوم", "دیه‌گو آرماندو مارادونا"],
+    "correct": "B"
+  },
+  {
+    "key": "ac-milan-ucl",
+    "categories": ["club-ac-milan", "ucl"],
+    "difficulty": "MEDIUM",
+    "locale": "fa",
+    "prompt": "آث میلان از پرافتخارترین باشگاه‌های ایتالیا در کدام رقابت اروپایی است؟",
+    "options": ["لیگ اروپا", "لیگ قهرمانان اروپا", "کنفرانس لیگ", "جام اینترتوتو"],
+    "correct": "B"
+  },
+  {
+    "key": "ac-milan-maldini",
+    "categories": ["club-ac-milan", "legends", "serie-a"],
+    "difficulty": "EASY",
+    "locale": "fa",
+    "prompt": "پائولو مالدینی بیشتر دوران حرفه‌ای‌اش را با کدام باشگاه گذراند؟",
+    "options": ["یوونتوس", "آث میلان", "اینتر", "فلورنتینا"],
+    "correct": "B"
+  },
+  {
+    "key": "ac-milan-hard-istanbul",
+    "categories": ["club-ac-milan", "ucl"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "میلان در فینال ۲۰۰۵ استانبول با وجود برتری ۳–۰ نیمه‌اول مقابل کدام تیم شکست خورد؟",
+    "options": ["چلسی", "لیورپول", "بارسلونا", "منچستریونایتد"],
+    "correct": "B"
+  },
+  {
+    "key": "ac-milan-hard-sacchi",
+    "categories": ["club-ac-milan", "coaches", "legends"],
+    "difficulty": "HARD",
+    "locale": "fa",
+    "prompt": "آریگو ساکی با میلان بیشتر با کدام سبک دفاعی شناخته می‌شود؟",
+    "options": ["کاتناچو افراطی", "پرسینگ و خط دفاعی فشرده", "فوتبال مستقیم فقط", "بدون هافبک دفاعی"],
+    "correct": "B"
+  }
+]

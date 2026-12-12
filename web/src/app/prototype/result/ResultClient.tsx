@@ -134,6 +134,8 @@ export function ResultClient() {
   const { player: livePlayer } = useLivePlayer();
   const mode = params.get("mode") ?? "solo";
   const matchId = params.get("matchId");
+  const clubMode = params.get("club") === "1";
+  const clubSlug = params.get("cat");
   const scoreParam = Number(params.get("score") ?? "800");
   const correctParam = Number(params.get("correct") ?? "8");
   const bestParam = params.get("best");
@@ -145,6 +147,19 @@ export function ResultClient() {
 
   const [duel, setDuel] = useState<DuelResultState | null>(null);
   const [missionChips, setMissionChips] = useState<MissionChip[]>([]);
+  const [clubUnlocks, setClubUnlocks] = useState<
+    { code: string; titleFa: string; khan: number }[]
+  >([]);
+  const [clubLifetime, setClubLifetime] = useState<{
+    correct: number;
+    attempt: number;
+    wrong: number;
+    clearedKhans: number;
+    currentKhan: number;
+    completed: boolean;
+    clearedThisRun: boolean;
+    khan: number;
+  } | null>(null);
 
   const ranked = mode === "ranked" || mode === "tactical-ranked";
   const tactical = mode === "tactical" || mode === "tactical-ranked";
@@ -155,6 +170,51 @@ export function ResultClient() {
     mode === "higher-duel" ||
     categoryRival ||
     (tactical && mode !== "tactical-ranked");
+
+  useEffect(() => {
+    if (!clubMode || !matchId) return;
+    const id = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const res = await fetch("/api/solo/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ matchId }),
+          });
+          if (!res.ok) return;
+          const data = (await res.json()) as {
+            ok?: boolean;
+            clubPath?: {
+              khan: number;
+              correctCount: number;
+              attemptCount: number;
+              wrongCount: number;
+              clearedKhans: number;
+              currentKhan: number;
+              completed: boolean;
+              clearedThisRun: boolean;
+              newlyUnlocked: { code: string; titleFa: string; khan: number }[];
+            } | null;
+          };
+          if (!data.ok || !data.clubPath) return;
+          setClubLifetime({
+            correct: data.clubPath.correctCount,
+            attempt: data.clubPath.attemptCount,
+            wrong: data.clubPath.wrongCount,
+            clearedKhans: data.clubPath.clearedKhans,
+            currentKhan: data.clubPath.currentKhan,
+            completed: data.clubPath.completed,
+            clearedThisRun: data.clubPath.clearedThisRun,
+            khan: data.clubPath.khan,
+          });
+          setClubUnlocks(data.clubPath.newlyUnlocked ?? []);
+        } catch {
+          /* ignore */
+        }
+      })();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [clubMode, matchId]);
 
   // Solo / content / vision matches are MatchKind.SOLO — /api/duel/[id] 404s them.
   // Query params already carry score/correct/total for those modes.
@@ -725,6 +785,68 @@ export function ResultClient() {
           </div>
         </div>
       </section>
+
+      {clubMode ? (
+        <section
+          className="rounded-2xl border border-coin/35 bg-coin/10 px-3 py-3"
+          aria-label="پیشرفت مسیر باشگاه"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-black text-text">مسیر باشگاه</h2>
+            <Link href="/prototype/clubs" className="text-[10px] font-black text-coin">
+              باشگاه‌ها ←
+            </Link>
+          </div>
+          {clubSlug ? (
+            <p className="mb-2 text-[11px] font-bold text-secondary">{clubSlug}</p>
+          ) : null}
+          {clubLifetime ? (
+            <p className="mb-2 text-[12px] font-black text-text">
+              {clubLifetime.clearedThisRun
+                ? `خان ${faNum(clubLifetime.khan)} رد شد`
+                : `خان ${faNum(clubLifetime.khan)} رد نشد · دوباره تلاش کن`}
+              <span className="mt-1 block text-[11px] font-bold text-secondary">
+                پیشرفت: {faNum(clubLifetime.clearedKhans)}/۷
+                {clubLifetime.completed ? " · کامل" : ` · بعدی خان ${faNum(clubLifetime.currentKhan)}`}
+              </span>
+            </p>
+          ) : null}
+          {clubUnlocks.length > 0 ? (
+            <div className="space-y-1.5">
+              {clubUnlocks.map((b) => (
+                <div
+                  key={b.code}
+                  className="rounded-xl border border-coin/40 bg-bg/40 px-2.5 py-2 text-[12px] font-black text-coin"
+                >
+                  بج: {b.titleFa}
+                </div>
+              ))}
+            </div>
+          ) : clubLifetime && clubLifetime.clearedThisRun ? (
+            <p className="text-[11px] font-bold text-secondary">
+              خان پاک شد — بج در پروفایل / مسیر باشگاه
+            </p>
+          ) : clubLifetime && !clubLifetime.clearedThisRun ? (
+            <p className="text-[11px] font-bold text-secondary">
+              جان‌ها تمام شد یا خان پاک نشد — سیو روی همین خان می‌ماند
+            </p>
+          ) : null}
+          <div className="mt-2.5 flex gap-2">
+            <Link
+              href="/prototype/clubs"
+              className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-coin/40 bg-coin/15 text-[11px] font-black text-coin"
+            >
+              ادامه مسیر
+            </Link>
+            <Link
+              href="/prototype/shop"
+              className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-border/50 bg-bg/50 text-[11px] font-black text-secondary"
+            >
+              شاپ
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {tactical && duelCompleted && tacticRounds.length > 0 ? (
         <section

@@ -34,9 +34,11 @@ export async function POST(req: Request) {
       alreadyDone: result.alreadyDone,
       score: result.score,
       correctCount: result.correctCount,
+      wrongCount: result.wrongCount,
       rewards: result.rewards,
       record: result.record,
       missionsTouched: result.missionsTouched,
+      clubPath: result.clubPath,
       done: true,
     });
   } catch (error) {

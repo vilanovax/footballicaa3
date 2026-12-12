@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { dailyMissions, weeklyMissions } from "@/lib/prototype-data";
 import { faNum } from "@/lib/fa-num";
+import { BrandLogo } from "./BrandLogo";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { ShopIcon } from "./ShopIcon";
 import { WalletPills } from "./ui";
 import { LivePlayerProvider, useLivePlayer } from "./LivePlayerContext";
 
@@ -83,17 +85,17 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       {showChrome ? (
         <header className="relative z-20 shrink-0 border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
           <div className="mb-2 flex items-center justify-between gap-2">
+            <BrandLogo href="/prototype/home2" height={30} />
             <Link
-              href="/prototype/home2"
-              className="inline-flex min-h-11 items-center font-display text-[16px] font-black tracking-[0.12em] text-primary"
+              href="/prototype/shop"
+              className={`hud-pill shop-entry inline-flex h-11 w-11 items-center justify-center rounded-xl ${
+                pathname.startsWith("/prototype/shop") ? "is-on" : ""
+              }`}
+              aria-label="شاپ"
+              title="شاپ"
+              aria-current={pathname.startsWith("/prototype/shop") ? "page" : undefined}
             >
-              FOOTBALLICA
-            </Link>
-            <Link
-              href="/prototype/roadmap"
-              className="hud-pill inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-secondary"
-            >
-              نقشه راه
+              <ShopIcon className="h-[22px] w-[22px]" />
             </Link>
           </div>
 

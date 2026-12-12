@@ -15,7 +15,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
  */
 function buildFieldStamp(): string {
   const dmmf = (
-    Prisma as {
+    Prisma as unknown as {
       dmmf?: {
         datamodel?: {
           models?: Array<{ name: string; fields: Array<{ name: string }> }>;
