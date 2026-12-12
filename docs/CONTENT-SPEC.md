@@ -15,13 +15,42 @@
 5. هر درخواست ایمپورت حداکثر **۵۰۰** سؤال.
 6. قبل از ورود واقعی: `dryRun: true`.
 
-### API فعلی
+### API تیم محتوا (بدون پنل ادمین) — ترجیحی
+
+احراز هویت: هدر `Authorization: Bearer <token>` یا `x-content-api-key: <token>`  
+پیکربندی سرور: `CONTENT_API_TOKENS=quizica:SECRET` (یا `CONTENT_API_TOKEN`).
 
 | متد | مسیر | کاربرد |
 |-----|------|--------|
-| `GET` | `/api/admin/content/import` | راهنمای زنده اسکیما |
-| `POST` | `/api/admin/content/import?dryRun=true` | اعتبارسنجی بدون نوشتن |
-| `POST` | `/api/admin/content/import` | upsert واقعی |
+| `GET` | `/api/content/v1/schema` | راهنمای زنده اسکیما + قوانین |
+| `POST` | `/api/content/v1/import?dryRun=1` | اعتبارسنجی بدون نوشتن |
+| `POST` | `/api/content/v1/import` | upsert واقعی |
+| `GET` | `/api/content/v1/export?category=slug&published=false` | دانلود JSON برای retag/QA |
+| `GET` | `/api/content/v1/questions?keyPrefix=qz-cp-&limit=100` | لیست کلیدها برای جلوگیری از تکراری |
+
+قوانین این API:
+
+- سؤال جدید همیشه `isPublished: false` (حتی اگر JSON بگوید `true`)
+- آپدیت سؤال publish‌شدهٔ قبلی، وضعیت publish را عوض نمی‌کند
+- ساخت دستهٔ جدید مجاز نیست — فقط slugهای موجود
+- publish / purge فقط از پنل ادمین
+
+نمونهٔ curl:
+
+```bash
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @club-path-batch-001.json \
+  "https://YOUR_HOST/api/content/v1/import?dryRun=1"
+```
+
+### API ادمین (سشن OTP)
+
+| متد | مسیر | کاربرد |
+|-----|------|--------|
+| `GET` | `/api/admin/content/import` | راهنمای اسکیما |
+| `POST` | `/api/admin/content/import?dryRun=true` | dryRun |
+| `POST` | `/api/admin/content/import` | upsert (+ امکان publish و ساخت دسته) |
 
 نیاز به سشن ادمین (`ADMIN_PHONES`).
 
@@ -100,9 +129,9 @@
 | `verified_by` | نام تأییدکننده |
 | `verified_at` | تاریخ |
 
-- **ایمپورت API:** تیم محتوا در اسپرینت ۱ الزامی به ایمپورت مستقیم ندارد.  
-  جریان پیشنهادی: JSON + شیت → ریویو ادیتور/ادمین → `dryRun` توسط ادمین → upsert → publish.
-- اگر به تیم محتوا دسترسی ادمین داده شد: فقط `dryRun=true`؛ ورود واقعی با تأیید محصول/ادمین.
+- **ایمپورت API:** تیم محتوا با توکن Content API مستقیم `dryRun` و `upsert` می‌زند (بدون پنل ادمین).  
+  جریان: JSON + شیت QA → `POST /api/content/v1/import?dryRun=1` → `POST /api/content/v1/import` → ریویو ادمین → publish از پنل.  
+- به تیم محتوا دسترسی ادمین ندهید؛ توکن Content API کافی است.
 
 ### تأیید نمونهٔ راستی‌آزمایی (dev-sample-001)
 
@@ -653,7 +682,9 @@ HARD: معمولاً `showCity: false`.
 | منبع | مسیر |
 |------|------|
 | ایمپورتر | `web/src/lib/content-import.ts` |
-| API ایمپورت | `web/src/app/api/admin/content/import/route.ts` |
+| Auth تیم محتوا | `web/src/lib/content-api-auth.ts` |
+| API تیم محتوا | `web/src/app/api/content/v1/*` |
+| API ایمپورت ادمین | `web/src/app/api/admin/content/import/route.ts` |
 | تایپ payload مودها | `web/src/lib/modes.ts` |
 | سمپل seed | `web/prisma/seed/*.json` |
 | ماتریس کف دسته | `web/prisma/seed/content-matrix.json` |

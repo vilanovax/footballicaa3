@@ -1,0 +1,60 @@
+import { NextResponse } from "next/server";
+import {
+  contentApiErrorResponse,
+  requireContentApiAuth,
+} from "@/lib/content-api-auth";
+import {
+  CONTENT_IMPORT_MAX,
+  CONTENT_IMPORT_VERSION,
+  contentImportSchemaHelp,
+} from "@/lib/content-import";
+import { rateLimitOrThrow, securityErrorResponse, userOrIpKey } from "@/lib/security";
+
+/** GET — live schema help for content-team tooling (Bearer token). */
+export async function GET(req: Request) {
+  try {
+    const actor = requireContentApiAuth(req);
+    rateLimitOrThrow(userOrIpKey("content-v1-schema", req, actor.id), 60, 60_000);
+
+    return NextResponse.json({
+      ok: true,
+      actor: { id: actor.id, kind: actor.kind },
+      api: {
+        version: "content-v1",
+        auth: "Authorization: Bearer <token>  یا  x-content-api-key",
+        endpoints: [
+          { method: "GET", path: "/api/content/v1/schema" },
+          { method: "POST", path: "/api/content/v1/import?dryRun=1" },
+          { method: "POST", path: "/api/content/v1/import" },
+          {
+            method: "GET",
+            path: "/api/content/v1/export?category=slug&published=false",
+          },
+          {
+            method: "GET",
+            path: "/api/content/v1/questions?keyPrefix=qz-cp-&limit=100",
+          },
+        ],
+        rules: [
+          "ورود واقعی همیشه بدون publish است (isPublished از payload نادیده گرفته می‌شود؛ سؤال جدید unpublished می‌ماند؛ سؤال publish‌شده قبلی unpublished نمی‌شود)",
+          "ساخت دستهٔ جدید از این API مجاز نیست — فقط slugهای موجود",
+          `حداکثر ${CONTENT_IMPORT_MAX} سؤال در هر درخواست`,
+          "publish / purge فقط از پنل ادمین",
+        ],
+        importVersion: CONTENT_IMPORT_VERSION,
+      },
+      schema: contentImportSchemaHelp(),
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error &&
+      "status" in error &&
+      Number((error as { status: number }).status) === 429
+    ) {
+      return securityErrorResponse(error);
+    }
+    const { body, status } = contentApiErrorResponse(error);
+    return NextResponse.json(body, { status });
+  }
+}

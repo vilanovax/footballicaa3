@@ -302,11 +302,24 @@ function normalizeOneQuestion(
   };
 }
 
+export type ContentImportRunOpts = {
+  dryRun: boolean;
+  /**
+   * Content-team API: never publish via import.
+   * create → isPublished=false; update → keep existing publish flag (ignore payload).
+   */
+  forceUnpublished?: boolean;
+  /** When false, payload.categories definitions are ignored (must already exist). */
+  allowCategoryCreate?: boolean;
+};
+
 export async function runContentImport(
   payload: ContentImportPayload,
-  opts: { dryRun: boolean },
+  opts: ContentImportRunOpts,
 ): Promise<ContentImportReport> {
   const dryRun = opts.dryRun;
+  const forceUnpublished = opts.forceUnpublished === true;
+  const allowCategoryCreate = opts.allowCategoryCreate !== false;
   const rows: ContentImportRowResult[] = [];
   const errorSummary: string[] = [];
   let categoriesUpserted = 0;
@@ -323,6 +336,15 @@ export async function runContentImport(
   for (const c of existingCats) catIdBySlug.set(c.slug, c.id);
 
   for (const cat of payload.categories ?? []) {
+    if (!allowCategoryCreate) {
+      if (!catIdBySlug.has(cat.slug)) {
+        errors += 1;
+        const message = `ساخت دسته از Content API مجاز نیست: ${cat.slug}`;
+        rows.push({ key: `category:${cat.slug}`, action: "error", message });
+        errorSummary.push(message);
+      }
+      continue;
+    }
     const scope =
       cat.scope === "IRAN_ONLY" ? ContentScope.IRAN_ONLY : ContentScope.GLOBAL;
     if (dryRun) {
@@ -359,9 +381,11 @@ export async function runContentImport(
   const keys = payload.questions.map((q) => q.key);
   const existingQs = await prisma.question.findMany({
     where: { key: { in: keys } },
-    select: { id: true, key: true },
+    select: { id: true, key: true, isPublished: true },
   });
-  const existingByKey = new Map(existingQs.map((q) => [q.key, q.id]));
+  const existingByKey = new Map(
+    existingQs.map((q) => [q.key, { id: q.id, isPublished: q.isPublished }]),
+  );
 
   for (const q of payload.questions) {
     const missingCats = q.categories.filter((s) => !catIdBySlug.has(s));
@@ -373,7 +397,8 @@ export async function runContentImport(
       continue;
     }
 
-    const exists = existingByKey.has(q.key);
+    const existing = existingByKey.get(q.key);
+    const exists = Boolean(existing);
     const action = exists ? "update" : "create";
 
     if (dryRun) {
@@ -384,7 +409,7 @@ export async function runContentImport(
     }
 
     try {
-      const data = {
+      const base = {
         promptFa: q.prompt,
         optionA: q.options[0],
         optionB: q.options[1],
@@ -394,14 +419,18 @@ export async function runContentImport(
         difficulty: QuestionDifficulty[q.difficulty],
         template: QuestionTemplate[q.template],
         payload: q.payload === null ? Prisma.JsonNull : q.payload,
-        isPublished: q.isPublished,
         locale: q.locale,
       };
 
+      const createPublished = forceUnpublished ? false : q.isPublished;
+      const updatePublished = forceUnpublished
+        ? (existing?.isPublished ?? false)
+        : q.isPublished;
+
       const question = await prisma.question.upsert({
         where: { key: q.key },
-        create: { key: q.key, ...data },
-        update: data,
+        create: { key: q.key, ...base, isPublished: createPublished },
+        update: { ...base, isPublished: updatePublished },
       });
 
       await prisma.$transaction([
@@ -418,7 +447,10 @@ export async function runContentImport(
       rows.push({ key: q.key, action });
       if (exists) updated += 1;
       else created += 1;
-      existingByKey.set(q.key, question.id);
+      existingByKey.set(q.key, {
+        id: question.id,
+        isPublished: question.isPublished,
+      });
     } catch (e) {
       errors += 1;
       const message = e instanceof Error ? e.message : "خطای ذخیره";
