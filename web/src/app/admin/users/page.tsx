@@ -19,6 +19,7 @@ import {
   faNum,
   useDebouncedValue,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type UserRow = {
   id: string;
@@ -40,9 +41,33 @@ type UserRow = {
 
 const PAGE_SIZES = [10, 20, 50];
 
+type UsersRes = {
+  ok?: boolean;
+  error?: string;
+  total?: number;
+  users?: UserRow[];
+};
+
+function usersUrl(opts: {
+  take: number;
+  skip: number;
+  q: string;
+  active: string;
+}) {
+  const params = new URLSearchParams({
+    take: String(opts.take),
+    skip: String(opts.skip),
+  });
+  if (opts.q.trim()) params.set("q", opts.q.trim());
+  if (opts.active) params.set("active", opts.active);
+  return `/api/admin/users?${params}`;
+}
+
 export default function AdminUsersPage() {
-  const [rows, setRows] = useState<UserRow[]>([]);
-  const [total, setTotal] = useState(0);
+  const bootUrl = usersUrl({ take: 20, skip: 0, q: "", active: "" });
+  const boot = peekAdminCache<UsersRes>(bootUrl);
+  const [rows, setRows] = useState<UserRow[]>(boot?.users ?? []);
+  const [total, setTotal] = useState(boot?.total ?? 0);
   const [q, setQ] = useState("");
   const debouncedQ = useDebouncedValue(q, 300);
   const [activeFilter, setActiveFilter] = useState("");
@@ -52,7 +77,7 @@ export default function AdminUsersPage() {
   const [okMsg, setOkMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot?.users?.length);
   const [edit, setEdit] = useState<UserRow | null>(null);
 
   const filterKey = `${debouncedQ}|${activeFilter}|${pageSize}`;
@@ -68,25 +93,29 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     const ac = new AbortController();
-    if (rows.length === 0) setLoading(true);
-    const params = new URLSearchParams({
-      take: String(pageSize),
-      skip: String((pageForFetch - 1) * pageSize),
+    const url = usersUrl({
+      take: pageSize,
+      skip: (pageForFetch - 1) * pageSize,
+      q: debouncedQ,
+      active: activeFilter,
     });
-    if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
-    if (activeFilter) params.set("active", activeFilter);
+    const cached = peekAdminCache<UsersRes>(url);
+    if (cached?.users) {
+      setRows(cached.users);
+      setTotal(cached.total ?? 0);
+      setLoading(false);
+    } else if (rows.length === 0) {
+      setLoading(true);
+    }
 
     void (async () => {
       try {
-        const res = await fetch(`/api/admin/users?${params}`, { signal: ac.signal });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          error?: string;
-          total?: number;
-          users?: UserRow[];
-        };
+        const data = await adminGet<UsersRes>(url, {
+          signal: ac.signal,
+          bust: Boolean(cached),
+        });
         if (ac.signal.aborted) return;
-        if (!res.ok || !data.ok) {
+        if (!data.ok) {
           setError(data.error || "بارگذاری کاربران ناموفق");
           return;
         }
@@ -94,7 +123,7 @@ export default function AdminUsersPage() {
         setRows(data.users ?? []);
         setTotal(data.total ?? 0);
       } catch {
-        if (!ac.signal.aborted) setError("اتصال برقرار نشد");
+        if (!ac.signal.aborted && !cached) setError("اتصال برقرار نشد");
       } finally {
         if (!ac.signal.aborted) setLoading(false);
       }
@@ -105,20 +134,14 @@ export default function AdminUsersPage() {
   }, [debouncedQ, activeFilter, pageForFetch, pageSize]);
 
   const load = useCallback(async () => {
-    const params = new URLSearchParams({
-      take: String(pageSize),
-      skip: String((page - 1) * pageSize),
+    const url = usersUrl({
+      take: pageSize,
+      skip: (page - 1) * pageSize,
+      q: debouncedQ,
+      active: activeFilter,
     });
-    if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
-    if (activeFilter) params.set("active", activeFilter);
-    const res = await fetch(`/api/admin/users?${params}`);
-    const data = (await res.json()) as {
-      ok?: boolean;
-      error?: string;
-      total?: number;
-      users?: UserRow[];
-    };
-    if (!res.ok || !data.ok) {
+    const data = await adminGet<UsersRes>(url, { bust: true });
+    if (!data.ok) {
       setError(data.error || "بارگذاری کاربران ناموفق");
       return;
     }

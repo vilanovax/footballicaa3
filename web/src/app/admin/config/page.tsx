@@ -12,6 +12,7 @@ import {
   AdminSkeleton,
   faNum,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type VaultTierRow = {
   level: number;
@@ -405,36 +406,46 @@ function RewardMatrix({
   );
 }
 
+type ConfigRes = { ok?: boolean; error?: string; config?: Config };
+const CONFIG_URL = "/api/admin/config";
+
+function normalizeConfig(raw: Config): Config {
+  return {
+    ...raw,
+    xpPerLevel: raw.xpPerLevel ?? 500,
+    vaultTiers: raw.vaultTiers ?? [],
+  };
+}
+
 export default function AdminConfigPage() {
-  const [config, setConfig] = useState<Config | null>(null);
-  const [savedConfig, setSavedConfig] = useState<Config | null>(null);
+  const boot = peekAdminCache<ConfigRes>(CONFIG_URL)?.config;
+  const [config, setConfig] = useState<Config | null>(boot ? normalizeConfig(boot) : null);
+  const [savedConfig, setSavedConfig] = useState<Config | null>(
+    boot ? normalizeConfig(boot) : null,
+  );
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot);
   const [tab, setTab] = useState<TabId>("duel");
   const [previewLevel, setPreviewLevel] = useState(11);
   const [correctSample, setCorrectSample] = useState(7);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    const has = Boolean(peekAdminCache<ConfigRes>(CONFIG_URL)?.config);
+    if (!has) setLoading(true);
     try {
-      const res = await fetch("/api/admin/config");
-      const data = (await res.json()) as { ok?: boolean; error?: string; config?: Config };
-      if (!res.ok || !data.ok || !data.config) {
+      const data = await adminGet<ConfigRes>(CONFIG_URL, { bust: has });
+      if (!data.ok || !data.config) {
         setError(data.error || "بارگذاری تنظیمات ناموفق");
         return;
       }
       setError("");
-      const cfg = {
-        ...data.config,
-        xpPerLevel: data.config.xpPerLevel ?? 500,
-        vaultTiers: data.config.vaultTiers ?? [],
-      };
+      const cfg = normalizeConfig(data.config);
       setConfig(cfg);
       setSavedConfig(cfg);
     } catch {
-      setError("اتصال برقرار نشد");
+      if (!has) setError("اتصال برقرار نشد");
     } finally {
       setLoading(false);
     }

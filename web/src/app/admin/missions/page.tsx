@@ -15,6 +15,7 @@ import {
   faNum,
   useDebouncedValue,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type MissionStats = {
   periodKey: string;
@@ -82,15 +83,24 @@ function emptyDraft(m: Mission): Draft {
   };
 }
 
+type MissionsRes = {
+  ok?: boolean;
+  error?: string;
+  missions?: Mission[];
+  summary?: Summary;
+};
+const MISSIONS_URL = "/api/admin/missions";
+
 export default function AdminMissionsPage() {
-  const [rows, setRows] = useState<Mission[]>([]);
-  const [summary, setSummary] = useState<Summary | null>(null);
+  const boot = peekAdminCache<MissionsRes>(MISSIONS_URL);
+  const [rows, setRows] = useState<Mission[]>(boot?.missions ?? []);
+  const [summary, setSummary] = useState<Summary | null>(boot?.summary ?? null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot?.missions?.length);
 
   const [q, setQ] = useState("");
   const debouncedQ = useDebouncedValue(q, 200);
@@ -99,16 +109,11 @@ export default function AdminMissionsPage() {
   const [sort, setSort] = useState<"code" | "completion" | "claimed" | "reward">("code");
 
   const load = useCallback(async (opts?: { soft?: boolean }) => {
-    if (!opts?.soft) setLoading(true);
+    const has = Boolean(peekAdminCache<MissionsRes>(MISSIONS_URL)?.missions?.length);
+    if (!opts?.soft && !has) setLoading(true);
     try {
-      const res = await fetch("/api/admin/missions");
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        missions?: Mission[];
-        summary?: Summary;
-      };
-      if (!res.ok || !data.ok) {
+      const data = await adminGet<MissionsRes>(MISSIONS_URL, { bust: has });
+      if (!data.ok) {
         setError(data.error || "بارگذاری ناموفق");
         return;
       }
@@ -135,7 +140,7 @@ export default function AdminMissionsPage() {
         return next;
       });
     } catch {
-      setError("اتصال برقرار نشد");
+      if (!has) setError("اتصال برقرار نشد");
     } finally {
       setLoading(false);
     }

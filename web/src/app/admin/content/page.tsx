@@ -14,6 +14,7 @@ import {
   AdminTextarea,
   faNum,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type CatRow = {
   id: string;
@@ -89,14 +90,23 @@ function downloadJson(filename: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
+type ContentRes = {
+  ok?: boolean;
+  error?: string;
+  categories?: CatRow[];
+  packs?: PackRow[];
+};
+const CONTENT_URL = "/api/admin/content";
+
 export default function AdminContentHubPage() {
+  const boot = peekAdminCache<ContentRes>(CONTENT_URL);
   const [tab, setTab] = useState<TabId>("overview");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot?.categories?.length);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
-  const [categories, setCategories] = useState<CatRow[]>([]);
-  const [packs, setPacks] = useState<PackRow[]>([]);
+  const [categories, setCategories] = useState<CatRow[]>(boot?.categories ?? []);
+  const [packs, setPacks] = useState<PackRow[]>(boot?.packs ?? []);
 
   const [scopeCategory, setScopeCategory] = useState("");
   const [scopePack, setScopePack] = useState("");
@@ -109,16 +119,11 @@ export default function AdminContentHubPage() {
   const [purgePreview, setPurgePreview] = useState<number | null>(null);
 
   const load = useCallback(async (soft?: boolean) => {
-    if (!soft) setLoading(true);
+    const has = Boolean(peekAdminCache<ContentRes>(CONTENT_URL)?.categories?.length);
+    if (!soft && !has) setLoading(true);
     try {
-      const res = await fetch("/api/admin/content");
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        categories?: CatRow[];
-        packs?: PackRow[];
-      };
-      if (!res.ok || !data.ok) {
+      const data = await adminGet<ContentRes>(CONTENT_URL, { bust: has });
+      if (!data.ok) {
         setError(data.error || "بارگذاری ناموفق");
         return;
       }
@@ -126,7 +131,7 @@ export default function AdminContentHubPage() {
       setPacks(data.packs ?? []);
       setError("");
     } catch {
-      setError("اتصال برقرار نشد");
+      if (!has) setError("اتصال برقرار نشد");
     } finally {
       setLoading(false);
     }

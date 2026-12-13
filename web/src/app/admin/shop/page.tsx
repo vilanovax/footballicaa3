@@ -14,6 +14,12 @@ import {
   AdminSuccess,
   faNum,
 } from "@/components/admin/adminUi";
+import {
+  adminGet,
+  adminJson,
+  invalidateAdminCache,
+  peekAdminCache,
+} from "@/lib/admin-client";
 
 type Settings = {
   shopEnabled: boolean;
@@ -121,15 +127,30 @@ function emptySettings(): Settings {
   };
 }
 
+type ShopRes = {
+  ok?: boolean;
+  error?: string;
+  settings?: Settings;
+  summary?: Summary;
+  byKind?: KindStat[];
+  daily?: Daily[];
+  recent?: Recent[];
+};
+
+function shopUrl(days: string) {
+  return `/api/admin/shop?days=${encodeURIComponent(days)}`;
+}
+
 export default function AdminShopPage() {
-  const [settings, setSettings] = useState<Settings>(emptySettings());
-  const [baseline, setBaseline] = useState<Settings>(emptySettings());
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [byKind, setByKind] = useState<KindStat[]>([]);
-  const [daily, setDaily] = useState<Daily[]>([]);
-  const [recent, setRecent] = useState<Recent[]>([]);
   const [days, setDays] = useState("30");
-  const [loading, setLoading] = useState(true);
+  const boot = peekAdminCache<ShopRes>(shopUrl("30"));
+  const [settings, setSettings] = useState<Settings>(boot?.settings ?? emptySettings());
+  const [baseline, setBaseline] = useState<Settings>(boot?.settings ?? emptySettings());
+  const [summary, setSummary] = useState<Summary | null>(boot?.summary ?? null);
+  const [byKind, setByKind] = useState<KindStat[]>(boot?.byKind ?? []);
+  const [daily, setDaily] = useState<Daily[]>(boot?.daily ?? []);
+  const [recent, setRecent] = useState<Recent[]>(boot?.recent ?? []);
+  const [loading, setLoading] = useState(!boot?.settings);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
@@ -144,20 +165,13 @@ export default function AdminShopPage() {
     settings.shopStarterExtraLife !== baseline.shopStarterExtraLife;
 
   const load = useCallback(
-    async (opts?: { soft?: boolean }) => {
-      if (!opts?.soft) setLoading(true);
+    async (opts?: { soft?: boolean; bust?: boolean }) => {
+      const url = shopUrl(days);
+      const has = Boolean(peekAdminCache<ShopRes>(url)?.settings);
+      if (!opts?.soft && !has) setLoading(true);
       try {
-        const res = await fetch(`/api/admin/shop?days=${encodeURIComponent(days)}`);
-        const data = (await res.json()) as {
-          ok?: boolean;
-          error?: string;
-          settings?: Settings;
-          summary?: Summary;
-          byKind?: KindStat[];
-          daily?: Daily[];
-          recent?: Recent[];
-        };
-        if (!res.ok || !data.ok) {
+        const data = await adminGet<ShopRes>(url, { bust: opts?.bust ?? has });
+        if (!data.ok) {
           setError(data.error || "بارگذاری شاپ ناموفق");
           return;
         }
@@ -170,7 +184,7 @@ export default function AdminShopPage() {
         setDaily(data.daily ?? []);
         setRecent(data.recent ?? []);
       } catch {
-        setError("اتصال برقرار نشد");
+        if (!has) setError("اتصال برقرار نشد");
       } finally {
         setLoading(false);
       }
@@ -188,25 +202,20 @@ export default function AdminShopPage() {
     setOkMsg("");
     setError("");
     try {
-      const res = await fetch("/api/admin/shop", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        settings?: Settings;
-      };
-      if (!res.ok || !data.ok || !data.settings) {
+      const data = await adminJson<{ ok?: boolean; error?: string; settings?: Settings }>(
+        "/api/admin/shop",
+        { method: "PATCH", body: JSON.stringify(settings) },
+      );
+      if (!data.ok || !data.settings) {
         setError(data.error || "ذخیره ناموفق");
         return;
       }
+      invalidateAdminCache("/api/admin/shop");
       setSettings(data.settings);
       setBaseline(data.settings);
       setOkMsg("ذخیره شد");
       window.setTimeout(() => setOkMsg(""), 2200);
-      void load({ soft: true });
+      void load({ soft: true, bust: true });
     } catch {
       setError("ذخیره انجام نشد");
     } finally {

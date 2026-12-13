@@ -19,6 +19,7 @@ import {
   faNum,
   useDebouncedValue,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type Cat = {
   id: string;
@@ -54,13 +55,17 @@ function downloadBlob(filename: string, blob: Blob) {
   URL.revokeObjectURL(url);
 }
 
+type CatsRes = { ok?: boolean; error?: string; categories?: Cat[] };
+const CATS_URL = "/api/admin/categories";
+
 export default function AdminCategoriesPage() {
-  const [rows, setRows] = useState<Cat[]>([]);
+  const boot = peekAdminCache<CatsRes>(CATS_URL);
+  const [rows, setRows] = useState<Cat[]>(boot?.categories ?? []);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot?.categories?.length);
   const [q, setQ] = useState("");
   const debouncedQ = useDebouncedValue(q, 200);
   const [statusFilter, setStatusFilter] = useState<"" | "active" | "inactive">("");
@@ -75,18 +80,18 @@ export default function AdminCategoriesPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async (opts?: { soft?: boolean }) => {
-    if (!opts?.soft) setLoading(true);
+    const has = Boolean(peekAdminCache<CatsRes>(CATS_URL)?.categories?.length);
+    if (!opts?.soft && !has) setLoading(true);
     try {
-      const res = await fetch("/api/admin/categories");
-      const data = (await res.json()) as { ok?: boolean; error?: string; categories?: Cat[] };
-      if (!res.ok || !data.ok) {
+      const data = await adminGet<CatsRes>(CATS_URL, { bust: has });
+      if (!data.ok) {
         setError(data.error || "بارگذاری ناموفق");
         return;
       }
       setError("");
       setRows(data.categories ?? []);
     } catch {
-      setError("اتصال برقرار نشد");
+      if (!has) setError("اتصال برقرار نشد");
     } finally {
       setLoading(false);
     }

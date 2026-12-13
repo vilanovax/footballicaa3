@@ -3,23 +3,31 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { adminGet, peekAdminCache, prefetchAdminGet } from "@/lib/admin-client";
 
-type NavItem = { href: string; label: string; exact?: boolean };
+type NavItem = { href: string; label: string; exact?: boolean; warm?: string[] };
 type NavGroup = { id: string; label?: string; items: NavItem[] };
 
 /** Ordered admin IA: overview → bank → modes → ops → system */
 const NAV_GROUPS: NavGroup[] = [
   {
     id: "home",
-    items: [{ href: "/admin", label: "داشبورد", exact: true }],
+    items: [
+      {
+        href: "/admin",
+        label: "داشبورد",
+        exact: true,
+        warm: ["/api/admin/stats"],
+      },
+    ],
   },
   {
     id: "bank",
     label: "بانک سؤال",
     items: [
-      { href: "/admin/questions", label: "سؤالات" },
-      { href: "/admin/categories", label: "دسته‌ها" },
-      { href: "/admin/content", label: "ورود / بک‌آپ" },
+      { href: "/admin/questions", label: "سؤالات", warm: ["/api/admin/questions?take=20&skip=0"] },
+      { href: "/admin/categories", label: "دسته‌ها", warm: ["/api/admin/categories"] },
+      { href: "/admin/content", label: "ورود / بک‌آپ", warm: ["/api/admin/content"] },
     ],
   },
   {
@@ -35,33 +43,35 @@ const NAV_GROUPS: NavGroup[] = [
     id: "ops",
     label: "پایش",
     items: [
-      { href: "/admin/reports", label: "گزارش سؤال" },
-      { href: "/admin/matches", label: "گزارش بازی" },
-      { href: "/admin/shop", label: "شاپ کارت" },
+      { href: "/admin/reports", label: "گزارش سؤال", warm: ["/api/admin/reports?status=OPEN&take=50"] },
+      { href: "/admin/matches", label: "گزارش بازی", warm: ["/api/admin/matches?take=20&skip=0"] },
+      { href: "/admin/shop", label: "شاپ کارت", warm: ["/api/admin/shop?days=30"] },
     ],
   },
   {
     id: "system",
     label: "سیستم",
     items: [
-      { href: "/admin/users", label: "کاربران" },
-      { href: "/admin/bots", label: "بات‌ها" },
-      { href: "/admin/missions", label: "مأموریت‌ها" },
-      { href: "/admin/config", label: "تنظیمات" },
+      { href: "/admin/users", label: "کاربران", warm: ["/api/admin/users?take=20&skip=0"] },
+      { href: "/admin/bots", label: "بات‌ها", warm: ["/api/admin/bots?take=20&skip=0"] },
+      { href: "/admin/missions", label: "مأموریت‌ها", warm: ["/api/admin/missions"] },
+      { href: "/admin/config", label: "تنظیمات", warm: ["/api/admin/config"] },
     ],
   },
 ];
 
 const ME_CACHE_KEY = "footballica_admin_me_v1";
+const ME_API = "/api/admin/me";
 
 type MeCache = { displayName: string; phone: string; at: number };
+type MeApi = { ok?: boolean; error?: string; user?: { displayName: string; phone: string } };
 
 function readMeCache(): MeCache | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = sessionStorage.getItem(ME_CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as MeCache;
-    // 10 minutes
     if (!parsed?.displayName || Date.now() - parsed.at > 10 * 60_000) return null;
     return parsed;
   } catch {
@@ -80,6 +90,10 @@ function writeMeCache(user: { displayName: string; phone: string }) {
   }
 }
 
+function warmNav(item: NavItem) {
+  for (const url of item.warm ?? []) prefetchAdminGet(url);
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -95,31 +109,25 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const cached = readMeCache();
-    if (cached) {
-      setAdminName(cached.displayName || cached.phone);
+    const mem = peekAdminCache<MeApi>(ME_API);
+    const instant =
+      cached?.displayName ||
+      cached?.phone ||
+      mem?.user?.displayName ||
+      mem?.user?.phone ||
+      "";
+    if (instant) {
+      setAdminName(instant);
       setChecking(false);
     }
 
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch("/api/admin/me", { cache: "no-store" });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          error?: string;
-          user?: { displayName: string; phone: string };
-        };
+        // Always revalidate auth in background; UI already painted from cache.
+        const data = await adminGet<MeApi>(ME_API, { bust: true });
         if (cancelled) return;
-        if (res.status === 401) {
-          try {
-            sessionStorage.removeItem(ME_CACHE_KEY);
-          } catch {
-            /* ignore */
-          }
-          router.replace("/prototype/login?next=/admin");
-          return;
-        }
-        if (!res.ok || !data.ok || !data.user) {
+        if (!data.ok || !data.user) {
           setError(data.error || "دسترسی ادمین نداری");
           setChecking(false);
           return;
@@ -132,17 +140,37 @@ export function AdminShell({ children }: { children: ReactNode }) {
           phone: data.user.phone,
         });
         setChecking(false);
-      } catch {
-        if (!cancelled) {
-          if (!cached) setError("اتصال برقرار نشد");
-          setChecking(false);
+      } catch (e) {
+        if (cancelled) return;
+        const status = e && typeof e === "object" && "status" in e ? Number(e.status) : 0;
+        if (status === 401) {
+          try {
+            sessionStorage.removeItem(ME_CACHE_KEY);
+          } catch {
+            /* ignore */
+          }
+          router.replace("/prototype/login?next=/admin");
+          return;
         }
+        if (!instant) setError("اتصال برقرار نشد");
+        setChecking(false);
       }
     })();
     return () => {
       cancelled = true;
     };
   }, [router]);
+
+  // Warm likely next pages after shell is ready.
+  useEffect(() => {
+    if (checking) return;
+    const t = window.setTimeout(() => {
+      prefetchAdminGet("/api/admin/stats");
+      prefetchAdminGet("/api/admin/shop?days=30");
+      prefetchAdminGet("/api/admin/users?take=20&skip=0");
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [checking]);
 
   if (error && !adminName) {
     return (
@@ -199,6 +227,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         href={item.href}
                         prefetch
                         aria-current={active ? "page" : undefined}
+                        onMouseEnter={() => {
+                          router.prefetch(item.href);
+                          warmNav(item);
+                        }}
+                        onFocus={() => {
+                          router.prefetch(item.href);
+                          warmNav(item);
+                        }}
                         className={`relative whitespace-nowrap rounded-lg px-3 py-2 text-sm font-black transition ${
                           active
                             ? "border-s-[3px] border-s-primary bg-primary/20 text-primary"

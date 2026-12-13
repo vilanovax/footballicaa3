@@ -9,6 +9,7 @@ import {
   AdminPanel,
   faNum,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type Stats = {
   users: number;
@@ -21,6 +22,9 @@ type Stats = {
   missions: number;
   openReports: number;
 };
+
+type StatsRes = { ok?: boolean; error?: string; stats?: Stats };
+const STATS_URL = "/api/admin/stats";
 
 type Metric = {
   label: string;
@@ -43,27 +47,29 @@ const SHORTCUTS = [
 ] as const;
 
 export default function AdminDashboardPage() {
-  const [stats, setStats] = useState<Stats | null>(null);
+  const cached = peekAdminCache<StatsRes>(STATS_URL);
+  const [stats, setStats] = useState<Stats | null>(cached?.stats ?? null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cached?.stats);
 
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async (signal?: AbortSignal, bust?: boolean) => {
     setError("");
-    setLoading(true);
+    if (!peekAdminCache<StatsRes>(STATS_URL)?.stats) setLoading(true);
     try {
-      const res = await fetch("/api/admin/stats", { signal });
-      const data = (await res.json()) as { ok?: boolean; error?: string; stats?: Stats };
+      const data = await adminGet<StatsRes>(STATS_URL, { signal, bust });
       if (signal?.aborted) return;
-      if (!res.ok || !data.ok || !data.stats) {
+      if (!data.ok || !data.stats) {
         setError(data.error || "بارگذاری آمار ناموفق");
-        setStats(null);
+        if (!peekAdminCache<StatsRes>(STATS_URL)?.stats) setStats(null);
         return;
       }
       setStats(data.stats);
     } catch {
       if (!signal?.aborted) {
-        setError("اتصال برقرار نشد");
-        setStats(null);
+        if (!peekAdminCache<StatsRes>(STATS_URL)?.stats) {
+          setError("اتصال برقرار نشد");
+          setStats(null);
+        }
       }
     } finally {
       if (!signal?.aborted) setLoading(false);
@@ -72,7 +78,8 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     const ac = new AbortController();
-    void load(ac.signal);
+    // Soft revalidate; paint from cache first.
+    void load(ac.signal, Boolean(peekAdminCache<StatsRes>(STATS_URL)?.stats));
     return () => ac.abort();
   }, [load]);
 
