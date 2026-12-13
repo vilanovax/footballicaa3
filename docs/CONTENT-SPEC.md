@@ -29,6 +29,8 @@
 | `GET` | `/api/content/v1/questions?keyPrefix=qz-cp-&limit=100` | لیست کلیدها برای جلوگیری از تکراری |
 | `POST` | `/api/content/v1/delete` | حذف سمپل/پیش‌نویس unpublished |
 | `POST` | `/api/content/v1/publish` | انتشار unpublished → playable |
+| `GET` | `/api/content/v1/reports?status=OPEN` | صف گزارش بازیکنان |
+| `PATCH` | `/api/content/v1/reports` | تغییر وضعیت گزارش (+ unpublish اختیاری) |
 
 قوانین این API:
 
@@ -68,6 +70,23 @@ curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
   --data '{"keyPrefix":"qz-cp-","confirm":"PUBLISH"}' \
   "https://game.footballica.ir/api/content/v1/publish"
 ```
+
+نمونهٔ صف گزارش سؤال:
+
+```bash
+# لیست باز
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  "https://game.footballica.ir/api/content/v1/reports?status=OPEN&take=40"
+
+# تأیید بررسی (و در صورت نیاز توقف انتشار سؤال)
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"id":"REPORT_ID","status":"REVIEWED","unpublish":true}' \
+  "https://game.footballica.ir/api/content/v1/reports"
+```
+
+وضعیت‌ها: `OPEN` · `REVIEWED` · `DISMISSED`  
+دلایل: `wrong_answer` · `typo` · `outdated` · `unclear` · `offensive` · `duplicate` · `other`
 
 نمونهٔ curl:
 

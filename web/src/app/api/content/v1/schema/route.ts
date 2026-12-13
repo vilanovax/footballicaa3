@@ -44,6 +44,15 @@ export async function GET(req: Request) {
             path: "/api/content/v1/publish",
             body: "{ keys? , keyPrefix? , dryRun? , confirm: \"PUBLISH\" }",
           },
+          {
+            method: "GET",
+            path: "/api/content/v1/reports?status=OPEN&reason=ALL&take=40",
+          },
+          {
+            method: "PATCH",
+            path: "/api/content/v1/reports",
+            body: "{ id, status: OPEN|REVIEWED|DISMISSED, unpublish? }",
+          },
         ],
         rules: [
           "ورود (import) همیشه unpublished است؛ برای بازی‌شدن باید جداگانه publish شود",
@@ -51,6 +60,7 @@ export async function GET(req: Request) {
           `حداکثر ${CONTENT_IMPORT_MAX} سؤال در هر درخواست`,
           "حذف فقط unpublished؛ سؤال publish‌شده با delete پاک نمی‌شود",
           "انتشار با POST /publish و confirm=PUBLISH روی keys/keyPrefix",
+          "صف گزارش بازیکن: GET/PATCH /reports — می‌توان با unpublish سؤال را از بازی خارج کرد",
           "حذف گسترده / pack purge فقط از پنل ادمین",
         ],
         importVersion: CONTENT_IMPORT_VERSION,
