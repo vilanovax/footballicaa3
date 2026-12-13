@@ -5,11 +5,8 @@ import Link from "next/link";
 import {
   AdminBadge,
   AdminButton,
-  AdminEmpty,
   AdminError,
-  AdminGuide,
   AdminInput,
-  AdminLabel,
   AdminPageHeader,
   AdminPanel,
   AdminSelect,
@@ -69,7 +66,7 @@ const ACTION_FA: Record<string, string> = {
   BUY: "خرید",
   USE: "مصرف",
   GRANT: "هدیه",
-  ADMIN_ADJUST: "تعدیل ادمین",
+  ADMIN_ADJUST: "تعدیل",
 };
 
 const KIND_FA: Record<string, string> = {
@@ -77,6 +74,40 @@ const KIND_FA: Record<string, string> = {
   eliminate: "حذف گزینه",
   extra_life: "جان اضافه",
 };
+
+const PRICE_KEYS: {
+  kind: string;
+  titleFa: string;
+  blurb: string;
+  priceKey: keyof Settings;
+  starterKey: keyof Settings;
+  accent: string;
+}[] = [
+  {
+    kind: "skip",
+    titleFa: "رد کردن سؤال",
+    blurb: "بدون جریمه برو بعدی",
+    priceKey: "shopSkipCoinCost",
+    starterKey: "shopStarterSkip",
+    accent: "text-primary",
+  },
+  {
+    kind: "eliminate",
+    titleFa: "حذف دو گزینه",
+    blurb: "دو گزینه غلط حذف می‌شود",
+    priceKey: "shopEliminateCoinCost",
+    starterKey: "shopStarterEliminate",
+    accent: "text-coin",
+  },
+  {
+    kind: "extra_life",
+    titleFa: "جان اضافه",
+    blurb: "برای بقا / استریک",
+    priceKey: "shopExtraLifeCoinCost",
+    starterKey: "shopStarterExtraLife",
+    accent: "text-xp",
+  },
+];
 
 function emptySettings(): Settings {
   return {
@@ -173,7 +204,7 @@ export default function AdminShopPage() {
       }
       setSettings(data.settings);
       setBaseline(data.settings);
-      setOkMsg("تنظیمات شاپ ذخیره شد");
+      setOkMsg("ذخیره شد");
       window.setTimeout(() => setOkMsg(""), 2200);
       void load({ soft: true });
     } catch {
@@ -183,348 +214,303 @@ export default function AdminShopPage() {
     }
   }
 
-  const maxDaily = Math.max(1, ...daily.map((d) => d.buys + d.uses));
+  const items =
+    byKind.length > 0
+      ? byKind
+      : PRICE_KEYS.map((p) => ({
+          kind: p.kind,
+          titleFa: p.titleFa,
+          coinCost: Number(settings[p.priceKey]) || 0,
+          buyable: settings.shopEnabled && Number(settings[p.priceKey]) > 0,
+          bought: 0,
+          used: 0,
+          coinRevenue: 0,
+          inventoryHeld: 0,
+          holders: 0,
+          useRate: 0,
+        }));
+
+  const activeDays = daily.filter((d) => d.buys > 0 || d.uses > 0);
+  const maxDaily = Math.max(1, ...activeDays.map((d) => d.buys + d.uses));
+  const hasActivity = activeDays.length > 0 || recent.length > 0;
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-3 ${dirty ? "pb-20" : "pb-8"}`}>
       <AdminPageHeader
-        title="شاپ کارت‌های کمکی"
-        subtitle="قیمت، فعال/غیرفعال، هدیه شروع، و گزارش خرید/مصرف"
+        title="شاپ کارت"
+        subtitle="آیتم · قیمت · موجودی"
         action={
-          <Link
-            href="/prototype/shop"
-            className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-2 text-[11px] font-black text-secondary"
-          >
-            مشاهده شاپ بازیکن
-          </Link>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="inline-flex items-center gap-1.5 rounded-xl border border-border/50 bg-[#152032] px-2.5 py-1.5 text-[11px] font-black text-text">
+              <input
+                type="checkbox"
+                checked={settings.shopEnabled}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, shopEnabled: e.target.checked }))
+                }
+                className="h-3.5 w-3.5 accent-[var(--primary)]"
+              />
+              فعال
+            </label>
+            <AdminSelect
+              value={days}
+              onChange={(e) => setDays(e.target.value)}
+              aria-label="بازه"
+              className="!w-auto min-w-[6.5rem]"
+            >
+              <option value="7">۷ روز</option>
+              <option value="14">۱۴ روز</option>
+              <option value="30">۳۰ روز</option>
+              <option value="90">۹۰ روز</option>
+            </AdminSelect>
+            <Link
+              href="/prototype/shop"
+              className="rounded-xl border border-border/50 px-2.5 py-1.5 text-[11px] font-black text-secondary hover:border-primary/40 hover:text-primary"
+            >
+              شاپ بازیکن
+            </Link>
+          </div>
         }
-      />
-
-      <AdminGuide
-        summary="کارت‌های رد سؤال، حذف گزینه و جان اضافه با سکه فروخته می‌شوند و در سولو مصرف می‌گردند."
-        steps={[
-          "قیمت ۰ یعنی آن کارت از فروش خارج است؛ موجودی قبلی بازیکن می‌ماند.",
-          "سوئیچ شاپ کل خرید را قطع می‌کند بدون دست زدن به موجودی‌ها.",
-          "گزارش‌ها از لحظهٔ فعال شدن دفتر رویداد ثبت می‌شوند (خرید و مصرف).",
-          "هدیه شروع فقط برای حساب‌های جدید معنا دارد؛ پیش‌فرض فیلد User است.",
-        ]}
       />
 
       <AdminError message={error} />
       <AdminSuccess message={okMsg} />
 
       {loading ? (
-        <AdminSkeleton rows={6} />
+        <AdminSkeleton rows={4} />
       ) : (
         <>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricCard
-              label="درآمد سکه"
-              value={summary?.coinRevenue ?? 0}
-              hint={`${faNum(summary?.windowDays ?? 0)} روز`}
-              tone="text-coin"
-            />
-            <MetricCard
-              label="خرید"
-              value={summary?.purchases ?? 0}
-              hint={`${faNum(summary?.buyers ?? 0)} خریدار`}
-              tone="text-primary"
-            />
-            <MetricCard
-              label="مصرف"
-              value={summary?.uses ?? 0}
-              hint={`نرخ ${faNum(summary?.useRate ?? 0)}٪`}
-              tone="text-xp"
-            />
-            <MetricCard
-              label="موجودی کل"
-              value={summary?.inventoryHeld ?? 0}
-              hint={`${faNum(summary?.users ?? 0)} کاربر فعال`}
-              tone="text-secondary"
-            />
+          <div className="flex flex-wrap gap-1.5">
+            <Chip>
+              درآمد <b className="text-coin">{faNum(summary?.coinRevenue ?? 0)}</b>
+            </Chip>
+            <Chip>
+              خرید <b>{faNum(summary?.purchases ?? 0)}</b>
+            </Chip>
+            <Chip>
+              مصرف <b>{faNum(summary?.uses ?? 0)}</b>
+            </Chip>
+            <Chip>
+              موجودی <b>{faNum(summary?.inventoryHeld ?? 0)}</b>
+            </Chip>
+            {!settings.shopEnabled ? <AdminBadge tone="warn">خرید بسته</AdminBadge> : null}
+            {dirty ? <AdminBadge tone="warn">ذخیره‌نشده</AdminBadge> : null}
           </div>
 
-          <AdminPanel className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-black text-text">تنظیمات</h2>
-              <div className="flex items-center gap-2">
-                {dirty ? <AdminBadge tone="warn">ذخیره‌نشده</AdminBadge> : null}
-                <AdminButton type="button" disabled={!dirty || saving} onClick={() => void save()}>
-                  {saving ? "…" : "ذخیره"}
-                </AdminButton>
-              </div>
-            </div>
+          <ul className="overflow-hidden divide-y divide-border/30 rounded-2xl border border-border/50 bg-[#152032]">
+            {items.map((row) => {
+              const meta = PRICE_KEYS.find((p) => p.kind === row.kind)!;
+              const price = Number(settings[meta.priceKey]) || 0;
+              const starter = Number(settings[meta.starterKey]) || 0;
+              const priceDirty = price !== Number(baseline[meta.priceKey]);
+              const starterDirty = starter !== Number(baseline[meta.starterKey]);
+              const onSale = settings.shopEnabled && price > 0;
 
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 text-[12px] font-black text-text">
-                <input
-                  type="checkbox"
-                  checked={settings.shopEnabled}
-                  onChange={(e) =>
-                    setSettings((s) => ({ ...s, shopEnabled: e.target.checked }))
-                  }
-                  className="h-4 w-4 accent-[var(--primary)]"
-                />
-                شاپ فعال
-              </label>
-              {!settings.shopEnabled ? <AdminBadge tone="warn">خرید بسته است</AdminBadge> : null}
-            </div>
-
-            <div className="grid gap-2 sm:grid-cols-3">
-              <AdminLabel label="قیمت رد سؤال (سکه)">
-                <AdminInput
-                  type="number"
-                  min={0}
-                  max={500}
-                  value={String(settings.shopSkipCoinCost)}
-                  onChange={(e) =>
-                    setSettings((s) => ({
-                      ...s,
-                      shopSkipCoinCost: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </AdminLabel>
-              <AdminLabel label="قیمت حذف دو گزینه">
-                <AdminInput
-                  type="number"
-                  min={0}
-                  max={500}
-                  value={String(settings.shopEliminateCoinCost)}
-                  onChange={(e) =>
-                    setSettings((s) => ({
-                      ...s,
-                      shopEliminateCoinCost: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </AdminLabel>
-              <AdminLabel label="قیمت جان اضافه">
-                <AdminInput
-                  type="number"
-                  min={0}
-                  max={500}
-                  value={String(settings.shopExtraLifeCoinCost)}
-                  onChange={(e) =>
-                    setSettings((s) => ({
-                      ...s,
-                      shopExtraLifeCoinCost: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </AdminLabel>
-            </div>
-
-            <p className="text-[11px] font-bold text-secondary">هدیه شروع حساب جدید</p>
-            <div className="grid gap-2 sm:grid-cols-3">
-              <AdminLabel label="رد سؤال">
-                <AdminInput
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={String(settings.shopStarterSkip)}
-                  onChange={(e) =>
-                    setSettings((s) => ({
-                      ...s,
-                      shopStarterSkip: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </AdminLabel>
-              <AdminLabel label="حذف گزینه">
-                <AdminInput
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={String(settings.shopStarterEliminate)}
-                  onChange={(e) =>
-                    setSettings((s) => ({
-                      ...s,
-                      shopStarterEliminate: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </AdminLabel>
-              <AdminLabel label="جان اضافه">
-                <AdminInput
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={String(settings.shopStarterExtraLife)}
-                  onChange={(e) =>
-                    setSettings((s) => ({
-                      ...s,
-                      shopStarterExtraLife: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </AdminLabel>
-            </div>
-          </AdminPanel>
-
-          <AdminPanel className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-black text-text">وضعیت هر کارت</h2>
-              <AdminSelect
-                value={days}
-                onChange={(e) => setDays(e.target.value)}
-                aria-label="بازه گزارش"
-                className="max-w-[8rem]"
-              >
-                <option value="7">۷ روز</option>
-                <option value="14">۱۴ روز</option>
-                <option value="30">۳۰ روز</option>
-                <option value="90">۹۰ روز</option>
-              </AdminSelect>
-            </div>
-
-            {byKind.length === 0 ? (
-              <ul>
-                <AdminEmpty>هنوز رویدادی نیست</AdminEmpty>
-              </ul>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-right text-[12px]">
-                  <thead>
-                    <tr className="border-b border-border/50 text-[10px] font-black text-secondary">
-                      <th className="px-2 py-2">کارت</th>
-                      <th className="px-2 py-2">قیمت</th>
-                      <th className="px-2 py-2">خرید</th>
-                      <th className="px-2 py-2">مصرف</th>
-                      <th className="px-2 py-2">نرخ مصرف</th>
-                      <th className="px-2 py-2">درآمد</th>
-                      <th className="px-2 py-2">موجودی</th>
-                      <th className="px-2 py-2">دارنده</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {byKind.map((row) => (
-                      <tr key={row.kind} className="border-b border-border/30">
-                        <td className="px-2 py-2.5 font-black text-text">
-                          {row.titleFa}
-                          {!row.buyable ? (
-                            <span className="mr-2 text-[9px] font-bold text-coin">غیرفعال</span>
-                          ) : null}
-                        </td>
-                        <td className="px-2 py-2.5 font-bold tabular-nums text-coin">
-                          {faNum(row.coinCost)}
-                        </td>
-                        <td className="px-2 py-2.5 font-bold tabular-nums">{faNum(row.bought)}</td>
-                        <td className="px-2 py-2.5 font-bold tabular-nums">{faNum(row.used)}</td>
-                        <td className="px-2 py-2.5 font-bold tabular-nums text-primary">
-                          {faNum(row.useRate)}٪
-                        </td>
-                        <td className="px-2 py-2.5 font-bold tabular-nums text-coin">
-                          {faNum(row.coinRevenue)}
-                        </td>
-                        <td className="px-2 py-2.5 font-bold tabular-nums">
-                          {faNum(row.inventoryHeld)}
-                        </td>
-                        <td className="px-2 py-2.5 font-bold tabular-nums">{faNum(row.holders)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </AdminPanel>
-
-          <AdminPanel className="space-y-2">
-            <h2 className="text-sm font-black text-text">روند روزانه</h2>
-            {daily.length === 0 ? (
-              <ul>
-                <AdminEmpty>داده‌ای نیست</AdminEmpty>
-              </ul>
-            ) : (
-              <div className="space-y-1.5">
-                {daily.slice(-14).map((d) => {
-                  const total = d.buys + d.uses;
-                  const pct = Math.round((total / maxDaily) * 100);
-                  return (
-                    <div
-                      key={d.day}
-                      className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2"
-                    >
-                      <span className="text-[10px] font-bold tabular-nums text-secondary">
-                        {d.day.slice(5)}
-                      </span>
-                      <div className="h-2 overflow-hidden rounded-full bg-elevated/60">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-l from-primary to-coin"
-                          style={{ width: `${pct}%` }}
-                        />
+              return (
+                <li
+                  key={row.kind}
+                  className={`px-3 py-3 ${onSale ? "" : "opacity-70"} ${
+                    priceDirty || starterDirty ? "bg-coin/5" : ""
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className={`text-sm font-black ${meta.accent}`}>{row.titleFa}</h3>
+                        <AdminBadge tone={onSale ? "ok" : "muted"}>
+                          {onSale ? "در فروش" : "خارج"}
+                        </AdminBadge>
                       </div>
-                      <span className="text-[10px] font-black tabular-nums text-secondary">
-                        خ{faNum(d.buys)} · م{faNum(d.uses)} · {faNum(d.coin)}س
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </AdminPanel>
-
-          <AdminPanel className="space-y-2">
-            <h2 className="text-sm font-black text-text">آخرین رویدادها</h2>
-            {recent.length === 0 ? (
-              <ul>
-                <AdminEmpty>هنوز خریدی/مصرفی ثبت نشده</AdminEmpty>
-              </ul>
-            ) : (
-              <ul className="divide-y divide-border/30">
-                {recent.map((ev) => (
-                  <li
-                    key={ev.id}
-                    className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[12px]"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-black text-text">
-                        {ACTION_FA[ev.action] ?? ev.action}
-                        <span className="mx-1 text-secondary">·</span>
-                        {KIND_FA[ev.kind] ?? ev.kind}
-                        {ev.qty > 1 ? (
-                          <span className="mr-1 text-coin"> ×{faNum(ev.qty)}</span>
+                      <p className="mt-0.5 text-[10px] font-bold text-secondary">{meta.blurb}</p>
+                      <p className="mt-1.5 text-[10px] font-bold tabular-nums text-secondary">
+                        <span className="text-text">موجودی {faNum(row.inventoryHeld)}</span>
+                        <span className="mx-1 opacity-30">·</span>
+                        دارنده {faNum(row.holders)}
+                        <span className="mx-1 opacity-30">·</span>
+                        خرید {faNum(row.bought)}
+                        <span className="mx-1 opacity-30">·</span>
+                        مصرف {faNum(row.used)}
+                        {row.bought > 0 ? (
+                          <>
+                            <span className="mx-1 opacity-30">·</span>
+                            <span className="text-primary">{faNum(row.useRate)}٪</span>
+                          </>
                         ) : null}
-                      </div>
-                      <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
-                        {ev.displayName || ev.phone}
-                      </div>
+                        {row.coinRevenue > 0 ? (
+                          <>
+                            <span className="mx-1 opacity-30">·</span>
+                            <span className="text-coin">{faNum(row.coinRevenue)} سکه</span>
+                          </>
+                        ) : null}
+                      </p>
                     </div>
-                    <div className="shrink-0 text-left text-[10px] font-bold text-secondary">
-                      {ev.coinSpent > 0 ? (
-                        <div className="font-black text-coin">{faNum(ev.coinSpent)} سکه</div>
-                      ) : null}
-                      <div className="tabular-nums">
-                        {new Date(ev.createdAt).toLocaleString("fa-IR")}
-                      </div>
+
+                    <div className="flex shrink-0 flex-wrap items-end gap-2">
+                      <label className="block w-[5.5rem]">
+                        <span className="mb-0.5 flex items-center gap-1 text-[9px] font-black text-secondary">
+                          {priceDirty ? <span className="h-1.5 w-1.5 rounded-full bg-coin" /> : null}
+                          قیمت
+                        </span>
+                        <AdminInput
+                          type="number"
+                          min={0}
+                          max={500}
+                          value={String(price)}
+                          onChange={(e) =>
+                            setSettings((s) => ({
+                              ...s,
+                              [meta.priceKey]: Number(e.target.value) || 0,
+                            }))
+                          }
+                          className="!py-1.5 text-center text-sm font-black tabular-nums"
+                          aria-label={`قیمت ${row.titleFa}`}
+                        />
+                      </label>
+                      <label className="block w-[4.5rem]">
+                        <span className="mb-0.5 flex items-center gap-1 text-[9px] font-black text-secondary">
+                          {starterDirty ? (
+                            <span className="h-1.5 w-1.5 rounded-full bg-coin" />
+                          ) : null}
+                          هدیه
+                        </span>
+                        <AdminInput
+                          type="number"
+                          min={0}
+                          max={20}
+                          value={String(starter)}
+                          onChange={(e) =>
+                            setSettings((s) => ({
+                              ...s,
+                              [meta.starterKey]: Number(e.target.value) || 0,
+                            }))
+                          }
+                          className="!py-1.5 text-center text-sm font-black tabular-nums"
+                          aria-label={`هدیه ${row.titleFa}`}
+                        />
+                      </label>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </AdminPanel>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <p className="text-[10px] font-bold text-secondary">
+            قیمت ۰ = خارج از فروش · موجودی بازیکن‌ها حفظ می‌شود · هدیه فقط حساب جدید
+          </p>
+
+          {hasActivity ? (
+            <div className="grid gap-3 lg:grid-cols-2">
+              {activeDays.length > 0 ? (
+                <AdminPanel className="space-y-2 !p-3">
+                  <h2 className="text-[11px] font-black text-secondary">روند روزانه</h2>
+                  <div className="space-y-1.5">
+                    {activeDays.slice(-10).map((d) => {
+                      const total = d.buys + d.uses;
+                      const pct = Math.round((total / maxDaily) * 100);
+                      return (
+                        <div
+                          key={d.day}
+                          className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-2"
+                        >
+                          <span className="text-[10px] font-bold tabular-nums text-secondary">
+                            {d.day.slice(5)}
+                          </span>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-elevated/60">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-l from-primary to-coin"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="text-[10px] font-black tabular-nums text-secondary">
+                            خ{faNum(d.buys)} · م{faNum(d.uses)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </AdminPanel>
+              ) : null}
+
+              {recent.length > 0 ? (
+                <AdminPanel className="!p-0 overflow-hidden">
+                  <div className="border-b border-border/40 px-3 py-2">
+                    <h2 className="text-[11px] font-black text-secondary">آخرین رویدادها</h2>
+                  </div>
+                  <ul className="divide-y divide-border/30">
+                    {recent.slice(0, 10).map((ev) => (
+                      <li
+                        key={ev.id}
+                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-black text-text">
+                            {ACTION_FA[ev.action] ?? ev.action}
+                            <span className="mx-1 opacity-40">·</span>
+                            {KIND_FA[ev.kind] ?? ev.kind}
+                            {ev.qty > 1 ? (
+                              <span className="mr-1 text-coin"> ×{faNum(ev.qty)}</span>
+                            ) : null}
+                          </div>
+                          <div className="truncate text-[10px] font-bold text-secondary">
+                            {ev.displayName || ev.phone}
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-left text-[10px] font-bold text-secondary">
+                          {ev.coinSpent > 0 ? (
+                            <div className="font-black text-coin">{faNum(ev.coinSpent)} سکه</div>
+                          ) : null}
+                          <div className="tabular-nums">
+                            {new Date(ev.createdAt).toLocaleString("fa-IR")}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </AdminPanel>
+              ) : null}
+            </div>
+          ) : (
+            <p className="rounded-xl border border-border/40 bg-[#152032]/60 px-3 py-2.5 text-[11px] font-bold text-secondary">
+              هنوز خرید یا مصرفی در این بازه ثبت نشده — آیتم‌ها و موجودی بالا را ببین.
+            </p>
+          )}
         </>
       )}
+
+      {dirty ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border/50 bg-[#0b1220]/95 px-4 py-3 backdrop-blur md:ps-[calc(var(--admin-sidebar,15rem)+1rem)]">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-coin">تغییرات ذخیره‌نشده</span>
+            <div className="flex gap-2">
+              <AdminButton
+                type="button"
+                variant="ghost"
+                className="!px-3 !py-1.5 text-[11px]"
+                onClick={() => setSettings(baseline)}
+              >
+                لغو
+              </AdminButton>
+              <AdminButton
+                type="button"
+                disabled={saving}
+                className="!px-4 !py-1.5 text-[11px]"
+                onClick={() => void save()}
+              >
+                {saving ? "…" : "ذخیره"}
+              </AdminButton>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function MetricCard({
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  label: string;
-  value: number;
-  hint?: string;
-  tone: string;
-}) {
+function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border/50 bg-elevated/30 px-3.5 py-3">
-      <div className="text-[10px] font-black text-secondary">{label}</div>
-      <div className={`mt-1 text-xl font-black tabular-nums ${tone}`}>{faNum(value)}</div>
-      {hint ? <div className="mt-0.5 text-[10px] font-bold text-secondary">{hint}</div> : null}
-    </div>
+    <span className="rounded-lg border border-border/40 bg-[#152032] px-2 py-1 text-[10px] font-bold text-secondary [&_b]:font-black [&_b]:text-text">
+      {children}
+    </span>
   );
 }

@@ -585,20 +585,63 @@ function dayKey(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
+type EventAggRow = {
+  kind: string;
+  action: string;
+  _sum: { qty: number | null; coinSpent: number | null };
+};
+
+type RecentEventRow = {
+  id: string;
+  kind: string;
+  action: string;
+  qty: number;
+  coinSpent: number;
+  createdAt: Date;
+  user: { displayName: string; phone: string };
+};
+
+type DailyEventRow = {
+  action: string;
+  qty: number;
+  coinSpent: number;
+  createdAt: Date;
+};
+
+/** Avoid crash when HMR left a Prisma client without ShopLifelineEvent. */
+function shopEventDelegate() {
+  const bag = prisma as unknown as Record<string, unknown>;
+  const delegate = bag.shopLifelineEvent as
+    | {
+        groupBy: (args: unknown) => Promise<EventAggRow[]>;
+        findMany: (args: unknown) => Promise<unknown>;
+      }
+    | undefined;
+  return delegate && typeof delegate.groupBy === "function" ? delegate : null;
+}
+
 export async function getShopAdminReport(windowDays = 30): Promise<ShopAdminReport> {
   const days = Math.max(1, Math.min(90, Math.floor(windowDays)));
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   const cfg = await getGameConfig();
   const prices = shopPricesFromConfig(cfg);
   const enabled = shopEnabledFromConfig(cfg);
+  const events = shopEventDelegate();
 
-  const [agg, inventory, buyers, users, recentRaw, dailyRaw] = await Promise.all([
-    prisma.shopLifelineEvent.groupBy({
-      by: ["kind", "action"],
-      where: { createdAt: { gte: since } },
-      _sum: { qty: true, coinSpent: true },
-      _count: { _all: true },
-    }),
+  const emptyAgg: EventAggRow[] = [];
+  const emptyBuyers: { userId: string }[] = [];
+  const emptyRecent: RecentEventRow[] = [];
+  const emptyDaily: DailyEventRow[] = [];
+
+  const [agg, inventory, buyers, users, recentRaw, dailyRaw, holders] = await Promise.all([
+    events
+      ? events.groupBy({
+          by: ["kind", "action"],
+          where: { createdAt: { gte: since } },
+          _sum: { qty: true, coinSpent: true },
+          _count: { _all: true },
+        })
+      : Promise.resolve(emptyAgg),
     prisma.user.aggregate({
       _sum: {
         cardSkip: true,
@@ -609,38 +652,43 @@ export async function getShopAdminReport(windowDays = 30): Promise<ShopAdminRepo
         _all: true,
       },
     }),
-    prisma.shopLifelineEvent.findMany({
-      where: { action: "BUY", createdAt: { gte: since } },
-      distinct: ["userId"],
-      select: { userId: true },
-    }),
+    events
+      ? (events.findMany({
+          where: { action: "BUY", createdAt: { gte: since } },
+          distinct: ["userId"],
+          select: { userId: true },
+        }) as Promise<{ userId: string }[]>)
+      : Promise.resolve(emptyBuyers),
     prisma.user.count({ where: { isActive: true } }),
-    prisma.shopLifelineEvent.findMany({
-      where: { createdAt: { gte: since } },
-      orderBy: { createdAt: "desc" },
-      take: 40,
-      include: {
-        user: { select: { displayName: true, phone: true } },
-      },
-    }),
-    prisma.shopLifelineEvent.findMany({
-      where: { createdAt: { gte: since }, action: { in: ["BUY", "USE"] } },
-      select: { action: true, qty: true, coinSpent: true, createdAt: true },
-      orderBy: { createdAt: "asc" },
-    }),
-  ]);
-
-  const holders = await Promise.all(
-    (["cardSkip", "cardEliminate", "cardExtraLife"] as const).map((field) =>
-      prisma.user.count({ where: { [field]: { gt: 0 } } }),
+    events
+      ? (events.findMany({
+          where: { createdAt: { gte: since } },
+          orderBy: { createdAt: "desc" },
+          take: 40,
+          include: {
+            user: { select: { displayName: true, phone: true } },
+          },
+        }) as Promise<RecentEventRow[]>)
+      : Promise.resolve(emptyRecent),
+    events
+      ? (events.findMany({
+          where: { createdAt: { gte: since }, action: { in: ["BUY", "USE"] } },
+          select: { action: true, qty: true, coinSpent: true, createdAt: true },
+          orderBy: { createdAt: "asc" },
+        }) as Promise<DailyEventRow[]>)
+      : Promise.resolve(emptyDaily),
+    Promise.all(
+      (["cardSkip", "cardEliminate", "cardExtraLife"] as const).map((field) =>
+        prisma.user.count({ where: { [field]: { gt: 0 } } }),
+      ),
     ),
-  );
+  ]);
 
   const byKindMap = new Map<string, { bought: number; used: number; coin: number }>();
   for (const kind of Object.keys(LIFELINE_META) as LifelineKind[]) {
     byKindMap.set(kind, { bought: 0, used: 0, coin: 0 });
   }
-  for (const row of agg) {
+  for (const row of agg as EventAggRow[]) {
     const bucket = byKindMap.get(row.kind) ?? { bought: 0, used: 0, coin: 0 };
     const qty = row._sum.qty ?? 0;
     if (row.action === "BUY") {
@@ -681,7 +729,7 @@ export async function getShopAdminReport(windowDays = 30): Promise<ShopAdminRepo
     const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
     dailyMap.set(dayKey(d), { buys: 0, uses: 0, coin: 0 });
   }
-  for (const ev of dailyRaw) {
+  for (const ev of dailyRaw as DailyEventRow[]) {
     const key = dayKey(ev.createdAt);
     const bucket = dailyMap.get(key);
     if (!bucket) continue;
@@ -720,7 +768,7 @@ export async function getShopAdminReport(windowDays = 30): Promise<ShopAdminRepo
     },
     byKind,
     daily: [...dailyMap.entries()].map(([day, v]) => ({ day, ...v })),
-    recent: recentRaw.map((ev) => ({
+    recent: (recentRaw as RecentEventRow[]).map((ev) => ({
       id: ev.id,
       kind: ev.kind,
       action: ev.action,

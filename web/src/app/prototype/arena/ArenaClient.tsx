@@ -10,6 +10,7 @@ import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
 import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPanel";
 import { TacticFolderPick } from "@/components/prototype/TacticFolderPick";
+import { BadgeMedal } from "@/components/prototype/BadgeMedal";
 
 /** `"folder"` = Farsify experiment; `"list"` = previous card list (rollback). */
 const TACTIC_PICK_UI: "list" | "folder" = "list";
@@ -190,6 +191,11 @@ export function ArenaClient() {
     () => Boolean(catParam && catParam.startsWith("club-")),
   );
   const [clubKhan, setClubKhan] = useState(1);
+  const [clubBadge, setClubBadge] = useState<{
+    code: string;
+    titleFa: string;
+    khan: number;
+  } | null>(null);
   const [lifelines, setLifelines] = useState({ skip: 0, eliminate: 0, extraLife: 0 });
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
   const [lifelineBusy, setLifelineBusy] = useState(false);
@@ -449,11 +455,15 @@ export function ArenaClient() {
     const catLabel = catParam ? ` · ${catParam}` : "";
     const diffLabel = diffParam ? ` · ${diffParam}` : "";
     if (clubPath) {
+      const prize =
+        clubBadge?.titleFa?.split("·").pop()?.trim() ||
+        clubBadge?.titleFa ||
+        `بج خان ${clubKhan}`;
       return {
         titleEn: "CLUB PATH",
         titleFa: "مسیر باشگاه",
         accent: "text-coin border-coin/50 bg-coin/15",
-        badge: `خان ${clubKhan} از ۷ · جان محدود · بج تخصصی`,
+        badge: `خان ${clubKhan} از ۷ · جایزه: ${prize}`,
         kickCta: `سوت شروع · خان ${clubKhan}`,
         exitNote: "خروج الان = اگر خان پاک نشود روی همین خان می‌مانی",
       };
@@ -489,6 +499,7 @@ export function ArenaClient() {
     isPractice,
     clubPath,
     clubKhan,
+    clubBadge,
     catParam,
     diffParam,
   ]);
@@ -576,6 +587,7 @@ export function ArenaClient() {
       setMaxLives(3);
       setClubPath(Boolean(catParam && catParam.startsWith("club-")));
       setClubKhan(1);
+      setClubBadge(null);
       setHiddenKeys([]);
       setLifelines({ skip: 0, eliminate: 0, extraLife: 0 });
     }
@@ -584,6 +596,55 @@ export function ArenaClient() {
   useEffect(() => {
     setHiddenKeys([]);
   }, [index]);
+
+  // Prefetch prize badge for Club Path kickoff (before /solo/start).
+  useEffect(() => {
+    if (!catParam?.startsWith("club-")) {
+      setClubBadge(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(
+          `/api/clubs?market=IR&locale=fa`,
+          { cache: "no-store" },
+        );
+        const data = (await res.json()) as {
+          ok?: boolean;
+          clubs?: {
+            slug: string;
+            currentKhan: number;
+            nextBadge?: { code: string; titleFa: string; khan: number } | null;
+          }[];
+          tiers?: { khan: number; code: string; titleFa: string }[];
+        };
+        if (cancelled || !res.ok || !data.ok) return;
+        const club = data.clubs?.find((c) => c.slug === catParam);
+        if (club?.nextBadge) {
+          setClubKhan(club.currentKhan);
+          setClubBadge(club.nextBadge);
+          setClubPath(true);
+          return;
+        }
+        const tier = data.tiers?.find((t) => t.khan === (club?.currentKhan ?? 1));
+        if (tier) {
+          setClubKhan(tier.khan);
+          setClubBadge({
+            code: tier.code,
+            titleFa: tier.titleFa,
+            khan: tier.khan,
+          });
+          setClubPath(true);
+        }
+      } catch {
+        /* kickoff still works without art */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [catParam]);
 
   // Mode / lobby filters changed → drop paint from the previous run.
   // Do NOT depend on matchId: startMatch may replace the URL mid-run.
@@ -808,6 +869,7 @@ export function ArenaClient() {
           lives?: number | null;
           clubPath?: boolean;
           clubKhan?: number | null;
+          clubBadge?: { code: string; titleFa: string; khan: number } | null;
           lifelines?: { skip?: number; eliminate?: number; extraLife?: number };
         };
         if (res.status === 401) {
@@ -830,6 +892,11 @@ export function ArenaClient() {
         }
         setClubPath(Boolean(data.clubPath));
         if (typeof data.clubKhan === "number") setClubKhan(data.clubKhan);
+        if (data.clubBadge && typeof data.clubBadge.titleFa === "string") {
+          setClubBadge(data.clubBadge);
+        } else {
+          setClubBadge(null);
+        }
         if (typeof data.lives === "number") {
           setLives(data.lives);
           setMaxLives(data.lives);
@@ -2644,6 +2711,26 @@ export function ArenaClient() {
                       ? "جواب خودت فوری · امتیاز حریف مخفی"
                       : modeMeta.badge}
               </p>
+
+              {clubPath && clubBadge ? (
+                <div className="mt-3 rounded-2xl border border-coin/35 bg-coin/10 px-3 py-2.5">
+                  <p className="mb-1.5 text-[10px] font-black text-coin">
+                    جایزه این خان
+                  </p>
+                  <div className="flex items-center justify-center">
+                    <BadgeMedal
+                      tierCode={clubBadge.code}
+                      khan={clubBadge.khan}
+                      titleFa={
+                        clubBadge.titleFa.split("·").pop()?.trim() ||
+                        clubBadge.titleFa
+                      }
+                      subtitleFa={`خان ${faNum(clubBadge.khan)} از ۷`}
+                      size="md"
+                    />
+                  </div>
+                </div>
+              ) : null}
 
               <div className="mt-3 grid grid-cols-3 gap-1.5">
                 {ruleChips.map((chip) => (

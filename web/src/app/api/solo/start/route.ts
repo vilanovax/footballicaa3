@@ -90,6 +90,7 @@ export async function POST(req: Request) {
     let clubPath = false;
     let clubKhan = 1;
     let clubCompleted = false;
+    let clubBadge: { code: string; titleFa: string; khan: number } | null = null;
     if (mode === "classic" && primarySlug) {
       const cat = await prisma.category.findUnique({
         where: { slug: primarySlug },
@@ -128,6 +129,14 @@ export async function POST(req: Request) {
         clubCompleted = false;
         const khanTiers = await clubKhansFromConfig(gameConfig);
         difficulty = difficultyForKhan(clubKhan, khanTiers);
+        const tier = khanTiers.find((t) => t.khan === clubKhan);
+        if (tier) {
+          clubBadge = {
+            code: tier.code,
+            titleFa: tier.titleFa,
+            khan: tier.khan,
+          };
+        }
       }
     }
 
@@ -241,6 +250,7 @@ export async function POST(req: Request) {
       ruleVersion,
       clubPath,
       clubKhan: clubPath ? clubKhan : null,
+      clubBadge: clubPath ? clubBadge : null,
       clubCompleted,
       market,
       locale,
