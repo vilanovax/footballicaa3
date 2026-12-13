@@ -319,8 +319,6 @@ export type ClientQuestion = {
   prompt: string;
   category: string;
   options: { key: string; text: string }[];
-  /** Instant client ✓/✕; server remains source of truth on submit. */
-  correctKey: string;
   template?: string;
   difficulty?: string;
   payload?: unknown;
@@ -336,7 +334,6 @@ function toClientQuestions(rows: PlayableQuestion[]): ClientQuestion[] {
       prompt: client.prompt,
       category: client.category,
       options: client.options,
-      correctKey: client.correctKey,
       template: client.template,
       difficulty: client.difficulty,
       payload: client.payload,

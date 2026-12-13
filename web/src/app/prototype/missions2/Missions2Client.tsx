@@ -104,7 +104,7 @@ function kindBadge(mission: MissionItem) {
 }
 
 function rewardLine(m: MissionItem) {
-  const parts = [`+${m.xp.toLocaleString("fa-IR")} XP`];
+  const parts = [`+${m.xp.toLocaleString("fa-IR")} تجربه`];
   if (m.coin > 0) parts.push(`+${m.coin.toLocaleString("fa-IR")} سکه`);
   return parts.join(" · ");
 }
@@ -179,7 +179,7 @@ function ClaimVault({
             {items.length.toLocaleString("fa-IR")} جایزه آماده
           </div>
           <div className="mt-0.5 text-[10px] font-bold text-secondary">
-            مجموع +{totals.xp.toLocaleString("fa-IR")} XP
+            مجموع +{totals.xp.toLocaleString("fa-IR")} تجربه
             {totals.coin > 0 ? ` · +${totals.coin.toLocaleString("fa-IR")} سکه` : ""}
           </div>
         </div>

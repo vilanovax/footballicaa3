@@ -95,28 +95,30 @@ export type SessionUser = {
   updatedAt: Date;
 };
 
-const sessionByToken = new TtlCache<SessionUser | null>(SESSION_CACHE_TTL_MS, 800);
+/** Cache session→userId only. Wallet / name / records must stay fresh. */
+type SessionMeta = { userId: string; expiresAtMs: number };
+const sessionMetaByToken = new TtlCache<SessionMeta | null>(SESSION_CACHE_TTL_MS, 800);
 
 export function invalidateSessionCache(tokenOrHash?: string) {
   if (!tokenOrHash) {
-    sessionByToken.clear();
+    sessionMetaByToken.clear();
     return;
   }
-  sessionByToken.delete(tokenOrHash);
-  sessionByToken.delete(hashToken(tokenOrHash));
+  sessionMetaByToken.delete(tokenOrHash);
+  sessionMetaByToken.delete(hashToken(tokenOrHash));
 }
 
 async function loadSessionUserByToken(token: string): Promise<SessionUser | null> {
   const tokenHash = hashToken(token);
   try {
-    return await sessionByToken.getOrLoad(tokenHash, async () => {
+    const meta = await sessionMetaByToken.getOrLoad(tokenHash, async () => {
       const session = await prisma.authSession.findUnique({
         where: { token: tokenHash },
         select: {
           id: true,
           userId: true,
           expiresAt: true,
-          user: { select: SESSION_USER_SELECT },
+          user: { select: { isActive: true } },
         },
       });
       if (!session || session.expiresAt.getTime() < Date.now()) {
@@ -129,8 +131,23 @@ async function loadSessionUserByToken(token: string): Promise<SessionUser | null
         await prisma.authSession.deleteMany({ where: { userId: session.userId } }).catch(() => null);
         return null;
       }
-      return session.user;
+      return { userId: session.userId, expiresAtMs: session.expiresAt.getTime() };
     });
+    if (!meta) return null;
+    if (meta.expiresAtMs < Date.now()) {
+      sessionMetaByToken.delete(tokenHash);
+      return null;
+    }
+    // Always re-read user row — displayName / money / soloBestScore change mid-session.
+    const user = await prisma.user.findUnique({
+      where: { id: meta.userId },
+      select: SESSION_USER_SELECT,
+    });
+    if (!user || user.isActive === false) {
+      sessionMetaByToken.delete(tokenHash);
+      return null;
+    }
+    return user;
   } catch (error) {
     // Don't cache "logged out" on a blip — only skip this request.
     if (isDbUnreachable(error)) return null;

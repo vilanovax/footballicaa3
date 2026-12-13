@@ -33,7 +33,8 @@ const VisualAssetPanel = dynamic(
 const Q_COUNT = 10;
 const TIME_PER_Q = 15;
 /** Hold on revealed correct answer so the player can learn it. */
-const ANSWER_REVEAL_MS = 1000;
+/** Brief hold after server grades — long enough to read, short enough for rhythm. */
+const ANSWER_REVEAL_MS = 650;
 const LETTERS = ["الف", "ب", "ج", "د"];
 const KEY_BY_INDEX = ["A", "B", "C", "D"] as const;
 
@@ -276,7 +277,7 @@ export function ArenaClient() {
           ? "text-rating border-rating/50 bg-rating/15"
           : "text-primary border-primary/50 bg-primary/15",
         badge: isTacticalRanked
-          ? "Elo با انسان · اگر کسی نبود حریف جایگزین"
+          ? "رتبه با انسان · اگر کسی نبود حریف جایگزین"
           : "۳ انتخاب دسته · هر برد یک گل",
         kickCta: "سوت شروع · انتخاب دسته",
         exitNote: isTacticalRanked
@@ -289,9 +290,9 @@ export function ArenaClient() {
         titleEn: "RANKED",
         titleFa: "دوئل رتبه‌ای",
         accent: "text-rating border-rating/50 bg-rating/15",
-        badge: "تأثیر روی Elo",
+        badge: "تأثیر روی رتبه",
         kickCta: "سوت شروع · برو سؤال ۱",
-        exitNote: "خروج الان = بدون پاداش و بدون ثبت Elo",
+        exitNote: "خروج الان = بدون پاداش و بدون ثبت رتبه",
       };
     }
     if (mode === "friendly") {
@@ -301,14 +302,14 @@ export function ArenaClient() {
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: wantPrivate
           ? "کد دعوت · بدون صف عمومی"
-          : "بدون Elo · حریف آنلاین",
+          : "بدون رتبه · حریف آنلاین",
         kickCta: "سوت شروع · برو سؤال ۱",
         exitNote: "خروج الان = دوئل ثبت نمی‌شود",
       };
     }
     if (mode === "daily") {
       return {
-        titleEn: "DAILY",
+        titleEn: "چالش روزانه",
         titleFa: "چالش امروز",
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: "اسطوره‌های جام جهانی · ۱ تلاش",
@@ -675,8 +676,10 @@ export function ArenaClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, catParam, diffParam]);
 
+  const [reportOpen, setReportOpen] = useState(false);
+
   useEffect(() => {
-    if (phase !== "playing" || locked || ending) return;
+    if (phase !== "playing" || locked || ending || reportOpen) return;
     if (timerMode === "session") return;
     if (secondsPerQ <= 0) return;
     if (timeLeft <= 0) {
@@ -690,7 +693,7 @@ export function ArenaClient() {
     }, 1000);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending]);
+  }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending, reportOpen]);
 
   useEffect(() => {
     if (phase !== "playing" || ending || timerMode !== "session") return;
@@ -1472,8 +1475,8 @@ export function ArenaClient() {
     let tacticalCategory: string | null = null;
     const actionGen = ++actionGenRef.current;
 
-    // Instant ✓/✕ from deck key — do not wait on the network for status paint.
-    const localCorrect = q.correctKey ? q.correctKey.toUpperCase() : null;
+    // Never trust a client-side answer key — /start no longer ships correctKey.
+    const localCorrect: string | null = null;
     let paintedInstant = false;
     let nextScore = score;
     let nextCorrect = correctCount;
@@ -2304,7 +2307,7 @@ export function ArenaClient() {
                   {faNum(roundResult.goalsYou)}
                 </div>
               </div>
-              <div className="waiting-vs-badge">VS</div>
+              <div className="waiting-vs-badge">در برابر</div>
               <div className="rounded-2xl border border-rating/40 bg-rating/10 px-2 py-3">
                 <div className="text-[10px] font-bold text-secondary">حریف</div>
                 <div className="tactic-round-goal mt-1 text-rating">
@@ -2499,7 +2502,7 @@ export function ArenaClient() {
     const meSub = isHigherDuel
       ? `بهترین ${faNum(meHigherBest)}`
       : isDuel
-        ? `Elo ${faNum(meRating)}`
+        ? `رتبه ${faNum(meRating)}`
         : isDaily
           ? "تلاش آزاد"
           : isHigher
@@ -2659,7 +2662,7 @@ export function ArenaClient() {
                   <div className="num-fa text-[9px] font-bold text-primary">{meSub}</div>
                 </div>
 
-                <div className="waiting-vs-badge">VS</div>
+                <div className="waiting-vs-badge">در برابر</div>
 
                 <div className="arena-fighter arena-fighter-foe">
                   <PlayerAvatar
@@ -3167,6 +3170,7 @@ export function ArenaClient() {
             questionId={q.id}
             resetKey={`${q.id}-${index}`}
             className="mt-2"
+            onOpenChange={setReportOpen}
           />
         </div>
 

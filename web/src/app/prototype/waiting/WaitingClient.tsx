@@ -582,7 +582,7 @@ export function WaitingClient() {
               <p className="num-fa text-[10px] font-bold text-primary">{meScoreLabel}</p>
             </div>
 
-            <div className="waiting-vs-badge">VS</div>
+            <div className="waiting-vs-badge">در برابر</div>
 
             <div
               className={`waiting-seat ${

@@ -243,7 +243,7 @@ function ClaimRow({
       <div className="min-w-0 flex-1">
         <div className="truncate text-[11px] font-black text-text">جایزه آماده</div>
         <div className="text-[10px] font-bold text-secondary">
-          +{mission.xp.toLocaleString("fa-IR")} XP · +{mission.coin.toLocaleString("fa-IR")} سکه
+          +{mission.xp.toLocaleString("fa-IR")} تجربه · +{mission.coin.toLocaleString("fa-IR")} سکه
         </div>
       </div>
       <button
@@ -342,7 +342,7 @@ function RetentionStrip({
             <div className="text-[12px] font-black text-text">خوش برگشتی</div>
             <div className="text-[10px] font-bold text-secondary">
               {comeback.gapDays.toLocaleString("fa-IR")}+ روز نبودی · +
-              {comeback.reward.xp.toLocaleString("fa-IR")} XP · +
+              {comeback.reward.xp.toLocaleString("fa-IR")} تجربه · +
               {comeback.reward.coin.toLocaleString("fa-IR")} سکه
             </div>
           </div>
@@ -367,7 +367,7 @@ function RetentionStrip({
           </div>
           <div className="truncate text-[10px] font-bold text-secondary">
             {canCheckIn
-              ? `جایزه امروز · +${retention.checkInReward.xp.toLocaleString("fa-IR")} XP · +${retention.checkInReward.coin.toLocaleString("fa-IR")} سکه`
+              ? `جایزه امروز · +${retention.checkInReward.xp.toLocaleString("fa-IR")} تجربه · +${retention.checkInReward.coin.toLocaleString("fa-IR")} سکه`
               : `رکورد ${retention.streakBest.toLocaleString("fa-IR")} · فردا ادامه بده`}
           </div>
         </div>
@@ -426,7 +426,7 @@ function DailyHero({
       <div className="relative z-10 mb-3 flex items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="angled-tag rounded-md border border-coin/50 bg-coin/20 px-2.5 py-0.5">
-            <span className="text-[10px] font-black tracking-wide text-coin">DAILY</span>
+            <span className="text-[10px] font-black tracking-wide text-coin">چالش روزانه</span>
           </span>
           <span className="rounded-md border border-border/50 bg-bg/40 px-2 py-0.5 text-[10px] font-black text-text">
             {modeChip(mode)}
@@ -629,7 +629,7 @@ function DuelHero({
                     <div className="mt-1.5 text-[10px] font-black text-text">شما</div>
                   </div>
                   <div className="waiting-vs-badge shrink-0" aria-hidden>
-                    VS
+                    در برابر
                   </div>
                   <div className="home-duel-fighter">
                     <PlayerAvatar
@@ -865,9 +865,13 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   }, [initial.authed, router]);
 
   useEffect(() => {
-    if (livePlayer?.needsOnboarding) {
-      router.replace("/prototype/onboarding?next=/prototype/home2");
+    if (!livePlayer?.needsOnboarding) return;
+    try {
+      if (sessionStorage.getItem("footballica.onboarding.skip") === "1") return;
+    } catch {
+      /* ignore */
     }
+    router.replace("/prototype/onboarding?next=/prototype/home2");
   }, [livePlayer?.needsOnboarding, router]);
 
   const applyMine = useCallback((data: MinePayload) => {
@@ -951,8 +955,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       const coin = data.reward?.coin ?? 0;
       setRetentionFlash(
         action === "comeback"
-          ? `برگشت ثبت شد · +${faNum(xp)} XP`
-          : `چک‌این · روز ${faNum(data.streak ?? 0)} · +${faNum(xp)} XP · +${faNum(coin)} سکه`,
+          ? `برگشت ثبت شد · +${faNum(xp)} تجربه`
+          : `چک‌این · روز ${faNum(data.streak ?? 0)} · +${faNum(xp)} تجربه · +${faNum(coin)} سکه`,
       );
       window.dispatchEvent(new Event("footballica-profile-updated"));
       await Promise.all([refreshRetention(), refreshLivePlayer()]);

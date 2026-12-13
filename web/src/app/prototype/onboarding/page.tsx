@@ -8,7 +8,15 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BrandLogo } from "@/components/prototype/BrandLogo";
 import { EmeraldButton, DarkButton } from "@/components/prototype/ui";
-import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
+import {
+  useLivePlayer,
+  type LivePlayer,
+} from "@/components/prototype/LivePlayerContext";
+import { leagueFromRating, leagueLabelFa } from "@/lib/league";
+import { isPlaceholderDisplayName } from "@/lib/phone-mask";
+import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
+
+export const ONBOARDING_SKIP_KEY = "footballica.onboarding.skip";
 
 function safeNext(raw: string | null) {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/prototype/home2";
@@ -20,45 +28,92 @@ function OnboardingForm() {
   const router = useRouter();
   const params = useSearchParams();
   const nextPath = safeNext(params.get("next"));
-  const { player, ready, refresh } = useLivePlayer();
+  const { player, ready, refresh, applyPlayer } = useLivePlayer();
 
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || done) return;
     if (!player) {
       router.replace(`/prototype/login?next=${encodeURIComponent("/prototype/onboarding")}`);
       return;
     }
     if (!player.needsOnboarding) {
       router.replace(nextPath);
-      return;
     }
-    if (!displayName && player.displayName) {
-      setDisplayName(player.displayName.replace(/^بازیکن\s*/u, "").trim() || "");
-    }
-  }, [ready, player, router, nextPath, displayName]);
+  }, [ready, player, router, nextPath, done]);
 
   async function save() {
     setError("");
+    const name = displayName.trim();
+    if (name.length < 2) {
+      setError("نام باید حداقل ۲ کاراکتر باشد");
+      return;
+    }
+    if (isPlaceholderDisplayName(name)) {
+      setError("یک نام واقعی‌تر بگذار — نه همان «بازیکن ####»");
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          displayName: displayName.trim(),
+          displayName: name,
           username: username.trim() || "",
         }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        user?: {
+          displayName: string;
+          username?: string | null;
+          avatarKey?: string | null;
+          level: number;
+          xp: number;
+          coin: number;
+          money: number;
+          fan: number;
+          ratingClassic: number;
+          soloBestScore?: number;
+          needsOnboarding?: boolean;
+        };
+      };
+      if (!res.ok || !data.ok || !data.user) {
         setError(data.error || "ذخیره نشد");
         return;
       }
+      const u = data.user;
+      const league = leagueFromRating(u.ratingClassic);
+      const next: LivePlayer = {
+        displayName: u.displayName,
+        avatarKey: u.avatarKey ?? null,
+        level: u.level,
+        xp: u.xp,
+        xpNext: xpToNextLevel(u.xp, DEFAULT_XP_PER_LEVEL),
+        league,
+        leagueFa: leagueLabelFa(league),
+        ratingClassic: u.ratingClassic,
+        soloBestScore: u.soloBestScore ?? player?.soloBestScore ?? 0,
+        higherBestStreak: player?.higherBestStreak ?? 0,
+        coin: u.coin,
+        money: u.money,
+        fan: u.fan,
+        needsOnboarding: false,
+      };
+      applyPlayer(next);
+      try {
+        sessionStorage.removeItem(ONBOARDING_SKIP_KEY);
+      } catch {
+        /* ignore */
+      }
+      setDone(true);
       await refresh();
       window.dispatchEvent(new Event("footballica-profile-updated"));
       router.replace(nextPath);
@@ -70,10 +125,19 @@ function OnboardingForm() {
   }
 
   function skip() {
+    try {
+      sessionStorage.setItem(ONBOARDING_SKIP_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    if (player) {
+      applyPlayer({ ...player, needsOnboarding: false });
+    }
+    setDone(true);
     router.replace(nextPath);
   }
 
-  if (!ready || !player?.needsOnboarding) {
+  if (!ready || (!player?.needsOnboarding && !done)) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center text-sm font-bold text-secondary">
         …
@@ -91,7 +155,7 @@ function OnboardingForm() {
         <p className="text-[11px] font-black text-primary">خوش اومدی به فوتبالیکا</p>
         <h1 className="mt-1 font-display text-2xl font-black text-text">اسمتو بذار روی زمین</h1>
         <p className="mt-2 text-[12px] font-bold leading-relaxed text-secondary">
-          قبل از سوت اول، یک نام نمایشی انتخاب کن تا توی رتبه و نتیجه خام «بازیکن»
+          قبل از سوت اول یک نام نمایشی تازه بنویس تا توی رتبه و نتیجه خام «بازیکن»
           نباشی.
         </p>
 
@@ -104,6 +168,7 @@ function OnboardingForm() {
             placeholder="مثلاً امیررامتین"
             autoComplete="nickname"
             maxLength={24}
+            autoFocus
           />
         </label>
 

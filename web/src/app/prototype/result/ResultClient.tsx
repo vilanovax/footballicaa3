@@ -137,7 +137,7 @@ type DuelResultState = {
  */
 export function ResultClient() {
   const params = useSearchParams();
-  const { player: livePlayer } = useLivePlayer();
+  const { player: livePlayer, refresh: refreshLivePlayer } = useLivePlayer();
   const mode = params.get("mode") ?? "solo";
   const matchId = params.get("matchId");
   const clubMode = params.get("club") === "1";
@@ -182,6 +182,11 @@ export function ResultClient() {
     mode === "higher-duel" ||
     categoryRival ||
     (tactical && mode !== "tactical-ranked");
+
+  useEffect(() => {
+    // Pull fresh wallet / soloBestScore after finishSoloMatch writes.
+    void refreshLivePlayer();
+  }, [refreshLivePlayer, matchId]);
 
   useEffect(() => {
     if (!clubMode || !matchId) return;
@@ -1136,7 +1141,7 @@ export function ResultClient() {
         <section className="rounded-2xl border border-dashed border-border/55 bg-bg/30 px-3 py-3 text-center">
           <div className="text-sm font-black text-text">تمرین · بدون جایزه</div>
           <p className="mt-1 text-[11px] font-bold text-secondary">
-            XP / سکه / میشن واریز نمی‌شود
+            تجربه / سکه / میشن واریز نمی‌شود
           </p>
         </section>
       ) : null}
@@ -1158,7 +1163,7 @@ export function ResultClient() {
               [
                 {
                   key: "xp",
-                  label: "XP",
+                  label: "تجربه",
                   icon: "✦",
                   value: shownXp,
                   tone: "text-xp",
@@ -1249,23 +1254,23 @@ export function ResultClient() {
           {ranked && eloBefore != null && eloDelta != null && eloAfter != null ? (
             <p className="mt-2.5 rounded-xl border border-rating/35 bg-rating/10 px-3 py-2 text-center text-xs font-black text-rating">
               <span className="num-fa">
-                Elo {faNum(eloBefore)} → {faNum(eloAfter)} ({faSigned(eloDelta)})
+                رتبه {faNum(eloBefore)} → {faNum(eloAfter)} ({faSigned(eloDelta)})
               </span>
             </p>
           ) : mode === "tactical-ranked" && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
               تاکتیک رتبه‌ای ·{" "}
               {duel?.match?.isBotMatch
-                ? "بدون تغییر Elo"
-                : "بدون Elo ثبت‌شده"}
+                ? "بدون تغییر رتبه"
+                : "بدون رتبه ثبت‌شده"}
             </p>
           ) : tactical && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
-              تاکتیک · گل راند · بدون Elo
+              تاکتیک · گل راند · بدون رتبه
             </p>
           ) : friendly && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
-              دوستانه · بدون Elo
+              دوستانه · بدون رتبه
             </p>
           ) : clubMode && clubFailed ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
@@ -1273,7 +1278,7 @@ export function ResultClient() {
             </p>
           ) : solo && mode === "solo" ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
-              بدون Elo · پول قابل ذخیره در گاوصندوق
+              بدون رتبه · پول قابل ذخیره در گاوصندوق
             </p>
           ) : null}
         </section>

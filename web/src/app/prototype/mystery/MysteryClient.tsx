@@ -517,7 +517,7 @@ export default function MysteryClient() {
         {finished.rewards ? (
           <div className="grid grid-cols-3 gap-2 text-center text-xs font-black">
             <div className="rounded-xl border border-border/50 bg-bg/40 py-2">
-              XP {faNum(finished.rewards.xp)}
+              تجربه {faNum(finished.rewards.xp)}
             </div>
             <div className="rounded-xl border border-border/50 bg-bg/40 py-2">
               سکه {faNum(finished.rewards.coin)}

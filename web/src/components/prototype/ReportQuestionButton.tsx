@@ -8,6 +8,8 @@ type ReportQuestionButtonProps = {
   /** Reset panel when the arena advances to another question. */
   resetKey?: string | number;
   className?: string;
+  /** Pause arena timer while the report sheet is open. */
+  onOpenChange?: (open: boolean) => void;
 };
 
 /**
@@ -18,6 +20,7 @@ export function ReportQuestionButton({
   questionId,
   resetKey,
   className = "",
+  onOpenChange,
 }: ReportQuestionButtonProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,14 +29,20 @@ export function ReportQuestionButton({
   const [picked, setPicked] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
+  function setPanelOpen(next: boolean) {
+    setOpen(next);
+    onOpenChange?.(next);
+  }
+
   useEffect(() => {
     setOpen(false);
+    onOpenChange?.(false);
     setBusy(false);
     setMsg("");
     setNote("");
     setPicked(null);
     setSent(false);
-  }, [questionId, resetKey]);
+  }, [questionId, resetKey, onOpenChange]);
 
   if (!questionId) return null;
 
@@ -57,7 +66,7 @@ export function ReportQuestionButton({
         return;
       }
       setSent(true);
-      setOpen(false);
+      setPanelOpen(false);
       setNote("");
       setMsg("ثبت شد — تیم محتوا می‌بیند");
     } catch {
@@ -80,7 +89,7 @@ export function ReportQuestionButton({
           onClick={() => {
             if (sent) return;
             setMsg("");
-            setOpen((v) => !v);
+            setPanelOpen(!open);
           }}
         >
           {sent ? "گزارش شد" : open ? "بستن" : "گزارش سؤال"}
@@ -140,7 +149,7 @@ export function ReportQuestionButton({
               className="report-q-cancel"
               disabled={busy}
               onClick={() => {
-                setOpen(false);
+                setPanelOpen(false);
                 setPicked(null);
                 setNote("");
                 setMsg("");

@@ -9,6 +9,7 @@ import {
   getVaultTierFromList,
   type VaultTier,
 } from "@/lib/vault";
+import { useLivePlayer } from "./LivePlayerContext";
 import { EmeraldButton, GoldButton } from "./ui";
 
 function formatMoney(n: number) {
@@ -123,6 +124,7 @@ export function VaultPanel({
   /** Profile fold: show a slim summary until the player opens the vault. */
   startCollapsed?: boolean;
 } = {}) {
+  const { applyPlayer } = useLivePlayer();
   const [wallet, setWallet] = useState(0);
   const [stored, setStored] = useState(0);
   const [level, setLevel] = useState(1);
@@ -136,9 +138,15 @@ export function VaultPanel({
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState("");
 
-  const apply = useCallback((data: VaultPayload) => {
-    applySnap(data, { setWallet, setStored, setLevel, setTiers });
-  }, []);
+  const apply = useCallback(
+    (data: VaultPayload) => {
+      applySnap(data, { setWallet, setStored, setLevel, setTiers });
+      if (typeof data.money === "number") {
+        applyPlayer((prev) => (prev ? { ...prev, money: data.money! } : prev));
+      }
+    },
+    [applyPlayer],
+  );
 
   const load = useCallback(async () => {
     setLoading(true);

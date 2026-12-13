@@ -65,7 +65,7 @@ const EARN_LANES = [
   {
     href: "/prototype/solo",
     title: "سولو کلاسیک",
-    blurb: "۱۰ سؤال · پاداش سکه و XP",
+    blurb: "۱۰ سؤال · پاداش سکه و تجربه",
     cta: "برو بازی",
     tone: "emerald" as const,
   },

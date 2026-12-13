@@ -291,7 +291,7 @@ export default function ProfilePage() {
           name={view.displayName}
           title={cardTitle}
           handle={handleClean}
-          status={`Elo ${view.ratingClassic.toLocaleString("fa-IR")} · آنلاین`}
+          status={`رتبه ${view.ratingClassic.toLocaleString("fa-IR")} · آنلاین`}
           statusColor="#69dda0"
           contactText="ویرایش"
           onContactClick={() => {

@@ -30,7 +30,7 @@ export function pickRandom<T>(items: T[], count: number): T[] {
   return copy.slice(0, count);
 }
 
-/** Lean row for deck building. `correctKey` is optional — only loaded when needed for instant client feedback. */
+/** Lean row for deck building. `correctKey` stays server-side for grading. */
 export type PlayableQuestion = {
   id: string;
   key: string;
@@ -168,8 +168,8 @@ export function primaryCategoryTitle(q: PlayableQuestion) {
 
 /**
  * Client deck question.
- * Sends `correctKey` for instant ✓/✕ paint; never sends HL numeric answers in payload.
- * Server submit remains authoritative for score / rewards.
+ * Never ships `correctKey` — answers are graded only by /answer after submit.
+ * Never sends HL numeric answers in payload either.
  */
 export function toClientQuestion(
   q: PlayableQuestion,
@@ -185,7 +185,6 @@ export function toClientQuestion(
   template: QuestionTemplate;
   options: { key: string; text: string }[];
   payload: unknown;
-  correctKey: string;
 } {
   let payload: unknown = null;
   if (q.template === "CAREER_PATH" && q.payload && typeof q.payload === "object") {
@@ -296,6 +295,5 @@ export function toClientQuestion(
     template: q.template,
     options,
     payload,
-    correctKey: (q.correctKey ?? "A").toUpperCase(),
   };
 }

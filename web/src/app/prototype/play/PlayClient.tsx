@@ -375,7 +375,7 @@ function ObligationHero({ turns }: { turns: DuelItem[] }) {
             <div className="mt-1.5 text-[11px] font-black text-text">تو</div>
           </div>
           <div className="play-vs-badge" aria-hidden>
-            VS
+            در برابر
           </div>
           <div className="flex-1 text-center">
             {waitingOpp ? (
@@ -523,7 +523,7 @@ function RankedClimbHero() {
               دوئل رنکد
             </h1>
             <p className="mt-1 text-xs font-bold text-secondary">
-              کلاسیک · تأثیر روی Elo{" "}
+              کلاسیک · تأثیر روی رتبه{" "}
               <strong className="tabular-nums text-rating">
                 {rating.toLocaleString("fa-IR")}
               </strong>

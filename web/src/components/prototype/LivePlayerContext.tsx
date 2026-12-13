@@ -34,6 +34,8 @@ type LivePlayerContextValue = {
   player: LivePlayer | null;
   ready: boolean;
   refresh: () => Promise<void>;
+  /** Optimistic / post-mutation apply (onboarding, vault, match end). */
+  applyPlayer: (next: LivePlayer | ((prev: LivePlayer | null) => LivePlayer | null)) => void;
 };
 
 const LivePlayerContext = createContext<LivePlayerContextValue | null>(null);
@@ -41,6 +43,13 @@ const LivePlayerContext = createContext<LivePlayerContextValue | null>(null);
 export function LivePlayerProvider({ children }: { children: ReactNode }) {
   const [player, setPlayer] = useState<LivePlayer | null>(null);
   const [ready, setReady] = useState(false);
+
+  const applyPlayer = useCallback(
+    (next: LivePlayer | ((prev: LivePlayer | null) => LivePlayer | null)) => {
+      setPlayer(next);
+    },
+    [],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -101,8 +110,8 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo(
-    () => ({ player, ready, refresh }),
-    [player, ready, refresh],
+    () => ({ player, ready, refresh, applyPlayer }),
+    [player, ready, refresh, applyPlayer],
   );
 
   return (

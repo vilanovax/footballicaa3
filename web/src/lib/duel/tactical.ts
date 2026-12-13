@@ -92,8 +92,6 @@ export type TacticalQuestion = {
   prompt: string;
   category: string;
   options: { key: string; text: string }[];
-  /** Enables instant ✓/✕ on the client; server still authoritative on submit. */
-  correctKey: string;
 };
 
 type RoundCall = "win0" | "win1" | "draw" | null;
@@ -116,7 +114,6 @@ function toQuestions(rows: PlayableQuestion[], startIndex: number): TacticalQues
       { key: "C", text: q.optionC },
       { key: "D", text: q.optionD },
     ],
-    correctKey: (q.correctKey ?? "A").toUpperCase(),
   }));
 }
 

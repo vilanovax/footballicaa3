@@ -38,7 +38,7 @@ function boardValue(row: { rating: number; xp: number; streak?: number }, board:
 
 function boardUnit(board: Board) {
   if (isHigherBoard(board)) return "زنجیره";
-  return board === "rating" ? "امتیاز" : "XP";
+  return board === "rating" ? "امتیاز" : "تجربه";
 }
 
 const NEIGHBOR_RADIUS = 2;
