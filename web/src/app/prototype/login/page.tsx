@@ -71,9 +71,19 @@ function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone, otp }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        needsOnboarding?: boolean;
+      };
       if (!res.ok || !data.ok) {
         setError(data.error || "کد نادرست است");
+        return;
+      }
+      if (data.needsOnboarding) {
+        router.push(
+          `/prototype/onboarding?next=${encodeURIComponent(nextPath)}`,
+        );
         return;
       }
       router.push(nextPath);

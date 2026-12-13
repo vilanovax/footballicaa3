@@ -498,6 +498,10 @@ function ActiveMatchesInbox({
 }
 
 function RankedClimbHero() {
+  const { player: livePlayer } = useLivePlayer();
+  const rating = livePlayer?.ratingClassic ?? demoPlayer.rating;
+  const league = livePlayer?.leagueFa ?? livePlayer?.league ?? "—";
+
   return (
     <section className="play-stage animate-fade-pop" aria-labelledby="play2-hook">
       <div className="play-stage-lights play-stage-lights-ranked" aria-hidden />
@@ -521,13 +525,13 @@ function RankedClimbHero() {
             <p className="mt-1 text-xs font-bold text-secondary">
               کلاسیک · تأثیر روی Elo{" "}
               <strong className="tabular-nums text-rating">
-                {demoPlayer.rating.toLocaleString("fa-IR")}
+                {rating.toLocaleString("fa-IR")}
               </strong>
             </p>
           </div>
           <div className="shrink-0 rounded-2xl border border-rating/40 bg-rating/10 px-2.5 py-2 text-center">
             <div className="text-[9px] font-bold text-rating/80">لیگ</div>
-            <div className="text-[11px] font-black text-rating">{demoPlayer.league}</div>
+            <div className="text-[11px] font-black text-rating">{league}</div>
           </div>
         </div>
 

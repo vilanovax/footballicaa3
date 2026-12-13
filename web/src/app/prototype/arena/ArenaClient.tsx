@@ -8,6 +8,7 @@ import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { ReportQuestionButton } from "@/components/prototype/ReportQuestionButton";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
+import { completeSoloMatchClient } from "@/lib/solo-complete-client";
 import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPanel";
 import { TacticFolderPick } from "@/components/prototype/TacticFolderPick";
 import { BadgeMedal } from "@/components/prototype/BadgeMedal";
@@ -31,6 +32,8 @@ const VisualAssetPanel = dynamic(
 
 const Q_COUNT = 10;
 const TIME_PER_Q = 15;
+/** Hold on revealed correct answer so the player can learn it. */
+const ANSWER_REVEAL_MS = 1000;
 const LETTERS = ["الف", "ب", "ج", "د"];
 const KEY_BY_INDEX = ["A", "B", "C", "D"] as const;
 
@@ -196,6 +199,7 @@ export function ArenaClient() {
     titleFa: string;
     khan: number;
   } | null>(null);
+  const [clubTitleFa, setClubTitleFa] = useState<string | null>(null);
   const [lifelines, setLifelines] = useState({ skip: 0, eliminate: 0, extraLife: 0 });
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
   const [lifelineBusy, setLifelineBusy] = useState(false);
@@ -459,17 +463,18 @@ export function ArenaClient() {
         clubBadge?.titleFa?.split("·").pop()?.trim() ||
         clubBadge?.titleFa ||
         `بج خان ${clubKhan}`;
+      const clubName = clubTitleFa ? ` · ${clubTitleFa}` : "";
       return {
-        titleEn: "CLUB PATH",
+        titleEn: "مسیر باشگاه",
         titleFa: "مسیر باشگاه",
         accent: "text-coin border-coin/50 bg-coin/15",
-        badge: `خان ${clubKhan} از ۷ · جایزه: ${prize}`,
+        badge: `خان ${clubKhan} از ۷ · جایزه: ${prize}${clubName}`,
         kickCta: `سوت شروع · خان ${clubKhan}`,
         exitNote: "خروج الان = اگر خان پاک نشود روی همین خان می‌مانی",
       };
     }
     return {
-      titleEn: "SOLO",
+      titleEn: "سولو",
       titleFa: "سولو کلاسیک",
       accent: "text-primary border-primary/50 bg-primary/15",
       badge: `بانک آنلاین · رکورد${catLabel}${diffLabel}`,
@@ -500,6 +505,7 @@ export function ArenaClient() {
     clubPath,
     clubKhan,
     clubBadge,
+    clubTitleFa,
     catParam,
     diffParam,
   ]);
@@ -597,10 +603,11 @@ export function ArenaClient() {
     setHiddenKeys([]);
   }, [index]);
 
-  // Prefetch prize badge for Club Path kickoff (before /solo/start).
+  // Prefetch prize badge + Persian club title for Club Path kickoff (before /solo/start).
   useEffect(() => {
     if (!catParam?.startsWith("club-")) {
       setClubBadge(null);
+      setClubTitleFa(null);
       return;
     }
     let cancelled = false;
@@ -614,6 +621,7 @@ export function ArenaClient() {
           ok?: boolean;
           clubs?: {
             slug: string;
+            titleFa?: string;
             currentKhan: number;
             nextBadge?: { code: string; titleFa: string; khan: number } | null;
           }[];
@@ -621,6 +629,7 @@ export function ArenaClient() {
         };
         if (cancelled || !res.ok || !data.ok) return;
         const club = data.clubs?.find((c) => c.slug === catParam);
+        if (club?.titleFa) setClubTitleFa(club.titleFa);
         if (club?.nextBadge) {
           setClubKhan(club.currentKhan);
           setClubBadge(club.nextBadge);
@@ -869,6 +878,7 @@ export function ArenaClient() {
           lives?: number | null;
           clubPath?: boolean;
           clubKhan?: number | null;
+          clubTitleFa?: string | null;
           clubBadge?: { code: string; titleFa: string; khan: number } | null;
           lifelines?: { skip?: number; eliminate?: number; extraLife?: number };
         };
@@ -892,6 +902,9 @@ export function ArenaClient() {
         }
         setClubPath(Boolean(data.clubPath));
         if (typeof data.clubKhan === "number") setClubKhan(data.clubKhan);
+        if (typeof data.clubTitleFa === "string" && data.clubTitleFa.trim()) {
+          setClubTitleFa(data.clubTitleFa.trim());
+        }
         if (data.clubBadge && typeof data.clubBadge.titleFa === "string") {
           setClubBadge(data.clubBadge);
         } else {
@@ -1296,6 +1309,7 @@ export function ArenaClient() {
     if (clubPath) {
       qs.set("club", "1");
       if (catParam) qs.set("cat", catParam);
+      if (clubTitleFa) qs.set("clubTitle", clubTitleFa);
     }
     router.push(`/prototype/result?${qs.toString()}`);
   }
@@ -1306,11 +1320,7 @@ export function ArenaClient() {
     // Solo Higher: persist streak so far, then leave — don't orphan a PLAYING match.
     if (isHigherSolo && matchId) {
       try {
-        await fetch("/api/solo/complete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ matchId }),
-        });
+        await completeSoloMatchClient(matchId);
       } catch {
         /* home anyway */
       }
@@ -1323,11 +1333,7 @@ export function ArenaClient() {
       return;
     }
     if (isSolo && matchId) {
-      void fetch("/api/solo/complete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ matchId }),
-      }).catch(() => {});
+      void completeSoloMatchClient(matchId).catch(() => {});
     }
     router.push("/prototype/home2");
   }
@@ -1338,13 +1344,9 @@ export function ArenaClient() {
     setLocked(true);
     const finalScore = score;
     const finalCorrect = correctCount;
-    // Navigate first — rewards finalize in background (idempotent).
+    // Navigate first — rewards finalize in background (idempotent + single-flight).
     if (matchId) {
-      void fetch("/api/solo/complete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ matchId }),
-      }).catch(() => {
+      void completeSoloMatchClient(matchId).catch(() => {
         /* result still uses local totals */
       });
     }
@@ -1603,7 +1605,7 @@ export function ArenaClient() {
         answerInFlightRef.current = false;
         clearAnswerPaint();
         setIndex((i) => i + 1);
-      }, 900);
+      }, ANSWER_REVEAL_MS);
       return;
     }
 
@@ -1690,7 +1692,7 @@ export function ArenaClient() {
         }
         clearAnswerPaint();
         setIndex((i) => i + 1);
-      }, 900);
+      }, ANSWER_REVEAL_MS);
       return;
     }
 
@@ -1724,7 +1726,7 @@ export function ArenaClient() {
           /* advance already scheduled; complete safety on finish */
         });
 
-      const delayMs = isSpeed ? 180 : isStreak ? 280 : isSurvival ? 300 : 320;
+      const delayMs = isSpeed ? 180 : ANSWER_REVEAL_MS;
       window.setTimeout(() => {
         if (actionGen !== actionGenRef.current) return;
         const livesDead = isLivesMode && nextLives <= 0;
@@ -1735,13 +1737,8 @@ export function ArenaClient() {
             void endMatchEarly();
             return;
           }
-          if (matchId) {
-            void fetch("/api/solo/complete", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ matchId }),
-            }).catch(() => {});
-          }
+          // /api/solo/answer already finishes the match on last question.
+          // Club result page may call complete once more (single-flight) for path snapshot.
           finish(runningScore, nextCorrect, { matchId });
           return;
         }
@@ -1796,7 +1793,7 @@ export function ArenaClient() {
           soloDone = Boolean(typed.done || typed.timedOutSession || isLastDeckQuestion);
         }
       } else if (isTactical && matchId) {
-        const minDelay = new Promise<void>((r) => window.setTimeout(r, 260));
+        const minDelay = new Promise<void>((r) => window.setTimeout(r, ANSWER_REVEAL_MS));
         const [{ res, data }] = await Promise.all([
           fetchJsonWithTimeout(
             "/api/duel/answer",
@@ -1883,7 +1880,7 @@ export function ArenaClient() {
         }
         if (typed.elo) duelElo = typed.elo;
       } else if (isDuel && matchId) {
-        const minDelay = new Promise<void>((r) => window.setTimeout(r, 280));
+        const minDelay = new Promise<void>((r) => window.setTimeout(r, ANSWER_REVEAL_MS));
         const [{ res, data }] = await Promise.all([
           fetchJsonWithTimeout(
             "/api/duel/answer",
@@ -2041,17 +2038,9 @@ export function ArenaClient() {
 
     setAnswers(nextAnswers);
 
-    // Duel/tactical already waited minDelay in parallel with the API.
+    // Duel/tactical already waited ANSWER_REVEAL_MS in parallel with the API.
     const delayMs =
-      isTactical || isDuel
-        ? 0
-        : isSpeed
-          ? 180
-          : isStreak
-            ? 280
-            : isSurvival
-              ? 300
-              : 320;
+      isTactical || isDuel ? 0 : isSpeed ? 180 : ANSWER_REVEAL_MS;
     window.setTimeout(() => {
       if (actionGen !== actionGenRef.current) return;
       const livesDead = isLivesMode && nextLives <= 0;
@@ -2106,13 +2095,7 @@ export function ArenaClient() {
           return;
         }
         answerInFlightRef.current = false;
-        if (isSolo && matchId) {
-          void fetch("/api/solo/complete", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ matchId }),
-          }).catch(() => {});
-        }
+        // Natural end: solo/answer already called finishSoloMatch when done=true.
         if (isDuel && duelGridOpened && matchId) {
           void (async () => {
             try {
@@ -2522,7 +2505,7 @@ export function ArenaClient() {
           : isHigher
             ? `بهترین ${faNum(meHigherBest)}`
             : `بهترین ${faNum(meBest)}`;
-    const secsPerQ = isCareer ? 12 : TIME_PER_Q;
+    const secsPerQ = secondsPerQ > 0 ? secondsPerQ : isCareer ? 12 : TIME_PER_Q;
     const ruleChips = isCategoryRival
       ? [
           { k: "pick", t: "۳ پیشنهاد", s: "یک دسته قفل" },
@@ -2549,7 +2532,7 @@ export function ArenaClient() {
             ]
         : isDaily
           ? [
-              { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(TIME_PER_Q)}ث` },
+              { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(secsPerQ)}ث` },
               { k: "try", t: "۱ تلاش", s: "امروز" },
               { k: "board", t: "جدول", s: "لیدربورد روزانه" },
             ]
@@ -2563,7 +2546,9 @@ export function ArenaClient() {
               {
                 k: "q",
                 t: `${faNum(
-                  isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
+                  clubPath
+                    ? totalQ || Q_COUNT
+                    : isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
                     ? 8
                     : isSpeed
                         ? 0
@@ -2581,7 +2566,9 @@ export function ArenaClient() {
                       ? "یک اشتباه = پایان"
                       : isPractice
                         ? "بدون جایزه"
-                        : `${faNum(secsPerQ)}ث / سؤال`,
+                        : clubPath
+                          ? `${faNum(secsPerQ)}ث / سؤال · ${faNum(maxLives || 3)} جان`
+                          : `${faNum(secsPerQ)}ث / سؤال`,
               },
               {
                 k: "mode",
@@ -2623,10 +2610,10 @@ export function ArenaClient() {
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="arena-kickoff-whistle">
                   <span className="arena-live-dot" aria-hidden />
-                  KICKOFF
+                  سوت شروع
                 </span>
                 <span className={`rounded-md border px-1.5 py-0.5 ${modeMeta.accent}`}>
-                  <span className="text-[9px] font-black">{modeMeta.titleEn}</span>
+                  <span className="text-[9px] font-black">{modeMeta.titleFa}</span>
                 </span>
               </div>
             </div>

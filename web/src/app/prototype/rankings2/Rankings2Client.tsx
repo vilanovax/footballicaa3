@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import type { LeaderboardBoard } from "@/lib/leaderboard";
+import { leagueLabelFa } from "@/lib/league";
 import type { RankingsBootstrap } from "@/lib/player-bootstrap";
 
 type Board = LeaderboardBoard;
@@ -243,7 +244,7 @@ function rowsFromBootstrap(initial: RankingsBootstrap): BoardRow[] {
     rating: row.rating,
     xp: row.xp,
     streak: "streak" in row ? Number(row.streak) || 0 : 0,
-    league: row.league,
+    league: leagueLabelFa(row.league),
     delta: row.delta ?? "0",
     me: row.me,
     displayRank: row.rank,
@@ -355,7 +356,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         rating: meMeta.rating,
         xp: meMeta.xp,
         streak: meMeta.streak,
-        league: meMeta.league,
+        league: leagueLabelFa(meMeta.league),
         delta: "0",
         me: true,
       } satisfies BoardRow;

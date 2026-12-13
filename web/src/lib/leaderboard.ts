@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { leagueFromRating } from "@/lib/league";
 import { periodKeyFor } from "@/lib/missions";
+import { isTestDisplayName } from "@/lib/phone-mask";
 
 export type LeaderboardBoard = "rating" | "xp" | "higher" | "higher-week";
 export { leagueFromRating };
@@ -59,13 +60,44 @@ export function tehranWeekStart(now = new Date()) {
   return fallback;
 }
 
+function toBoardRow(
+  u: {
+    id: string;
+    displayName: string;
+    avatarKey: string | null;
+    ratingClassic: number;
+    xp: number;
+    level: number;
+    fan: number;
+    higherBestStreak: number;
+  },
+  rank: number,
+  streak?: number,
+): LeaderboardRow {
+  return {
+    rank,
+    userId: u.id,
+    name: u.displayName,
+    avatarKey: u.avatarKey,
+    rating: u.ratingClassic,
+    xp: u.xp,
+    streak: streak ?? u.higherBestStreak,
+    level: u.level,
+    fan: u.fan,
+    league: leagueFromRating(u.ratingClassic),
+    delta: "0",
+  };
+}
+
 async function loadClassicBoardRows(board: "rating" | "xp", limit: number) {
   const orderBy =
     board === "xp" ? ({ xp: "desc" as const }) : ({ ratingClassic: "desc" as const });
 
+  // Over-fetch then drop placeholder / smoke accounts so the public board stays clean.
   const users = await prisma.user.findMany({
+    where: { isActive: true },
     orderBy: [orderBy, { id: "asc" }],
-    take: limit,
+    take: Math.min(500, Math.max(limit * 4, limit + 40)),
     select: {
       id: true,
       displayName: true,
@@ -78,26 +110,17 @@ async function loadClassicBoardRows(board: "rating" | "xp", limit: number) {
     },
   });
 
-  return users.map((u, index) => ({
-    rank: index + 1,
-    userId: u.id,
-    name: u.displayName,
-    avatarKey: u.avatarKey,
-    rating: u.ratingClassic,
-    xp: u.xp,
-    streak: u.higherBestStreak,
-    level: u.level,
-    fan: u.fan,
-    league: leagueFromRating(u.ratingClassic),
-    delta: "0",
-  }));
+  return users
+    .filter((u) => !isTestDisplayName(u.displayName))
+    .slice(0, limit)
+    .map((u, index) => toBoardRow(u, index + 1));
 }
 
 async function loadHigherAllTimeRows(limit: number) {
   const users = await prisma.user.findMany({
-    where: { higherBestStreak: { gt: 0 } },
+    where: { isActive: true, higherBestStreak: { gt: 0 } },
     orderBy: [{ higherBestStreak: "desc" }, { id: "asc" }],
-    take: limit,
+    take: Math.min(500, Math.max(limit * 4, limit + 40)),
     select: {
       id: true,
       displayName: true,
@@ -110,19 +133,10 @@ async function loadHigherAllTimeRows(limit: number) {
     },
   });
 
-  return users.map((u, index) => ({
-    rank: index + 1,
-    userId: u.id,
-    name: u.displayName,
-    avatarKey: u.avatarKey,
-    rating: u.ratingClassic,
-    xp: u.xp,
-    streak: u.higherBestStreak,
-    level: u.level,
-    fan: u.fan,
-    league: leagueFromRating(u.ratingClassic),
-    delta: "0",
-  }));
+  return users
+    .filter((u) => !isTestDisplayName(u.displayName))
+    .slice(0, limit)
+    .map((u, index) => toBoardRow(u, index + 1));
 }
 
 async function loadHigherWeekRows(limit: number) {
@@ -170,25 +184,14 @@ async function loadHigherWeekRows(limit: number) {
   });
   const byId = new Map(users.map((u) => [u.id, u]));
 
-  return ranked.flatMap((r, index) => {
-    const u = byId.get(r.userId);
-    if (!u) return [];
-    return [
-      {
-        rank: index + 1,
-        userId: u.id,
-        name: u.displayName,
-        avatarKey: u.avatarKey,
-        rating: u.ratingClassic,
-        xp: u.xp,
-        streak: r.streak,
-        level: u.level,
-        fan: u.fan,
-        league: leagueFromRating(u.ratingClassic),
-        delta: "0",
-      },
-    ];
-  });
+  return ranked
+    .flatMap((r) => {
+      const u = byId.get(r.userId);
+      if (!u || isTestDisplayName(u.displayName)) return [];
+      return [{ u, streak: r.streak }];
+    })
+    .slice(0, limit)
+    .map((row, index) => toBoardRow(row.u, index + 1, row.streak));
 }
 
 async function loadBoardRows(board: LeaderboardBoard, limit: number) {

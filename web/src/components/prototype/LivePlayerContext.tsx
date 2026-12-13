@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { leagueFromRating } from "@/lib/league";
+import { leagueFromRating, leagueLabelFa } from "@/lib/league";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 
 export type LivePlayer = {
@@ -19,12 +19,14 @@ export type LivePlayer = {
   xp: number;
   xpNext: number;
   league: string;
+  leagueFa: string;
   ratingClassic: number;
   soloBestScore: number;
   higherBestStreak: number;
   coin: number;
   money: number;
   fan: number;
+  needsOnboarding: boolean;
 };
 
 type LivePlayerContextValue = {
@@ -56,26 +58,30 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
           ratingClassic: number;
           soloBestScore?: number;
           higherBestStreak?: number;
+          needsOnboarding?: boolean;
         };
       };
-      if (!res.ok || !data.ok || !data.user) {
+      if (!data.ok || !data.user) {
         setReady(true);
         return;
       }
       const u = data.user;
+      const league = leagueFromRating(u.ratingClassic);
       setPlayer({
         displayName: u.displayName,
         avatarKey: u.avatarKey ?? null,
         level: u.level,
         xp: u.xp,
         xpNext: xpToNextLevel(u.xp, DEFAULT_XP_PER_LEVEL),
-        league: leagueFromRating(u.ratingClassic),
+        league,
+        leagueFa: leagueLabelFa(league),
         ratingClassic: u.ratingClassic,
         soloBestScore: u.soloBestScore ?? 0,
         higherBestStreak: u.higherBestStreak ?? 0,
         coin: u.coin,
         money: u.money,
         fan: u.fan,
+        needsOnboarding: Boolean(u.needsOnboarding),
       });
     } catch {
       /* keep prior player */

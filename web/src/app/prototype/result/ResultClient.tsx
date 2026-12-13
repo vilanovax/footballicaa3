@@ -13,6 +13,7 @@ import { BadgeMedal } from "@/components/prototype/BadgeMedal";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, faPercent, faRatio, faSigned } from "@/lib/fa-num";
 import { demoPlayer } from "@/lib/prototype-data";
+import { completeSoloMatchClient } from "@/lib/solo-complete-client";
 
 function shortBadgeTitle(titleFa: string) {
   return titleFa.split("·").pop()?.trim() || titleFa;
@@ -141,6 +142,7 @@ export function ResultClient() {
   const matchId = params.get("matchId");
   const clubMode = params.get("club") === "1";
   const clubSlug = params.get("cat");
+  const clubTitleParam = params.get("clubTitle");
   const scoreParam = Number(params.get("score") ?? "800");
   const correctParam = Number(params.get("correct") ?? "8");
   const bestParam = params.get("best");
@@ -186,32 +188,8 @@ export function ResultClient() {
     const id = window.setTimeout(() => {
       void (async () => {
         try {
-          const res = await fetch("/api/solo/complete", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ matchId }),
-          });
-          if (!res.ok) return;
-          const data = (await res.json()) as {
-            ok?: boolean;
-            clubPath?: {
-              khan: number;
-              correctCount: number;
-              attemptCount: number;
-              wrongCount: number;
-              maxWrongs?: number;
-              livesLeft?: number;
-              clearedKhans: number;
-              currentKhan: number;
-              completed: boolean;
-              clearedThisRun: boolean;
-              clubTitleFa?: string | null;
-              newlyUnlocked: { code: string; titleFa: string; khan: number }[];
-              prizeBadge?: { code: string; titleFa: string; khan: number } | null;
-              nextBadge?: { code: string; titleFa: string; khan: number } | null;
-            } | null;
-          };
-          if (!data.ok || !data.clubPath) return;
+          const { res, data } = await completeSoloMatchClient(matchId);
+          if (!res.ok || !data.ok || !data.clubPath) return;
           const cp = data.clubPath;
           const maxWrongs = Math.max(1, cp.maxWrongs ?? 3);
           const wrong = cp.wrongCount;
@@ -388,9 +366,7 @@ export function ResultClient() {
           ? clubLifetime && clubLifetime.livesLeft <= 0
             ? "جان‌ها تمام شد"
             : `خان ${faNum(clubLifetime?.khan ?? 1)} رد نشد`
-          : clubLifetime?.clubTitleFa
-            ? clubLifetime.clubTitleFa
-            : "مسیر باشگاه"
+          : clubLifetime?.clubTitleFa || clubTitleParam || "مسیر باشگاه"
     : outcome === "win"
       ? ranked
         ? "برد رنکد"
@@ -442,44 +418,44 @@ export function ResultClient() {
                                   : "سوت پایان";
 
   const modeChip = clubMode
-    ? "CLUB PATH"
+    ? "مسیر باشگاه"
     : daily
-    ? "DAILY"
+    ? "چالش روزانه"
     : mode === "tactical-ranked"
-      ? "TACTIC RANKED"
+      ? "تاکتیک رنکد"
       : tactical
-        ? "TACTIC"
+        ? "تاکتیک"
         : ranked
-          ? "RANKED"
+          ? "رنکد"
           : friendly
-            ? "FRIENDLY"
+            ? "دوستانه"
         : career
-          ? "CAREER"
+          ? "مسیر باشگاهی"
           : higher
-            ? "H/L"
+            ? "بیشتر/کمتر"
             : missing
-              ? "XI"
+              ? "ترکیب ناقص"
               : kit
-                ? "KIT"
+                ? "کیت"
                 : logo
-                  ? "LOGO"
+                  ? "لوگو"
                   : silhouette
-                    ? "SHADOW"
+                    ? "سیلوئت"
                     : stadium
-                      ? "STADIUM"
+                      ? "ورزشگاه"
                       : speed
-                        ? "SPEED"
+                        ? "سرعت"
                         : survival
-                          ? "SURVIVAL"
+                          ? "بقا"
                           : streak
-                            ? "STREAK"
+                            ? "استریک"
                             : marathon
-                              ? "MARATHON"
+                              ? "ماراتن"
                               : penalty
-                                ? "PENALTY"
+                                ? "پنالتی"
                                 : practice
-                                  ? "PRACTICE"
-                          : "SOLO";
+                                  ? "تمرین"
+                          : "سولو";
 
   const xpGain = practice
     ? 0
@@ -737,7 +713,7 @@ export function ResultClient() {
             <div className="flex items-center gap-1.5">
               <span className="arena-live-dot" aria-hidden />
               <span className="text-[10px] font-black tracking-[0.12em] text-secondary">
-                FULL TIME
+                سوت پایان
               </span>
             </div>
             <span
@@ -768,7 +744,7 @@ export function ResultClient() {
                   clubFailed ? "text-danger" : "text-coin"
                 }`}
               >
-                {clubLifetime?.clubTitleFa || clubSlug || "مسیر باشگاه"}
+                {clubLifetime?.clubTitleFa || clubTitleParam || (clubSlug && !clubSlug.startsWith("club-") ? clubSlug : null) || "مسیر باشگاه"}
               </p>
               <h2
                 id="result-score"

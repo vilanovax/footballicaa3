@@ -571,8 +571,8 @@ function DuelHero({
         </Link>
       </div>
 
-      <div className="relative -mx-0.5">
-        <div className="flex gap-2 overflow-x-auto px-0.5 pb-1 pe-5 no-scrollbar">
+      <div className="relative max-w-full overflow-x-hidden">
+        <div className="rail-x flex gap-2 overflow-x-auto px-0.5 pb-1 pe-5 no-scrollbar">
           {sorted.map((d, i) => {
             const isRanked = d.type === "Ranked" || d.type === "TacticRanked";
             const isTactic = d.type === "Tactic" || d.type === "TacticRanked";
@@ -864,6 +864,12 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     }
   }, [initial.authed, router]);
 
+  useEffect(() => {
+    if (livePlayer?.needsOnboarding) {
+      router.replace("/prototype/onboarding?next=/prototype/home2");
+    }
+  }, [livePlayer?.needsOnboarding, router]);
+
   const applyMine = useCallback((data: MinePayload) => {
     setActiveDuels(data.activeDuels ?? 0);
     setMaxDuels(data.maxDuels ?? demoPlayer.maxDuels);
@@ -1016,7 +1022,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         claimable={claimable}
         onClaim={handleClaim}
         rating={livePlayer?.ratingClassic ?? 1000}
-        league={livePlayer?.league ?? "—"}
+        league={livePlayer?.leagueFa ?? livePlayer?.league ?? "—"}
       />
 
       {!hasDuels && mineReady ? <EmptyDuelsChip /> : null}

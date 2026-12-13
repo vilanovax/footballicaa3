@@ -90,11 +90,12 @@ export async function POST(req: Request) {
     let clubPath = false;
     let clubKhan = 1;
     let clubCompleted = false;
+    let clubTitleFa: string | null = null;
     let clubBadge: { code: string; titleFa: string; khan: number } | null = null;
     if (mode === "classic" && primarySlug) {
       const cat = await prisma.category.findUnique({
         where: { slug: primarySlug },
-        select: { kind: true, isActive: true },
+        select: { kind: true, isActive: true, titleFa: true },
       });
       if (cat?.kind === "CLUB" && cat.isActive) {
         if (gameConfig.clubPathEnabled === false) {
@@ -125,6 +126,7 @@ export async function POST(req: Request) {
           );
         }
         clubPath = true;
+        clubTitleFa = cat.titleFa;
         clubKhan = progress.currentKhan;
         clubCompleted = false;
         const khanTiers = await clubKhansFromConfig(gameConfig);
@@ -204,12 +206,16 @@ export async function POST(req: Request) {
         : meta.questionCount;
     const count = Math.min(targetCount, pool.length);
     const shuffled = pickRandom(pool, count);
+    // Club Path keeps a flat classic timer so kickoff copy (۱۵ث) matches play.
+    // Difficulty still filters the question pool; only the clock stays stable.
     const secondsPerQuestion =
       mode === "higher"
         ? 0
         : vision
           ? vision.defaultSeconds
-          : secondsForDifficulty(difficulty, meta.defaultSeconds);
+          : clubPath
+            ? meta.defaultSeconds
+            : secondsForDifficulty(difficulty, meta.defaultSeconds);
 
     const ruleVersion = clubPath ? clubRuleForKhan(clubKhan) : meta.ruleVersion;
 
@@ -250,6 +256,7 @@ export async function POST(req: Request) {
       ruleVersion,
       clubPath,
       clubKhan: clubPath ? clubKhan : null,
+      clubTitleFa: clubPath ? clubTitleFa : null,
       clubBadge: clubPath ? clubBadge : null,
       clubCompleted,
       market,

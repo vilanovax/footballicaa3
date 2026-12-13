@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth";
 import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
 import { getGameConfig } from "@/lib/game-config";
+import { isPlaceholderDisplayName, maskPhone } from "@/lib/phone-mask";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -51,6 +52,9 @@ export async function POST(req: Request) {
     const starterEliminate = Math.max(0, Math.min(20, config.shopStarterEliminate ?? 1));
     const starterExtraLife = Math.max(0, Math.min(20, config.shopStarterExtraLife ?? 0));
 
+    const existing = await prisma.user.findUnique({ where: { phone } });
+    const isNewUser = !existing;
+
     let user = await prisma.user.upsert({
       where: { phone },
       create: {
@@ -83,11 +87,16 @@ export async function POST(req: Request) {
     const { token, expiresAt } = await createSession(user.id);
     await setSessionCookie(token, expiresAt);
 
+    const needsOnboarding =
+      isNewUser || isPlaceholderDisplayName(user.displayName);
+
     return NextResponse.json({
       ok: true,
+      isNewUser,
+      needsOnboarding,
       user: {
         id: user.id,
-        phone: user.phone,
+        phoneMasked: maskPhone(user.phone),
         displayName: user.displayName,
         avatarKey: user.avatarKey,
         level: user.level,

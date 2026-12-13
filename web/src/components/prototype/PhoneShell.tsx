@@ -47,7 +47,9 @@ function hasUnclaimedMissionReward() {
 
 function PhoneShellChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isLogin = pathname.startsWith("/prototype/login");
+  const isLogin =
+    pathname.startsWith("/prototype/login") ||
+    pathname.startsWith("/prototype/onboarding");
   const isArena = pathname.startsWith("/prototype/arena");
   const showChrome = !isLogin && !isArena;
   const { player, ready } = useLivePlayer();
@@ -89,12 +91,14 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       )}
 
       {showChrome ? (
-        <header className="relative z-20 shrink-0 border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <BrandLogo href="/prototype/home2" height={30} />
+        <header className="relative z-20 max-w-full shrink-0 overflow-x-hidden border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
+          <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <BrandLogo href="/prototype/home2" height={30} />
+            </div>
             <Link
               href="/prototype/shop"
-              className={`hud-pill shop-entry inline-flex h-11 w-11 items-center justify-center rounded-xl ${
+              className={`hud-pill shop-entry inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                 pathname.startsWith("/prototype/shop") ? "is-on" : ""
               }`}
               aria-label="شاپ"
@@ -105,10 +109,10 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
             </Link>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center justify-between gap-2">
             <Link
               href="/prototype/profile"
-              className="flex min-h-11 min-w-0 items-center gap-2.5"
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5"
             >
               <div className="relative shrink-0">
                 {showIdentity ? (
@@ -141,7 +145,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
                     />
                   </div>
                   <span className="truncate text-xs font-bold text-secondary">
-                    {showIdentity ? player.league : "—"}
+                    {showIdentity ? player.leagueFa : "—"}
                   </span>
                 </div>
               </div>
@@ -164,14 +168,14 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       ) : null}
 
       <main
-        className={`relative z-10 flex min-h-0 flex-1 flex-col ${
-          isArena || isLogin ? "overflow-hidden" : "overflow-y-auto no-scrollbar"
+        className={`relative z-10 flex min-h-0 max-w-full flex-1 flex-col overflow-x-hidden ${
+          isArena || isLogin ? "overflow-y-hidden" : "overflow-y-auto no-scrollbar"
         } ${showChrome ? "pb-24" : isArena || isLogin ? "pb-0" : "pb-4"} ${
           isLogin ? "px-3.5" : isArena ? "" : "px-3.5 py-3.5"
         }`}
       >
         <div
-          className={`animate-fade-pop ${
+          className={`max-w-full min-w-0 animate-fade-pop ${
             isArena || isLogin ? "flex min-h-0 flex-1 flex-col" : ""
           }`}
         >

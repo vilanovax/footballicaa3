@@ -5,6 +5,7 @@ import { isValidAvatarKey } from "@/lib/avatars";
 import { listPlayerClubBadges } from "@/lib/club-path";
 import { prisma } from "@/lib/db";
 import { leagueFromRating } from "@/lib/league";
+import { isPlaceholderDisplayName, maskPhone } from "@/lib/phone-mask";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 import { getGameConfig } from "@/lib/game-config";
 
@@ -74,7 +75,7 @@ export async function GET() {
     ok: true,
     user: {
       id: user.id,
-      phone: user.phone,
+      phoneMasked: maskPhone(user.phone),
       displayName: user.displayName,
       username: user.username,
       avatarKey: user.avatarKey,
@@ -89,6 +90,7 @@ export async function GET() {
       ratingClassic: user.ratingClassic,
       soloBestScore: user.soloBestScore,
       league: leagueFromRating(user.ratingClassic),
+      needsOnboarding: isPlaceholderDisplayName(user.displayName),
     },
     categoryStats,
     clubBadges,
@@ -159,7 +161,6 @@ export async function PATCH(req: Request) {
       data,
       select: {
         id: true,
-        phone: true,
         displayName: true,
         username: true,
         avatarKey: true,
@@ -178,6 +179,7 @@ export async function PATCH(req: Request) {
       user: {
         ...updated,
         league: leagueFromRating(updated.ratingClassic),
+        needsOnboarding: isPlaceholderDisplayName(updated.displayName),
       },
     });
   } catch (err) {

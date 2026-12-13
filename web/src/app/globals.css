@@ -45,6 +45,10 @@
 html,
 body {
   min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -54,6 +58,7 @@ body {
   font-family: var(--font-dastkhat), Tahoma, sans-serif;
   /* Persian script: never letter-space (breaks joining) */
   letter-spacing: normal;
+  position: relative;
 }
 
 a {
@@ -91,18 +96,38 @@ button {
 
 .phone-shell {
   width: 100%;
-  max-width: 390px;
+  max-width: min(390px, 100%);
   min-height: 100dvh;
   margin-inline: auto;
   background: #111b28;
   position: relative;
   overflow: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   display: flex;
   flex-direction: column;
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.85),
     0 0 0 1px rgba(105, 221, 160, 0.18),
     0 0 40px rgba(105, 221, 160, 0.08);
+}
+
+.phone-shell > main {
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+/* Horizontal carousels: scroll inside, don't drag the whole page. */
+.rail-x,
+.badge-vitrin,
+.shop-aisles,
+.solo-hub-chips,
+.club-team-rail,
+.no-scrollbar.overflow-x-auto {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
 }
 
 .phone-shell.is-login {
@@ -1976,80 +2001,276 @@ button {
   }
 }
 
+.solo-challenge-deck {
+  position: relative;
+}
+
+.solo-challenge-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.15rem;
+}
+
+.solo-challenge-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: rgba(105, 221, 160, 0.9);
+}
+
+.solo-challenge-chip {
+  border-radius: 999px;
+  border: 1px solid rgba(105, 221, 160, 0.28);
+  background: rgba(105, 221, 160, 0.1);
+  padding: 0.28rem 0.65rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: rgba(168, 230, 198, 0.95);
+}
+
 .solo-hub-featured {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .solo-mode-tile {
-  display: flex;
-  min-height: 4.1rem;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.15rem;
-  border-radius: 1rem;
-  border: 1.5px solid rgba(61, 82, 107, 0.8);
-  background: linear-gradient(155deg, rgba(36, 56, 79, 0.7), rgba(18, 28, 40, 0.95));
-  padding: 0.7rem 0.75rem;
+  position: relative;
+  display: block;
+  min-height: 5.4rem;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.85);
+  background: linear-gradient(155deg, rgba(36, 56, 79, 0.82), rgba(14, 22, 32, 0.98));
+  padding: 0.75rem 0.7rem 0.7rem;
+  text-decoration: none;
   box-shadow:
-    0 5px 0 rgba(10, 16, 24, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.08s ease, filter 0.12s ease;
+    0 7px 0 rgba(8, 12, 18, 0.78),
+    0 14px 28px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    transform 120ms ease,
+    filter 120ms ease,
+    box-shadow 120ms ease;
 }
 .solo-mode-tile:active {
-  transform: translateY(2px);
+  transform: translateY(3px);
   box-shadow:
-    0 2px 0 rgba(10, 16, 24, 0.75),
+    0 3px 0 rgba(8, 12, 18, 0.78),
+    0 8px 16px rgba(0, 0, 0, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   filter: brightness(0.97);
 }
 .solo-mode-tile.is-wide {
   grid-column: 1 / -1;
-  min-height: 3.6rem;
+  min-height: 5.1rem;
+  padding: 0.85rem 0.85rem 0.8rem;
+}
+.solo-mode-tile.is-compact {
+  min-height: 4.2rem;
+  border-radius: 1rem;
+  box-shadow:
+    0 4px 0 rgba(8, 12, 18, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.solo-mode-pitch {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background:
+    linear-gradient(90deg, transparent 0 12%, rgba(255, 255, 255, 0.07) 12% 13%, transparent 13%),
+    linear-gradient(0deg, transparent 0 48%, rgba(255, 255, 255, 0.05) 48% 52%, transparent 52%),
+    radial-gradient(circle at 78% 20%, rgba(255, 255, 255, 0.08), transparent 42%);
+}
+
+.solo-mode-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 70%;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.08) 48%,
+    transparent 62%
+  );
+  transform: rotate(-8deg);
+}
+
+.solo-mode-tag {
+  position: absolute;
+  top: 0.55rem;
+  inset-inline-start: 0.55rem;
+  z-index: 2;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 10, 16, 0.55);
+  padding: 0.12rem 0.45rem;
+  font-size: 0.55rem;
+  font-weight: 900;
+  color: rgba(220, 232, 242, 0.88);
+  backdrop-filter: blur(4px);
+}
+
+.solo-mode-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  min-height: inherit;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.solo-mode-emblem {
+  display: grid;
+  height: 3.1rem;
+  width: 3.1rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.2), transparent 52%),
+    rgba(8, 14, 22, 0.78);
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #69dda0;
+}
+.solo-mode-emblem.is-compact {
+  height: 2.15rem;
+  width: 2.15rem;
+  border-radius: 0.75rem;
+}
+.solo-mode-emblem.has-art {
+  overflow: hidden;
+  padding: 0.18rem;
+  background: rgba(0, 0, 0, 0.38);
+}
+.solo-mode-badge-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+.solo-mode-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-inline-end: 0.1rem;
+}
+
+.solo-mode-title {
+  font-size: 0.86rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: rgba(243, 246, 250, 0.98);
+}
+.solo-mode-blurb {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: rgba(168, 184, 202, 0.9);
+}
+.solo-mode-tile.is-compact .solo-mode-title {
+  font-size: 0.76rem;
+}
+.solo-mode-tile.is-compact .solo-mode-blurb {
+  font-size: 0.6rem;
+}
+
+.solo-mode-tile.is-wide .solo-mode-emblem {
+  height: 3.65rem;
+  width: 3.65rem;
+  border-radius: 1.15rem;
+}
+.solo-mode-tile.is-wide .solo-mode-title {
+  font-size: 1.05rem;
+}
+.solo-mode-tile.is-wide .solo-mode-blurb {
+  font-size: 0.72rem;
+}
+.solo-mode-tile.is-wide .solo-mode-tag {
+  inset-inline-start: auto;
+  inset-inline-end: 0.7rem;
 }
 
 .solo-mode-coin {
-  border-color: rgba(232, 196, 95, 0.4);
+  border-color: rgba(232, 196, 95, 0.5);
   background:
-    radial-gradient(circle at 0% 0%, rgba(232, 196, 95, 0.16), transparent 55%),
-    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+    radial-gradient(circle at 100% 0%, rgba(232, 196, 95, 0.28), transparent 48%),
+    linear-gradient(155deg, rgba(52, 42, 22, 0.75), rgba(14, 22, 32, 0.98));
+}
+.solo-mode-coin .solo-mode-emblem {
+  color: #e8c45f;
+  border-color: rgba(232, 196, 95, 0.4);
 }
 .solo-mode-danger {
-  border-color: rgba(232, 90, 106, 0.4);
+  border-color: rgba(237, 139, 145, 0.5);
   background:
-    radial-gradient(circle at 0% 0%, rgba(232, 90, 106, 0.16), transparent 55%),
-    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+    radial-gradient(circle at 100% 0%, rgba(237, 100, 110, 0.28), transparent 48%),
+    linear-gradient(155deg, rgba(56, 28, 34, 0.8), rgba(14, 22, 32, 0.98));
+}
+.solo-mode-danger .solo-mode-emblem {
+  color: #ed8b91;
+  border-color: rgba(237, 139, 145, 0.4);
 }
 .solo-mode-fan {
-  border-color: rgba(232, 196, 95, 0.35);
+  border-color: rgba(235, 166, 90, 0.48);
   background:
-    radial-gradient(circle at 0% 0%, rgba(255, 170, 70, 0.14), transparent 55%),
-    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+    radial-gradient(circle at 100% 0%, rgba(235, 166, 90, 0.24), transparent 48%),
+    linear-gradient(155deg, rgba(52, 36, 22, 0.78), rgba(14, 22, 32, 0.98));
+}
+.solo-mode-fan .solo-mode-emblem {
+  color: #eba65a;
+  border-color: rgba(235, 166, 90, 0.4);
 }
 .solo-mode-money {
-  border-color: rgba(105, 221, 160, 0.4);
+  border-color: rgba(105, 221, 160, 0.5);
   background:
-    radial-gradient(circle at 0% 0%, rgba(105, 221, 160, 0.14), transparent 55%),
-    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+    radial-gradient(circle at 100% 0%, rgba(105, 221, 160, 0.24), transparent 48%),
+    linear-gradient(155deg, rgba(24, 48, 38, 0.82), rgba(14, 22, 32, 0.98));
+}
+.solo-mode-money .solo-mode-emblem {
+  color: #69dda0;
+  border-color: rgba(105, 221, 160, 0.4);
 }
 .solo-mode-xp {
-  border-color: rgba(145, 183, 237, 0.4);
+  border-color: rgba(145, 183, 237, 0.5);
   background:
-    radial-gradient(circle at 0% 0%, rgba(145, 183, 237, 0.16), transparent 55%),
-    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+    radial-gradient(circle at 100% 0%, rgba(145, 183, 237, 0.26), transparent 48%),
+    linear-gradient(155deg, rgba(28, 40, 58, 0.85), rgba(14, 22, 32, 0.98));
+}
+.solo-mode-xp .solo-mode-emblem {
+  color: #91b7ed;
+  border-color: rgba(145, 183, 237, 0.4);
 }
 .solo-mode-rating {
-  border-color: rgba(145, 183, 237, 0.35);
+  border-color: rgba(145, 183, 237, 0.42);
   background:
-    radial-gradient(circle at 0% 0%, rgba(145, 183, 237, 0.12), transparent 55%),
-    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+    radial-gradient(circle at 100% 0%, rgba(145, 183, 237, 0.18), transparent 48%),
+    linear-gradient(155deg, rgba(28, 40, 58, 0.8), rgba(14, 22, 32, 0.98));
+}
+.solo-mode-rating .solo-mode-emblem {
+  color: #91b7ed;
 }
 .solo-mode-primary {
-  border-color: rgba(105, 221, 160, 0.35);
+  border-color: rgba(105, 221, 160, 0.42);
   background:
-    radial-gradient(circle at 0% 0%, rgba(105, 221, 160, 0.12), transparent 55%),
-    linear-gradient(155deg, rgba(36, 56, 79, 0.75), rgba(18, 28, 40, 0.98));
+    radial-gradient(circle at 100% 0%, rgba(105, 221, 160, 0.18), transparent 48%),
+    linear-gradient(155deg, rgba(24, 48, 38, 0.78), rgba(14, 22, 32, 0.98));
+}
+.solo-mode-primary .solo-mode-emblem {
+  color: #69dda0;
 }
 .solo-mode-muted {
   border-color: rgba(61, 82, 107, 0.85);
@@ -2057,9 +2278,11 @@ button {
 }
 
 .solo-hub-more {
-  border-radius: 1rem;
+  border-radius: 1.15rem;
   border: 1px solid rgba(61, 82, 107, 0.7);
-  background: rgba(18, 28, 40, 0.55);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(105, 221, 160, 0.08), transparent 50%),
+    rgba(18, 28, 40, 0.62);
   overflow: hidden;
 }
 .solo-hub-more-toggle {
@@ -2068,15 +2291,29 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.85rem;
   text-align: start;
+}
+.solo-hub-more-left {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
 }
 .solo-hub-more-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: 0.5rem;
   border-top: 1px solid rgba(61, 82, 107, 0.55);
-  padding: 0.65rem 0.7rem 0.75rem;
+  padding: 0.7rem 0.7rem 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solo-mode-tile,
+  .solo-mode-tile:active {
+    transition: none;
+    transform: none;
+  }
 }
 
 @keyframes soloHubCtaPulse {
@@ -4252,6 +4489,13 @@ button {
   scrollbar-width: none;
 }
 
+/* Any intentional horizontal rail: contain gesture so the shell doesn't slide. */
+.rail-x {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pinch-zoom;
+}
+
 @keyframes fadePop {
   from {
     opacity: 0;
@@ -4462,8 +4706,9 @@ button {
 }
 
 .home-duel-card.is-primary {
-  width: 90%;
-  max-width: 20.5rem;
+  /* Fixed rem width — % width inside flex overflow rails expands the page. */
+  width: 18.5rem;
+  max-width: calc(100% - 1.25rem);
   background:
     radial-gradient(ellipse 85% 55% at 50% -15%, rgba(105, 221, 160, 0.22) 0%, transparent 55%),
     radial-gradient(ellipse 40% 35% at 100% 100%, rgba(145, 183, 237, 0.12) 0%, transparent 50%),
@@ -4475,8 +4720,8 @@ button {
 }
 
 .home-duel-card.is-secondary {
-  width: 70%;
-  max-width: 15.5rem;
+  width: 14.5rem;
+  max-width: calc(100% - 1.25rem);
   opacity: 0.86;
   border-color: rgba(61, 82, 107, 0.7);
   background: linear-gradient(180deg, #1c2c3e 0%, #121c28 100%);

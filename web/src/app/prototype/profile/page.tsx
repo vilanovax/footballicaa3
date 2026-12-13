@@ -17,7 +17,7 @@ import ProfileCard from "@/components/farsify/profile-card";
 import { demoPlayer } from "@/lib/prototype-data";
 import { avatarSrcResolved } from "@/lib/avatars";
 import { sampleShowcaseBadges } from "@/lib/badges";
-import { leagueFromRating } from "@/lib/league";
+import { leagueFromRating, leagueLabelFa } from "@/lib/league";
 import { faNum, faPercent, faRatio } from "@/lib/fa-num";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 import { BadgeMedal } from "@/components/prototype/BadgeMedal";
@@ -173,7 +173,7 @@ export default function ProfilePage() {
     ? avatarSrcResolved(view.avatarKey, view.displayName || handleClean)
     : "";
   const cardTitle = view
-    ? `${view.league} · سطح ${view.level.toLocaleString("fa-IR")}`
+    ? `${leagueLabelFa(view.league)} · سطح ${view.level.toLocaleString("fa-IR")}`
     : "";
 
   const rankedCats = useMemo(() => {
@@ -520,7 +520,7 @@ export default function ProfilePage() {
         <div className="min-w-0">
           <div className="text-[13px] font-black text-text">نقشه راه</div>
           <div className="mt-0.5 text-[10px] font-bold text-secondary">
-            Ship در برابر Vision · مسیر محصول
+            نسخه فعلی در برابر ایده‌های بعدی · مسیر محصول
           </div>
         </div>
         <span className="shrink-0 text-[12px] font-black text-primary" aria-hidden>
