@@ -12,7 +12,6 @@ import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { BadgeMedal } from "@/components/prototype/BadgeMedal";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, faPercent, faRatio, faSigned } from "@/lib/fa-num";
-import { demoPlayer } from "@/lib/prototype-data";
 import { completeSoloMatchClient } from "@/lib/solo-complete-client";
 
 function shortBadgeTitle(titleFa: string) {
@@ -349,9 +348,21 @@ export function ResultClient() {
 
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
   const starFill = accuracy >= 80 ? 3 : accuracy >= 50 ? 2 : accuracy > 0 ? 1 : 0;
-  const record = demoPlayer.classicRecord;
-  const beatRecord = mode === "solo" && !clubMode && score > record;
-  const nearMiss = mode === "solo" && !clubMode && !beatRecord && score >= record - 100;
+  const liveBest = livePlayer?.soloBestScore ?? 0;
+  const priorBest =
+    bestParam != null && Number.isFinite(Number(bestParam))
+      ? Number(bestParam)
+      : 0;
+  const beatRecord =
+    mode === "solo" &&
+    !clubMode &&
+    (newRecordParam || (bestParam != null && score > priorBest));
+  // Banner number = new personal best when celebrating; else current stored best.
+  const record = beatRecord
+    ? Math.max(score, liveBest)
+    : Math.max(liveBest, priorBest, score > 0 ? 0 : 0);
+  const nearMiss =
+    mode === "solo" && !clubMode && !beatRecord && record > 0 && score >= record - 100;
   const delta = score - record;
   const clubCleared = Boolean(clubMode && clubLifetime?.clearedThisRun);
   const clubFailed = Boolean(clubMode && clubLifetime && !clubLifetime.clearedThisRun);

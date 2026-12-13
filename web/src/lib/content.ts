@@ -178,7 +178,6 @@ export function toClientQuestion(
 ): {
   index: number;
   id: string;
-  key: string;
   prompt: string;
   category: string;
   difficulty: QuestionDifficulty;
@@ -288,7 +287,7 @@ export function toClientQuestion(
   return {
     index,
     id: q.id,
-    key: q.key,
+    // Editorial slugs can leak the answer (e.g. "…-36-goals") — never ship to clients.
     prompt: q.promptFa,
     category: primaryCategoryTitle(q),
     difficulty: q.difficulty,

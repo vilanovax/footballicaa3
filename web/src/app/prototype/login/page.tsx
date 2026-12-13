@@ -1,12 +1,18 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { BrandLogo } from "@/components/prototype/BrandLogo";
+import {
+  useLivePlayer,
+  type LivePlayer,
+} from "@/components/prototype/LivePlayerContext";
 import { APP_VERSION, faAppVersion } from "@/lib/app-build";
 import { NUM_FA_CLASS } from "@/lib/fa-num";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { faNum } from "@/lib/fa-num";
+import { leagueFromRating, leagueLabelFa } from "@/lib/league";
+import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 
 function safeNext(raw: string | null) {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/prototype/home2";
@@ -24,9 +30,9 @@ function maskPhone(phone: string) {
  * OTP from GameConfig.otpDevCode until SMS is wired.
  */
 function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
   const nextPath = safeNext(params.get("next"));
+  const { applyPlayer } = useLivePlayer();
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("09123456789");
   const [otp, setOtp] = useState("");
@@ -75,18 +81,61 @@ function LoginForm() {
         ok?: boolean;
         error?: string;
         needsOnboarding?: boolean;
+        user?: {
+          id: string;
+          displayName: string;
+          avatarKey?: string | null;
+          level: number;
+          xp: number;
+          coin: number;
+          money: number;
+          fan: number;
+          ratingClassic: number;
+          soloBestScore?: number;
+          higherBestStreak?: number;
+          needsOnboarding?: boolean;
+        };
       };
       if (!res.ok || !data.ok) {
         setError(data.error || "کد نادرست است");
         return;
       }
-      if (data.needsOnboarding) {
-        router.push(
-          `/prototype/onboarding?next=${encodeURIComponent(nextPath)}`,
-        );
-        return;
+      try {
+        sessionStorage.removeItem("footballica.onboarding.skip");
+      } catch {
+        /* ignore */
       }
-      router.push(nextPath);
+      // Wipe previous account HUD immediately — soft nav used to keep stale pills.
+      if (data.user) {
+        const u = data.user;
+        const league = leagueFromRating(u.ratingClassic);
+        const next: LivePlayer = {
+          id: u.id,
+          displayName: u.displayName,
+          avatarKey: u.avatarKey ?? null,
+          level: u.level,
+          xp: u.xp,
+          xpNext: xpToNextLevel(u.xp, DEFAULT_XP_PER_LEVEL),
+          league,
+          leagueFa: leagueLabelFa(league),
+          ratingClassic: u.ratingClassic,
+          soloBestScore: u.soloBestScore ?? 0,
+          higherBestStreak: u.higherBestStreak ?? 0,
+          coin: u.coin,
+          money: u.money,
+          fan: u.fan,
+          needsOnboarding: Boolean(data.needsOnboarding ?? u.needsOnboarding),
+        };
+        applyPlayer(next);
+      } else {
+        applyPlayer(null);
+      }
+      window.dispatchEvent(new Event("footballica-profile-updated"));
+      const dest = data.needsOnboarding
+        ? `/prototype/onboarding?next=${encodeURIComponent(nextPath)}`
+        : nextPath;
+      // Full reload so RSC home bootstrap cannot paint the previous account.
+      window.location.assign(dest);
     } catch {
       setError("اتصال برقرار نشد");
     } finally {

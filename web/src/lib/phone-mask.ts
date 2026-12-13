@@ -1,3 +1,6 @@
+/** HttpOnly cookie: player dismissed first-run onboarding without renaming. */
+export const ONBOARDING_SKIP_COOKIE = "footballica_onboard_skip";
+
 /** Mask Iran mobile for client payloads — never ship full MSISDN to the browser. */
 export function maskPhone(phone: string | null | undefined): string | null {
   if (!phone) return null;

@@ -12,11 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
-import {
-  dailyMissions,
-  demoPlayer,
-  type MissionItem,
-} from "@/lib/prototype-data";
+import { dailyMissions, type MissionItem } from "@/lib/prototype-data";
 import type { HomeBootstrap, MineBootstrap } from "@/lib/player-bootstrap";
 import type { RetentionStatus } from "@/lib/retention";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
@@ -847,10 +843,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   const [yourTurn, setYourTurn] = useState<LiveTurn[]>(() =>
     turnsFromMine(initial.mine as MineBootstrap | null),
   );
-  const [activeDuels, setActiveDuels] = useState(
-    initial.mine?.activeDuels ?? demoPlayer.activeDuels,
-  );
-  const [maxDuels, setMaxDuels] = useState(initial.mine?.maxDuels ?? demoPlayer.maxDuels);
+  const [activeDuels, setActiveDuels] = useState(initial.mine?.activeDuels ?? 0);
+  const [maxDuels, setMaxDuels] = useState(initial.mine?.maxDuels ?? 3);
   const [mineReady, setMineReady] = useState(hasServerMine);
 
   useEffect(() => {
@@ -876,14 +870,14 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
 
   const applyMine = useCallback((data: MinePayload) => {
     setActiveDuels(data.activeDuels ?? 0);
-    setMaxDuels(data.maxDuels ?? demoPlayer.maxDuels);
+    setMaxDuels(data.maxDuels ?? 3);
     setYourTurn(turnsFromMine(data));
     setMineReady(true);
   }, []);
 
   const refreshMine = useCallback(async () => {
     try {
-      const res = await fetch("/api/duel/mine");
+      const res = await fetch("/api/duel/mine", { cache: "no-store" });
       if (res.status === 401) {
         router.push("/prototype/login?next=/prototype/home2");
         return;
@@ -909,6 +903,13 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       /* ignore */
     }
   }, []);
+
+  // After account switch in the same browser, refetch mine for the new user id.
+  useEffect(() => {
+    if (!livePlayer?.id) return;
+    void refreshMine();
+    void refreshRetention();
+  }, [livePlayer?.id, refreshMine, refreshRetention]);
 
   useEffect(() => {
     // Soft refresh after SSR paint; immediate fetch when no server data.
@@ -1009,7 +1010,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
           yourTurn={yourTurn}
           activeDuels={activeDuels}
           maxDuels={maxDuels}
-          meName={livePlayer?.displayName?.trim() || demoPlayer.displayName}
+          meName={livePlayer?.displayName?.trim() || "بازیکن"}
           meAvatarKey={livePlayer?.avatarKey ?? null}
         />
       ) : (

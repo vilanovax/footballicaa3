@@ -315,7 +315,6 @@ async function finalizeClassicDuelTx(
 export type ClientQuestion = {
   index: number;
   id: string;
-  key: string;
   prompt: string;
   category: string;
   options: { key: string; text: string }[];
@@ -330,7 +329,6 @@ function toClientQuestions(rows: PlayableQuestion[]): ClientQuestion[] {
     return {
       index: client.index,
       id: client.id,
-      key: client.key,
       prompt: client.prompt,
       category: client.category,
       options: client.options,

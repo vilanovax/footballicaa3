@@ -88,7 +88,6 @@ export type TacticalOffer = {
 export type TacticalQuestion = {
   index: number;
   id: string;
-  key: string;
   prompt: string;
   category: string;
   options: { key: string; text: string }[];
@@ -105,7 +104,6 @@ function toQuestions(rows: PlayableQuestion[], startIndex: number): TacticalQues
   return rows.map((q, offset) => ({
     index: startIndex + offset,
     id: q.id,
-    key: q.key,
     prompt: q.promptFa,
     category: primaryCategoryTitle(q),
     options: [

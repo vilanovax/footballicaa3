@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { getSessionUser } from "@/lib/auth";
 import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
 import { prisma } from "@/lib/db";
-import { isPlaceholderDisplayName, maskPhone } from "@/lib/phone-mask";
+import {
+  isPlaceholderDisplayName,
+  maskPhone,
+  ONBOARDING_SKIP_COOKIE,
+} from "@/lib/phone-mask";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -24,6 +29,11 @@ export async function GET() {
     avatarKey = nextKey;
   }
 
+  const jar = await cookies();
+  const skippedOnboarding = jar.get(ONBOARDING_SKIP_COOKIE)?.value === "1";
+  const needsOnboarding =
+    isPlaceholderDisplayName(user.displayName) && !skippedOnboarding;
+
   return NextResponse.json(
     {
       ok: true,
@@ -43,7 +53,7 @@ export async function GET() {
         ratingClassic: user.ratingClassic,
         soloBestScore: user.soloBestScore,
         higherBestStreak: user.higherBestStreak,
-        needsOnboarding: isPlaceholderDisplayName(user.displayName),
+        needsOnboarding,
       },
     },
     { headers: { "Cache-Control": "private, no-store" } },

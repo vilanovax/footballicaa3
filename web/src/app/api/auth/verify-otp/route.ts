@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import {
   createSession,
@@ -9,7 +10,11 @@ import {
 } from "@/lib/auth";
 import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
 import { getGameConfig } from "@/lib/game-config";
-import { isPlaceholderDisplayName, maskPhone } from "@/lib/phone-mask";
+import {
+  isPlaceholderDisplayName,
+  maskPhone,
+  ONBOARDING_SKIP_COOKIE,
+} from "@/lib/phone-mask";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -90,6 +95,12 @@ export async function POST(req: Request) {
     const needsOnboarding =
       isNewUser || isPlaceholderDisplayName(user.displayName);
 
+    // Fresh login: never inherit another account's "skip onboarding" cookie.
+    if (needsOnboarding) {
+      const jar = await cookies();
+      jar.delete(ONBOARDING_SKIP_COOKIE);
+    }
+
     return NextResponse.json({
       ok: true,
       isNewUser,
@@ -109,6 +120,7 @@ export async function POST(req: Request) {
         ratingClassic: user.ratingClassic,
         soloBestScore: user.soloBestScore,
         higherBestStreak: user.higherBestStreak,
+        needsOnboarding,
       },
     });
   } catch (error) {

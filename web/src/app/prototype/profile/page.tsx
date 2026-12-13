@@ -14,7 +14,6 @@ import {
   type ProfileEditValues,
 } from "@/components/prototype/ProfileEditSheet";
 import ProfileCard from "@/components/farsify/profile-card";
-import { demoPlayer } from "@/lib/prototype-data";
 import { avatarSrcResolved } from "@/lib/avatars";
 import { sampleShowcaseBadges } from "@/lib/badges";
 import { leagueFromRating, leagueLabelFa } from "@/lib/league";
@@ -58,23 +57,6 @@ type ClubBadge = {
   unlockedAt: string;
 };
 
-function fallbackUser(): ProfileUser {
-  return {
-    displayName: demoPlayer.displayName,
-    username: demoPlayer.username.replace(/^@/, ""),
-    avatarKey: null,
-    level: demoPlayer.level,
-    xp: demoPlayer.xp,
-    xpNext: demoPlayer.xpNext,
-    ratingClassic: demoPlayer.rating,
-    soloBestScore: demoPlayer.classicRecord,
-    league: demoPlayer.league,
-    coin: demoPlayer.coin,
-    fan: demoPlayer.fan,
-    money: demoPlayer.money,
-  };
-}
-
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<ProfileUser | null>(null);
@@ -116,7 +98,7 @@ export default function ProfilePage() {
       }
       if (!res.ok || !data.ok || !data.user) {
         setError(data.error || "بارگذاری پروفایل ناموفق");
-        setUser(fallbackUser());
+        setUser(null);
         setCategoryStats([]);
         setClubBadges([]);
         return;
@@ -141,7 +123,7 @@ export default function ProfilePage() {
       setError("");
     } catch {
       setError("اتصال برقرار نشد");
-      setUser(fallbackUser());
+      setUser(null);
       setCategoryStats([]);
       setClubBadges([]);
     } finally {
@@ -165,12 +147,9 @@ export default function ProfilePage() {
     : 0;
   const xpLeft = view ? Math.max(0, view.xpNext - view.xp) : 0;
   const nextLevel = view ? view.level + 1 : 1;
-  const winRate = Math.round(
-    (demoPlayer.wins / Math.max(demoPlayer.wins + demoPlayer.losses, 1)) * 100,
-  );
-  const handleClean = view?.username?.replace(/^@/, "") || "player";
+  const handleClean = view?.username?.replace(/^@/, "") || "";
   const avatarUrl = view
-    ? avatarSrcResolved(view.avatarKey, view.displayName || handleClean)
+    ? avatarSrcResolved(view.avatarKey, view.displayName || handleClean || "بازیکن")
     : "";
   const cardTitle = view
     ? `${leagueLabelFa(view.league)} · سطح ${view.level.toLocaleString("fa-IR")}`
@@ -264,6 +243,18 @@ export default function ProfilePage() {
   }
 
   if (!view) {
+    if (!loading && error) {
+      return (
+        <div className="space-y-3 pb-2">
+          <p className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-center text-[12px] font-bold text-danger">
+            {error}
+          </p>
+          <DarkButton className="w-full" onClick={() => void refresh()}>
+            تلاش دوباره
+          </DarkButton>
+        </div>
+      );
+    }
     return (
       <div className="space-y-3 pb-2" aria-busy="true">
         <div className="mx-auto h-72 w-full max-w-88 animate-pulse rounded-[28px] border border-border/40 bg-elevated/40" />
@@ -343,13 +334,15 @@ export default function ProfilePage() {
         <div className="grid grid-cols-3 gap-1.5">
           {[
             {
-              label: "نتیجه",
-              value: `${demoPlayer.wins.toLocaleString("fa-IR")}–${demoPlayer.losses.toLocaleString("fa-IR")}`,
+              label: "دسته فعال",
+              value: categoryStats.length
+                ? categoryStats.length.toLocaleString("fa-IR")
+                : "—",
               color: "text-text",
             },
             {
-              label: "برد",
-              value: `${winRate.toLocaleString("fa-IR")}٪`,
+              label: "سطح",
+              value: view.level.toLocaleString("fa-IR"),
               color: "text-primary",
             },
             {

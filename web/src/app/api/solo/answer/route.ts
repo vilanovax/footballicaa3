@@ -226,20 +226,18 @@ export async function POST(req: Request) {
     }
 
     if (result.lastQuestion) {
-      void finishSoloMatch({ userId: user.id, matchId }).catch((err) => {
-        console.error("[solo/answer] finishSoloMatch", matchId, err);
-      });
+      // Await finish so the arena can pass accurate best/newRecord to the result page.
+      const finished = await finishSoloMatch({ userId: user.id, matchId });
       return NextResponse.json({
         ok: true,
         isCorrect,
         correctKey: question.correctKey,
-        score: result.score,
+        score: finished.score,
         done: true,
         wrongCount: result.wrongCount,
-        rewards: null,
-        record: null,
-        missionsTouched: [],
-        finishing: true,
+        rewards: finished.rewards,
+        record: finished.record,
+        missionsTouched: finished.missionsTouched,
       });
     }
 

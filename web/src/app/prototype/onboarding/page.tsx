@@ -92,6 +92,7 @@ function OnboardingForm() {
       const u = data.user;
       const league = leagueFromRating(u.ratingClassic);
       const next: LivePlayer = {
+        id: player?.id ?? "me",
         displayName: u.displayName,
         avatarKey: u.avatarKey ?? null,
         level: u.level,
@@ -116,7 +117,7 @@ function OnboardingForm() {
       setDone(true);
       await refresh();
       window.dispatchEvent(new Event("footballica-profile-updated"));
-      router.replace(nextPath);
+      window.location.assign(nextPath);
     } catch {
       setError("اتصال برقرار نشد");
     } finally {
@@ -124,17 +125,32 @@ function OnboardingForm() {
     }
   }
 
-  function skip() {
+  async function skip() {
+    setBusy(true);
+    setError("");
     try {
-      sessionStorage.setItem(ONBOARDING_SKIP_KEY, "1");
+      const res = await fetch("/api/profile/onboarding-skip", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "رد کردن ناموفق");
+        return;
+      }
+      try {
+        sessionStorage.setItem(ONBOARDING_SKIP_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+      if (player) {
+        applyPlayer({ ...player, needsOnboarding: false });
+      }
+      setDone(true);
+      window.dispatchEvent(new Event("footballica-profile-updated"));
+      window.location.assign(nextPath);
     } catch {
-      /* ignore */
+      setError("اتصال برقرار نشد");
+    } finally {
+      setBusy(false);
     }
-    if (player) {
-      applyPlayer({ ...player, needsOnboarding: false });
-    }
-    setDone(true);
-    router.replace(nextPath);
   }
 
   if (!ready || (!player?.needsOnboarding && !done)) {
@@ -205,7 +221,7 @@ function OnboardingForm() {
         >
           {busy ? "در حال ذخیره…" : "ادامه · برو خانه"}
         </EmeraldButton>
-        <DarkButton className="mt-2 min-h-11 w-full text-xs" disabled={busy} onClick={skip}>
+        <DarkButton className="mt-2 min-h-11 w-full text-xs" disabled={busy} onClick={() => void skip()}>
           بعداً · فعلاً رد شو
         </DarkButton>
       </section>

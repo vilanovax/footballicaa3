@@ -13,6 +13,7 @@ import { leagueFromRating, leagueLabelFa } from "@/lib/league";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 
 export type LivePlayer = {
+  id: string;
   displayName: string;
   avatarKey: string | null;
   level: number;
@@ -35,7 +36,9 @@ type LivePlayerContextValue = {
   ready: boolean;
   refresh: () => Promise<void>;
   /** Optimistic / post-mutation apply (onboarding, vault, match end). */
-  applyPlayer: (next: LivePlayer | ((prev: LivePlayer | null) => LivePlayer | null)) => void;
+  applyPlayer: (
+    next: LivePlayer | null | ((prev: LivePlayer | null) => LivePlayer | null),
+  ) => void;
 };
 
 const LivePlayerContext = createContext<LivePlayerContextValue | null>(null);
@@ -45,7 +48,9 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   const applyPlayer = useCallback(
-    (next: LivePlayer | ((prev: LivePlayer | null) => LivePlayer | null)) => {
+    (
+      next: LivePlayer | null | ((prev: LivePlayer | null) => LivePlayer | null),
+    ) => {
       setPlayer(next);
     },
     [],
@@ -57,6 +62,7 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
       const data = (await res.json()) as {
         ok?: boolean;
         user?: {
+          id: string;
           displayName: string;
           avatarKey?: string | null;
           level: number;
@@ -71,12 +77,14 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
         };
       };
       if (!data.ok || !data.user) {
+        setPlayer(null);
         setReady(true);
         return;
       }
       const u = data.user;
       const league = leagueFromRating(u.ratingClassic);
       setPlayer({
+        id: u.id,
         displayName: u.displayName,
         avatarKey: u.avatarKey ?? null,
         level: u.level,

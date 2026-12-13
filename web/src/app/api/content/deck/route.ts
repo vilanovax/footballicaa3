@@ -6,7 +6,7 @@ import {
   parseMarket,
   pickRandom,
   poolTakeFor,
-  primaryCategoryTitle,
+  toClientQuestion,
 } from "@/lib/content";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 
@@ -71,19 +71,8 @@ export async function POST(req: Request) {
       market,
       locale,
       secondsPerQuestion: 15,
-      questions: picked.map((q, index) => ({
-        index,
-        id: q.id,
-        key: q.key,
-        prompt: q.promptFa,
-        category: primaryCategoryTitle(q),
-        options: [
-          { key: "A", text: q.optionA },
-          { key: "B", text: q.optionB },
-          { key: "C", text: q.optionC },
-          { key: "D", text: q.optionD },
-        ],
-      })),
+      // toClientQuestion strips editorial `key` slugs that can leak answers.
+      questions: picked.map((q, index) => toClientQuestion(q, index)),
     });
   } catch (error) {
     return NextResponse.json(

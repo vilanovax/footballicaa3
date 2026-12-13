@@ -109,7 +109,7 @@ const ProfileCard = ({
   miniAvatarUrl,
   name = "نامِ تو",
   title = "عنوانِ شغلی",
-  handle = "username",
+  handle = "",
   status = "آنلاین",
   statusColor = "#22c55e",
   contactText = "پیام",

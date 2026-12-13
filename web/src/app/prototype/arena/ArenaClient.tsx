@@ -1347,13 +1347,19 @@ export function ArenaClient() {
     setLocked(true);
     const finalScore = score;
     const finalCorrect = correctCount;
+    const priorBest = meBest;
+    const newRecord = Boolean(isSolo && !clubPath && finalScore > priorBest);
     // Navigate first — rewards finalize in background (idempotent + single-flight).
     if (matchId) {
       void completeSoloMatchClient(matchId).catch(() => {
         /* result still uses local totals */
       });
     }
-    finish(finalScore, finalCorrect, { matchId });
+    finish(finalScore, finalCorrect, {
+      matchId,
+      best: priorBest,
+      newRecord,
+    });
   }
 
   async function useLifeline(kind: "skip" | "eliminate") {
@@ -1473,6 +1479,8 @@ export function ArenaClient() {
     let tacticalRoundMine = 0;
     let tacticalRoundOpp: number | null = null;
     let tacticalCategory: string | null = null;
+    let soloBest: number | undefined;
+    let soloNewRecord = false;
     const actionGen = ++actionGenRef.current;
 
     // Never trust a client-side answer key — /start no longer ships correctKey.
@@ -1774,6 +1782,7 @@ export function ArenaClient() {
           score?: number;
           done?: boolean;
           timedOutSession?: boolean;
+          record?: { updated?: boolean; soloBestScore?: number; higherBestStreak?: number } | null;
         };
         if (res.status === 409) {
           setDeckError("");
@@ -1794,6 +1803,14 @@ export function ArenaClient() {
             setScore(typed.score);
           }
           soloDone = Boolean(typed.done || typed.timedOutSession || isLastDeckQuestion);
+          if (typed.record) {
+            soloNewRecord = Boolean(typed.record.updated);
+            if (typeof typed.record.soloBestScore === "number") {
+              soloBest = typed.record.soloBestScore;
+            } else if (typeof typed.record.higherBestStreak === "number") {
+              soloBest = typed.record.higherBestStreak;
+            }
+          }
         }
       } else if (isTactical && matchId) {
         const minDelay = new Promise<void>((r) => window.setTimeout(r, ANSWER_REVEAL_MS));
@@ -2120,13 +2137,23 @@ export function ArenaClient() {
           })();
           return;
         }
-        finish(isTactical ? tacticalGoals : runningScore, tacticalCorrect ?? nextCorrect, {
-          waitingForOpponent: Boolean(isDuel && duelWaitingForOpponent),
-          matchId,
-          eloBefore: duelElo?.before,
-          eloDelta: duelElo?.delta,
-          eloAfter: duelElo?.after,
-        });
+        {
+          const priorBest = meBest;
+          const finalScore = isTactical ? tacticalGoals : runningScore;
+          const newRecord =
+            soloNewRecord || (Boolean(isSolo) && !clubPath && finalScore > priorBest);
+          // Pass PRIOR best so the result page can compare; new score is `score` query.
+          const best = isSolo || isHigher ? priorBest : soloBest;
+          finish(finalScore, tacticalCorrect ?? nextCorrect, {
+            waitingForOpponent: Boolean(isDuel && duelWaitingForOpponent),
+            matchId,
+            eloBefore: duelElo?.before,
+            eloDelta: duelElo?.delta,
+            eloAfter: duelElo?.after,
+            best,
+            newRecord,
+          });
+        }
       } else {
         setIndex((i) => i + 1);
         if (timerMode !== "session") setTimeLeft(secondsPerQ);
