@@ -214,7 +214,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className="mx-auto flex min-h-dvh max-w-6xl flex-col md:flex-row">
         <aside className="sticky top-0 z-20 border-b border-border/50 bg-[#101926]/95 backdrop-blur-md md:flex md:h-dvh md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-l md:border-border/50">
           <div className="px-4 py-4">
-            <div className="font-[family-name:var(--font-display)] text-2xl tracking-wide text-primary">
+            <div className="font-display text-2xl tracking-wide text-primary">
               ADMIN
             </div>
             <div className="mt-1 text-[11px] font-bold text-secondary">فوتبالیکا · Ship</div>

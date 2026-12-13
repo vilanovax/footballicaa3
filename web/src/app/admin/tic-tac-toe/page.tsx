@@ -452,7 +452,7 @@ export default function AdminTicTacToePage() {
 
       {!loading && tab === "pairs" ? (
         <div className="grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <AdminPanel className="!space-y-3 !p-3">
+          <AdminPanel className="space-y-3! p-3!">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <span className="text-[11px] font-black text-secondary">بانک جفت‌ها</span>
               <AdminBadge tone="info">
@@ -475,7 +475,7 @@ export default function AdminTicTacToePage() {
             <AdminButton type="button" className="w-full" onClick={startNewPair}>
               جفت جدید
             </AdminButton>
-            <div className="max-h-[32rem] space-y-1 overflow-y-auto pr-1">
+            <div className="max-h-128 space-y-1 overflow-y-auto pr-1">
               {pairs.length === 0 ? (
                 <p className="px-2 py-8 text-center text-xs font-bold text-secondary">
                   هنوز جفتی نیست
@@ -511,7 +511,7 @@ export default function AdminTicTacToePage() {
             </div>
           </AdminPanel>
 
-          <AdminPanel className="space-y-4 !p-4">
+          <AdminPanel className="space-y-4 p-4!">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-black text-text">{editorTitle}</h2>
@@ -566,7 +566,7 @@ export default function AdminTicTacToePage() {
                 <AdminInput
                   value={newClubName}
                   placeholder="نام باشگاه"
-                  className="!w-48"
+                  className="w-48!"
                   onChange={(e) => setNewClubName(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void createClub();
@@ -632,7 +632,7 @@ export default function AdminTicTacToePage() {
                       <AdminButton
                         type="button"
                         variant="danger"
-                        className="!px-2.5 !py-1.5 text-xs"
+                        className="px-2.5! py-1.5! text-xs"
                         onClick={() => removePlayer(index)}
                       >
                         حذف
@@ -650,7 +650,7 @@ export default function AdminTicTacToePage() {
               <AdminInput
                 value={previewName}
                 placeholder="امتحان نام"
-                className="!w-40"
+                className="w-40!"
                 onChange={(e) => setPreviewName(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") void previewPair();
@@ -671,11 +671,11 @@ export default function AdminTicTacToePage() {
 
       {!loading && tab === "boards" ? (
         <div className="grid gap-3 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <AdminPanel className="!space-y-3 !p-3">
+          <AdminPanel className="space-y-3! p-3!">
             <AdminButton type="button" className="w-full" onClick={startNewBoard}>
               جدول جدید
             </AdminButton>
-            <div className="max-h-[28rem] space-y-1.5 overflow-y-auto pr-1">
+            <div className="max-h-112 space-y-1.5 overflow-y-auto pr-1">
               {boards.length === 0 ? (
                 <p className="px-2 py-8 text-center text-xs font-bold text-secondary">
                   هنوز جدولی نیست
@@ -708,7 +708,7 @@ export default function AdminTicTacToePage() {
             </div>
           </AdminPanel>
 
-          <AdminPanel className="space-y-4 !p-4">
+          <AdminPanel className="space-y-4 p-4!">
             <div>
               <h2 className="text-base font-black text-text">
                 {boardId ? boardTitle || "ویرایش جدول" : "جدول جدید"}
@@ -738,7 +738,7 @@ export default function AdminTicTacToePage() {
                 <AdminSelect
                   key={`col-${index}`}
                   value={id}
-                  className="!px-2 !py-1.5 text-xs font-black"
+                  className="px-2! py-1.5! text-xs font-black"
                   onChange={(e) => {
                     const next = colClubIds.map((v, i) => (i === index ? e.target.value : v));
                     setColClubIds(next);
@@ -757,7 +757,7 @@ export default function AdminTicTacToePage() {
                 <div key={`row-${rowIndex}`} className="contents">
                   <AdminSelect
                     value={rowId}
-                    className="!px-2 !py-1.5 text-xs font-black"
+                    className="px-2! py-1.5! text-xs font-black"
                     onChange={(e) => {
                       const next = rowClubIds.map((v, i) => (i === rowIndex ? e.target.value : v));
                       setRowClubIds(next);
@@ -782,7 +782,7 @@ export default function AdminTicTacToePage() {
                         key={index}
                         type="button"
                         onClick={() => void showCell(index)}
-                        className={`flex min-h-[4.75rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition ${
+                        className={`flex min-h-19 flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition ${
                           ready
                             ? "border-primary/35 bg-primary/10 hover:border-primary/55"
                             : "border-border/50 bg-[#0f1824] hover:border-border"

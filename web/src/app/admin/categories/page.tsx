@@ -299,7 +299,7 @@ export default function AdminCategoriesPage() {
               variant="ghost"
               disabled={busy}
               onClick={() => void backup()}
-              className="!px-2.5 !py-1 text-[11px]"
+              className="px-2.5! py-1! text-[11px]"
             >
               بک‌آپ
             </AdminButton>
@@ -307,7 +307,7 @@ export default function AdminCategoriesPage() {
               variant="ghost"
               disabled={busy}
               onClick={() => fileRef.current?.click()}
-              className="!px-2.5 !py-1 text-[11px]"
+              className="px-2.5! py-1! text-[11px]"
             >
               بازیابی
             </AdminButton>
@@ -327,7 +327,7 @@ export default function AdminCategoriesPage() {
                 setShowCreate((v) => !v);
                 setEditing(null);
               }}
-              className="!px-2.5 !py-1 text-[11px]"
+              className="px-2.5! py-1! text-[11px]"
             >
               {showCreate ? "بستن" : "جدید"}
             </AdminButton>
@@ -339,7 +339,7 @@ export default function AdminCategoriesPage() {
       <AdminSuccess message={okMsg} />
 
       {showCreate ? (
-        <AdminPanel accent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 !p-3">
+        <AdminPanel accent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 p-3!">
           <AdminLabel label="slug">
             <AdminInput
               value={form.slug}

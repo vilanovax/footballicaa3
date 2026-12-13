@@ -246,7 +246,7 @@ export default function AdminUsersPage() {
       <AdminSuccess message={okMsg} />
 
       {edit ? (
-        <AdminPanel accent className="space-y-3 !p-3">
+        <AdminPanel accent className="space-y-3 p-3!">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-sm font-black text-text">ویرایش</h2>

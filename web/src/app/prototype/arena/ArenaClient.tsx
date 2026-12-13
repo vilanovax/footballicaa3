@@ -22,7 +22,7 @@ const VisualAssetPanel = dynamic(
     ssr: false,
     loading: () => (
       <div
-        className="mx-auto mt-3 h-28 w-[46%] max-w-[160px] animate-pulse rounded-2xl border border-border/40 bg-elevated/50"
+        className="mx-auto mt-3 h-28 w-[46%] max-w-40 animate-pulse rounded-2xl border border-border/40 bg-elevated/50"
         aria-hidden
       />
     ),
@@ -2664,7 +2664,7 @@ export function ArenaClient() {
                     name={meName}
                     avatarKey={livePlayer?.avatarKey}
                     size="md"
-                    className="arena-fighter-avatar !rounded-full"
+                    className="arena-fighter-avatar rounded-full!"
                   />
                   <div className="max-w-full truncate px-0.5 text-[10px] font-black text-text">
                     {meName}
@@ -2679,8 +2679,8 @@ export function ArenaClient() {
                     name={opponentLabel}
                     avatarKey={null}
                     size="md"
-                    className={`arena-fighter-avatar !rounded-full ${
-                      isDuel ? "!border-rating/60" : "!border-coin/60"
+                    className={`arena-fighter-avatar rounded-full! ${
+                      isDuel ? "border-rating/60!" : "border-coin/60!"
                     }`}
                     ring={false}
                   />
@@ -2854,7 +2854,7 @@ export function ArenaClient() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-[radial-gradient(ellipse_at_50%_0%,rgba(105,221,160,0.2),transparent_70%)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-[radial-gradient(ellipse_at_50%_100%,rgba(145,183,237,0.1),transparent_70%)]" />
       {urgent ? (
-        <div className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_at_50%_0%,rgba(237,139,145,0.18),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 z-5 bg-[radial-gradient(ellipse_at_50%_0%,rgba(237,139,145,0.18),transparent_55%)]" />
       ) : null}
 
       {floatText ? (
@@ -2914,7 +2914,7 @@ export function ArenaClient() {
             </div>
 
             <div
-              className={`flex h-[52px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1.5 ${
+              className={`flex h-13 min-w-13 shrink-0 flex-col items-center justify-center rounded-2xl border px-1.5 ${
                 isStreak
                   ? "border-danger/40 bg-danger/10"
                   : isPenalty
@@ -2929,14 +2929,14 @@ export function ArenaClient() {
               {isHigher || isStreak ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">زنجیره</span>
-                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-danger">
+                  <span className="font-display text-xl leading-none tabular-nums text-danger">
                     🔥{streak.toLocaleString("fa-IR")}
                   </span>
                 </>
               ) : isPenalty ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">گل</span>
-                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-coin">
+                  <span className="font-display text-xl leading-none tabular-nums text-coin">
                     {correctCount.toLocaleString("fa-IR")}
                     <span className="text-[10px] text-coin/70">
                       /{liveTotal.toLocaleString("fa-IR")}
@@ -2946,7 +2946,7 @@ export function ArenaClient() {
               ) : isSurvival || clubPath ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">جان</span>
-                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-fan">
+                  <span className="font-display text-xl leading-none tabular-nums text-fan">
                     {"♥".repeat(Math.max(0, lives))}
                     <span className="text-border">
                       {"♡".repeat(Math.max(0, maxLives - lives))}
@@ -2956,7 +2956,7 @@ export function ArenaClient() {
               ) : isDuel ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">درست</span>
-                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-primary">
+                  <span className="font-display text-xl leading-none tabular-nums text-primary">
                     {correctCount.toLocaleString("fa-IR")}
                     <span className="text-[10px] text-primary/70">
                       /{liveTotal.toLocaleString("fa-IR")}
@@ -2968,7 +2968,7 @@ export function ArenaClient() {
                   <span className="text-[9px] font-bold text-secondary">
                     {streak >= 2 ? `🔥${streak.toLocaleString("fa-IR")}` : "امتیاز"}
                   </span>
-                  <span className="font-[family-name:var(--font-display)] text-xl leading-none tabular-nums text-coin">
+                  <span className="font-display text-xl leading-none tabular-nums text-coin">
                     {score.toLocaleString("fa-IR")}
                   </span>
                 </>
@@ -2978,7 +2978,7 @@ export function ArenaClient() {
             {/* Timer = fold hook */}
             {!isHigher ? (
             <div
-              className={`arena-timer-ring flex h-[56px] min-w-[62px] shrink-0 flex-col items-center justify-center rounded-2xl border ${
+              className={`arena-timer-ring flex h-14 min-w-15.5 shrink-0 flex-col items-center justify-center rounded-2xl border ${
                 urgent
                   ? "border-danger/70 bg-danger/10 shadow-[0_0_22px_rgba(237,139,145,0.35)]"
                   : "border-primary/50 bg-bg shadow-[0_0_20px_rgba(105,221,160,0.28)]"
@@ -2987,7 +2987,7 @@ export function ArenaClient() {
               aria-label={`${displayTime} ثانیه مانده`}
             >
               <div
-                className={`font-[family-name:var(--font-display)] text-[32px] leading-none tabular-nums ${
+                className={`font-display text-[32px] leading-none tabular-nums ${
                   urgent ? "text-danger" : "text-primary"
                 }`}
               >
@@ -2995,7 +2995,7 @@ export function ArenaClient() {
               </div>
             </div>
             ) : (
-              <div className="flex h-[56px] min-w-[62px] shrink-0 flex-col items-center justify-center rounded-2xl border border-fan/40 bg-fan/10 px-2">
+              <div className="flex h-14 min-w-15.5 shrink-0 flex-col items-center justify-center rounded-2xl border border-fan/40 bg-fan/10 px-2">
                 <span className="text-[9px] font-bold text-secondary">بدون زمان</span>
               </div>
             )}
@@ -3006,8 +3006,8 @@ export function ArenaClient() {
             <div
               className={`h-full rounded-full transition-all duration-1000 linear ${
                 urgent
-                  ? "bg-gradient-to-l from-danger via-[#ED8B91] to-[#C84B55]"
-                  : "bg-gradient-to-l from-primary via-[#7EF0B5] to-[#3CB878]"
+                  ? "bg-linear-to-l from-danger via-[#ED8B91] to-[#C84B55]"
+                  : "bg-linear-to-l from-primary via-[#7EF0B5] to-[#3CB878]"
               }`}
               style={{ width: `${timePct}%` }}
             />
@@ -3062,7 +3062,7 @@ export function ArenaClient() {
             <div className="mt-3 grid grid-cols-2 gap-2 text-center">
               <div className="rounded-xl border border-border/45 bg-bg/50 px-2 py-2.5">
                 <p className="text-xs font-black text-text">{q.payload.anchor?.name}</p>
-                <p className="mt-1 font-[family-name:var(--font-display)] text-2xl leading-none tabular-nums text-text">
+                <p className="mt-1 font-display text-2xl leading-none tabular-nums text-text">
                   {typeof q.payload.anchor?.value === "number"
                     ? q.payload.anchor.value.toLocaleString("fa-IR")
                     : "—"}
@@ -3071,7 +3071,7 @@ export function ArenaClient() {
               </div>
               <div className="rounded-xl border border-fan/40 bg-fan/10 px-2 py-2.5">
                 <p className="text-xs font-black text-text">{q.payload.challenge?.name}</p>
-                <p className="mt-1 font-[family-name:var(--font-display)] text-2xl leading-none tabular-nums text-fan">
+                <p className="mt-1 font-display text-2xl leading-none tabular-nums text-fan">
                   {hlReveal
                     ? hlReveal.challengeValue.toLocaleString("fa-IR")
                     : "؟"}

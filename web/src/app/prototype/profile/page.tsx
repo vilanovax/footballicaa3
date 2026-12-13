@@ -266,7 +266,7 @@ export default function ProfilePage() {
   if (!view) {
     return (
       <div className="space-y-3 pb-2" aria-busy="true">
-        <div className="mx-auto h-72 w-full max-w-[22rem] animate-pulse rounded-[28px] border border-border/40 bg-elevated/40" />
+        <div className="mx-auto h-72 w-full max-w-88 animate-pulse rounded-[28px] border border-border/40 bg-elevated/40" />
         <div className="h-20 animate-pulse rounded-2xl border border-border/40 bg-elevated/30" />
       </div>
     );
@@ -336,7 +336,7 @@ export default function ProfilePage() {
           aria-label={`پیشرفت سطح ${xpPct} درصد`}
         >
           <div
-            className="h-full rounded-full bg-gradient-to-l from-xp to-[#9F82E8]"
+            className="h-full rounded-full bg-linear-to-l from-xp to-[#9F82E8]"
             style={{ width: `${xpPct}%` }}
           />
         </div>

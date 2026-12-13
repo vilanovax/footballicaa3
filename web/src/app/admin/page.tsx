@@ -185,7 +185,7 @@ export default function AdminDashboardPage() {
 
       {stats ? (
         <>
-          <AdminPanel className="!p-3">
+          <AdminPanel className="p-3!">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h2 className="text-[11px] font-black text-secondary">بانک</h2>
               <Link
@@ -202,7 +202,7 @@ export default function AdminDashboardPage() {
             </div>
           </AdminPanel>
 
-          <AdminPanel className="!p-3">
+          <AdminPanel className="p-3!">
             <h2 className="mb-2 text-[11px] font-black text-secondary">زنده</h2>
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
               {live.map((m) => (

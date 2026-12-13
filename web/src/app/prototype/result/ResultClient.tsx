@@ -167,6 +167,7 @@ export function ResultClient() {
     clearedThisRun: boolean;
     khan: number;
     clubTitleFa: string | null;
+    prizeBadge: { code: string; titleFa: string; khan: number } | null;
     nextBadge: { code: string; titleFa: string; khan: number } | null;
   } | null>(null);
 
@@ -206,6 +207,7 @@ export function ResultClient() {
               clearedThisRun: boolean;
               clubTitleFa?: string | null;
               newlyUnlocked: { code: string; titleFa: string; khan: number }[];
+              prizeBadge?: { code: string; titleFa: string; khan: number } | null;
               nextBadge?: { code: string; titleFa: string; khan: number } | null;
             } | null;
           };
@@ -228,6 +230,7 @@ export function ResultClient() {
             clearedThisRun: cp.clearedThisRun,
             khan: cp.khan,
             clubTitleFa: cp.clubTitleFa ?? null,
+            prizeBadge: cp.prizeBadge ?? null,
             nextBadge: cp.nextBadge ?? null,
           });
           setClubUnlocks(cp.newlyUnlocked ?? []);
@@ -697,7 +700,7 @@ export function ResultClient() {
   const stampText = clubCleared
     ? "رد شد"
     : clubFailed
-      ? "نماند"
+      ? "جان تمام"
       : outcome === "win" || beatRecord
         ? "برد"
         : outcome === "loss"
@@ -707,21 +710,17 @@ export function ResultClient() {
             : "پایان";
 
   const clubPrize =
-    clubUnlocks[0] ??
-    (clubLifetime
-      ? {
-          code: `khan${clubLifetime.khan}`,
-          titleFa: `خان ${clubLifetime.khan}`,
-          khan: clubLifetime.khan,
-        }
-      : null);
+    clubUnlocks[0] ?? clubLifetime?.prizeBadge ?? clubLifetime?.nextBadge ?? null;
+  const clubPrizeLabel = clubPrize ? shortBadgeTitle(clubPrize.titleFa) : null;
   const clubDrama =
     clubLifetime && clubCleared
       ? clubLifetime.livesLeft <= 1
         ? `با ${faNum(clubLifetime.livesLeft)} جان باقی‌مانده رد شدی`
         : `با ${faNum(clubLifetime.livesLeft)} جان از ${faNum(clubLifetime.maxWrongs)} رد شدی`
       : clubLifetime && clubFailed
-        ? "جان‌ها تمام شد — سیو روی همین خان می‌ماند"
+        ? clubPrizeLabel
+          ? `بج «${clubPrizeLabel}» هنوز مال تو نیست`
+          : "جان‌ها تمام شد — سیو روی همین خان می‌ماند"
         : null;
 
   return (
@@ -764,19 +763,31 @@ export function ResultClient() {
             <div className="text-center">
               <div className={`mb-2 ${stampClass}`}>{stampText}</div>
               {clubCleared ? <Stars filled={3} /> : null}
-              <p className="mt-2 text-[11px] font-black text-coin">
+              <p
+                className={`mt-2 text-[11px] font-black ${
+                  clubFailed ? "text-danger" : "text-coin"
+                }`}
+              >
                 {clubLifetime?.clubTitleFa || clubSlug || "مسیر باشگاه"}
               </p>
               <h2
                 id="result-score"
-                className={`mt-1 font-display text-[26px] font-black ${scoreColor}`}
+                className={`mt-1 font-display text-[26px] font-black leading-tight ${scoreColor}`}
               >
-                {clubLifetime
-                  ? `خان ${faNum(clubLifetime.khan)}${
-                      clubPrize ? ` · ${shortBadgeTitle(clubPrize.titleFa)}` : ""
-                    }`
-                  : "مسیر باشگاه"}
+                {clubPrizeLabel
+                  ? clubPrizeLabel
+                  : clubLifetime
+                    ? `خان ${faNum(clubLifetime.khan)}`
+                    : "مسیر باشگاه"}
               </h2>
+              {clubLifetime ? (
+                <p className="mt-0.5 text-[11px] font-bold text-secondary">
+                  خان {faNum(clubLifetime.khan)} از ۷
+                  {clubCleared
+                    ? ` · پیشرفت ${faNum(clubLifetime.clearedKhans)}/۷`
+                    : " · سیو حفظ شد"}
+                </p>
+              ) : null}
               {clubDrama ? (
                 <p className="mt-1.5 text-[12px] font-bold text-secondary">{clubDrama}</p>
               ) : (
@@ -784,17 +795,34 @@ export function ResultClient() {
               )}
 
               {clubPrize ? (
-                <div className="mt-3 flex justify-center">
+                <div className="mt-3 flex flex-col items-center gap-1">
                   <BadgeMedal
                     tierCode={clubPrize.code}
                     khan={clubPrize.khan}
-                    titleFa={shortBadgeTitle(clubPrize.titleFa)}
+                    titleFa={clubPrizeLabel || shortBadgeTitle(clubPrize.titleFa)}
                     subtitleFa={
-                      clubCleared ? "بج باز شد" : `خان ${faNum(clubPrize.khan)}`
+                      clubCleared
+                        ? "بج باز شد"
+                        : "هنوز قفل — برای گرفتنش برگرد"
                     }
                     locked={!clubCleared}
                     size="lg"
                   />
+                </div>
+              ) : null}
+
+              {clubFailed && clubLifetime ? (
+                <div className="mt-3 flex justify-center gap-1.5" aria-label="جان‌ها">
+                  {Array.from({ length: clubLifetime.maxWrongs }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`inline-block h-2.5 w-2.5 rounded-full border ${
+                        i < clubLifetime.livesLeft
+                          ? "border-primary/60 bg-primary"
+                          : "border-danger/50 bg-danger/25"
+                      }`}
+                    />
+                  ))}
                 </div>
               ) : null}
 
@@ -852,10 +880,27 @@ export function ResultClient() {
                 </div>
               </div>
 
+              {clubFailed ? (
+                <Link
+                  href="/prototype/shop"
+                  className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-coin/35 bg-coin/10 px-3 py-2.5 text-right transition active:scale-[0.99]"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-black text-coin">
+                      جان اضافه از شاپ
+                    </span>
+                    <span className="mt-0.5 block text-[10px] font-bold text-secondary">
+                      شانس بیشتر برای باز کردن این بج
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[11px] font-black text-coin">شاپ ←</span>
+                </Link>
+              ) : null}
+
               {clubCleared && clubLifetime?.nextBadge && !clubLifetime.completed ? (
                 <div className="mt-3 rounded-2xl border border-border/50 bg-bg/40 px-3 py-2.5">
                   <p className="mb-1.5 text-[10px] font-black text-secondary">
-                    {clubCleared ? "بعدی روی نردبان" : "هدف همین خان"}
+                    بعدی روی نردبان
                   </p>
                   <div className="flex justify-center">
                     <BadgeMedal
@@ -875,7 +920,6 @@ export function ResultClient() {
               ) : null}
             </div>
           ) : showDuelBoard ? (
-
             <div className="text-center" aria-label="نتیجه دوئل">
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <div className="min-w-0 rounded-2xl border border-primary/35 bg-primary/10 px-2 py-3">
@@ -883,7 +927,7 @@ export function ResultClient() {
                     name={livePlayer?.displayName || "تو"}
                     avatarKey={livePlayer?.avatarKey}
                     size="sm"
-                    className="mx-auto !rounded-full"
+                    className="mx-auto rounded-full!"
                   />
                   <div className="mt-1 text-[10px] font-bold text-secondary">تو</div>
                   <div
@@ -907,7 +951,7 @@ export function ResultClient() {
                     name={opponent?.displayName ?? "حریف"}
                     avatarKey={opponent?.avatarKey}
                     size="sm"
-                    className="mx-auto !rounded-full"
+                    className="mx-auto rounded-full!"
                     ring={false}
                   />
                   <div className="mt-1 truncate text-[10px] font-bold text-secondary">
@@ -1247,6 +1291,10 @@ export function ResultClient() {
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
               دوستانه · بدون Elo
             </p>
+          ) : clubMode && clubFailed ? (
+            <p className="mt-2 text-center text-[10px] font-bold text-secondary">
+              غنایم کمکی است — بج با رد کردن خان باز می‌شود
+            </p>
           ) : solo && mode === "solo" ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
               بدون Elo · پول قابل ذخیره در گاوصندوق
@@ -1256,7 +1304,7 @@ export function ResultClient() {
       ) : null}
 
       <div className="space-y-2 pt-1">
-        {daily ? (
+        {daily || clubFailed ? (
           <GoldButton href={primaryHref} className="min-h-12 text-sm">
             {primaryLabel}
           </GoldButton>

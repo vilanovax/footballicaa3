@@ -310,7 +310,7 @@ export default function AdminMissionsPage() {
           dirtyCount > 0 ? (
             <AdminButton
               disabled={Boolean(busyId)}
-              className="!px-2.5 !py-1.5 text-[11px]"
+              className="px-2.5! py-1.5! text-[11px]"
               onClick={() => void saveAllDirty()}
             >
               ذخیره همه ({faNum(dirtyCount)})
@@ -465,7 +465,7 @@ export default function AdminMissionsPage() {
                     <div className="flex gap-1">
                       <AdminButton
                         disabled={busy || !dirty}
-                        className="!px-2.5 !py-1 text-[10px]"
+                        className="px-2.5! py-1! text-[10px]"
                         onClick={() => void saveDraft(m)}
                       >
                         ذخیره
@@ -473,7 +473,7 @@ export default function AdminMissionsPage() {
                       <AdminButton
                         variant="ghost"
                         disabled={busy || !dirty}
-                        className="!px-2.5 !py-1 text-[10px]"
+                        className="px-2.5! py-1! text-[10px]"
                         onClick={() => {
                           resetDraft(m);
                           setExpandedId(null);

@@ -1399,8 +1399,8 @@ button {
 }
 
 .badge-medal.is-locked .badge-medal-img {
-  filter: grayscale(0.85) brightness(0.55);
-  opacity: 0.72;
+  filter: grayscale(0.45) brightness(0.72) saturate(0.7);
+  opacity: 0.88;
 }
 
 .badge-medal-lock {

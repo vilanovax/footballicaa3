@@ -416,9 +416,20 @@ export type ClubPathRunOutcome = {
   /** Finished without exhausting lives */
   clearedThisRun: boolean;
   newlyUnlocked: ClubPathBadgeRef[];
-  /** Next prize on the ladder (locked tease), or null if path complete. */
+  /** Badge for the khan just played (win or lose tease). */
+  prizeBadge: ClubPathBadgeRef | null;
+  /** Next prize on the ladder after a clear, or null if path complete. */
   nextBadge: ClubPathBadgeRef | null;
 };
+
+function badgeRefForKhan(
+  tiers: ClubKhanDef[],
+  khan: number,
+): ClubPathBadgeRef | null {
+  const tier = tiers.find((t) => t.khan === khan);
+  if (!tier) return null;
+  return { code: tier.code, titleFa: tier.titleFa, khan: tier.khan };
+}
 
 function livesLeftFrom(wrongs: number, maxWrongs: number) {
   return Math.max(0, maxWrongs - wrongs);
@@ -509,6 +520,7 @@ export async function clubPathOutcomeSnapshot(opts: {
     completed,
     clearedThisRun: clearedOk,
     newlyUnlocked,
+    prizeBadge: badgeRefForKhan(tiers, khan),
     nextBadge: nextBadgeFor(tiers, clearedKhans, completed),
   };
 }
@@ -544,6 +556,7 @@ export async function creditClubPathRun(opts: {
       completed: false,
       clearedThisRun: false,
       newlyUnlocked: [],
+      prizeBadge: null,
       nextBadge: null,
     };
   }
@@ -644,6 +657,7 @@ export async function creditClubPathRun(opts: {
     // UI must reflect a successful clear even if checkpoint was already advanced.
     clearedThisRun: clearedOk,
     newlyUnlocked,
+    prizeBadge: badgeRefForKhan(tiers, khan),
     nextBadge: nextBadgeFor(tiers, clearedKhans, completed),
   };
 }

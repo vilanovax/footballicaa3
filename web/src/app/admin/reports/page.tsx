@@ -263,7 +263,7 @@ export default function AdminReportsPage() {
       {loading ? (
         <AdminSkeleton rows={4} />
       ) : reports.length === 0 ? (
-        <AdminPanel className="!p-4">
+        <AdminPanel className="p-4!">
           <p className="text-sm font-bold text-secondary">گزارشی در این فیلتر نیست.</p>
         </AdminPanel>
       ) : (

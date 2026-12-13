@@ -257,7 +257,7 @@ export default function AdminShopPage() {
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, shopEnabled: e.target.checked }))
                 }
-                className="h-3.5 w-3.5 accent-[var(--primary)]"
+                className="h-3.5 w-3.5 accent-primary"
               />
               فعال
             </label>
@@ -265,7 +265,7 @@ export default function AdminShopPage() {
               value={days}
               onChange={(e) => setDays(e.target.value)}
               aria-label="بازه"
-              className="!w-auto min-w-[6.5rem]"
+              className="w-auto! min-w-26"
             >
               <option value="7">۷ روز</option>
               <option value="14">۱۴ روز</option>
@@ -355,7 +355,7 @@ export default function AdminShopPage() {
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-end gap-2">
-                      <label className="block w-[5.5rem]">
+                      <label className="block w-22">
                         <span className="mb-0.5 flex items-center gap-1 text-[9px] font-black text-secondary">
                           {priceDirty ? <span className="h-1.5 w-1.5 rounded-full bg-coin" /> : null}
                           قیمت
@@ -371,11 +371,11 @@ export default function AdminShopPage() {
                               [meta.priceKey]: Number(e.target.value) || 0,
                             }))
                           }
-                          className="!py-1.5 text-center text-sm font-black tabular-nums"
+                          className="py-1.5! text-center text-sm font-black tabular-nums"
                           aria-label={`قیمت ${row.titleFa}`}
                         />
                       </label>
-                      <label className="block w-[4.5rem]">
+                      <label className="block w-18">
                         <span className="mb-0.5 flex items-center gap-1 text-[9px] font-black text-secondary">
                           {starterDirty ? (
                             <span className="h-1.5 w-1.5 rounded-full bg-coin" />
@@ -393,7 +393,7 @@ export default function AdminShopPage() {
                               [meta.starterKey]: Number(e.target.value) || 0,
                             }))
                           }
-                          className="!py-1.5 text-center text-sm font-black tabular-nums"
+                          className="py-1.5! text-center text-sm font-black tabular-nums"
                           aria-label={`هدیه ${row.titleFa}`}
                         />
                       </label>
@@ -411,7 +411,7 @@ export default function AdminShopPage() {
           {hasActivity ? (
             <div className="grid gap-3 lg:grid-cols-2">
               {activeDays.length > 0 ? (
-                <AdminPanel className="space-y-2 !p-3">
+                <AdminPanel className="space-y-2 p-3!">
                   <h2 className="text-[11px] font-black text-secondary">روند روزانه</h2>
                   <div className="space-y-1.5">
                     {activeDays.slice(-10).map((d) => {
@@ -427,7 +427,7 @@ export default function AdminShopPage() {
                           </span>
                           <div className="h-1.5 overflow-hidden rounded-full bg-elevated/60">
                             <div
-                              className="h-full rounded-full bg-gradient-to-l from-primary to-coin"
+                              className="h-full rounded-full bg-linear-to-l from-primary to-coin"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -442,7 +442,7 @@ export default function AdminShopPage() {
               ) : null}
 
               {recent.length > 0 ? (
-                <AdminPanel className="!p-0 overflow-hidden">
+                <AdminPanel className="p-0! overflow-hidden">
                   <div className="border-b border-border/40 px-3 py-2">
                     <h2 className="text-[11px] font-black text-secondary">آخرین رویدادها</h2>
                   </div>
@@ -495,7 +495,7 @@ export default function AdminShopPage() {
               <AdminButton
                 type="button"
                 variant="ghost"
-                className="!px-3 !py-1.5 text-[11px]"
+                className="px-3! py-1.5! text-[11px]"
                 onClick={() => setSettings(baseline)}
               >
                 لغو
@@ -503,7 +503,7 @@ export default function AdminShopPage() {
               <AdminButton
                 type="button"
                 disabled={saving}
-                className="!px-4 !py-1.5 text-[11px]"
+                className="px-4! py-1.5! text-[11px]"
                 onClick={() => void save()}
               >
                 {saving ? "…" : "ذخیره"}

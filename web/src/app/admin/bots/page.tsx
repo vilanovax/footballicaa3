@@ -301,12 +301,12 @@ export default function AdminBotsPage() {
               type="button"
               variant="ghost"
               disabled={busy}
-              className="!px-2.5 !py-1 text-[11px]"
+              className="px-2.5! py-1! text-[11px]"
               onClick={() => void seedDefaults()}
             >
               seed
             </AdminButton>
-            <AdminButton type="button" className="!px-2.5 !py-1 text-[11px]" onClick={() => openCreate()}>
+            <AdminButton type="button" className="px-2.5! py-1! text-[11px]" onClick={() => openCreate()}>
               جدید
             </AdminButton>
           </div>
@@ -341,7 +341,7 @@ export default function AdminBotsPage() {
       </div>
 
       {editing ? (
-        <AdminPanel accent className="space-y-3 !p-3">
+        <AdminPanel accent className="space-y-3 p-3!">
           <h2 className="text-sm font-black text-text">
             {edit ? `ویرایش · ${edit.displayName}` : "بات جدید"}
           </h2>

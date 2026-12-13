@@ -391,7 +391,7 @@ export default function AdminClubsPage() {
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, clubPathEnabled: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[var(--primary)]"
+                className="h-4 w-4 accent-primary"
               />
               هفت خان فعال
             </label>
@@ -448,7 +448,7 @@ export default function AdminClubsPage() {
           <div className="border-t border-border/30 pt-3">
             <h2 className="mb-2 text-sm font-black text-text">نردبان سراسری ۷ خان</h2>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
+              <table className="w-full min-w-140 text-sm">
                 <thead>
                   <tr className="border-b border-border/40 text-right text-[11px] text-secondary">
                     <th className="py-1.5 pe-2 font-black">#</th>
@@ -464,7 +464,7 @@ export default function AdminClubsPage() {
                       <td className="py-1.5 pe-2">
                         <AdminInput
                           value={k.code}
-                          className="!py-1.5"
+                          className="py-1.5!"
                           onChange={(e) =>
                             updateKhan(i, {
                               code: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""),
@@ -475,14 +475,14 @@ export default function AdminClubsPage() {
                       <td className="py-1.5 pe-2">
                         <AdminInput
                           value={k.titleFa}
-                          className="!py-1.5"
+                          className="py-1.5!"
                           onChange={(e) => updateKhan(i, { titleFa: e.target.value })}
                         />
                       </td>
                       <td className="py-1.5 pe-2">
                         <AdminSelect
                           value={k.difficulty}
-                          className="!py-1.5"
+                          className="py-1.5!"
                           onChange={(e) => updateKhan(i, { difficulty: e.target.value })}
                         >
                           {DIFF_OPTS.map((d) => (
@@ -500,12 +500,12 @@ export default function AdminClubsPage() {
           </div>
         </AdminPanel>
       ) : (
-        <AdminPanel className="space-y-2 !p-0 overflow-hidden">
+        <AdminPanel className="space-y-2 p-0! overflow-hidden">
           <div className="flex flex-wrap items-center gap-2 border-b border-border/40 px-3 py-2.5">
             <AdminInput
               value={query}
               placeholder="جستجوی باشگاه…"
-              className="!py-1.5 max-w-[220px]"
+              className="py-1.5! max-w-55"
               onChange={(e) => setQuery(e.target.value)}
             />
             <span className="text-[11px] font-bold text-secondary">
@@ -521,7 +521,7 @@ export default function AdminClubsPage() {
               <AdminButton
                 type="button"
                 variant="soft"
-                className="!px-2.5 !py-1.5 !text-[11px]"
+                className="px-2.5! py-1.5! text-[11px]!"
                 onClick={() => setShowCreate((v) => !v)}
               >
                 {showCreate ? "بستن" : "+ باشگاه"}
@@ -530,27 +530,27 @@ export default function AdminClubsPage() {
           </div>
 
           {showCreate ? (
-            <div className="flex flex-wrap items-end gap-2 border-b border-border/30 bg-primary/[0.04] px-3 py-2.5">
-              <AdminLabel label="نام" className="min-w-[140px] flex-1">
+            <div className="flex flex-wrap items-end gap-2 border-b border-border/30 bg-primary/4 px-3 py-2.5">
+              <AdminLabel label="نام" className="min-w-35 flex-1">
                 <AdminInput
                   value={newTitle}
                   placeholder="پرسپولیس"
-                  className="!py-1.5"
+                  className="py-1.5!"
                   onChange={(e) => setNewTitle(e.target.value)}
                 />
               </AdminLabel>
-              <AdminLabel label="slug" className="min-w-[140px] flex-1">
+              <AdminLabel label="slug" className="min-w-35 flex-1">
                 <AdminInput
                   value={newSlug}
                   placeholder="club-persepolis"
-                  className="!py-1.5"
+                  className="py-1.5!"
                   onChange={(e) => setNewSlug(e.target.value)}
                 />
               </AdminLabel>
               <AdminButton
                 type="button"
                 disabled={creating}
-                className="!py-1.5"
+                className="py-1.5!"
                 onClick={() => void createClub()}
               >
                 {creating ? "…" : "ساخت"}

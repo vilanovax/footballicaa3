@@ -295,7 +295,7 @@ export default function AdminMatchesPage() {
       </div>
 
       {detail ? (
-        <AdminPanel className="space-y-2.5 !p-3">
+        <AdminPanel className="space-y-2.5 p-3!">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-sm font-black text-text">جزئیات</h2>
@@ -375,7 +375,7 @@ export default function AdminMatchesPage() {
             const opp = m.players.find((p) => p.seat === 1);
             const open = detail?.id === m.id;
             return (
-              <AdminListItem key={m.id} className={open ? "!bg-primary/5" : ""}>
+              <AdminListItem key={m.id} className={open ? "bg-primary/5!" : ""}>
                 <button
                   type="button"
                   disabled={detailBusy}

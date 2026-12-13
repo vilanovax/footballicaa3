@@ -566,7 +566,7 @@ function AdminQuestionsInner() {
             </button>
             <AdminButton
               onClick={() => (showForm && !editingId ? setShowForm(false) : openCreate())}
-              className="!px-3 !py-1.5 text-[11px]"
+              className="px-3! py-1.5! text-[11px]"
             >
               {showForm && !editingId ? "بستن" : "سؤال جدید"}
             </AdminButton>
@@ -662,7 +662,7 @@ function AdminQuestionsInner() {
 
       {showForm ? (
         <div ref={formRef}>
-          <AdminPanel accent className="space-y-3 !p-3.5">
+          <AdminPanel accent className="space-y-3 p-3.5!">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-black text-text">
                 {editingId ? "ویرایش سؤال" : "سؤال جدید"}
@@ -671,7 +671,7 @@ function AdminQuestionsInner() {
                 <AdminSelect
                   value={form.template}
                   onChange={(e) => setForm({ ...form, template: e.target.value })}
-                  className="w-auto min-w-[9rem]"
+                  className="w-auto min-w-36"
                   aria-label="قالب"
                 >
                   <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>

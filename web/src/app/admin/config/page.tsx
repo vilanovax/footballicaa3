@@ -343,7 +343,7 @@ function RewardMatrix({
   ] as const;
 
   return (
-    <AdminPanel className="space-y-3 !p-3">
+    <AdminPanel className="space-y-3 p-3!">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-sm font-black text-text">{title}</h2>
@@ -357,7 +357,7 @@ function RewardMatrix({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[28rem] border-collapse text-sm">
+        <table className="w-full min-w-md border-collapse text-sm">
           <thead>
             <tr className="text-[10px] font-black text-secondary">
               <th className="px-2 py-2 text-right font-black">منبع</th>
@@ -736,7 +736,7 @@ export default function AdminConfigPage() {
         <>
           {tab === "duel" ? (
             <div className="space-y-3">
-              <AdminPanel className="space-y-3 !p-3">
+              <AdminPanel className="space-y-3 p-3!">
                 <h2 className="text-[11px] font-black text-secondary">سقف و مهلت</h2>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   <NumField
@@ -794,7 +794,7 @@ export default function AdminConfigPage() {
                 </div>
               </AdminPanel>
 
-              <AdminPanel className="space-y-3 !p-3">
+              <AdminPanel className="space-y-3 p-3!">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-[11px] font-black text-secondary">بات و ویژگی</h2>
                   <a
@@ -1076,7 +1076,7 @@ export default function AdminConfigPage() {
           ) : null}
 
           {tab === "ranked" ? (
-            <AdminPanel className="space-y-4 !p-3.5">
+            <AdminPanel className="space-y-4 p-3.5!">
               <div>
                 <h2 className="text-sm font-black text-text">پاداش رنکد</h2>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -1158,7 +1158,7 @@ export default function AdminConfigPage() {
           ) : null}
 
           {tab === "economy" ? (
-            <AdminPanel className="space-y-4 !p-3.5">
+            <AdminPanel className="space-y-4 p-3.5!">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="w-36">
                   <NumField
@@ -1247,7 +1247,7 @@ export default function AdminConfigPage() {
           ) : null}
 
           {tab === "dev" && !config.isProduction ? (
-            <AdminPanel className="space-y-3 !p-3">
+            <AdminPanel className="space-y-3 p-3!">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-black text-text">OTP توسعه</h2>
                 <AdminBadge tone="info">فقط non-production</AdminBadge>
@@ -1280,7 +1280,7 @@ export default function AdminConfigPage() {
           <AdminButton
             disabled={busy || !dirty || Boolean(validationError)}
             onClick={() => void save()}
-            className="min-w-[7rem] px-4"
+            className="min-w-28 px-4"
           >
             ذخیره{dirty ? ` (${faNum(dirtyKeys.size)})` : ""}
           </AdminButton>
