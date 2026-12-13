@@ -16,6 +16,7 @@ import {
   faNum,
   useDebouncedValue,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type MatchListRow = {
   id: string;
@@ -106,10 +107,46 @@ function statusLabel(status: string) {
   return STATUS_FA[status]?.label ?? status;
 }
 
+type MatchesRes = {
+  ok?: boolean;
+  error?: string;
+  total?: number;
+  botMatches?: number;
+  matches?: MatchListRow[];
+};
+
+function matchesUrl(opts: {
+  take: number;
+  skip: number;
+  q: string;
+  kind: string;
+  status: string;
+  bot: string;
+}) {
+  const params = new URLSearchParams({
+    take: String(opts.take),
+    skip: String(opts.skip),
+  });
+  if (opts.q.trim()) params.set("q", opts.q.trim());
+  if (opts.kind) params.set("kind", opts.kind);
+  if (opts.status) params.set("status", opts.status);
+  if (opts.bot) params.set("bot", opts.bot);
+  return `/api/admin/matches?${params}`;
+}
+
 export default function AdminMatchesPage() {
-  const [rows, setRows] = useState<MatchListRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [botMatches, setBotMatches] = useState(0);
+  const bootUrl = matchesUrl({
+    take: 20,
+    skip: 0,
+    q: "",
+    kind: "",
+    status: "",
+    bot: "",
+  });
+  const boot = peekAdminCache<MatchesRes>(bootUrl);
+  const [rows, setRows] = useState<MatchListRow[]>(boot?.matches ?? []);
+  const [total, setTotal] = useState(boot?.total ?? 0);
+  const [botMatches, setBotMatches] = useState(boot?.botMatches ?? 0);
   const [q, setQ] = useState("");
   const debouncedQ = useDebouncedValue(q, 300);
   const [kind, setKind] = useState("");
@@ -118,7 +155,7 @@ export default function AdminMatchesPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot?.matches?.length);
   const [detail, setDetail] = useState<MatchDetail | null>(null);
   const [detailBusy, setDetailBusy] = useState(false);
 
@@ -135,23 +172,25 @@ export default function AdminMatchesPage() {
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
-      const params = new URLSearchParams({
-        take: String(pageSize),
-        skip: String((pageForFetch - 1) * pageSize),
+      const url = matchesUrl({
+        take: pageSize,
+        skip: (pageForFetch - 1) * pageSize,
+        q: debouncedQ,
+        kind,
+        status,
+        bot,
       });
-      if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
-      if (kind) params.set("kind", kind);
-      if (status) params.set("status", status);
-      if (bot) params.set("bot", bot);
-      const res = await fetch(`/api/admin/matches?${params}`, { signal });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        total?: number;
-        botMatches?: number;
-        matches?: MatchListRow[];
-      };
-      if (!res.ok || !data.ok) throw new Error(data.error || "بارگذاری ناموفق");
+      const cached = peekAdminCache<MatchesRes>(url);
+      if (cached?.matches) {
+        setRows(cached.matches);
+        setTotal(cached.total ?? 0);
+        setBotMatches(cached.botMatches ?? 0);
+      }
+      const data = await adminGet<MatchesRes>(url, {
+        signal,
+        bust: Boolean(cached),
+      });
+      if (!data.ok) throw new Error(data.error || "بارگذاری ناموفق");
       setRows(data.matches ?? []);
       setTotal(data.total ?? 0);
       setBotMatches(data.botMatches ?? 0);
@@ -161,7 +200,17 @@ export default function AdminMatchesPage() {
 
   useEffect(() => {
     const ac = new AbortController();
-    if (rows.length === 0) setLoading(true);
+    const url = matchesUrl({
+      take: pageSize,
+      skip: (pageForFetch - 1) * pageSize,
+      q: debouncedQ,
+      kind,
+      status,
+      bot,
+    });
+    if (!peekAdminCache<MatchesRes>(url)?.matches?.length && rows.length === 0) {
+      setLoading(true);
+    }
     void (async () => {
       try {
         await load(ac.signal);
@@ -175,19 +224,19 @@ export default function AdminMatchesPage() {
       }
     })();
     return () => ac.abort();
-  }, [load, rows.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [load]);
 
   async function openDetail(id: string) {
     setDetailBusy(true);
     setError("");
     try {
-      const res = await fetch(`/api/admin/matches?id=${encodeURIComponent(id)}`);
-      const data = (await res.json()) as {
+      const data = await adminGet<{
         ok?: boolean;
         error?: string;
         match?: MatchDetail;
-      };
-      if (!res.ok || !data.ok || !data.match) {
+      }>(`/api/admin/matches?id=${encodeURIComponent(id)}`, { bust: true });
+      if (!data.ok || !data.match) {
         throw new Error(data.error || "جزئیات ناموفق");
       }
       setDetail(data.match);

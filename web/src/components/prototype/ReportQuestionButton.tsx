@@ -11,7 +11,8 @@ type ReportQuestionButtonProps = {
 };
 
 /**
- * In-quiz report control — players flag wrong/outdated/typo content for the team.
+ * In-quiz report control — pick a reason, optional note, then send.
+ * Built for mid-match: compact, one-handed, resets per question.
  */
 export function ReportQuestionButton({
   questionId,
@@ -23,6 +24,7 @@ export function ReportQuestionButton({
   const [msg, setMsg] = useState("");
   const [note, setNote] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     setOpen(false);
@@ -30,14 +32,14 @@ export function ReportQuestionButton({
     setMsg("");
     setNote("");
     setPicked(null);
+    setSent(false);
   }, [questionId, resetKey]);
 
   if (!questionId) return null;
 
-  async function submit(reason: string) {
-    if (busy) return;
+  async function submit() {
+    if (busy || !picked || sent) return;
     setBusy(true);
-    setPicked(reason);
     setMsg("");
     try {
       const res = await fetch("/api/questions/report", {
@@ -45,7 +47,7 @@ export function ReportQuestionButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           questionId,
-          reason,
+          reason: picked,
           note: note.trim() || undefined,
         }),
       });
@@ -54,10 +56,10 @@ export function ReportQuestionButton({
         setMsg(data.error || "گزارش ثبت نشد");
         return;
       }
-      setMsg("گزارش ثبت شد — تیم محتوا بررسی می‌کند");
+      setSent(true);
       setOpen(false);
       setNote("");
-      setPicked(null);
+      setMsg("ثبت شد — تیم محتوا می‌بیند");
     } catch {
       setMsg("اتصال برقرار نشد");
     } finally {
@@ -65,23 +67,27 @@ export function ReportQuestionButton({
     }
   }
 
+  const pickedMeta = QUESTION_REPORT_REASONS.find((r) => r.id === picked);
+
   return (
     <div className={`report-q ${className}`.trim()}>
       <div className="report-q-bar">
         <button
           type="button"
-          className={`report-q-trigger${open ? " is-open" : ""}`}
+          className={`report-q-trigger${open ? " is-open" : ""}${sent ? " is-sent" : ""}`}
           aria-expanded={open}
+          disabled={sent}
           onClick={() => {
+            if (sent) return;
             setMsg("");
             setOpen((v) => !v);
           }}
         >
-          گزارش سؤال
+          {sent ? "گزارش شد" : open ? "بستن" : "گزارش سؤال"}
         </button>
         {msg ? (
           <span
-            className={`report-q-msg${msg.includes("ثبت شد") ? " is-ok" : " is-err"}`}
+            className={`report-q-msg${msg.includes("ثبت") ? " is-ok" : " is-err"}`}
             role="status"
           >
             {msg}
@@ -89,10 +95,10 @@ export function ReportQuestionButton({
         ) : null}
       </div>
 
-      {open ? (
+      {open && !sent ? (
         <div className="report-q-panel" role="dialog" aria-label="گزارش سؤال">
           <p className="report-q-lead">
-            مشکل سؤال را بگو تا تیم محتوا درستی‌اش را چک کند
+            دلیل را انتخاب کن؛ توضیح اختیاری است، بعد بفرست
           </p>
 
           <div className="report-q-reasons" role="group" aria-label="دلیل گزارش">
@@ -101,10 +107,11 @@ export function ReportQuestionButton({
                 key={r.id}
                 type="button"
                 disabled={busy}
+                aria-pressed={picked === r.id}
                 className={`report-q-reason${r.group === "accuracy" ? " is-accuracy" : ""}${
                   picked === r.id ? " is-picked" : ""
                 }`}
-                onClick={() => void submit(r.id)}
+                onClick={() => setPicked(r.id)}
               >
                 {r.shortFa}
               </button>
@@ -118,10 +125,38 @@ export function ReportQuestionButton({
               onChange={(e) => setNote(e.target.value.slice(0, 500))}
               rows={2}
               maxLength={500}
-              placeholder="مثلاً گزینه درست باید B باشد…"
+              placeholder={
+                pickedMeta?.id === "wrong_answer"
+                  ? "مثلاً گزینه درست باید B باشد…"
+                  : "جزئیات کوتاه برای تیم محتوا…"
+              }
               disabled={busy}
             />
           </label>
+
+          <div className="report-q-actions">
+            <button
+              type="button"
+              className="report-q-cancel"
+              disabled={busy}
+              onClick={() => {
+                setOpen(false);
+                setPicked(null);
+                setNote("");
+                setMsg("");
+              }}
+            >
+              انصراف
+            </button>
+            <button
+              type="button"
+              className="report-q-send"
+              disabled={busy || !picked}
+              onClick={() => void submit()}
+            >
+              {busy ? "…" : picked ? `ارسال · ${pickedMeta?.shortFa ?? ""}` : "اول دلیل را بزن"}
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

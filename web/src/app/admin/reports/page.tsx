@@ -17,6 +17,7 @@ import {
   QUESTION_REPORT_REASONS,
   QUESTION_REPORT_STATUS_FA,
 } from "@/lib/question-reports";
+import { adminGet, invalidateAdminCache, peekAdminCache } from "@/lib/admin-client";
 
 type ReportRow = {
   id: string;
@@ -61,48 +62,68 @@ function optionText(
   return q.optionD;
 }
 
+type ReportsRes = {
+  ok?: boolean;
+  error?: string;
+  reports?: ReportRow[];
+  openCount?: number;
+  openWrongCount?: number;
+  reasonCounts?: Record<string, number>;
+};
+
+function reportsUrl(status: string, reason: string) {
+  const qs = new URLSearchParams({
+    status,
+    reason,
+    take: "50",
+  });
+  return `/api/admin/reports?${qs}`;
+}
+
 export default function AdminReportsPage() {
   const [filter, setFilter] = useState<(typeof STATUS_FILTERS)[number]["value"]>("OPEN");
   const [reasonFilter, setReasonFilter] = useState("ALL");
-  const [reports, setReports] = useState<ReportRow[]>([]);
-  const [openCount, setOpenCount] = useState(0);
-  const [openWrongCount, setOpenWrongCount] = useState(0);
-  const [reasonCounts, setReasonCounts] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
+  const boot = peekAdminCache<ReportsRes>(reportsUrl("OPEN", "ALL"));
+  const [reports, setReports] = useState<ReportRow[]>(boot?.reports ?? []);
+  const [openCount, setOpenCount] = useState(boot?.openCount ?? 0);
+  const [openWrongCount, setOpenWrongCount] = useState(boot?.openWrongCount ?? 0);
+  const [reasonCounts, setReasonCounts] = useState<Record<string, number>>(
+    boot?.reasonCounts ?? {},
+  );
+  const [loading, setLoading] = useState(!boot?.reports);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busyId, setBusyId] = useState("");
 
-  const load = useCallback(async (signal?: AbortSignal) => {
-    const qs = new URLSearchParams({
-      status: filter,
-      reason: reasonFilter,
-      take: "50",
-    });
-    const res = await fetch(`/api/admin/reports?${qs}`, {
-      signal,
-      cache: "no-store",
-    });
-    const data = (await res.json()) as {
-      ok?: boolean;
-      error?: string;
-      reports?: ReportRow[];
-      openCount?: number;
-      openWrongCount?: number;
-      reasonCounts?: Record<string, number>;
-    };
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || "بارگذاری ناموفق");
-    }
-    setReports(data.reports ?? []);
-    setOpenCount(data.openCount ?? 0);
-    setOpenWrongCount(data.openWrongCount ?? 0);
-    setReasonCounts(data.reasonCounts ?? {});
-  }, [filter, reasonFilter]);
+  const load = useCallback(
+    async (signal?: AbortSignal, bust = false) => {
+      const url = reportsUrl(filter, reasonFilter);
+      const cached = peekAdminCache<ReportsRes>(url);
+      if (cached?.reports && !bust) {
+        setReports(cached.reports);
+        setOpenCount(cached.openCount ?? 0);
+        setOpenWrongCount(cached.openWrongCount ?? 0);
+        setReasonCounts(cached.reasonCounts ?? {});
+      }
+      const data = await adminGet<ReportsRes>(url, {
+        signal,
+        bust: bust || Boolean(cached),
+      });
+      if (!data.ok) {
+        throw new Error(data.error || "بارگذاری ناموفق");
+      }
+      setReports(data.reports ?? []);
+      setOpenCount(data.openCount ?? 0);
+      setOpenWrongCount(data.openWrongCount ?? 0);
+      setReasonCounts(data.reasonCounts ?? {});
+    },
+    [filter, reasonFilter],
+  );
 
   useEffect(() => {
     const ac = new AbortController();
-    setLoading(true);
+    const url = reportsUrl(filter, reasonFilter);
+    if (!peekAdminCache<ReportsRes>(url)?.reports) setLoading(true);
     setError("");
     void (async () => {
       try {
@@ -115,7 +136,7 @@ export default function AdminReportsPage() {
       }
     })();
     return () => ac.abort();
-  }, [load]);
+  }, [load, filter, reasonFilter]);
 
   async function setStatus(
     id: string,
@@ -136,13 +157,14 @@ export default function AdminReportsPage() {
         setError(data.error || "به‌روزرسانی ناموفق");
         return;
       }
+      invalidateAdminCache("/api/admin/reports");
       const parts: string[] = [];
       if (status === "REVIEWED") parts.push("بررسی شد");
       else if (status === "DISMISSED") parts.push("رد شد");
       else parts.push("دوباره باز شد");
       if (data.unpublished) parts.push("سؤال از انتشار خارج شد");
       setOkMsg(parts.join(" · "));
-      await load();
+      await load(undefined, true);
     } finally {
       setBusyId("");
     }

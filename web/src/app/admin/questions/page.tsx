@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { adminJson } from "@/lib/admin-client";
+import { adminGet, invalidateAdminCache, peekAdminCache } from "@/lib/admin-client";
 import {
   AdminBadge,
   AdminButton,
@@ -236,13 +236,52 @@ export default function AdminQuestionsPage() {
   );
 }
 
+type QuestionsRes = { ok?: boolean; error?: string; total?: number; questions?: QRow[] };
+type CatsRes = { ok?: boolean; categories?: Cat[] };
+
+function questionsUrl(opts: {
+  take: number;
+  skip: number;
+  sort: string;
+  dir: string;
+  q?: string;
+  published?: string;
+  difficulty?: string;
+  template?: string;
+  category?: string;
+  locale?: string;
+}) {
+  const params = new URLSearchParams({
+    take: String(opts.take),
+    skip: String(opts.skip),
+    sort: opts.sort,
+    dir: opts.dir,
+  });
+  if (opts.q?.trim()) params.set("q", opts.q.trim());
+  if (opts.published) params.set("published", opts.published);
+  if (opts.difficulty) params.set("difficulty", opts.difficulty);
+  if (opts.template) params.set("template", opts.template);
+  if (opts.category) params.set("category", opts.category);
+  if (opts.locale?.trim()) params.set("locale", opts.locale.trim());
+  return `/api/admin/questions?${params}`;
+}
+
+const QUESTIONS_BOOT = "/api/admin/questions?take=20&skip=0&sort=updatedAt&dir=desc";
+const CATS_LITE = "/api/admin/categories?lite=1";
+
 function AdminQuestionsInner() {
   const searchParams = useSearchParams();
   const initialPublished = searchParams.get("published") ?? "";
+  const bootUrl =
+    initialPublished === "true" || initialPublished === "false"
+      ? `/api/admin/questions?take=20&skip=0&sort=updatedAt&dir=desc&published=${initialPublished}`
+      : QUESTIONS_BOOT;
+  const boot = peekAdminCache<QuestionsRes>(bootUrl);
+  const catsBoot = peekAdminCache<CatsRes>(CATS_LITE);
 
-  const [rows, setRows] = useState<QRow[]>([]);
-  const [cats, setCats] = useState<Cat[]>([]);
-  const [total, setTotal] = useState(0);
+  const [rows, setRows] = useState<QRow[]>(boot?.questions ?? []);
+  const [cats, setCats] = useState<Cat[]>(catsBoot?.categories ?? []);
+  const [total, setTotal] = useState(boot?.total ?? 0);
   const [q, setQ] = useState("");
   const [published, setPublished] = useState(
     initialPublished === "true" || initialPublished === "false" ? initialPublished : "",
@@ -260,7 +299,7 @@ function AdminQuestionsInner() {
 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot?.questions?.length);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -282,8 +321,11 @@ function AdminQuestionsInner() {
     const ac = new AbortController();
     void (async () => {
       try {
-        const cd = await adminJson<{ categories?: Cat[] }>("/api/admin/categories?lite=1", {
+        const cached = peekAdminCache<CatsRes>(CATS_LITE);
+        if (cached?.categories) setCats(cached.categories);
+        const cd = await adminGet<CatsRes>(CATS_LITE, {
           signal: ac.signal,
+          bust: Boolean(cached),
         });
         setCats(cd.categories ?? []);
       } catch {
@@ -310,28 +352,32 @@ function AdminQuestionsInner() {
 
   useEffect(() => {
     const ac = new AbortController();
-    const hasData = rows.length > 0;
-    if (!hasData) setLoading(true);
+    const url = questionsUrl({
+      take: pageSize,
+      skip: (pageForFetch - 1) * pageSize,
+      sort,
+      dir,
+      q: debouncedQ,
+      published,
+      difficulty,
+      template,
+      category,
+      locale,
+    });
+    const cached = peekAdminCache<QuestionsRes>(url);
+    if (cached?.questions) {
+      setRows(cached.questions);
+      setTotal(cached.total ?? 0);
+    } else if (rows.length === 0) {
+      setLoading(true);
+    }
 
     void (async () => {
-      const params = new URLSearchParams({
-        take: String(pageSize),
-        skip: String((pageForFetch - 1) * pageSize),
-        sort,
-        dir,
-      });
-      if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
-      if (published) params.set("published", published);
-      if (difficulty) params.set("difficulty", difficulty);
-      if (template) params.set("template", template);
-      if (category) params.set("category", category);
-      if (locale.trim()) params.set("locale", locale.trim());
-
       try {
-        const qd = await adminJson<{ total?: number; questions?: QRow[] }>(
-          `/api/admin/questions?${params}`,
-          { signal: ac.signal },
-        );
+        const qd = await adminGet<QuestionsRes>(url, {
+          signal: ac.signal,
+          bust: Boolean(cached),
+        });
         setError("");
         setRows(qd.questions ?? []);
         setTotal(qd.total ?? 0);
@@ -349,21 +395,20 @@ function AdminQuestionsInner() {
   }, [debouncedQ, published, difficulty, template, category, locale, sort, dir, pageForFetch, pageSize]);
 
   const load = useCallback(async () => {
-    const params = new URLSearchParams({
-      take: String(pageSize),
-      skip: String((page - 1) * pageSize),
+    const url = questionsUrl({
+      take: pageSize,
+      skip: (page - 1) * pageSize,
       sort,
       dir,
+      q: debouncedQ,
+      published,
+      difficulty,
+      template,
+      category,
+      locale,
     });
-    if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
-    if (published) params.set("published", published);
-    if (difficulty) params.set("difficulty", difficulty);
-    if (template) params.set("template", template);
-    if (category) params.set("category", category);
-    if (locale.trim()) params.set("locale", locale.trim());
-    const qd = await adminJson<{ total?: number; questions?: QRow[] }>(
-      `/api/admin/questions?${params}`,
-    );
+    invalidateAdminCache("/api/admin/questions");
+    const qd = await adminGet<QuestionsRes>(url, { bust: true });
     setRows(qd.questions ?? []);
     setTotal(qd.total ?? 0);
   }, [debouncedQ, published, difficulty, template, category, locale, sort, dir, page, pageSize]);
@@ -456,6 +501,7 @@ function AdminQuestionsInner() {
         setError(data.error || "ذخیره ناموفق");
         return;
       }
+      invalidateAdminCache("/api/admin/questions");
       setShowForm(false);
       await load();
     } catch {
@@ -478,6 +524,7 @@ function AdminQuestionsInner() {
         setError(data.error || "تغییر وضعیت ناموفق");
         return;
       }
+      invalidateAdminCache("/api/admin/questions");
       await load();
     } finally {
       setBusy(false);

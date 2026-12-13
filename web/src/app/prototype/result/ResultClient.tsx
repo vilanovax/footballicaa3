@@ -14,6 +14,10 @@ import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, faPercent, faRatio, faSigned } from "@/lib/fa-num";
 import { demoPlayer } from "@/lib/prototype-data";
 
+function shortBadgeTitle(titleFa: string) {
+  return titleFa.split("·").pop()?.trim() || titleFa;
+}
+
 function useCountUp(target: number, duration = 700) {
   const [value, setValue] = useState(0);
   useEffect(() => {
@@ -155,11 +159,15 @@ export function ResultClient() {
     correct: number;
     attempt: number;
     wrong: number;
+    maxWrongs: number;
+    livesLeft: number;
     clearedKhans: number;
     currentKhan: number;
     completed: boolean;
     clearedThisRun: boolean;
     khan: number;
+    clubTitleFa: string | null;
+    nextBadge: { code: string; titleFa: string; khan: number } | null;
   } | null>(null);
 
   const ranked = mode === "ranked" || mode === "tactical-ranked";
@@ -190,25 +198,39 @@ export function ResultClient() {
               correctCount: number;
               attemptCount: number;
               wrongCount: number;
+              maxWrongs?: number;
+              livesLeft?: number;
               clearedKhans: number;
               currentKhan: number;
               completed: boolean;
               clearedThisRun: boolean;
+              clubTitleFa?: string | null;
               newlyUnlocked: { code: string; titleFa: string; khan: number }[];
+              nextBadge?: { code: string; titleFa: string; khan: number } | null;
             } | null;
           };
           if (!data.ok || !data.clubPath) return;
+          const cp = data.clubPath;
+          const maxWrongs = Math.max(1, cp.maxWrongs ?? 3);
+          const wrong = cp.wrongCount;
           setClubLifetime({
-            correct: data.clubPath.correctCount,
-            attempt: data.clubPath.attemptCount,
-            wrong: data.clubPath.wrongCount,
-            clearedKhans: data.clubPath.clearedKhans,
-            currentKhan: data.clubPath.currentKhan,
-            completed: data.clubPath.completed,
-            clearedThisRun: data.clubPath.clearedThisRun,
-            khan: data.clubPath.khan,
+            correct: cp.correctCount,
+            attempt: cp.attemptCount,
+            wrong,
+            maxWrongs,
+            livesLeft:
+              typeof cp.livesLeft === "number"
+                ? cp.livesLeft
+                : Math.max(0, maxWrongs - wrong),
+            clearedKhans: cp.clearedKhans,
+            currentKhan: cp.currentKhan,
+            completed: cp.completed,
+            clearedThisRun: cp.clearedThisRun,
+            khan: cp.khan,
+            clubTitleFa: cp.clubTitleFa ?? null,
+            nextBadge: cp.nextBadge ?? null,
           });
-          setClubUnlocks(data.clubPath.newlyUnlocked ?? []);
+          setClubUnlocks(cp.newlyUnlocked ?? []);
         } catch {
           /* ignore */
         }
@@ -342,14 +364,31 @@ export function ResultClient() {
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
   const starFill = accuracy >= 80 ? 3 : accuracy >= 50 ? 2 : accuracy > 0 ? 1 : 0;
   const record = demoPlayer.classicRecord;
-  const beatRecord = mode === "solo" && score > record;
-  const nearMiss = mode === "solo" && !beatRecord && score >= record - 100;
+  const beatRecord = mode === "solo" && !clubMode && score > record;
+  const nearMiss = mode === "solo" && !clubMode && !beatRecord && score >= record - 100;
   const delta = score - record;
+  const clubCleared = Boolean(clubMode && clubLifetime?.clearedThisRun);
+  const clubFailed = Boolean(clubMode && clubLifetime && !clubLifetime.clearedThisRun);
 
-  const celebrate = outcome === "win" || beatRecord || (outcome === "solo" && accuracy >= 70);
+  const celebrate =
+    outcome === "win" ||
+    beatRecord ||
+    clubCleared ||
+    (outcome === "solo" && !clubMode && accuracy >= 70);
 
-  const statusLabel =
-    outcome === "win"
+  const statusLabel = clubMode
+    ? clubLifetime?.completed
+      ? "مسیر کامل شد"
+      : clubCleared
+        ? `خان ${faNum(clubLifetime?.khan ?? 1)} رد شد`
+        : clubFailed
+          ? clubLifetime && clubLifetime.livesLeft <= 0
+            ? "جان‌ها تمام شد"
+            : `خان ${faNum(clubLifetime?.khan ?? 1)} رد نشد`
+          : clubLifetime?.clubTitleFa
+            ? clubLifetime.clubTitleFa
+            : "مسیر باشگاه"
+    : outcome === "win"
       ? ranked
         ? "برد رنکد"
         : tactical
@@ -399,7 +438,9 @@ export function ResultClient() {
                                   ? "رکورد جدید"
                                   : "سوت پایان";
 
-  const modeChip = daily
+  const modeChip = clubMode
+    ? "CLUB PATH"
+    : daily
     ? "DAILY"
     : mode === "tactical-ranked"
       ? "TACTIC RANKED"
@@ -497,8 +538,17 @@ export function ResultClient() {
 
   const recordPct = mode === "solo" ? Math.min(100, Math.round((score / Math.max(record, 1)) * 100)) : 0;
 
-  const primaryHref =
-    mode === "solo"
+  const clubArenaHref = clubSlug
+    ? `/prototype/arena?mode=solo&cat=${encodeURIComponent(clubSlug)}`
+    : "/prototype/clubs";
+
+  const primaryHref = clubMode
+    ? clubLifetime?.completed
+      ? "/prototype/clubs"
+      : clubCleared || clubFailed
+        ? clubArenaHref
+        : "/prototype/clubs"
+    : mode === "solo"
       ? "/prototype/solo"
       : mode === "tactical-ranked"
         ? "/prototype/arena?mode=tactical-ranked"
@@ -544,8 +594,15 @@ export function ResultClient() {
                                         ? "/prototype/play"
                                         : "/prototype/play";
 
-  const primaryLabel =
-    daily
+  const primaryLabel = clubMode
+    ? clubLifetime?.completed
+      ? "ویترین باشگاه‌ها"
+      : clubCleared
+        ? `خان ${faNum(clubLifetime?.currentKhan ?? 2)} · ادامه`
+        : clubFailed
+          ? `دوباره خان ${faNum(clubLifetime?.khan ?? 1)}`
+          : "ادامه مسیر"
+    : daily
       ? "جدول امروز"
       : mode === "tactical-ranked"
         ? "تاکتیک رتبه‌ای دوباره"
@@ -597,45 +654,75 @@ export function ResultClient() {
       ? duel.tactical.rounds
       : [];
 
-  const toneClass =
-    outcome === "win" || beatRecord
-      ? "result-ft-win"
-      : outcome === "loss"
-        ? "result-ft-loss"
-        : outcome === "draw"
-          ? "result-ft-draw"
-          : daily
-            ? "result-ft-daily"
-            : "result-ft-card";
+  const toneClass = clubCleared
+    ? "result-ft-win"
+    : clubFailed
+      ? "result-ft-loss"
+      : outcome === "win" || beatRecord
+        ? "result-ft-win"
+        : outcome === "loss"
+          ? "result-ft-loss"
+          : outcome === "draw"
+            ? "result-ft-draw"
+            : daily
+              ? "result-ft-daily"
+              : "result-ft-card";
 
-  const scoreColor =
-    outcome === "win" || beatRecord
-      ? "text-primary"
-      : outcome === "loss"
-        ? "text-danger"
-        : outcome === "draw"
-          ? "text-rating"
-          : daily
-            ? "text-coin"
-            : "text-primary";
+  const scoreColor = clubCleared
+    ? "text-coin"
+    : clubFailed
+      ? "text-danger"
+      : outcome === "win" || beatRecord
+        ? "text-primary"
+        : outcome === "loss"
+          ? "text-danger"
+          : outcome === "draw"
+            ? "text-rating"
+            : daily
+              ? "text-coin"
+              : "text-primary";
 
   const showDuelBoard = duelCompleted && typeof oppScore === "number";
-  const stampClass =
-    outcome === "win" || beatRecord
-      ? "result-stamp result-stamp-win"
-      : outcome === "loss"
-        ? "result-stamp result-stamp-loss"
-        : outcome === "draw"
-          ? "result-stamp result-stamp-draw"
-          : "result-stamp result-stamp-draw";
-  const stampText =
-    outcome === "win" || beatRecord
-      ? "برد"
-      : outcome === "loss"
-        ? "باخت"
-        : outcome === "draw"
-          ? "مساوی"
-          : "پایان";
+  const stampClass = clubCleared
+    ? "result-stamp result-stamp-win"
+    : clubFailed
+      ? "result-stamp result-stamp-loss"
+      : outcome === "win" || beatRecord
+        ? "result-stamp result-stamp-win"
+        : outcome === "loss"
+          ? "result-stamp result-stamp-loss"
+          : outcome === "draw"
+            ? "result-stamp result-stamp-draw"
+            : "result-stamp result-stamp-draw";
+  const stampText = clubCleared
+    ? "رد شد"
+    : clubFailed
+      ? "نماند"
+      : outcome === "win" || beatRecord
+        ? "برد"
+        : outcome === "loss"
+          ? "باخت"
+          : outcome === "draw"
+            ? "مساوی"
+            : "پایان";
+
+  const clubPrize =
+    clubUnlocks[0] ??
+    (clubLifetime
+      ? {
+          code: `khan${clubLifetime.khan}`,
+          titleFa: `خان ${clubLifetime.khan}`,
+          khan: clubLifetime.khan,
+        }
+      : null);
+  const clubDrama =
+    clubLifetime && clubCleared
+      ? clubLifetime.livesLeft <= 1
+        ? `با ${faNum(clubLifetime.livesLeft)} جان باقی‌مانده رد شدی`
+        : `با ${faNum(clubLifetime.livesLeft)} جان از ${faNum(clubLifetime.maxWrongs)} رد شدی`
+      : clubLifetime && clubFailed
+        ? "جان‌ها تمام شد — سیو روی همین خان می‌ماند"
+        : null;
 
   return (
     <div className="relative space-y-2.5 pb-2">
@@ -656,20 +743,139 @@ export function ResultClient() {
             </div>
             <span
               className={`angled-tag rounded-md border px-2 py-0.5 ${
-                outcome === "loss"
+                clubFailed
                   ? "border-danger/45 bg-danger/15 text-danger"
-                  : outcome === "win" || beatRecord
-                    ? "border-primary/50 bg-primary/15 text-primary"
-                    : daily
-                      ? "border-coin/50 bg-coin/15 text-coin"
-                      : "border-border/60 bg-bg/60 text-secondary"
+                  : clubCleared
+                    ? "border-coin/50 bg-coin/15 text-coin"
+                    : outcome === "loss"
+                      ? "border-danger/45 bg-danger/15 text-danger"
+                      : outcome === "win" || beatRecord
+                        ? "border-primary/50 bg-primary/15 text-primary"
+                        : daily
+                          ? "border-coin/50 bg-coin/15 text-coin"
+                          : "border-border/60 bg-bg/60 text-secondary"
               }`}
             >
               <span className="text-[10px] font-black">{modeChip}</span>
             </span>
           </div>
 
-          {showDuelBoard ? (
+          {clubMode ? (
+            <div className="text-center">
+              <div className={`mb-2 ${stampClass}`}>{stampText}</div>
+              {clubCleared ? <Stars filled={3} /> : null}
+              <p className="mt-2 text-[11px] font-black text-coin">
+                {clubLifetime?.clubTitleFa || clubSlug || "مسیر باشگاه"}
+              </p>
+              <h2
+                id="result-score"
+                className={`mt-1 font-display text-[26px] font-black ${scoreColor}`}
+              >
+                {clubLifetime
+                  ? `خان ${faNum(clubLifetime.khan)}${
+                      clubPrize ? ` · ${shortBadgeTitle(clubPrize.titleFa)}` : ""
+                    }`
+                  : "مسیر باشگاه"}
+              </h2>
+              {clubDrama ? (
+                <p className="mt-1.5 text-[12px] font-bold text-secondary">{clubDrama}</p>
+              ) : (
+                <p className="mt-1.5 text-[12px] font-bold text-secondary">در حال ثبت نتیجه…</p>
+              )}
+
+              {clubPrize ? (
+                <div className="mt-3 flex justify-center">
+                  <BadgeMedal
+                    tierCode={clubPrize.code}
+                    khan={clubPrize.khan}
+                    titleFa={shortBadgeTitle(clubPrize.titleFa)}
+                    subtitleFa={
+                      clubCleared ? "بج باز شد" : `خان ${faNum(clubPrize.khan)}`
+                    }
+                    locked={!clubCleared}
+                    size="lg"
+                  />
+                </div>
+              ) : null}
+
+              {clubLifetime ? (
+                <div className="mx-auto mt-3 max-w-70">
+                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold">
+                    <span className="text-secondary">پیشرفت هفت خان</span>
+                    <span className="num-fa text-text">
+                      {faNum(clubLifetime.clearedKhans)}/۷
+                    </span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full border border-border/60 bg-bg/80 p-0.5">
+                    <div
+                      className={`h-full rounded-full transition-all duration-700 ${
+                        clubCleared
+                          ? "bg-linear-to-l from-coin to-[#B8942E]"
+                          : "bg-linear-to-l from-danger/80 to-[#8B3A3A]"
+                      }`}
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.round((clubLifetime.clearedKhans / 7) * 100),
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-3 grid grid-cols-3 gap-1.5">
+                <div className="rounded-xl border border-border/50 bg-bg/45 px-2 py-2 text-center">
+                  <div className="text-[9px] font-bold text-secondary">جان باقی</div>
+                  <div className={`num-fa mt-0.5 text-base font-black ${scoreColor}`}>
+                    {clubLifetime
+                      ? faRatio(clubLifetime.livesLeft, clubLifetime.maxWrongs)
+                      : "—"}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border/50 bg-bg/45 px-2 py-2 text-center">
+                  <div className="text-[9px] font-bold text-secondary">غلط</div>
+                  <div className="num-fa mt-0.5 text-base font-black text-text">
+                    {clubLifetime ? faNum(clubLifetime.wrong) : "—"}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border/50 bg-bg/45 px-2 py-2 text-center">
+                  <div className="text-[9px] font-bold text-secondary">صحیح</div>
+                  <div className="num-fa mt-0.5 text-base font-black text-text">
+                    {clubLifetime
+                      ? faRatio(
+                          clubLifetime.correct,
+                          Math.max(clubLifetime.attempt, total),
+                        )
+                      : faRatio(correct, total)}
+                  </div>
+                </div>
+              </div>
+
+              {clubCleared && clubLifetime?.nextBadge && !clubLifetime.completed ? (
+                <div className="mt-3 rounded-2xl border border-border/50 bg-bg/40 px-3 py-2.5">
+                  <p className="mb-1.5 text-[10px] font-black text-secondary">
+                    {clubCleared ? "بعدی روی نردبان" : "هدف همین خان"}
+                  </p>
+                  <div className="flex justify-center">
+                    <BadgeMedal
+                      tierCode={clubLifetime.nextBadge.code}
+                      khan={clubLifetime.nextBadge.khan}
+                      titleFa={shortBadgeTitle(clubLifetime.nextBadge.titleFa)}
+                      subtitleFa={`خان ${faNum(clubLifetime.nextBadge.khan)}`}
+                      locked
+                      size="sm"
+                    />
+                  </div>
+                </div>
+              ) : clubLifetime?.completed ? (
+                <p className="mt-3 text-[12px] font-black text-coin">
+                  هر ۷ خان این باشگاه را فتح کردی
+                </p>
+              ) : null}
+            </div>
+          ) : showDuelBoard ? (
+
             <div className="text-center" aria-label="نتیجه دوئل">
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <div className="min-w-0 rounded-2xl border border-primary/35 bg-primary/10 px-2 py-3">
@@ -729,7 +935,7 @@ export function ResultClient() {
                 <p className="mt-1 text-[11px] font-bold text-secondary">پاسخ درست پشت‌سرهم</p>
               ) : null}
 
-              {mode === "solo" ? (
+              {mode === "solo" && !clubMode ? (
                 <div className="mx-auto mt-3 max-w-70">
                   <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold">
                     <span
@@ -762,6 +968,7 @@ export function ResultClient() {
             </div>
           )}
 
+          {!clubMode ? (
           <div className="mt-3 grid grid-cols-2 gap-1.5">
             <div className="rounded-xl border border-border/50 bg-bg/45 px-3 py-2 text-center">
               <div className="text-[9px] font-bold text-secondary">
@@ -784,72 +991,9 @@ export function ResultClient() {
               </div>
             </div>
           </div>
+          ) : null}
         </div>
       </section>
-
-      {clubMode ? (
-        <section
-          className="rounded-2xl border border-coin/35 bg-coin/10 px-3 py-3"
-          aria-label="پیشرفت مسیر باشگاه"
-        >
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-black text-text">مسیر باشگاه</h2>
-            <Link href="/prototype/clubs" className="text-[10px] font-black text-coin">
-              باشگاه‌ها ←
-            </Link>
-          </div>
-          {clubSlug ? (
-            <p className="mb-2 text-[11px] font-bold text-secondary">{clubSlug}</p>
-          ) : null}
-          {clubLifetime ? (
-            <p className="mb-2 text-[12px] font-black text-text">
-              {clubLifetime.clearedThisRun
-                ? `خان ${faNum(clubLifetime.khan)} رد شد`
-                : `خان ${faNum(clubLifetime.khan)} رد نشد · دوباره تلاش کن`}
-              <span className="mt-1 block text-[11px] font-bold text-secondary">
-                پیشرفت: {faNum(clubLifetime.clearedKhans)}/۷
-                {clubLifetime.completed ? " · کامل" : ` · بعدی خان ${faNum(clubLifetime.currentKhan)}`}
-              </span>
-            </p>
-          ) : null}
-          {clubUnlocks.length > 0 ? (
-            <div className="badge-vitrin justify-center py-1">
-              {clubUnlocks.map((b) => (
-                <BadgeMedal
-                  key={b.code}
-                  tierCode={b.code}
-                  khan={b.khan}
-                  titleFa={b.titleFa}
-                  subtitleFa={`خان ${faNum(b.khan)}`}
-                  size="md"
-                />
-              ))}
-            </div>
-          ) : clubLifetime && clubLifetime.clearedThisRun ? (
-            <p className="text-[11px] font-bold text-secondary">
-              خان پاک شد — بج در پروفایل / مسیر باشگاه
-            </p>
-          ) : clubLifetime && !clubLifetime.clearedThisRun ? (
-            <p className="text-[11px] font-bold text-secondary">
-              جان‌ها تمام شد یا خان پاک نشد — سیو روی همین خان می‌ماند
-            </p>
-          ) : null}
-          <div className="mt-2.5 flex gap-2">
-            <Link
-              href="/prototype/clubs"
-              className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-coin/40 bg-coin/15 text-[11px] font-black text-coin"
-            >
-              ادامه مسیر
-            </Link>
-            <Link
-              href="/prototype/shop"
-              className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-border/50 bg-bg/50 text-[11px] font-black text-secondary"
-            >
-              شاپ
-            </Link>
-          </div>
-        </section>
-      ) : null}
 
       {tactical && duelCompleted && tacticRounds.length > 0 ? (
         <section
@@ -1122,6 +1266,16 @@ export function ResultClient() {
           </EmeraldButton>
         )}
         <div className="flex flex-wrap items-center justify-center gap-4">
+          {clubMode ? (
+            <Link href="/prototype/clubs" className="text-[12px] font-bold text-coin">
+              نقشه باشگاه‌ها
+            </Link>
+          ) : null}
+          {clubMode ? (
+            <Link href="/prototype/shop" className="text-[12px] font-bold text-secondary">
+              شاپ
+            </Link>
+          ) : null}
           {higher ? (
             <Link
               href="/prototype/rankings2?board=higher"

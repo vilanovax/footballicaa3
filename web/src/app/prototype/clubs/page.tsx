@@ -242,12 +242,19 @@ export default function ClubsPathPage() {
                   </p>
                 </div>
               </div>
-              <div className="club-stage-lives" title="جان هر خان" aria-label={`${maxWrongs} جان`}>
+              <div
+                className="club-stage-lives"
+                title={`${faNum(maxWrongs)} جان در هر خان · ${faNum(questionCount)} سؤال`}
+                aria-label={`${faNum(maxWrongs)} جان · ${faNum(questionCount)} سؤال`}
+              >
                 {Array.from({ length: maxWrongs }, (_, i) => (
                   <span key={i} aria-hidden>
                     ♥
                   </span>
                 ))}
+                <span className="club-stage-lives-meta">
+                  {faNum(maxWrongs)} جان · {faNum(questionCount)} سؤال
+                </span>
               </div>
             </div>
 

@@ -12,6 +12,7 @@ import {
   AdminSkeleton,
   faNum,
 } from "@/components/admin/adminUi";
+import { adminGet, invalidateAdminCache, peekAdminCache } from "@/lib/admin-client";
 
 type Club = { id: string; key: string; titleFa: string; pairCount?: number };
 type Answer = { canonical: string; aliases: string[] };
@@ -53,15 +54,30 @@ function answersToText(answers: Answer[]) {
     .join("\n");
 }
 
+type XoClubsRes = { ok?: boolean; clubs?: Club[]; error?: string };
+type XoPairsRes = { ok?: boolean; pairs?: Pair[]; error?: string };
+type XoBoardsRes = { ok?: boolean; boards?: BoardListItem[]; error?: string };
+type XoPairDetailRes = { ok?: boolean; pair?: Pair; error?: string };
+type XoBoardDetailRes = { ok?: boolean; board?: BoardDetail; error?: string };
+
+const XO_CLUBS = "/api/admin/tic-tac-toe/clubs";
+const XO_PAIRS = "/api/admin/tic-tac-toe/pairs";
+const XO_BOARDS = "/api/admin/tic-tac-toe";
+
 export default function AdminTicTacToePage() {
+  const clubsBoot = peekAdminCache<XoClubsRes>(XO_CLUBS);
+  const pairsBoot = peekAdminCache<XoPairsRes>(XO_PAIRS);
+  const boardsBoot = peekAdminCache<XoBoardsRes>(XO_BOARDS);
   const [tab, setTab] = useState<Tab>("pairs");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    !clubsBoot?.clubs && !pairsBoot?.pairs && !boardsBoot?.boards,
+  );
   const [busy, setBusy] = useState(false);
 
-  const [clubs, setClubs] = useState<Club[]>([]);
-  const [pairs, setPairs] = useState<Pair[]>([]);
+  const [clubs, setClubs] = useState<Club[]>(clubsBoot?.clubs ?? []);
+  const [pairs, setPairs] = useState<Pair[]>(pairsBoot?.pairs ?? []);
   const [pairId, setPairId] = useState<string | null>(null);
   const [clubAId, setClubAId] = useState("");
   const [clubBId, setClubBId] = useState("");
@@ -73,7 +89,7 @@ export default function AdminTicTacToePage() {
   const [previewName, setPreviewName] = useState("");
   const [previewCall, setPreviewCall] = useState("");
 
-  const [boards, setBoards] = useState<BoardListItem[]>([]);
+  const [boards, setBoards] = useState<BoardListItem[]>(boardsBoot?.boards ?? []);
   const [boardId, setBoardId] = useState<string | null>(null);
   const [boardKey, setBoardKey] = useState("");
   const [boardTitle, setBoardTitle] = useState("");
@@ -94,34 +110,47 @@ export default function AdminTicTacToePage() {
     [clubs],
   );
 
-  const loadClubs = useCallback(async () => {
-    const res = await fetch("/api/admin/tic-tac-toe/clubs");
-    const data = (await res.json()) as { ok?: boolean; clubs?: Club[]; error?: string };
-    if (!res.ok || !data.ok) throw new Error(data.error || "باشگاه‌ها بار نشد");
+  const loadClubs = useCallback(async (bust = false) => {
+    const cached = peekAdminCache<XoClubsRes>(XO_CLUBS);
+    if (cached?.clubs && !bust) setClubs(cached.clubs);
+    const data = await adminGet<XoClubsRes>(XO_CLUBS, {
+      bust: bust || Boolean(cached),
+    });
+    if (!data.ok) throw new Error(data.error || "باشگاه‌ها بار نشد");
     setClubs(data.clubs ?? []);
     return data.clubs ?? [];
   }, []);
 
-  const loadPairs = useCallback(async (q = "") => {
-    const res = await fetch(`/api/admin/tic-tac-toe/pairs${q ? `?q=${encodeURIComponent(q)}` : ""}`);
-    const data = (await res.json()) as { ok?: boolean; pairs?: Pair[]; error?: string };
-    if (!res.ok || !data.ok) throw new Error(data.error || "جفت‌ها بار نشد");
+  const loadPairs = useCallback(async (q = "", bust = false) => {
+    const url = `${XO_PAIRS}${q ? `?q=${encodeURIComponent(q)}` : ""}`;
+    const cached = peekAdminCache<XoPairsRes>(url);
+    if (cached?.pairs && !bust) setPairs(cached.pairs);
+    const data = await adminGet<XoPairsRes>(url, {
+      bust: bust || Boolean(cached),
+    });
+    if (!data.ok) throw new Error(data.error || "جفت‌ها بار نشد");
     setPairs(data.pairs ?? []);
     return data.pairs ?? [];
   }, []);
 
-  const loadBoards = useCallback(async () => {
-    const res = await fetch("/api/admin/tic-tac-toe");
-    const data = (await res.json()) as { ok?: boolean; boards?: BoardListItem[]; error?: string };
-    if (!res.ok || !data.ok) throw new Error(data.error || "جداول بار نشد");
+  const loadBoards = useCallback(async (bust = false) => {
+    const cached = peekAdminCache<XoBoardsRes>(XO_BOARDS);
+    if (cached?.boards && !bust) setBoards(cached.boards);
+    const data = await adminGet<XoBoardsRes>(XO_BOARDS, {
+      bust: bust || Boolean(cached),
+    });
+    if (!data.ok) throw new Error(data.error || "جداول بار نشد");
     setBoards(data.boards ?? []);
     return data.boards ?? [];
   }, []);
 
   const openPair = useCallback(async (id: string) => {
-    const res = await fetch(`/api/admin/tic-tac-toe/pairs?id=${id}`);
-    const data = (await res.json()) as { ok?: boolean; pair?: Pair; error?: string };
-    if (!res.ok || !data.ok || !data.pair) {
+    const url = `${XO_PAIRS}?id=${id}`;
+    const cached = peekAdminCache<XoPairDetailRes>(url);
+    const data = cached?.pair
+      ? cached
+      : await adminGet<XoPairDetailRes>(url, { bust: Boolean(cached) });
+    if (!data.ok || !data.pair) {
       setError(data.error || "جفت باز نشد");
       return;
     }
@@ -137,9 +166,12 @@ export default function AdminTicTacToePage() {
   }, []);
 
   const openBoard = useCallback(async (id: string) => {
-    const res = await fetch(`/api/admin/tic-tac-toe?id=${id}`);
-    const data = (await res.json()) as { ok?: boolean; board?: BoardDetail; error?: string };
-    if (!res.ok || !data.ok || !data.board) {
+    const url = `${XO_BOARDS}?id=${id}`;
+    const cached = peekAdminCache<XoBoardDetailRes>(url);
+    const data = cached?.board
+      ? cached
+      : await adminGet<XoBoardDetailRes>(url, { bust: Boolean(cached) });
+    if (!data.ok || !data.board) {
       setError(data.error || "جدول باز نشد");
       return;
     }
@@ -157,20 +189,23 @@ export default function AdminTicTacToePage() {
 
   useEffect(() => {
     void (async () => {
-      setLoading(true);
+      const hasBoot =
+        Boolean(clubsBoot?.clubs) || Boolean(pairsBoot?.pairs) || Boolean(boardsBoot?.boards);
+      if (!hasBoot) setLoading(true);
       setError("");
       try {
         await loadClubs();
         const pairRows = await loadPairs();
         const boardRows = await loadBoards();
-        if (pairRows[0]) await openPair(pairRows[0].id);
-        if (boardRows[0]) await openBoard(boardRows[0].id);
+        if (pairRows[0] && !pairId) await openPair(pairRows[0].id);
+        if (boardRows[0] && !boardId) await openBoard(boardRows[0].id);
       } catch (e) {
         setError(e instanceof Error ? e.message : "بارگذاری ناموفق");
       } finally {
         setLoading(false);
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadBoards, loadClubs, loadPairs, openBoard, openPair]);
 
   function startNewPair() {
@@ -237,7 +272,8 @@ export default function AdminTicTacToePage() {
         return;
       }
       setNewClubName("");
-      await loadClubs();
+      invalidateAdminCache(XO_CLUBS);
+      await loadClubs(true);
       if (!clubAId) setClubAId(data.club.id);
       else if (!clubBId) setClubBId(data.club.id);
       setNotice(`باشگاه «${data.club.titleFa}» اضافه شد`);
@@ -271,12 +307,13 @@ export default function AdminTicTacToePage() {
         setError(data.error || "ذخیره جفت ناموفق");
         return;
       }
+      invalidateAdminCache(XO_PAIRS);
       setPairId(data.pair.id);
       setClubAId(data.pair.clubA.id);
       setClubBId(data.pair.clubB.id);
       setAnswers(data.pair.answers);
       setNotice(data.warning || "جفت ذخیره شد");
-      await loadPairs(pairQuery);
+      await loadPairs(pairQuery, true);
     } finally {
       setBusy(false);
     }
@@ -325,9 +362,10 @@ export default function AdminTicTacToePage() {
         setError(data.error || "ذخیره جدول ناموفق");
         return;
       }
+      invalidateAdminCache(XO_BOARDS);
       await openBoard(data.board.id);
       setNotice(data.warning || "جدول ذخیره شد");
-      await loadBoards();
+      await loadBoards(true);
     } finally {
       setBusy(false);
     }

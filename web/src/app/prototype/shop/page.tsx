@@ -320,6 +320,32 @@ export default function ShopPage() {
             </span>
           </div>
         </div>
+
+        {!loading && items.length > 0 ? (
+          <div className="shop-owned-belt relative z-10" aria-label="کارت‌های موجودی">
+            {items.map((item) => (
+              <button
+                key={item.kind}
+                type="button"
+                className="shop-owned-chip"
+                onClick={() => setAisle("cards")}
+              >
+                <span aria-hidden>{KIND_GLYPH[item.kind]}</span>
+                <span>{KIND_SHORT[item.kind]}</span>
+                <strong>×{faNum(item.owned)}</strong>
+              </button>
+            ))}
+            {coin < (hotCard?.coinCost ?? 0) ? (
+              <button
+                type="button"
+                className="shop-owned-chip is-earn"
+                onClick={() => setAisle("earn")}
+              >
+                سکه کم · کسب
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
       <nav className="shop-aisles shop-aisles-sticky" aria-label="راهروهای شاپ">

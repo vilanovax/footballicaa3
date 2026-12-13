@@ -393,20 +393,47 @@ export async function getPlayerClubKhan(opts: {
   };
 }
 
+export type ClubPathBadgeRef = {
+  code: string;
+  titleFa: string;
+  khan: number;
+};
+
 export type ClubPathRunOutcome = {
   slug: string;
+  clubTitleFa: string | null;
   khan: number;
   /** This match only */
   correctCount: number;
   attemptCount: number;
   wrongCount: number;
+  maxWrongs: number;
+  /** Lives remaining after this run (0 if wiped). */
+  livesLeft: number;
   clearedKhans: number;
   currentKhan: number;
   completed: boolean;
   /** Finished without exhausting lives */
   clearedThisRun: boolean;
-  newlyUnlocked: { code: string; titleFa: string; khan: number }[];
+  newlyUnlocked: ClubPathBadgeRef[];
+  /** Next prize on the ladder (locked tease), or null if path complete. */
+  nextBadge: ClubPathBadgeRef | null;
 };
+
+function livesLeftFrom(wrongs: number, maxWrongs: number) {
+  return Math.max(0, maxWrongs - wrongs);
+}
+
+function nextBadgeFor(
+  tiers: ClubKhanDef[],
+  clearedKhans: number,
+  completed: boolean,
+): ClubPathBadgeRef | null {
+  if (completed) return null;
+  const next = tiers.find((t) => t.khan === clearedKhans + 1);
+  if (!next) return null;
+  return { code: next.code, titleFa: next.titleFa, khan: next.khan };
+}
 
 /** Read-only club-path outcome for an already-finished match (idempotent UI). */
 export async function clubPathOutcomeSnapshot(opts: {
@@ -420,7 +447,7 @@ export async function clubPathOutcomeSnapshot(opts: {
 }): Promise<ClubPathRunOutcome | null> {
   const category = await prisma.category.findFirst({
     where: { slug: opts.categorySlug, kind: "CLUB" },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, titleFa: true },
   });
   if (!category) return null;
 
@@ -467,17 +494,22 @@ export async function clubPathOutcomeSnapshot(opts: {
     }
   }
 
+  const clearedOk = clearedThisRun || clearedKhans >= khan;
   return {
     slug: category.slug,
+    clubTitleFa: category.titleFa,
     khan,
     correctCount: corrects,
     attemptCount: attempts,
     wrongCount: wrongs,
+    maxWrongs,
+    livesLeft: livesLeftFrom(wrongs, maxWrongs),
     clearedKhans,
     currentKhan: completed ? CLUB_KHAN_COUNT : clearedKhans + 1,
     completed,
-    clearedThisRun: clearedThisRun || clearedKhans >= khan,
+    clearedThisRun: clearedOk,
     newlyUnlocked,
+    nextBadge: nextBadgeFor(tiers, clearedKhans, completed),
   };
 }
 
@@ -495,20 +527,24 @@ export async function creditClubPathRun(opts: {
 }): Promise<ClubPathRunOutcome> {
   const category = await prisma.category.findFirst({
     where: { slug: opts.categorySlug, kind: "CLUB", isActive: true },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, titleFa: true },
   });
   if (!category) {
     return {
       slug: opts.categorySlug,
+      clubTitleFa: null,
       khan: 1,
       correctCount: 0,
       attemptCount: 0,
       wrongCount: 0,
+      maxWrongs: Math.max(1, Math.min(10, opts.maxWrongs)),
+      livesLeft: 0,
       clearedKhans: 0,
       currentKhan: 1,
       completed: false,
       clearedThisRun: false,
       newlyUnlocked: [],
+      nextBadge: null,
     };
   }
 
@@ -591,19 +627,24 @@ export async function creditClubPathRun(opts: {
 
   const clearedKhans = prog.clearedKhans;
   const completed = clearedKhans >= CLUB_KHAN_COUNT;
+  const clearedOk = clearedThisRun || canAdvance || clearedKhans >= khan;
 
   return {
     slug: category.slug,
+    clubTitleFa: category.titleFa,
     khan,
     correctCount: corrects,
     attemptCount: attempts,
     wrongCount: wrongs,
+    maxWrongs,
+    livesLeft: livesLeftFrom(wrongs, maxWrongs),
     clearedKhans,
     currentKhan: completed ? CLUB_KHAN_COUNT : clearedKhans + 1,
     completed,
     // UI must reflect a successful clear even if checkpoint was already advanced.
-    clearedThisRun: clearedThisRun || canAdvance || clearedKhans >= khan,
+    clearedThisRun: clearedOk,
     newlyUnlocked,
+    nextBadge: nextBadgeFor(tiers, clearedKhans, completed),
   };
 }
 

@@ -25,7 +25,14 @@ const NAV_GROUPS: NavGroup[] = [
     id: "bank",
     label: "بانک سؤال",
     items: [
-      { href: "/admin/questions", label: "سؤالات", warm: ["/api/admin/questions?take=20&skip=0"] },
+      {
+        href: "/admin/questions",
+        label: "سؤالات",
+        warm: [
+          "/api/admin/questions?take=20&skip=0&sort=updatedAt&dir=desc",
+          "/api/admin/categories?lite=1",
+        ],
+      },
       { href: "/admin/categories", label: "دسته‌ها", warm: ["/api/admin/categories"] },
       { href: "/admin/content", label: "ورود / بک‌آپ", warm: ["/api/admin/content"] },
     ],
@@ -35,15 +42,27 @@ const NAV_GROUPS: NavGroup[] = [
     label: "مودها",
     items: [
       { href: "/admin/mystery", label: "من کی هستم؟" },
-      { href: "/admin/tic-tac-toe", label: "جدول XO" },
-      { href: "/admin/clubs", label: "هفت خان باشگاهی" },
+      {
+        href: "/admin/tic-tac-toe",
+        label: "جدول XO",
+        warm: [
+          "/api/admin/tic-tac-toe/clubs",
+          "/api/admin/tic-tac-toe/pairs",
+          "/api/admin/tic-tac-toe",
+        ],
+      },
+      { href: "/admin/clubs", label: "هفت خان باشگاهی", warm: ["/api/admin/clubs"] },
     ],
   },
   {
     id: "ops",
     label: "پایش",
     items: [
-      { href: "/admin/reports", label: "گزارش سؤال", warm: ["/api/admin/reports?status=OPEN&take=50"] },
+      {
+        href: "/admin/reports",
+        label: "گزارش سؤال",
+        warm: ["/api/admin/reports?status=OPEN&reason=ALL&take=50"],
+      },
       { href: "/admin/matches", label: "گزارش بازی", warm: ["/api/admin/matches?take=20&skip=0"] },
       { href: "/admin/shop", label: "شاپ کارت", warm: ["/api/admin/shop?days=30"] },
     ],

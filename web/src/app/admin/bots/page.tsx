@@ -19,6 +19,7 @@ import {
   faNum,
   useDebouncedValue,
 } from "@/components/admin/adminUi";
+import { adminGet, peekAdminCache } from "@/lib/admin-client";
 
 type BotRow = {
   id: string;
@@ -44,6 +45,25 @@ const TIER_FA: Record<string, string> = {
 
 const PAGE_SIZES = [10, 20, 50];
 
+type BotsRes = { ok?: boolean; error?: string; total?: number; bots?: BotRow[] };
+
+function botsUrl(opts: {
+  take: number;
+  skip: number;
+  q: string;
+  tier: string;
+  active: string;
+}) {
+  const params = new URLSearchParams({
+    take: String(opts.take),
+    skip: String(opts.skip),
+  });
+  if (opts.q.trim()) params.set("q", opts.q.trim());
+  if (opts.tier) params.set("tier", opts.tier);
+  if (opts.active) params.set("active", opts.active);
+  return `/api/admin/bots?${params}`;
+}
+
 const emptyForm = {
   displayName: "",
   slug: "",
@@ -57,8 +77,10 @@ const emptyForm = {
 };
 
 export default function AdminBotsPage() {
-  const [rows, setRows] = useState<BotRow[]>([]);
-  const [total, setTotal] = useState(0);
+  const bootUrl = botsUrl({ take: 20, skip: 0, q: "", tier: "", active: "" });
+  const boot = peekAdminCache<BotsRes>(bootUrl);
+  const [rows, setRows] = useState<BotRow[]>(boot?.bots ?? []);
+  const [total, setTotal] = useState(boot?.total ?? 0);
   const [q, setQ] = useState("");
   const debouncedQ = useDebouncedValue(q, 300);
   const [tier, setTier] = useState("");
@@ -67,7 +89,7 @@ export default function AdminBotsPage() {
   const [pageSize, setPageSize] = useState(20);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!boot?.bots?.length);
   const [busy, setBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [edit, setEdit] = useState<BotRow | null>(null);
@@ -87,21 +109,23 @@ export default function AdminBotsPage() {
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
-      const params = new URLSearchParams({
-        take: String(pageSize),
-        skip: String((pageForFetch - 1) * pageSize),
+      const url = botsUrl({
+        take: pageSize,
+        skip: (pageForFetch - 1) * pageSize,
+        q: debouncedQ,
+        tier,
+        active: activeFilter,
       });
-      if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
-      if (tier) params.set("tier", tier);
-      if (activeFilter) params.set("active", activeFilter);
-      const res = await fetch(`/api/admin/bots?${params}`, { signal });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        total?: number;
-        bots?: BotRow[];
-      };
-      if (!res.ok || !data.ok) throw new Error(data.error || "بارگذاری ناموفق");
+      const cached = peekAdminCache<BotsRes>(url);
+      if (cached?.bots) {
+        setRows(cached.bots);
+        setTotal(cached.total ?? 0);
+      }
+      const data = await adminGet<BotsRes>(url, {
+        signal,
+        bust: Boolean(cached),
+      });
+      if (!data.ok) throw new Error(data.error || "بارگذاری ناموفق");
       setRows(data.bots ?? []);
       setTotal(data.total ?? 0);
     },
@@ -110,7 +134,16 @@ export default function AdminBotsPage() {
 
   useEffect(() => {
     const ac = new AbortController();
-    if (rows.length === 0) setLoading(true);
+    const url = botsUrl({
+      take: pageSize,
+      skip: (pageForFetch - 1) * pageSize,
+      q: debouncedQ,
+      tier,
+      active: activeFilter,
+    });
+    if (!peekAdminCache<BotsRes>(url)?.bots?.length && rows.length === 0) {
+      setLoading(true);
+    }
     void (async () => {
       try {
         await load(ac.signal);
@@ -124,7 +157,8 @@ export default function AdminBotsPage() {
       }
     })();
     return () => ac.abort();
-  }, [load, rows.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [load]);
 
   function openEdit(b: BotRow) {
     setEdit(b);

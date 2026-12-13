@@ -964,6 +964,37 @@ button {
   color: #f2f5f3;
 }
 
+.shop-owned-belt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+}
+
+.shop-owned-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 82, 107, 0.7);
+  background: rgba(10, 18, 26, 0.55);
+  padding: 0.28rem 0.55rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: rgba(220, 232, 238, 0.92);
+}
+
+.shop-owned-chip strong {
+  color: #e8c45f;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-owned-chip.is-earn {
+  border-color: rgba(105, 221, 160, 0.4);
+  background: rgba(105, 221, 160, 0.1);
+  color: rgba(160, 230, 190, 0.95);
+}
+
 .shop-aisles {
   display: flex;
   gap: 0.35rem;
@@ -1714,7 +1745,9 @@ button {
 .club-stage-lives {
   display: inline-flex;
   align-items: center;
-  gap: 0.12rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.12rem 0.35rem;
   border-radius: 999px;
   border: 1px solid rgba(232, 90, 106, 0.4);
   background: rgba(232, 90, 106, 0.14);
@@ -1723,6 +1756,15 @@ button {
   font-weight: 900;
   color: #eba65a;
   line-height: 1;
+  max-width: 9.5rem;
+}
+.club-stage-lives-meta {
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: rgba(235, 190, 150, 0.9);
+  letter-spacing: 0;
 }
 .club-stage-meter {
   margin-top: 0.85rem;
@@ -2435,6 +2477,13 @@ button {
   color: #ffd4d7;
 }
 
+.report-q-trigger.is-sent {
+  border-color: rgba(105, 221, 160, 0.4);
+  background: rgba(105, 221, 160, 0.12);
+  color: rgba(160, 230, 190, 0.95);
+  cursor: default;
+}
+
 .report-q-msg {
   font-size: 0.62rem;
   font-weight: 800;
@@ -2456,6 +2505,18 @@ button {
     radial-gradient(ellipse at 50% 0%, rgba(237, 139, 145, 0.12), transparent 55%),
     rgba(10, 16, 24, 0.88);
   padding: 0.7rem 0.65rem 0.75rem;
+  animation: reportPanelIn 160ms ease-out;
+}
+
+@keyframes reportPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .report-q-lead {
@@ -2481,6 +2542,7 @@ button {
   font-size: 0.62rem;
   font-weight: 900;
   color: rgba(200, 214, 226, 0.9);
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
 }
 
 .report-q-reason.is-accuracy {
@@ -2488,7 +2550,13 @@ button {
   color: rgba(255, 200, 204, 0.95);
 }
 
-.report-q-reason.is-picked,
+.report-q-reason.is-picked {
+  border-color: rgba(105, 221, 160, 0.55);
+  background: rgba(105, 221, 160, 0.14);
+  color: rgba(190, 240, 210, 0.98);
+  opacity: 1;
+}
+
 .report-q-reason:disabled {
   opacity: 0.55;
 }
@@ -2519,6 +2587,41 @@ button {
 
 .report-q-note textarea:focus {
   border-color: rgba(105, 221, 160, 0.45);
+}
+
+.report-q-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: stretch;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.report-q-cancel,
+.report-q-send {
+  flex: 1 1 0;
+  min-height: 2.15rem;
+  border-radius: 0.7rem;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+
+.report-q-cancel {
+  border: 1px solid rgba(120, 148, 172, 0.35);
+  background: rgba(18, 28, 40, 0.75);
+  color: rgba(180, 200, 216, 0.9);
+}
+
+.report-q-send {
+  border: 1px solid rgba(105, 221, 160, 0.45);
+  background: rgba(105, 221, 160, 0.16);
+  color: rgba(190, 240, 210, 0.98);
+}
+
+.report-q-send:disabled {
+  opacity: 0.45;
 }
 
 @keyframes optionIdleIn {

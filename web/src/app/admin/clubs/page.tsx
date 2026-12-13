@@ -17,6 +17,7 @@ import {
   AdminSuccess,
   faNum,
 } from "@/components/admin/adminUi";
+import { adminGet, invalidateAdminCache, peekAdminCache } from "@/lib/admin-client";
 
 type KhanDef = {
   khan: number;
@@ -56,6 +57,18 @@ type Settings = {
   clubQuestionCount: number;
   clubMaxWrongs: number;
 };
+
+type ClubsRes = {
+  ok?: boolean;
+  error?: string;
+  settings?: Settings;
+  khans?: KhanDef[];
+  clubs?: ClubRow[];
+  preferredNeeded?: number;
+  howTo?: { summary: string; steps: string[] };
+};
+
+const CLUBS_API = "/api/admin/clubs";
 
 type TabId = "clubs" | "ladder";
 
@@ -121,20 +134,27 @@ function poolShort(club: ClubRow) {
 }
 
 export default function AdminClubsPage() {
+  const boot = peekAdminCache<ClubsRes>(CLUBS_API);
   const [tab, setTab] = useState<TabId>("clubs");
-  const [settings, setSettings] = useState<Settings>({
-    clubPathEnabled: true,
-    clubMinPool: 5,
-    clubQuestionCount: 10,
-    clubMaxWrongs: 3,
-  });
-  const [baselineSettings, setBaselineSettings] = useState<Settings | null>(null);
-  const [khans, setKhans] = useState<KhanDef[]>([]);
-  const [baselineKhans, setBaselineKhans] = useState<KhanDef[]>([]);
-  const [clubs, setClubs] = useState<ClubRow[]>([]);
-  const [howTo, setHowTo] = useState<{ summary: string; steps: string[] } | null>(null);
-  const [preferredNeeded, setPreferredNeeded] = useState(5);
-  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState<Settings>(
+    boot?.settings ?? {
+      clubPathEnabled: true,
+      clubMinPool: 5,
+      clubQuestionCount: 10,
+      clubMaxWrongs: 3,
+    },
+  );
+  const [baselineSettings, setBaselineSettings] = useState<Settings | null>(
+    boot?.settings ?? null,
+  );
+  const [khans, setKhans] = useState<KhanDef[]>(boot?.khans ?? []);
+  const [baselineKhans, setBaselineKhans] = useState<KhanDef[]>(boot?.khans ?? []);
+  const [clubs, setClubs] = useState<ClubRow[]>(boot?.clubs ?? []);
+  const [howTo, setHowTo] = useState<{ summary: string; steps: string[] } | null>(
+    boot?.howTo ?? null,
+  );
+  const [preferredNeeded, setPreferredNeeded] = useState(boot?.preferredNeeded ?? 5);
+  const [loading, setLoading] = useState(!boot?.settings || !boot?.khans);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
@@ -153,41 +173,49 @@ export default function AdminClubsPage() {
       settings.clubMaxWrongs !== baselineSettings.clubMaxWrongs ||
       !khansEqual(khans, baselineKhans));
 
-  const load = useCallback(async (opts?: { soft?: boolean }) => {
-    if (!opts?.soft) setLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/admin/clubs", { cache: "no-store" });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        settings?: Settings;
-        khans?: KhanDef[];
-        clubs?: ClubRow[];
-        preferredNeeded?: number;
-        howTo?: { summary: string; steps: string[] };
-      };
-      if (!res.ok || !data.ok || !data.settings || !data.khans) {
-        setError(data.error || "بارگذاری ناموفق");
-        return;
-      }
-      setSettings(data.settings);
-      setBaselineSettings(data.settings);
-      setKhans(data.khans);
-      setBaselineKhans(data.khans);
-      setClubs(data.clubs ?? []);
-      setPreferredNeeded(data.preferredNeeded ?? 5);
-      setHowTo(data.howTo ?? null);
-      setOkMsg("");
-    } catch {
-      setError("اتصال به سرور قطع شد");
-    } finally {
-      setLoading(false);
-    }
+  const applyClubs = useCallback((data: ClubsRes) => {
+    if (!data.settings || !data.khans) return false;
+    setSettings(data.settings);
+    setBaselineSettings(data.settings);
+    setKhans(data.khans);
+    setBaselineKhans(data.khans);
+    setClubs(data.clubs ?? []);
+    setPreferredNeeded(data.preferredNeeded ?? 5);
+    setHowTo(data.howTo ?? null);
+    return true;
   }, []);
 
+  const load = useCallback(
+    async (opts?: { soft?: boolean; bust?: boolean }) => {
+      const cached = peekAdminCache<ClubsRes>(CLUBS_API);
+      if (cached?.settings && cached.khans && !opts?.bust) {
+        applyClubs(cached);
+        if (!opts?.soft) setLoading(false);
+      } else if (!opts?.soft && !cached?.settings) {
+        setLoading(true);
+      }
+      setError("");
+      try {
+        const data = await adminGet<ClubsRes>(CLUBS_API, {
+          bust: opts?.bust || Boolean(cached),
+        });
+        if (!data.ok || !applyClubs(data)) {
+          setError(data.error || "بارگذاری ناموفق");
+          return;
+        }
+        setOkMsg("");
+      } catch {
+        setError("اتصال به سرور قطع شد");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [applyClubs],
+  );
+
   useEffect(() => {
-    void load();
+    void load({ soft: Boolean(boot?.settings) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   const playableCount = useMemo(() => clubs.filter((c) => c.playable).length, [clubs]);
@@ -222,6 +250,7 @@ export default function AdminClubsPage() {
         setError(data.error || "ذخیره ناموفق");
         return;
       }
+      invalidateAdminCache(CLUBS_API);
       setSettings(data.settings);
       setBaselineSettings(data.settings);
       setKhans(data.khans);
@@ -249,6 +278,7 @@ export default function AdminClubsPage() {
         setError(data.error || "تغییر وضعیت ناموفق");
         return;
       }
+      invalidateAdminCache(CLUBS_API);
       setClubs(data.clubs ?? []);
       setOkMsg(club.isActive ? "باشگاه غیرفعال شد" : "باشگاه فعال شد");
     } catch {
@@ -277,11 +307,12 @@ export default function AdminClubsPage() {
         setError(data.error || "ساخت باشگاه ناموفق");
         return;
       }
+      invalidateAdminCache(CLUBS_API);
       setNewSlug("");
       setNewTitle("");
       setShowCreate(false);
       setOkMsg("باشگاه ساخته شد");
-      await load({ soft: true });
+      await load({ soft: true, bust: true });
     } catch {
       setError("ساخت باشگاه شکست خورد");
     } finally {
