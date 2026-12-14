@@ -7,6 +7,8 @@ import { dailyMissions, weeklyMissions } from "@/lib/prototype-data";
 import { faNum } from "@/lib/fa-num";
 import { BrandLogo } from "./BrandLogo";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { PlayerPrefsBoot } from "./PlayerPrefsBoot";
+import { SettingsIcon } from "./SettingsIcon";
 import { ShopIcon } from "./ShopIcon";
 import { WalletPills } from "./ui";
 import { LivePlayerProvider, useLivePlayer } from "./LivePlayerContext";
@@ -96,17 +98,30 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
             <div className="min-w-0 flex-1 overflow-hidden">
               <BrandLogo href="/prototype/home2" height={30} />
             </div>
-            <Link
-              href="/prototype/shop"
-              className={`hud-pill shop-entry inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                pathname.startsWith("/prototype/shop") ? "is-on" : ""
-              }`}
-              aria-label="شاپ"
-              title="شاپ"
-              aria-current={pathname.startsWith("/prototype/shop") ? "page" : undefined}
-            >
-              <ShopIcon className="h-5.5 w-5.5" />
-            </Link>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                href="/prototype/settings"
+                className={`hud-pill settings-entry inline-flex h-11 w-11 items-center justify-center rounded-xl ${
+                  pathname.startsWith("/prototype/settings") ? "is-on" : ""
+                }`}
+                aria-label="تنظیمات"
+                title="تنظیمات"
+                aria-current={pathname.startsWith("/prototype/settings") ? "page" : undefined}
+              >
+                <SettingsIcon className="h-5 w-5" />
+              </Link>
+              <Link
+                href="/prototype/shop"
+                className={`hud-pill shop-entry inline-flex h-11 w-11 items-center justify-center rounded-xl ${
+                  pathname.startsWith("/prototype/shop") ? "is-on" : ""
+                }`}
+                aria-label="شاپ"
+                title="شاپ"
+                aria-current={pathname.startsWith("/prototype/shop") ? "page" : undefined}
+              >
+                <ShopIcon className="h-5.5 w-5.5" />
+              </Link>
+            </div>
           </div>
 
           <div className="flex min-w-0 items-center justify-between gap-2">
@@ -251,6 +266,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
 export function PhoneShell({ children }: { children: ReactNode }) {
   return (
     <LivePlayerProvider>
+      <PlayerPrefsBoot />
       <PhoneShellChrome>{children}</PhoneShellChrome>
     </LivePlayerProvider>
   );

@@ -140,7 +140,9 @@ const ProfileCard = ({
     const root = rootRef.current;
     if (!root) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced =
+      document.documentElement.classList.contains("prefs-reduce-motion") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const size = { width: root.offsetWidth, height: root.offsetHeight };
     const x = { p: 0, v: 0, target: 0 };
     const y = { p: 0, v: 0, target: 0 };
@@ -288,7 +290,12 @@ const ProfileCard = ({
 
   useEffect(() => {
     if (!autoPreview) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      document.documentElement.classList.contains("prefs-reduce-motion") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     const root = rootRef.current;
     if (!root) return;
 

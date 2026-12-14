@@ -20,6 +20,8 @@ import { leagueFromRating, leagueLabelFa } from "@/lib/league";
 import { faNum, faPercent, faRatio } from "@/lib/fa-num";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 import { BadgeMedal } from "@/components/prototype/BadgeMedal";
+import { usePlayerPrefs } from "@/hooks/usePlayerPrefs";
+import { shouldReduceMotion } from "@/lib/player-prefs";
 
 type ProfileUser = {
   displayName: string;
@@ -59,11 +61,14 @@ type ClubBadge = {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { prefs } = usePlayerPrefs();
+  const cardReduceMotion = shouldReduceMotion(prefs);
   const [user, setUser] = useState<ProfileUser | null>(null);
   const [categoryStats, setCategoryStats] = useState<CategoryStat[]>([]);
   const [clubBadges, setClubBadges] = useState<ClubBadge[]>([]);
   const [loading, setLoading] = useState(true);
   const [catsOpen, setCatsOpen] = useState(false);
+  const [catsPanelOpen, setCatsPanelOpen] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -259,6 +264,7 @@ export default function ProfilePage() {
       <div className="space-y-3 pb-2" aria-busy="true">
         <div className="mx-auto h-72 w-full max-w-88 animate-pulse rounded-[28px] border border-border/40 bg-elevated/40" />
         <div className="h-20 animate-pulse rounded-2xl border border-border/40 bg-elevated/30" />
+        <div className="h-24 animate-pulse rounded-2xl border border-border/40 bg-elevated/25" />
       </div>
     );
   }
@@ -291,14 +297,16 @@ export default function ProfilePage() {
           radius={18}
           holo={0.8}
           glare={0.55}
-          enableTilt
+          enableTilt={!cardReduceMotion}
           tiltStrength={12}
-          parallax={8}
-          enableMobileTilt
+          parallax={cardReduceMotion ? 0 : 8}
+          enableMobileTilt={!cardReduceMotion}
           autoPreview={false}
-          intro
+          intro={!cardReduceMotion}
         />
       </section>
+
+      <VaultPanel startCollapsed />
 
       <section
         aria-label="کارنامه و سطح"
@@ -425,98 +433,114 @@ export default function ProfilePage() {
         )}
       </section>
 
-      <section aria-label="آمار دسته‌ها" className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-xs font-black text-text">قدرت دسته‌ها</h2>
-          <Link href="/prototype/arena?mode=tactical" className="text-[11px] font-black text-primary">
-            تاکتیک
-          </Link>
-        </div>
+      <section aria-label="آمار دسته‌ها" className="cat-power-panel">
+        <span className="cat-power-pitch" aria-hidden />
+        <button
+          type="button"
+          className="cat-power-head"
+          aria-expanded={catsPanelOpen}
+          onClick={() => setCatsPanelOpen((v) => !v)}
+        >
+          <div className="min-w-0">
+            <div className="cat-power-title">قدرت دسته‌ها</div>
+            <div className="cat-power-sub">
+              {loading
+                ? "در حال بارگذاری…"
+                : rankedCats.length === 0
+                  ? "هنوز آمار دسته‌ای نداری"
+                  : `${faNum(rankedCats.length)} دسته · میانگین ${faPercent(
+                      Math.round(
+                        rankedCats.reduce((s, c) => s + c.accuracyPct, 0) /
+                          Math.max(rankedCats.length, 1),
+                      ),
+                    )}`}
+            </div>
+          </div>
+          <span className="cat-power-toggle" aria-hidden>
+            {catsPanelOpen ? "بستن" : "باز کردن"}
+            <span className="text-[10px]">{catsPanelOpen ? "▴" : "▾"}</span>
+          </span>
+        </button>
 
-        {loading ? (
-          <div className="space-y-1.5" aria-hidden>
-            <div className="h-10 animate-pulse rounded-xl bg-elevated/40" />
-            <div className="h-10 animate-pulse rounded-xl bg-elevated/30" />
-          </div>
-        ) : rankedCats.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border/55 bg-bg/30 px-3 py-3 text-center">
-            <p className="text-[12px] font-black text-text">هنوز آمار دسته‌ای نداری</p>
-            <Link
-              href="/prototype/arena?mode=tactical"
-              className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-primary/40 bg-primary/12 px-3 text-[11px] font-black text-primary"
-            >
-              شروع تاکتیک
-            </Link>
-          </div>
-        ) : (
-          <>
-            <div className="space-y-1">
-              {visibleCats.map((stat) => {
+        <div className="cat-power-body" hidden={!catsPanelOpen}>
+          {loading ? (
+            <div className="space-y-1.5" aria-hidden>
+              <div className="h-12 animate-pulse rounded-xl bg-elevated/40" />
+              <div className="h-12 animate-pulse rounded-xl bg-elevated/30" />
+            </div>
+          ) : rankedCats.length === 0 ? (
+            <div className="cat-power-empty">
+              <p className="text-[12px] font-black text-text">هنوز آمار دسته‌ای نداری</p>
+              <Link
+                href="/prototype/arena?mode=tactical"
+                className="cat-power-tactic mt-2 inline-flex"
+              >
+                شروع تاکتیک
+              </Link>
+            </div>
+          ) : (
+            <>
+              {visibleCats.map((stat, idx) => {
                 const hot = stat.roundsWon > 0 || stat.accuracyPct >= 60;
+                const fill = Math.max(4, Math.min(100, stat.accuracyPct));
                 return (
                   <div
                     key={stat.categoryId}
-                    className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${
-                      hot
-                        ? "border-primary/30 bg-primary/8"
-                        : "border-border/40 bg-bg/30"
-                    }`}
+                    className={`cat-power-row${hot ? " is-hot" : ""}`}
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[12px] font-black text-text">
-                        {stat.titleFa}
-                      </div>
-                      <div className="mt-0.5 text-[10px] font-bold text-secondary">
-                        <span className="num-fa text-text">
+                    <span className="cat-power-rank num-fa">
+                      {faNum(idx + 1)}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="cat-power-name">{stat.titleFa}</div>
+                      <div className="cat-power-meta">
+                        <span className="num-fa">
                           {stat.attemptCount > 0
                             ? faRatio(stat.correctCount, stat.attemptCount)
                             : faNum(stat.correctCount)}
                         </span>
                         {" درست · "}
-                        <span className="num-fa text-primary">{faNum(stat.roundsWon)}</span>
+                        <span className="num-fa">{faNum(stat.roundsWon)}</span>
                         {" برد"}
                       </div>
                     </div>
-                    <div className="shrink-0 text-end">
-                      <div className="num-fa text-[12px] font-black text-coin">
-                        {faPercent(stat.accuracyPct)}
-                      </div>
+                    <div className="cat-power-pct num-fa">
+                      {faPercent(stat.accuracyPct)}
+                    </div>
+                    <div className="cat-power-track" aria-hidden>
+                      <div
+                        className="cat-power-fill"
+                        style={{ width: `${fill}%` }}
+                      />
                     </div>
                   </div>
                 );
               })}
-            </div>
-            {rankedCats.length > 3 ? (
-              <button
-                type="button"
-                onClick={() => setCatsOpen((v) => !v)}
-                className="mt-1.5 w-full py-1.5 text-[11px] font-black text-secondary"
-              >
-                {catsOpen
-                  ? "بستن"
-                  : `همه · ${faNum(rankedCats.length)} دسته`}
-              </button>
-            ) : null}
-          </>
-        )}
-      </section>
-
-      <VaultPanel startCollapsed />
-
-      <Link
-        href="/prototype/roadmap"
-        className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-border/55 bg-bg/40 px-3.5 py-2.5"
-      >
-        <div className="min-w-0">
-          <div className="text-[13px] font-black text-text">نقشه راه</div>
-          <div className="mt-0.5 text-[10px] font-bold text-secondary">
-            نسخه فعلی در برابر ایده‌های بعدی · مسیر محصول
-          </div>
+              <div className="cat-power-actions">
+                {rankedCats.length > 3 ? (
+                  <button
+                    type="button"
+                    onClick={() => setCatsOpen((v) => !v)}
+                    className="cat-power-more"
+                  >
+                    {catsOpen
+                      ? "نمایش کمتر"
+                      : `همه · ${faNum(rankedCats.length)} دسته`}
+                  </button>
+                ) : (
+                  <span className="flex-1" />
+                )}
+                <Link
+                  href="/prototype/arena?mode=tactical"
+                  className="cat-power-tactic"
+                >
+                  تاکتیک
+                </Link>
+              </div>
+            </>
+          )}
         </div>
-        <span className="shrink-0 text-[12px] font-black text-primary" aria-hidden>
-          ←
-        </span>
-      </Link>
+      </section>
 
       <DarkButton
         onClick={logout}

@@ -8,6 +8,7 @@ import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { ReportQuestionButton } from "@/components/prototype/ReportQuestionButton";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
+import { readPlayerPrefs } from "@/lib/player-prefs";
 import { completeSoloMatchClient } from "@/lib/solo-complete-client";
 import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPanel";
 import { TacticFolderPick } from "@/components/prototype/TacticFolderPick";
@@ -693,7 +694,7 @@ export function ArenaClient() {
     }, 1000);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending, reportOpen]);
+  }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending]);
 
   useEffect(() => {
     if (phase !== "playing" || ending || timerMode !== "session") return;
@@ -2854,8 +2855,11 @@ export function ArenaClient() {
   const timeDenom =
     timerMode === "session" ? Math.max(1, sessionSeconds) : Math.max(1, secondsPerQ);
   const timePct = Math.max(0, (displayTime / timeDenom) * 100);
-  const urgent = displayTime <= (timerMode === "session" ? 10 : 5);
-  const critical = displayTime <= (timerMode === "session" ? 5 : 3);
+  const timerWarnOn = readPlayerPrefs().timerUrgent;
+  const urgent =
+    timerWarnOn && displayTime <= (timerMode === "session" ? 10 : 5);
+  const critical =
+    timerWarnOn && displayTime <= (timerMode === "session" ? 5 : 3);
   const isHigherQ = q?.template === "HIGHER_LOWER" || isHigher;
   const isCareerQ = q?.template === "CAREER_PATH" || isCareer;
   const isMissingQ = q?.template === "MISSING_XI" || isMissing;
@@ -2915,6 +2919,11 @@ export function ArenaClient() {
                 // Wrong-answer reveal already scheduled finish — don't open a stale exit sheet.
                 if (ending) return;
                 if (isHigher && locked) {
+                  void confirmExit();
+                  return;
+                }
+                // Player pref: skip confirmation sheet.
+                if (!readPlayerPrefs().confirmExit) {
                   void confirmExit();
                   return;
                 }
