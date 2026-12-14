@@ -368,30 +368,30 @@ export const laterModes: { id: string; title: string; subtitle: string }[] = [];
 
 export const roadmapItems = [
   {
-    phase: "Ship + موج ۰۷–۱۰",
+    phase: "نسخه فعلی · موج ۰۷–۱۰",
     status: "now" as const,
     items: [
-      "ورود OTP",
-      "Classic Solo / Friendly / Ranked",
-      "Content + Visual Pack",
-      "Daily + میشن + لیدربورد",
-      "Vision timed کامل (با Practice)",
+      "ورود با کد یک‌بارمصرف",
+      "سولو / دوستانه / رتبه‌ای کلاسیک",
+      "بسته محتوا و ویژوال",
+      "چالش روزانه + مأموریت + جدول",
+      "مودهای ویژوال زمان‌دار (با تمرین)",
     ],
   },
   {
     phase: "بعداً — مودها",
     status: "later" as const,
-    items: ["مودهای اجتماعی / کاستوم"],
+    items: ["مودهای اجتماعی / سفارشی"],
   },
   {
     phase: "بعداً — اجتماعی و اقتصاد",
     status: "later" as const,
     items: [
-      "Clan",
+      "کلن",
       "دوستان کامل",
-      "Vault سروری ✓ (واریز/برداشت/ارتقا روی DB)",
+      "گاوصندوق سروری ✓ (واریز/برداشت/ارتقا)",
       "فروشگاه بزرگ",
-      "Player Card",
+      "کارت بازیکن",
     ],
   },
 ];

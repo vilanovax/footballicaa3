@@ -43,7 +43,10 @@ export default function MysteryClient() {
   const [ranked, setRanked] = useState(wantRanked);
   const [puzzle, setPuzzle] = useState<ClientMysteryPuzzleView | null>(null);
   const [totalScore, setTotalScore] = useState(0);
-  const [loading, setLoading] = useState(true);
+  // Bare /mystery visits wait for an explicit start — don't spawn matches on peek.
+  const needsExplicitStart =
+    !resumeId && !wantDuel && !wantRanked && !wantDaily;
+  const [loading, setLoading] = useState(!needsExplicitStart);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -261,8 +264,9 @@ export default function MysteryClient() {
   }, [resumeId, router, wantDuel, wantRanked, wantPrivate, wantDaily]);
 
   useEffect(() => {
+    if (needsExplicitStart) return;
     void boot();
-  }, [boot]);
+  }, [boot, needsExplicitStart]);
 
   useEffect(() => {
     if (searchTimer.current) clearTimeout(searchTimer.current);
@@ -440,6 +444,49 @@ export default function MysteryClient() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (needsExplicitStart && !matchId && !loading) {
+    return (
+      <div className="space-y-4 pb-6">
+        <p className="text-[11px] font-bold text-primary">من کی هستم؟</p>
+        <h1 className="text-2xl font-black text-text">فوتبالیست ناشناس</h1>
+        <p className="text-[12px] font-bold leading-relaxed text-secondary">
+          با سرنخ‌های تدریجی هویت بازیکن را حدس بزن. بازی فقط وقتی شروع می‌شود که سوت بزنی —
+          صرف باز کردن این صفحه معما نمی‌سازد.
+        </p>
+        {error ? (
+          <p role="alert" className="text-sm font-bold text-danger">
+            {error}
+          </p>
+        ) : null}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void boot()}
+          className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center disabled:opacity-60"
+        >
+          {busy || loading ? "در حال شروع…" : "سوت شروع · معمای سولو"}
+        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href="/prototype/mystery?duel=1"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border/55 text-[12px] font-black text-text"
+          >
+            دوئل دوستانه
+          </Link>
+          <Link
+            href="/prototype/mystery?ranked=1"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border/55 text-[12px] font-black text-text"
+          >
+            رتبه‌ای
+          </Link>
+        </div>
+        <Link href="/prototype/solo" className="block text-center text-[11px] font-bold text-secondary">
+          بازگشت به سولو
+        </Link>
+      </div>
+    );
   }
 
   if (loading) {

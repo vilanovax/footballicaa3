@@ -38,11 +38,12 @@ export function PlayerAvatar({
     >
       <Image
         src={src}
-        alt={name}
+        alt=""
         width={dim.img}
         height={dim.img}
         className="h-full w-full object-cover"
         unoptimized
+        aria-hidden
       />
     </div>
   );

@@ -113,8 +113,13 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
             <Link
               href="/prototype/profile"
               className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5"
+              aria-label={
+                showIdentity
+                  ? `پروفایل ${player.displayName} · سطح ${faNum(player.level)} · ${player.leagueFa}`
+                  : "پروفایل"
+              }
             >
-              <div className="relative shrink-0">
+              <div className="relative shrink-0" aria-hidden>
                 {showIdentity ? (
                   <>
                     <PlayerAvatar
@@ -127,13 +132,11 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
                     </span>
                   </>
                 ) : (
-                  <div
-                    className="h-10 w-10 animate-pulse rounded-2xl border border-border/50 bg-elevated/60"
-                    aria-hidden
-                  />
+                  <div className="h-10 w-10 animate-pulse rounded-2xl border border-border/50 bg-elevated/60" />
                 )}
               </div>
-              <div className="min-w-0">
+              {/* Visual only — accessible name comes from the link aria-label. */}
+              <div className="min-w-0" aria-hidden>
                 <div className="truncate text-sm font-black text-text">
                   {showIdentity ? player.displayName : "…"}
                 </div>

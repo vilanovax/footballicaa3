@@ -271,10 +271,7 @@ export default function ProfilePage() {
         </div>
       ) : null}
 
-      <section className="profile2-card-stage" aria-labelledby="profile-name">
-        <h1 id="profile-name" className="sr-only">
-          {view.displayName}
-        </h1>
+      <section className="profile2-card-stage" aria-label="کارت بازیکن">
         <ProfileCard
           className="profile2-player-card mx-auto"
           avatarUrl={avatarUrl}

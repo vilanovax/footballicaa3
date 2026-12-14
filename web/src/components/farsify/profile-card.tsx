@@ -436,7 +436,7 @@ const ProfileCard = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onContactClick}
-                  aria-label={name ? `${contactText} ${name}` : contactText}
+                  aria-label={contactText}
                 >
                   <ProfileCardMailGlyph />
                   {contactText}
@@ -446,7 +446,7 @@ const ProfileCard = ({
                   type="button"
                   className="profile-card__contact"
                   onClick={onContactClick}
-                  aria-label={name ? `${contactText} ${name}` : contactText}
+                  aria-label={contactText}
                 >
                   <ProfileCardMailGlyph />
                   {contactText}

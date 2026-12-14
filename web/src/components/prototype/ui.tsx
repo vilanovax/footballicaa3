@@ -13,7 +13,7 @@ export function FutureBadge({ children = "بعداً" }: { children?: ReactNode 
 export function ShipBadge() {
   return (
     <span className="angled-tag rounded-md border border-primary/40 bg-primary/15 px-2 py-0.5">
-      <span className="text-[10px] font-black text-primary">Ship</span>
+      <span className="text-[10px] font-black text-primary">نسخه فعلی</span>
     </span>
   );
 }

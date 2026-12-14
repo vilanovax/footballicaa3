@@ -14,7 +14,7 @@ export default function RoadmapPage() {
           <p className="text-xs font-bold text-primary">محصول</p>
           <h1 className="mt-0.5 text-xl font-black text-text">نقشه راه</h1>
           <p className="mt-1 text-xs font-bold leading-relaxed text-secondary">
-            Ship قفل شده · بقیه بعداً · برای دمو و هم‌ترازی تیم
+            نسخه فعلی قفل شده · بقیه بعداً · برای دمو و هم‌ترازی تیم
           </p>
           <Link
             href="/prototype/home2"

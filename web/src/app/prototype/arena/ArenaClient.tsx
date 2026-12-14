@@ -1169,6 +1169,13 @@ export function ArenaClient() {
               setTimeLeft(secs);
               router.replace(`/prototype/arena?mode=${mode}&matchId=${joined.matchId}`);
               joinedOk = true;
+            } else if (
+              joined.error &&
+              /سقف دوئل|پر است|ظرفیت/.test(joined.error)
+            ) {
+              // Capacity errors from join should stop before a useless create attempt.
+              setDeckError(joined.error);
+              return;
             }
           }
 
@@ -2504,7 +2511,13 @@ export function ArenaClient() {
           </div>
 
           {deckError ? (
-            <p className="mt-auto pt-3 text-center text-[11px] font-bold text-danger">{deckError}</p>
+            <p
+              role="alert"
+              aria-live="assertive"
+              className="mt-auto pt-3 text-center text-[12px] font-black text-danger"
+            >
+              {deckError}
+            </p>
           ) : null}
         </div>
       </div>
@@ -2764,7 +2777,13 @@ export function ArenaClient() {
 
           <div className="mt-auto shrink-0 space-y-1.5 pt-3">
             {deckError ? (
-              <p className="text-center text-[11px] font-bold text-danger">{deckError}</p>
+              <p
+                role="alert"
+                aria-live="assertive"
+                className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-center text-[12px] font-black text-danger"
+              >
+                {deckError}
+              </p>
             ) : null}
             {isDaily ? (
               <button
@@ -3171,7 +3190,13 @@ export function ArenaClient() {
             </p>
           ) : null}
           {deckError ? (
-            <p className="mt-2 text-[11px] font-bold text-danger">{deckError}</p>
+            <p
+              role="alert"
+              aria-live="assertive"
+              className="mt-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] font-black text-danger"
+            >
+              {deckError}
+            </p>
           ) : null}
           {canUseLifelines && !locked ? (
             <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">

@@ -142,11 +142,18 @@ export function ResultClient() {
   const clubMode = params.get("club") === "1";
   const clubSlug = params.get("cat");
   const clubTitleParam = params.get("clubTitle");
-  const scoreParam = Number(params.get("score") ?? "800");
-  const correctParam = Number(params.get("correct") ?? "8");
+  const scoreRaw = params.get("score");
+  const correctRaw = params.get("correct");
+  const totalRaw = params.get("total");
+  // Never invent demo totals — empty /result must not look like a finished match.
+  const orphanResult = !matchId && scoreRaw == null && correctRaw == null;
+  const scoreParam = scoreRaw != null && Number.isFinite(Number(scoreRaw)) ? Number(scoreRaw) : 0;
+  const correctParam =
+    correctRaw != null && Number.isFinite(Number(correctRaw)) ? Number(correctRaw) : 0;
   const bestParam = params.get("best");
   const newRecordParam = params.get("newRecord") === "1";
-  const total = Number(params.get("total") ?? "10");
+  const total =
+    totalRaw != null && Number.isFinite(Number(totalRaw)) ? Number(totalRaw) : 0;
   const eloBeforeParam = params.get("eloBefore");
   const eloDeltaParam = params.get("eloDelta");
   const eloAfterParam = params.get("eloAfter");
@@ -714,6 +721,36 @@ export function ResultClient() {
           ? `بج «${clubPrizeLabel}» هنوز مال تو نیست`
           : "جان‌ها تمام شد — سیو روی همین خان می‌ماند"
         : null;
+
+  if (orphanResult) {
+    return (
+      <div className="space-y-3 pb-2 text-center">
+        <section className="rounded-2xl border border-border/55 bg-bg/40 px-4 py-8">
+          <p className="text-[11px] font-black text-secondary">سوت پایان</p>
+          <h2 className="mt-2 font-display text-xl font-black text-text">
+            نتیجه‌ای برای نمایش نیست
+          </h2>
+          <p className="mt-2 text-[12px] font-bold leading-relaxed text-secondary">
+            این صفحه بعد از اتمام بازی باز می‌شود. از مرکز بازی یک مود را شروع کن.
+          </p>
+          <div className="mt-5 flex flex-col gap-2">
+            <Link
+              href="/prototype/play"
+              className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center"
+            >
+              مرکز بازی
+            </Link>
+            <Link
+              href="/prototype/home2"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border/55 text-[12px] font-black text-secondary"
+            >
+              خانه
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="relative space-y-2.5 pb-2">
