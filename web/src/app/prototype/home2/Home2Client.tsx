@@ -773,7 +773,11 @@ function DuelFeatured({
 
       {yours ? (
         <span className="game-btn-emerald home-cta-pulse relative z-10 mt-2 flex h-11 w-full items-center justify-center text-sm">
-          ادامه دوئل
+          {duel.openSeat ? "بزن نوبت خودت" : "ادامه دوئل"}
+        </span>
+      ) : duel.openSeat ? (
+        <span className="relative z-10 mt-2 flex h-10 w-full items-center justify-center rounded-xl border border-border/60 bg-elevated/80 text-xs font-black text-secondary">
+          منتظر حریف
         </span>
       ) : (
         <span className="relative z-10 mt-2 flex h-10 w-full items-center justify-center rounded-xl border border-border/60 bg-elevated/80 text-xs font-black text-secondary">
@@ -827,7 +831,7 @@ function DuelRow({ duel }: { duel: LiveTurn }) {
       <span
         className={`shrink-0 text-[11px] font-black ${yours ? "text-primary" : "text-secondary"}`}
       >
-        {yours ? "ادامه" : "مشاهده"}
+        {yours ? (duel.openSeat ? "نوبت تو" : "ادامه") : duel.openSeat ? "منتظر" : "مشاهده"}
       </span>
     </Link>
   );
@@ -1096,44 +1100,40 @@ function Week1SummaryCard({
   onClaim: () => void;
 }) {
   const { stats, reward } = summary;
+  const highlights = [
+    stats.matches > 0 ? `${faNum(stats.matches)} مسابقه` : null,
+    stats.correctAnswers > 0 ? `${faNum(stats.correctAnswers)} درست` : null,
+    stats.streakBest > 0 ? `استریک ${faNum(stats.streakBest)}` : null,
+    stats.starterClaimed > 0
+      ? `${faNum(stats.starterClaimed)} از ${faNum(stats.starterTotal)} شروع`
+      : null,
+  ].filter(Boolean);
+
   return (
-    <section className="relative overflow-hidden rounded-[22px] border border-coin/45 bg-linear-to-b from-[#3a2f18] to-[#1a2230] p-4">
-      <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-coin/25 blur-3xl" />
-      <p className="relative z-10 text-[11px] font-black text-coin">جشن هفته اول</p>
-      <h2 className="relative z-10 mt-1 font-display text-lg font-black text-text">
-        یک هفته با فوتبالیکا
-      </h2>
-      <p className="relative z-10 mt-1 text-[12px] font-bold text-secondary">
-        روز {faNum(summary.daysSinceSignup)} از شروعت — خلاصه عملکردت اینه:
-      </p>
-      <div className="relative z-10 mt-3 grid grid-cols-2 gap-2">
-        {[
-          { label: "مسابقه", value: stats.matches },
-          { label: "پاسخ درست", value: stats.correctAnswers },
-          { label: "مأموریت شروع", value: stats.starterClaimed },
-          { label: "بهترین استریک", value: stats.streakBest },
-        ].map((row) => (
-          <div
-            key={row.label}
-            className="rounded-xl border border-border/45 bg-bg/40 px-2.5 py-2 text-center"
-          >
-            <div className="font-display text-lg font-black text-primary">
-              {faNum(row.value)}
-            </div>
-            <div className="text-[10px] font-bold text-secondary">{row.label}</div>
-          </div>
-        ))}
+    <section
+      className="flex items-center gap-2.5 rounded-2xl border border-coin/40 bg-coin/10 px-3 py-2.5"
+      aria-label="پاداش هفته اول"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-black text-coin">جشن هفته اول</p>
+        <p className="text-[13px] font-black leading-snug text-text">
+          پاداش هفته‌ات آماده‌ست
+        </p>
+        <p className="mt-0.5 truncate text-[10px] font-bold text-secondary">
+          روز {faNum(summary.daysSinceSignup)}
+          {highlights.length > 0 ? ` · ${highlights.join(" · ")}` : ""}
+        </p>
+        <p className="mt-1 text-[10px] font-black text-coin">
+          {faNum(reward.xp)} XP · {faNum(reward.coin)} سکه · {faNum(reward.money)} بودجه
+        </p>
       </div>
-      <p className="relative z-10 mt-3 text-center text-[11px] font-black text-coin">
-        پاداش: {faNum(reward.xp)} XP · {faNum(reward.coin)} سکه · {faNum(reward.money)} بودجه
-      </p>
       <button
         type="button"
         disabled={busy}
         onClick={onClaim}
-        className="game-btn-emerald relative z-10 mt-3 flex min-h-11 w-full items-center justify-center text-sm disabled:opacity-60"
+        className="game-btn-gold h-10 shrink-0 px-3.5 text-[12px] disabled:opacity-60"
       >
-        {busy ? "در حال دریافت…" : "دریافت پاداش هفته اول"}
+        {busy ? "…" : "دریافت"}
       </button>
     </section>
   );
@@ -1565,14 +1565,6 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         onComeback={() => void postRetention("comeback")}
       />
 
-      {week1 ? (
-        <Week1SummaryCard
-          summary={week1}
-          busy={week1Busy}
-          onClaim={() => void claimWeek1()}
-        />
-      ) : null}
-
       {!mineReady ? (
         <div className="h-44 animate-pulse rounded-3xl border border-border/40 bg-elevated/40" aria-hidden />
       ) : hasDuels ? (
@@ -1616,8 +1608,16 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         />
       ) : null}
 
+      {week1 ? (
+        <Week1SummaryCard
+          summary={week1}
+          busy={week1Busy}
+          onClaim={() => void claimWeek1()}
+        />
+      ) : null}
+
       {!hasDuels && mineReady && !showStarter ? (
-        <EmptyDuelsInvite emphasize={Boolean(daily?.completed)} />
+        <EmptyDuelsInvite emphasize={Boolean(daily?.completed) && !week1} />
       ) : null}
     </div>
   );
