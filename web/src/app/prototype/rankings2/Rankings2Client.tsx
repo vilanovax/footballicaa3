@@ -11,8 +11,11 @@ import { useRouter } from "next/navigation";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import type { LeaderboardBoard } from "@/lib/leaderboard";
 import { leagueLabelFa, nextLeagueGap } from "@/lib/league";
+import { formatPeriodResetRemaining } from "@/lib/mission-period";
 import { faNum } from "@/lib/fa-num";
 import type { RankingsBootstrap } from "@/lib/player-bootstrap";
+
+const DEFAULT_PODIUM_COINS = [100, 60, 40];
 
 type Board = LeaderboardBoard;
 type BoardRow = {
@@ -35,19 +38,67 @@ type AboveMeta = {
   gap: number;
 };
 
-function isHigherBoard(board: Board) {
-  return board === "higher" || board === "higher-week";
+type MainTab = "rating" | "special" | "xp";
+
+function isScoreBoard(board: Board) {
+  return (
+    board === "higher" ||
+    board === "higher-week" ||
+    board === "speed-week" ||
+    board === "streak-week" ||
+    board === "penalty-week"
+  );
+}
+
+function isWeeklyBoard(board: Board) {
+  return (
+    board === "higher-week" ||
+    board === "speed-week" ||
+    board === "streak-week" ||
+    board === "penalty-week"
+  );
+}
+
+function mainTabOf(board: Board): MainTab {
+  if (board === "xp") return "xp";
+  if (isScoreBoard(board)) return "special";
+  return "rating";
 }
 
 function boardValue(row: { rating: number; xp: number; streak?: number }, board: Board) {
-  if (isHigherBoard(board)) return row.streak ?? 0;
+  if (isScoreBoard(board)) return row.streak ?? 0;
   return board === "rating" ? row.rating : row.xp;
 }
 
 function boardUnit(board: Board) {
-  if (isHigherBoard(board)) return "زنجیره";
+  if (board === "speed-week") return "امتیاز سرعت";
+  if (board === "streak-week") return "استریک";
+  if (board === "penalty-week") return "پنالتی";
+  if (board === "higher" || board === "higher-week") return "زنجیره";
   return board === "rating" ? "امتیاز" : "تجربه";
 }
+
+function playTarget(board: Board): { href: string; label: string } {
+  if (board === "speed-week") return { href: "/prototype/arena?mode=speed", label: "سرعت" };
+  if (board === "streak-week") return { href: "/prototype/arena?mode=streak", label: "استریک" };
+  if (board === "penalty-week") {
+    return { href: "/prototype/arena?mode=penalty", label: "پنالتی" };
+  }
+  if (board === "higher-week") {
+    return { href: "/prototype/arena?mode=higher-duel", label: "دوئل بیشتر/کمتر" };
+  }
+  if (board === "higher") return { href: "/prototype/arena?mode=higher", label: "بیشتر/کمتر" };
+  if (board === "rating") return { href: "/prototype/arena?mode=ranked", label: "دوئل رتبه‌ای" };
+  return { href: "/prototype/arena?mode=solo", label: "سولو کلاسیک" };
+}
+
+const SPECIAL_FILTERS: { id: Board; label: string }[] = [
+  { id: "speed-week", label: "سرعت" },
+  { id: "streak-week", label: "استریک" },
+  { id: "penalty-week", label: "پنالتی" },
+  { id: "higher-week", label: "زنجیره هفته" },
+  { id: "higher", label: "زنجیره کل" },
+];
 
 const BOARD_PREVIEW = 5;
 
@@ -81,7 +132,7 @@ function PodiumStep({
       : player.displayRank === 2
         ? "bg-linear-to-b from-[#C8D6E8]/35 to-[#6B7F99]/25 border-secondary/40"
         : "bg-linear-to-b from-[#E8A57A]/40 to-[#9A5A32]/30 border-fan/45";
-  const valueTone = isHigherBoard(board)
+  const valueTone = isScoreBoard(board)
     ? "text-fan"
     : board === "rating"
       ? "text-rating"
@@ -139,7 +190,7 @@ function BoardList({
   board: Board;
 }) {
   if (rows.length === 0) return null;
-  const valueTone = isHigherBoard(board)
+  const valueTone = isScoreBoard(board)
     ? "text-fan"
     : board === "rating"
       ? "text-rating"
@@ -241,6 +292,12 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!seeded);
   const [showFullBoard, setShowFullBoard] = useState(false);
+  const [podiumCoins, setPodiumCoins] = useState<number[]>(
+    () => initial.data?.podiumCoins ?? DEFAULT_PODIUM_COINS,
+  );
+  const [resetHint, setResetHint] = useState(() =>
+    formatPeriodResetRemaining("weekly", new Date(), faNum),
+  );
 
   useEffect(() => {
     if (!initial.authed) {
@@ -255,6 +312,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
+        podiumCoins?: number[];
         rows?: Omit<BoardRow, "displayRank">[];
         around?: {
           rank: number;
@@ -286,6 +344,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         return;
       }
       setError("");
+      if (data.podiumCoins?.length) setPodiumCoins(data.podiumCoins);
       setRows(
         (data.rows ?? []).map((row) => ({
           ...row,
@@ -326,6 +385,13 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
     return undefined;
   }, [board, initial.board, refresh, rows.length, seeded]);
 
+  useEffect(() => {
+    const tick = () => setResetHint(formatPeriodResetRemaining("weekly", new Date(), faNum));
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const me = useMemo(() => {
     const onBoard = rows.find((r) => r.me);
     if (onBoard) return onBoard;
@@ -349,7 +415,15 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   const podium = rows.slice(0, 3);
   const meValue = me ? boardValue(me, board) : 0;
   const gapToNext = above?.gap ?? 0;
-  const tiedAtTop = Boolean(me && me.displayRank === 1 && gapToNext <= 0);
+  const publicTopValue = podium[0] ? boardValue(podium[0], board) : null;
+  /** Rank 1 with nobody above — either tied with the public podium or alone at the top. */
+  const soleAtTop = Boolean(me && me.displayRank === 1 && gapToNext <= 0 && !above);
+  const uniqueLead = Boolean(
+    soleAtTop && (publicTopValue === null || meValue > publicTopValue),
+  );
+  const tiedAtTop = Boolean(
+    soleAtTop && publicTopValue !== null && meValue === publicTopValue,
+  );
   const tiedWithAbove = Boolean(me && me.displayRank > 1 && gapToNext <= 0);
 
   const gapPct =
@@ -357,20 +431,8 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       ? Math.min(96, Math.round((meValue / Math.max(1, above.value)) * 100))
       : 100;
 
-  const playHref = isHigherBoard(board)
-    ? board === "higher-week"
-      ? "/prototype/arena?mode=higher-duel"
-      : "/prototype/arena?mode=higher"
-    : board === "rating"
-      ? "/prototype/arena?mode=ranked"
-      : "/prototype/arena?mode=solo";
-  const playLabel = isHigherBoard(board)
-    ? board === "higher-week"
-      ? "دوئل بیشتر/کمتر"
-      : "بیشتر/کمتر"
-    : board === "rating"
-      ? "دوئل رتبه‌ای"
-      : "سولو کلاسیک";
+  const { href: playHref, label: playLabel } = playTarget(board);
+  const mainTab = mainTabOf(board);
 
   // Seat order, not dense rank — ties can leave many players on rank 1.
   const restRows = rows.slice(3);
@@ -395,40 +457,56 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
 
   const leagueGap =
     board === "rating" && meMeta ? nextLeagueGap(meMeta.rating) : null;
+  const leaguePct = leagueGap?.pct ?? 100;
 
   const podiumVisual = [podium[1], podium[0], podium[2]].filter(Boolean) as BoardRow[];
   const stepHeights = [56, 84, 44];
+  const showPodiumPrizes = board === "rating" || isWeeklyBoard(board);
+
+  const selectBoard = (id: Board) => {
+    if (id === board) return;
+    // Drop the previous board immediately so units/ranks do not flicker.
+    setBoard(id);
+    setRows([]);
+    setAroundRows([]);
+    setAbove(null);
+    setMeMeta(null);
+    setError("");
+    setLoading(true);
+    setShowFullBoard(false);
+    router.replace(`/prototype/rankings2?board=${id}`, { scroll: false });
+  };
 
   return (
-    <div className="space-y-2.5 pb-2">
+    <div className="relative space-y-2.5 pb-20">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-bold text-secondary">
           {loading ? "بارگذاری…" : boardUnit(board)}
         </span>
         <div
-          className="grid grid-cols-4 gap-0.5 rounded-lg border border-border/50 bg-bg/50 p-0.5"
+          className="grid grid-cols-3 gap-0.5 rounded-lg border border-border/50 bg-bg/50 p-0.5"
           role="tablist"
           aria-label="جدول‌ها"
         >
           {(
             [
-              ["rating", "امتیاز", "bg-rating text-bg"],
+              ["rating", "لیگ رنکد", "bg-rating text-bg"],
+              ["special", "زمین ویژه", "bg-fan text-bg"],
               ["xp", "تجربه", "bg-xp text-bg"],
-              ["higher", "زنجیره", "bg-fan text-bg"],
-              ["higher-week", "زنجیره هفته", "bg-fan text-bg"],
             ] as const
           ).map(([id, label, active]) => (
             <button
               key={id}
               type="button"
               role="tab"
-              aria-selected={board === id}
+              aria-selected={mainTab === id}
               onClick={() => {
-                setBoard(id);
-                router.replace(`/prototype/rankings2?board=${id}`, { scroll: false });
+                if (id === "rating") selectBoard("rating");
+                else if (id === "xp") selectBoard("xp");
+                else selectBoard(isScoreBoard(board) ? board : "speed-week");
               }}
               className={`min-h-8 rounded-md px-1 text-[9px] font-black leading-tight ${
-                board === id ? active : "text-secondary"
+                mainTab === id ? active : "text-secondary"
               }`}
             >
               {label}
@@ -437,7 +515,45 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         </div>
       </div>
 
+      {mainTab === "special" ? (
+        <div className="flex flex-wrap gap-1" role="tablist" aria-label="فیلتر ویژه">
+          {SPECIAL_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={board === f.id}
+              onClick={() => selectBoard(f.id)}
+              className={`min-h-8 rounded-full border px-2.5 text-[10px] font-black ${
+                board === f.id
+                  ? "border-fan/55 bg-fan/20 text-fan"
+                  : "border-border/45 bg-bg/40 text-secondary"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {isWeeklyBoard(board) ? (
+        <p className="text-center text-[10px] font-bold text-secondary">{resetHint}</p>
+      ) : null}
+
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
+
+      {showPodiumPrizes ? (
+        <div className="rounded-xl border border-coin/35 bg-coin/10 px-3 py-2 text-center">
+          <p className="text-[10px] font-black text-coin">جایزه پایان هفته · سکو ۱ تا ۳</p>
+          <p className="mt-0.5 text-[11px] font-bold tabular-nums text-text">
+            {faNum(podiumCoins[0] ?? 100)} · {faNum(podiumCoins[1] ?? 60)} ·{" "}
+            {faNum(podiumCoins[2] ?? 40)} سکه
+          </p>
+          <p className="mt-1 text-[9px] font-bold text-secondary">
+            دوشنبه نیمه‌شب تهران خودکار واریز می‌شود
+          </p>
+        </div>
+      ) : null}
 
       <section
         className="overflow-hidden rounded-[20px] border border-border/55 bg-linear-to-b from-[#2a3d55] to-[#101820]"
@@ -464,7 +580,13 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       </section>
 
       <section className="rounded-2xl border border-primary/35 bg-primary/8 p-3">
-        {me && tiedAtTop ? (
+        {loading && !me ? (
+          <p className="mb-3 text-center text-[11px] font-bold text-secondary">بارگذاری جایگاه…</p>
+        ) : me && uniqueLead ? (
+          <p className="mb-3 text-center text-xs font-black text-coin">
+            تاج مال توست — نگهش دار
+          </p>
+        ) : me && tiedAtTop ? (
           <p className="mb-3 text-center text-xs font-black text-coin">
             برابر با صدر — نگهش دار
           </p>
@@ -506,10 +628,23 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           </p>
         )}
 
-        {leagueGap && leagueGap.need > 0 ? (
-          <p className="mb-3 text-center text-[11px] font-bold text-secondary">
-            {faNum(leagueGap.need)} امتیاز تا {leagueLabelFa(leagueGap.next)}
-          </p>
+        {leagueGap ? (
+          <div className="mb-3">
+            <div className="mb-1 flex items-center justify-between text-[10px] font-black">
+              <span className="text-secondary">{leagueLabelFa(leagueGap.current)}</span>
+              <span className="text-rating">
+                {leagueGap.need > 0
+                  ? `${faNum(leagueGap.need)} تا ${leagueLabelFa(leagueGap.next)}`
+                  : leagueLabelFa(leagueGap.next)}
+              </span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-bg/80">
+              <div
+                className="h-full rounded-full bg-linear-to-l from-rating to-coin"
+                style={{ width: `${leaguePct}%` }}
+              />
+            </div>
+          </div>
         ) : null}
 
         <Link
@@ -536,6 +671,36 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           </button>
         ) : null}
       </section>
+
+      {me ? (
+        <div className="sticky bottom-2 z-10 rounded-2xl border border-primary/45 bg-[#121c2a]/95 px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur">
+          <div className="flex items-center gap-2">
+            <span className="w-5 text-center text-[11px] font-black tabular-nums text-primary">
+              {me.displayRank > 0 ? faNum(me.displayRank) : "—"}
+            </span>
+            <PlayerAvatar
+              name={me.name}
+              avatarKey={me.avatarKey}
+              size="sm"
+              className="!rounded-full !border-primary"
+              ring
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12px] font-black text-text">تو</p>
+              {gapToNext > 0 ? (
+                <p className="text-[10px] font-bold text-secondary">
+                  {faNum(gapToNext)} تا نفر بالاتر
+                </p>
+              ) : (
+                <p className="text-[10px] font-bold text-secondary">{me.league}</p>
+              )}
+            </div>
+            <p className="shrink-0 text-[13px] font-black tabular-nums text-primary">
+              {faNum(meValue)}
+            </p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
