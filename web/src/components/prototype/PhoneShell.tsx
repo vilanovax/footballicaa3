@@ -12,15 +12,68 @@ import { ShopIcon } from "./ShopIcon";
 import { WalletPills } from "./ui";
 import { LivePlayerProvider, useLivePlayer } from "./LivePlayerContext";
 
-const sideTabs = [
-  { href: "/prototype/home2", label: "خانه", icon: "⌂", key: "home" },
-  { href: "/prototype/missions2", label: "مأموریت", icon: "⚑", key: "missions" },
-  { href: "/prototype/rankings2", label: "رتبه", icon: "◆", key: "rankings" },
-  { href: "/prototype/profile", label: "پروفایل", icon: "☺", key: "profile" },
+type DockTabKey = "home" | "missions" | "rankings" | "profile";
+
+const sideTabs: { href: string; label: string; key: DockTabKey }[] = [
+  { href: "/prototype/home2", label: "خانه", key: "home" },
+  { href: "/prototype/missions2", label: "مأموریت", key: "missions" },
+  { href: "/prototype/rankings2", label: "رتبه", key: "rankings" },
+  { href: "/prototype/profile", label: "پروفایل", key: "profile" },
 ];
 
 function isTabActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function DockGlyph({ id }: { id: DockTabKey | "play" }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    className: "h-[1.15rem] w-[1.15rem]",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2.1,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+  };
+  switch (id) {
+    case "home":
+      return (
+        <svg {...common}>
+          <path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-9.5z" />
+        </svg>
+      );
+    case "missions":
+      return (
+        <svg {...common}>
+          <rect x="5" y="3.5" width="14" height="17" rx="2.2" />
+          <path d="M9 3.5V5a1.5 1.5 0 001.5 1.5h3A1.5 1.5 0 0015 5V3.5" />
+          <path d="M8.5 11.2l1.6 1.6 3.4-3.6" />
+          <path d="M8.5 16.2h7" />
+        </svg>
+      );
+    case "rankings":
+      return (
+        <svg {...common}>
+          <path d="M12 3l2.4 4.9L20 9.2l-4 3.9.9 5.4L12 15.9 7.1 18.5l.9-5.4-4-3.9 5.6-1.3L12 3z" />
+        </svg>
+      );
+    case "profile":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="8" r="3.2" />
+          <path d="M5 19c1.5-3.4 4-5.1 7-5.1S17.5 15.6 19 19" />
+        </svg>
+      );
+    case "play":
+      return (
+        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <path d="M8 5.14v13.72L19 12 8 5.14z" />
+        </svg>
+      );
+    default:
+      return null;
+  }
 }
 
 function PhoneShellChrome({ children }: { children: ReactNode }) {
@@ -210,7 +263,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       <main
         className={`relative z-10 flex min-h-0 max-w-full flex-1 flex-col overflow-x-hidden ${
           isArena || isLogin ? "overflow-y-hidden" : "overflow-y-auto no-scrollbar"
-        } ${showChrome ? "pb-24" : isArena || isLogin ? "pb-0" : "pb-4"} ${
+        } ${showChrome ? "pb-28" : isArena || isLogin ? "pb-0" : "pb-4"} ${
           isLogin ? "px-3.5" : isArena ? "" : "px-3.5 py-3.5"
         }`}
       >
@@ -224,41 +277,41 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       </main>
 
       {showChrome ? (
-        <nav className="absolute inset-x-0 bottom-0 z-20 border-t border-border/80 bg-linear-to-t from-[#0A111A] via-[#131F2E]/98 to-[#131F2E]/90 px-2 pb-2.5 pt-2 backdrop-blur-md">
-          <ul className="grid grid-cols-5 items-end gap-1">
+        <nav className="dock-nav" aria-label="ناوبری اصلی">
+          <ul className="dock-nav-row">
             {sideTabs.slice(0, 2).map((tab) => {
               const active = isTabActive(pathname, tab.href);
               return (
                 <li key={tab.key} className="relative">
                   <Link
                     href={tab.href}
-                    className={`flex min-h-12 flex-col items-center justify-center rounded-2xl py-1.5 text-xs ${
-                      active ? "bg-primary/10 text-primary" : "text-secondary"
-                    }`}
+                    className={`dock-tab${active ? " is-on" : ""}`}
+                    aria-label={tab.label}
+                    aria-current={active ? "page" : undefined}
                   >
-                    <span className="text-base leading-none">{tab.icon}</span>
-                    <span className="mt-1 font-extrabold">{tab.label}</span>
+                    <span className="dock-tab-emblem">
+                      <DockGlyph id={tab.key} />
+                    </span>
                   </Link>
                   {tab.key === "missions" && missionDot ? (
-                    <span className="absolute top-1 right-4 h-2 w-2 rounded-full bg-coin shadow-[0_0_8px_rgba(232,196,95,0.8)]" />
+                    <span className="dock-tab-dot" aria-hidden />
                   ) : null}
                 </li>
               );
             })}
 
-            <li className="-mt-5">
+            <li className="dock-fab-slot">
               <Link
                 href="/prototype/play"
-                className="flex flex-col items-center justify-center active:scale-95"
+                className={`dock-fab${isTabActive(pathname, "/prototype/play") ? " is-on" : ""}`}
+                aria-label="بازی جدید"
+                aria-current={
+                  isTabActive(pathname, "/prototype/play") ? "page" : undefined
+                }
               >
-                <div
-                  className={`mb-1 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#C6F9DF] bg-linear-to-b from-[#7EF0B5] to-[#46B87D] text-bg shadow-[0_5px_0_#26784E,0_10px_24px_rgba(105,221,160,0.45)] ${
-                    isTabActive(pathname, "/prototype/play") ? "ring-2 ring-primary/50" : ""
-                  }`}
-                >
-                  <span className="text-2xl font-black">▶</span>
-                </div>
-                <span className="text-xs font-extrabold text-primary">بازی جدید</span>
+                <span className="dock-fab-btn">
+                  <DockGlyph id="play" />
+                </span>
               </Link>
             </li>
 
@@ -268,12 +321,13 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
                 <li key={tab.key}>
                   <Link
                     href={tab.href}
-                    className={`flex min-h-12 flex-col items-center justify-center rounded-2xl py-1.5 text-xs ${
-                      active ? "bg-primary/10 text-primary" : "text-secondary"
-                    }`}
+                    className={`dock-tab${active ? " is-on" : ""}`}
+                    aria-label={tab.label}
+                    aria-current={active ? "page" : undefined}
                   >
-                    <span className="text-base leading-none">{tab.icon}</span>
-                    <span className="mt-1 font-extrabold">{tab.label}</span>
+                    <span className="dock-tab-emblem">
+                      <DockGlyph id={tab.key} />
+                    </span>
                   </Link>
                 </li>
               );

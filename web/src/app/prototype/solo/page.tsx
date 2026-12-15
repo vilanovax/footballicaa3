@@ -5,10 +5,10 @@
  * Categories stay available without dumping the whole bank as chips.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { faNum } from "@/lib/fa-num";
 
 type Cat = { slug: string; titleFa: string; questionLinks: number };
@@ -324,19 +324,25 @@ const MODE_TILES: ModeTile[] = [
   },
 ];
 
-export default function SoloPickerPage() {
+function SoloPickerInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const catFromQuery = (searchParams.get("cat") ?? "").trim();
   const [cats, setCats] = useState<Cat[]>([]);
-  const [cat, setCat] = useState("");
+  const [cat, setCat] = useState(catFromQuery);
   const [diff, setDiff] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [catsOpen, setCatsOpen] = useState(false);
+  const [catsOpen, setCatsOpen] = useState(Boolean(catFromQuery));
   const [modesOpen, setModesOpen] = useState(false);
   const [higherOn, setHigherOn] = useState(true);
   const [mysteryOn, setMysteryOn] = useState(true);
   const [clubsOn, setClubsOn] = useState(true);
   const [disabledModes, setDisabledModes] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (catFromQuery) setCat(catFromQuery);
+  }, [catFromQuery]);
 
   function modeOn(id: string) {
     if (id === "clubs") return clubsOn;
@@ -663,5 +669,20 @@ export default function SoloPickerPage() {
         مرکز بازی
       </Link>
     </div>
+  );
+}
+
+export default function SoloPickerPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="solo-hub space-y-4 pb-5" aria-busy="true">
+          <div className="h-36 animate-pulse rounded-2xl bg-elevated/40" />
+          <div className="h-24 animate-pulse rounded-2xl bg-elevated/30" />
+        </div>
+      }
+    >
+      <SoloPickerInner />
+    </Suspense>
   );
 }

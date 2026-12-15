@@ -134,6 +134,129 @@ button {
   background: #0a1018;
 }
 
+/* —— Bottom dock (game HUD) —— */
+.dock-nav {
+  position: absolute;
+  inset-inline: 0.55rem;
+  bottom: 0.55rem;
+  z-index: 20;
+  border-radius: 1.25rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.75);
+  background:
+    linear-gradient(180deg, rgba(22, 34, 48, 0.96), rgba(10, 16, 24, 0.98));
+  padding: 0.35rem 0.35rem 0.4rem;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dock-nav-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dock-tab {
+  display: flex;
+  min-height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  color: rgba(158, 176, 196, 0.92);
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.dock-tab-emblem {
+  display: grid;
+  height: 2.15rem;
+  width: 2.15rem;
+  place-items: center;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    box-shadow 140ms ease,
+    color 140ms ease;
+}
+
+.dock-tab-emblem svg {
+  height: 1.3rem;
+  width: 1.3rem;
+}
+
+.dock-tab.is-on {
+  color: #69dda0;
+}
+
+.dock-tab.is-on .dock-tab-emblem {
+  border-color: rgba(105, 221, 160, 0.4);
+  background: rgba(105, 221, 160, 0.12);
+  box-shadow: 0 0 12px rgba(105, 221, 160, 0.18);
+  color: #69dda0;
+}
+
+.dock-tab-dot {
+  position: absolute;
+  top: 0.2rem;
+  inset-inline-end: 0.55rem;
+  height: 0.4rem;
+  width: 0.4rem;
+  border-radius: 999px;
+  background: #e8c45f;
+  box-shadow: 0 0 8px rgba(232, 196, 95, 0.85);
+}
+
+.dock-fab-slot {
+  display: flex;
+  justify-content: center;
+  margin-top: -1.15rem;
+}
+
+.dock-fab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-fab-btn {
+  display: grid;
+  height: 3.35rem;
+  width: 3.35rem;
+  place-items: center;
+  border-radius: 1rem;
+  border: 2px solid #c6f9df;
+  background: linear-gradient(180deg, #7ef0b5, #46b87d);
+  color: #0d1821;
+  box-shadow:
+    0 5px 0 #26784e,
+    0 10px 22px rgba(105, 221, 160, 0.4);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.dock-fab:active .dock-fab-btn {
+  transform: translateY(2px);
+  box-shadow:
+    0 3px 0 #26784e,
+    0 6px 14px rgba(105, 221, 160, 0.3);
+}
+
+.dock-fab.is-on .dock-fab-btn {
+  box-shadow:
+    0 5px 0 #26784e,
+    0 0 0 3px rgba(105, 221, 160, 0.28),
+    0 10px 22px rgba(105, 221, 160, 0.45);
+}
+
 .login-shell-frame {
   position: absolute;
   inset: 0;

@@ -727,7 +727,7 @@ function DuelFeatured({
             size="sm"
             className="mx-auto rounded-full!"
           />
-          <div className="mt-1 text-[10px] font-black text-text">شما</div>
+          <div className="mt-1 text-[10px] font-black text-text">تو</div>
         </div>
         <div className="home-duel-fighter">
           {duel.openSeat ? (

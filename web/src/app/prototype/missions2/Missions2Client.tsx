@@ -78,7 +78,7 @@ const METRIC_PLAY: Record<string, { href: string; label: string }> = {
   vision_match: { href: "/prototype/arena?mode=vision", label: "دید" },
   content_mode_match: { href: "/prototype/play", label: "بازی جدید" },
   correct_answers: { href: "/prototype/play", label: "بازی جدید" },
-  category_correct: { href: "/prototype/solo", label: "سولو" },
+  category_correct: { href: "/prototype/arena?mode=solo", label: "سولو" },
   category_round_win: { href: "/prototype/arena?mode=tactical", label: "دوئل تاکتیک" },
   duel_match: { href: "/prototype/play", label: "دوئل" },
   favorite_club: { href: "/prototype/onboarding?next=/prototype/missions2", label: "انتخاب تیم" },
@@ -113,13 +113,27 @@ function isCategoryRoundWin(mission: MissionItem) {
   return metric === "category_round_win" || metric.startsWith("category_round_win:");
 }
 
+function categorySlugFromMetric(metric: string, prefix: string) {
+  if (!metric.startsWith(prefix)) return "";
+  return metric.slice(prefix.length).trim();
+}
+
+/** Deep-link into the matching mode — skip the generic play hub when we can. */
 function playRouteFor(mission: MissionItem) {
   const metric = mission.metric ?? "";
-  if (metric.startsWith("category_correct:")) {
-    return { href: "/prototype/solo", label: "سولو" };
+  const correctSlug = categorySlugFromMetric(metric, "category_correct:");
+  if (correctSlug) {
+    return {
+      href: `/prototype/arena?mode=solo&cat=${encodeURIComponent(correctSlug)}`,
+      label: "سولو",
+    };
   }
-  if (metric.startsWith("category_round_win:")) {
-    return { href: "/prototype/arena?mode=tactical", label: "دوئل تاکتیک" };
+  const roundSlug = categorySlugFromMetric(metric, "category_round_win:");
+  if (roundSlug) {
+    return {
+      href: `/prototype/arena?mode=tactical&cat=${encodeURIComponent(roundSlug)}`,
+      label: "دوئل تاکتیک",
+    };
   }
   const fromMetric = METRIC_PLAY[metric];
   if (fromMetric) return fromMetric;
