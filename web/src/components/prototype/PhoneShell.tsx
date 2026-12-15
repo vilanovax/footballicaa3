@@ -31,7 +31,10 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
     pathname.startsWith("/prototype/welcome") ||
     pathname.startsWith("/prototype/demo");
   const isArena = pathname.startsWith("/prototype/arena");
+  const isSettings = pathname.startsWith("/prototype/settings");
   const showChrome = !isLogin && !isArena;
+  /** Settings reads like a pause menu — drop identity/wallet strip for vertical room. */
+  const showHudStrip = showChrome && !isSettings;
   const { player, ready } = useLivePlayer();
   const [missionDot, setMissionDot] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -96,8 +99,16 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       )}
 
       {showChrome ? (
-        <header className="relative z-20 max-w-full shrink-0 overflow-x-hidden border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pb-2.5 pt-3">
-          <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
+        <header
+          className={`relative z-20 max-w-full shrink-0 overflow-x-hidden border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pt-3 ${
+            isSettings ? "pb-2" : "pb-2.5"
+          }`}
+        >
+          <div
+            className={`flex min-w-0 items-center justify-between gap-2 ${
+              showHudStrip ? "mb-2" : ""
+            }`}
+          >
             <div className="min-w-0 flex-1 overflow-hidden">
               <BrandLogo href="/prototype/home2" height={30} />
             </div>
@@ -127,64 +138,66 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <Link
-              href="/prototype/profile"
-              className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5"
-              aria-label={
-                showIdentity
-                  ? `پروفایل ${player.displayName} · سطح ${faNum(player.level)} · ${player.leagueFa}`
-                  : "پروفایل"
-              }
-            >
-              <div className="relative shrink-0" aria-hidden>
-                {showIdentity ? (
-                  <>
-                    <PlayerAvatar
-                      name={player.displayName}
-                      avatarKey={player.avatarKey}
-                      size="md"
-                    />
-                    <span className="num-fa absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-xp px-1.5 py-0.5 text-[11px] font-black leading-none text-bg shadow">
-                      {faNum(player.level)}
-                    </span>
-                  </>
-                ) : (
-                  <div className="h-10 w-10 animate-pulse rounded-2xl border border-border/50 bg-elevated/60" />
-                )}
-              </div>
-              {/* Visual only — accessible name comes from the link aria-label. */}
-              <div className="min-w-0" aria-hidden>
-                <div className="truncate text-sm font-black text-text">
-                  {showIdentity ? player.displayName : "…"}
+          {showHudStrip ? (
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <Link
+                href="/prototype/profile"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5"
+                aria-label={
+                  showIdentity
+                    ? `پروفایل ${player.displayName} · سطح ${faNum(player.level)} · ${player.leagueFa}`
+                    : "پروفایل"
+                }
+              >
+                <div className="relative shrink-0" aria-hidden>
+                  {showIdentity ? (
+                    <>
+                      <PlayerAvatar
+                        name={player.displayName}
+                        avatarKey={player.avatarKey}
+                        size="md"
+                      />
+                      <span className="num-fa absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-xp px-1.5 py-0.5 text-[11px] font-black leading-none text-bg shadow">
+                        {faNum(player.level)}
+                      </span>
+                    </>
+                  ) : (
+                    <div className="h-10 w-10 animate-pulse rounded-2xl border border-border/50 bg-elevated/60" />
+                  )}
                 </div>
-                <div className="mt-1 flex items-center gap-1.5">
-                  <div className="h-1.5 w-10 shrink overflow-hidden rounded-full bg-bg/90">
-                    <div
-                      className="h-full rounded-full bg-linear-to-l from-xp to-[#9F82E8]"
-                      style={{ width: `${xpPct}%` }}
-                    />
+                {/* Visual only — accessible name comes from the link aria-label. */}
+                <div className="min-w-0" aria-hidden>
+                  <div className="truncate text-sm font-black text-text">
+                    {showIdentity ? player.displayName : "…"}
                   </div>
-                  <span className="shrink-0 whitespace-nowrap text-xs font-bold text-secondary">
-                    {showIdentity ? player.leagueFa : "—"}
-                  </span>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <div className="h-1.5 w-10 shrink overflow-hidden rounded-full bg-bg/90">
+                      <div
+                        className="h-full rounded-full bg-linear-to-l from-xp to-[#9F82E8]"
+                        style={{ width: `${xpPct}%` }}
+                      />
+                    </div>
+                    <span className="shrink-0 whitespace-nowrap text-xs font-bold text-secondary">
+                      {showIdentity ? player.leagueFa : "—"}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </Link>
+              </Link>
 
-            {showIdentity ? (
-              <WalletPills
-                coin={player.coin}
-                money={player.money}
-                fan={player.fan}
-              />
-            ) : (
-              <div
-                className="h-9 w-36 animate-pulse rounded-xl border border-border/40 bg-elevated/50"
-                aria-hidden
-              />
-            )}
-          </div>
+              {showIdentity ? (
+                <WalletPills
+                  coin={player.coin}
+                  money={player.money}
+                  fan={player.fan}
+                />
+              ) : (
+                <div
+                  className="h-9 w-36 animate-pulse rounded-xl border border-border/40 bg-elevated/50"
+                  aria-hidden
+                />
+              )}
+            </div>
+          ) : null}
         </header>
       ) : null}
 

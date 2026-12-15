@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { usePlayerPrefs } from "@/hooks/usePlayerPrefs";
 import { APP_VERSION, faAppVersion } from "@/lib/app-build";
 import { NUM_FA_CLASS } from "@/lib/fa-num";
@@ -17,77 +17,74 @@ type ToggleKey = keyof Pick<
   "sfx" | "music" | "haptic" | "reduceMotion" | "confirmExit" | "timerUrgent"
 >;
 
-type PrefIconId = "sfx" | "music" | "haptic" | "motion" | "exit" | "timer" | "profile" | "roadmap";
+type PrefIconId =
+  | "sfx"
+  | "music"
+  | "haptic"
+  | "motion"
+  | "exit"
+  | "timer"
+  | "profile"
+  | "roadmap";
 
-const SECTIONS: {
-  title: string;
-  kicker: string;
-  tone: string;
-  items: {
-    key: ToggleKey;
-    label: string;
-    hint: string;
-    icon: PrefIconId;
-    soon?: boolean;
-  }[];
+const AUDIO_ITEMS: {
+  key: ToggleKey;
+  label: string;
+  hint: string;
+  icon: PrefIconId;
+  soon?: boolean;
 }[] = [
   {
-    title: "صدا و حس",
-    kicker: "SENSORY",
-    tone: "is-sense",
-    items: [
-      {
-        key: "sfx",
-        label: "افکت صوتی",
-        hint: "کلیک و بازخورد کوتاه",
-        icon: "sfx",
-      },
-      {
-        key: "music",
-        label: "موسیقی پس‌زمینه",
-        hint: "به‌زودی · فعلاً خاموش",
-        icon: "music",
-        soon: true,
-      },
-      {
-        key: "haptic",
-        label: "لرزش",
-        hint: "بازخورد لمسی روی اکشن‌ها",
-        icon: "haptic",
-      },
-      {
-        key: "reduceMotion",
-        label: "کاهش حرکت",
-        hint: "خاموش کردن tilt و انیمیشن",
-        icon: "motion",
-      },
-    ],
+    key: "sfx",
+    label: "افکت صوتی",
+    hint: "کلیک و بازخورد کوتاه",
+    icon: "sfx",
   },
   {
-    title: "بازی",
-    kicker: "MATCH",
-    tone: "is-match",
-    items: [
-      {
-        key: "confirmExit",
-        label: "تأیید خروج از مچ",
-        hint: "قبل از ترک وسط مسابقه بپرس",
-        icon: "exit",
-      },
-      {
-        key: "timerUrgent",
-        label: "هشدار ثانیه‌های آخر",
-        hint: "تأکید بصری وقتی تایمر کم است",
-        icon: "timer",
-      },
-    ],
+    key: "music",
+    label: "موسیقی",
+    hint: "فعلاً ترک نداریم",
+    icon: "music",
+    soon: true,
+  },
+  {
+    key: "haptic",
+    label: "لرزش",
+    hint: "بازخورد لمسی",
+    icon: "haptic",
+  },
+  {
+    key: "reduceMotion",
+    label: "کاهش حرکت",
+    hint: "کم‌کردن انیمیشن",
+    icon: "motion",
+  },
+];
+
+const MATCH_ITEMS: {
+  key: ToggleKey;
+  label: string;
+  hint: string;
+  icon: PrefIconId;
+}[] = [
+  {
+    key: "confirmExit",
+    label: "تأیید خروج از مچ",
+    hint: "قبل از ترک وسط بازی بپرس",
+    icon: "exit",
+  },
+  {
+    key: "timerUrgent",
+    label: "هشدار ثانیه‌های آخر",
+    hint: "تأکید وقتی تایمر کم است",
+    icon: "timer",
   },
 ];
 
 function PrefGlyph({ id }: { id: PrefIconId }) {
   const common = {
     viewBox: "0 0 24 24",
-    className: "h-5 w-5",
+    className: "h-[1.05rem] w-[1.05rem]",
     fill: "none",
     stroke: "currentColor",
     strokeWidth: 1.9,
@@ -179,34 +176,52 @@ function GameSwitch({
       className={`settings-game-switch${on ? " is-on" : ""}${disabled ? " is-disabled" : ""}`}
     >
       <span className="settings-game-switch-track" aria-hidden>
-        <span className="settings-game-switch-label is-off">OFF</span>
-        <span className="settings-game-switch-label is-on-label">ON</span>
+        <span className="settings-game-switch-label is-off">خاموش</span>
+        <span className="settings-game-switch-label is-on-label">روشن</span>
       </span>
       <span className="settings-game-switch-knob" aria-hidden />
     </button>
   );
 }
 
-function SettingsPanel({
-  title,
-  kicker,
-  tone,
-  children,
+function PrefRow({
+  item,
+  on,
+  onToggle,
 }: {
-  title: string;
-  kicker: string;
-  tone?: string;
-  children: ReactNode;
+  item: {
+    key: ToggleKey;
+    label: string;
+    hint: string;
+    icon: PrefIconId;
+    soon?: boolean;
+  };
+  on: boolean;
+  onToggle: (key: ToggleKey, next: boolean) => void;
 }) {
   return (
-    <section className={`settings-panel ${tone ?? ""}`.trim()} aria-label={title}>
-      <div className="settings-panel-pitch" aria-hidden />
-      <header className="settings-panel-head">
-        <span className="settings-panel-kicker">{kicker}</span>
-        <h2 className="settings-panel-title">{title}</h2>
-      </header>
-      <div className="settings-panel-body">{children}</div>
-    </section>
+    <li
+      className={`settings-pref-row${on ? " is-on" : ""}${item.soon ? " is-soon" : ""}`}
+    >
+      <span className={`settings-pref-emblem tone-${item.icon}`}>
+        <PrefGlyph id={item.icon} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[13px] font-black text-text">{item.label}</span>
+          {item.soon ? <span className="settings-soon-chip">به‌زودی</span> : null}
+        </div>
+        <p className="mt-0.5 text-[10px] font-bold leading-snug text-secondary">
+          {item.hint}
+        </p>
+      </div>
+      <GameSwitch
+        label={item.label}
+        on={on}
+        disabled={item.soon}
+        onChange={(v) => onToggle(item.key, v)}
+      />
+    </li>
   );
 }
 
@@ -243,24 +258,24 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="settings-page space-y-3 pb-5">
+    <div className="settings-page space-y-2.5 pb-4">
       <header className="settings-hero">
         <div className="settings-hero-grid" aria-hidden />
-        <div className="settings-hero-glow" aria-hidden />
-        <div className="relative z-10">
-          <p className="settings-hero-kicker">CONTROL ROOM</p>
-          <h1 className="font-display mt-1 text-[28px] font-black leading-none text-text">
-            تنظیمات
-          </h1>
-          <p className="mt-1.5 text-[12px] font-bold text-secondary">
+        <div className="relative z-10 min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <h1 className="font-display text-[22px] font-black leading-none text-text">
+              تنظیمات
+            </h1>
+            <span
+              className={`settings-build-inline ${NUM_FA_CLASS}`}
+              title={APP_VERSION}
+            >
+              {faAppVersion()}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] font-bold text-secondary">
             صدا، حس و رفتار بازی روی این دستگاه
           </p>
-        </div>
-        <div className="settings-hero-badge relative z-10" dir="ltr" title={APP_VERSION}>
-          <span className="text-[9px] font-black tracking-wide text-secondary">BUILD</span>
-          <span className={`text-[13px] font-black text-primary ${NUM_FA_CLASS}`}>
-            {faAppVersion()}
-          </span>
         </div>
       </header>
 
@@ -272,96 +287,88 @@ export default function SettingsPage() {
 
       {!ready ? (
         <div className="space-y-2" aria-busy="true">
-          <div className="h-28 animate-pulse rounded-2xl bg-elevated/40" />
+          <div className="h-40 animate-pulse rounded-2xl bg-elevated/40" />
           <div className="h-24 animate-pulse rounded-2xl bg-elevated/30" />
         </div>
       ) : (
-        SECTIONS.map((section) => (
-          <SettingsPanel
-            key={section.title}
-            title={section.title}
-            kicker={section.kicker}
-            tone={section.tone}
-          >
-            <ul className="settings-pref-list">
-              {section.items.map((item) => {
-                const on = prefs[item.key];
-                return (
-                  <li
-                    key={item.key}
-                    className={`settings-pref-row${on ? " is-on" : ""}${
-                      item.soon ? " is-soon" : ""
-                    }`}
-                  >
-                    <span className={`settings-pref-emblem tone-${item.icon}`}>
-                      <PrefGlyph id={item.icon} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[13px] font-black text-text">{item.label}</span>
-                        {item.soon ? (
-                          <span className="settings-soon-chip">به‌زودی</span>
-                        ) : null}
-                      </div>
-                      <p className="mt-0.5 text-[10px] font-bold leading-relaxed text-secondary">
-                        {item.hint}
-                      </p>
-                    </div>
-                    <GameSwitch
-                      label={item.label}
-                      on={on}
-                      disabled={item.soon}
-                      onChange={(v) => setToggle(item.key, v)}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </SettingsPanel>
-        ))
-      )}
+        <section className="settings-menu" aria-label="گزینه‌های بازی">
+          <div className="settings-menu-pitch" aria-hidden />
 
-      <SettingsPanel title="حساب" kicker="ACCOUNT" tone="is-account">
-        <div className="settings-link-grid">
-          <Link href="/prototype/profile" className="settings-link-tile">
-            <span className="settings-pref-emblem tone-profile">
-              <PrefGlyph id="profile" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-black text-text">ویرایش پروفایل</span>
-              <span className="block text-[10px] font-bold text-secondary">
-                نام، یوزرنیم و آواتار
-              </span>
-            </span>
-            <span className="settings-link-chevron" aria-hidden>
-              ←
-            </span>
-          </Link>
-        </div>
-      </SettingsPanel>
+          <div className="settings-menu-block">
+            <h2 className="settings-menu-label">صدا و حس</h2>
+            <ul className="settings-pref-list">
+              {AUDIO_ITEMS.map((item) => (
+                <PrefRow
+                  key={item.key}
+                  item={item}
+                  on={prefs[item.key]}
+                  onToggle={setToggle}
+                />
+              ))}
+            </ul>
+          </div>
+
+          <div className="settings-menu-block">
+            <h2 className="settings-menu-label">مسابقه</h2>
+            <ul className="settings-pref-list">
+              {MATCH_ITEMS.map((item) => (
+                <PrefRow
+                  key={item.key}
+                  item={item}
+                  on={prefs[item.key]}
+                  onToggle={setToggle}
+                />
+              ))}
+            </ul>
+          </div>
+
+          <div className="settings-menu-block">
+            <h2 className="settings-menu-label">حساب</h2>
+            <div className="settings-link-grid">
+              <Link href="/prototype/profile" className="settings-link-tile">
+                <span className="settings-pref-emblem tone-profile">
+                  <PrefGlyph id="profile" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-black text-text">
+                    ویرایش پروفایل
+                  </span>
+                  <span className="block text-[10px] font-bold text-secondary">
+                    نام، یوزرنیم و آواتار
+                  </span>
+                </span>
+                <span className="settings-link-chevron" aria-hidden>
+                  ←
+                </span>
+              </Link>
+              <Link href="/prototype/roadmap" className="settings-link-tile">
+                <span className="settings-pref-emblem tone-roadmap">
+                  <PrefGlyph id="roadmap" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-black text-text">
+                    نقشه راه
+                  </span>
+                  <span className="block text-[10px] font-bold text-secondary">
+                    نسخه فعلی و ایده‌های بعدی
+                  </span>
+                </span>
+                <span className="settings-link-chevron" aria-hidden>
+                  ←
+                </span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <button type="button" onClick={() => void logout()} className="settings-logout">
         <span className="settings-logout-glow" aria-hidden />
         خروج از حساب
       </button>
 
-      <Link href="/prototype/roadmap" className="settings-link-tile">
-        <span className="settings-pref-emblem tone-roadmap">
-          <PrefGlyph id="roadmap" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-black text-text">نقشه راه</span>
-          <span className="block text-[10px] font-bold text-secondary">
-            نسخه فعلی در برابر ایده‌های بعدی · مسیر محصول
-          </span>
-        </span>
-        <span className="settings-link-chevron" aria-hidden>
-          ←
-        </span>
-      </Link>
-
       <Link href="/prototype/home2" className="settings-back">
-        برگشت به خانه
+        بستن · برگشت به خانه
       </Link>
     </div>
   );
