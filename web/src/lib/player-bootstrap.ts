@@ -24,7 +24,11 @@ export type HomeBootstrap = {
   mine: MineBootstrap | null;
   daily: DailyBootstrap | null;
   retention: RetentionBootstrap | null;
-  /** New-player home: no completed official match yet. */
+  /**
+   * New-player home (StarterHome).
+   * Stay on until the first official match AND all starter missions are claimed —
+   * otherwise the start path vanishes right after match 1.
+   */
   starter: boolean;
   hasProfile: boolean;
   favoriteClubSlug: string | null;
@@ -74,7 +78,7 @@ export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
     };
   }
 
-  const [mine, daily, retention, profile] = await Promise.all([
+  const [mine, daily, retention, profile, boards] = await Promise.all([
     settled(listMyDuels(user.id)),
     settled(getDailyStatus(user.id)),
     settled(getRetentionStatus(user.id)),
@@ -89,9 +93,11 @@ export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
         },
       }),
     ),
+    settled(listMissionsForUser(user.id)),
   ]);
 
-  const starter = !profile?.firstOfficialMatchAt;
+  const hasOpenStarter = (boards?.starter ?? []).some((m) => !m.claimed);
+  const starter = !profile?.firstOfficialMatchAt || hasOpenStarter;
   const hasProfile = Boolean(profile?.onboardingCompletedAt);
 
   return {

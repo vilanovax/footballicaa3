@@ -252,7 +252,7 @@ export function ArenaClient() {
   const modeMeta = useMemo(() => {
     if (isWeeklyCup) {
       return {
-        titleEn: "WEEKLY CUP",
+        titleEn: "کاپ هفتگی",
         titleFa: "کاپ هفتگی",
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: "دسته هفته · ۱۰ سؤال · جدول ۷روزه",
@@ -680,6 +680,7 @@ export function ArenaClient() {
   const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
+    // reportOpen must be in deps so opening the panel clears the pending tick.
     if (phase !== "playing" || locked || ending || reportOpen) return;
     if (timerMode === "session") return;
     if (secondsPerQ <= 0) return;
@@ -694,10 +695,10 @@ export function ArenaClient() {
     }, 1000);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending]);
+  }, [phase, index, locked, timeLeft, timerMode, secondsPerQ, ending, reportOpen]);
 
   useEffect(() => {
-    if (phase !== "playing" || ending || timerMode !== "session") return;
+    if (phase !== "playing" || ending || reportOpen || timerMode !== "session") return;
     if (sessionLeft <= 0) {
       void endMatchEarly();
       return;
@@ -705,7 +706,7 @@ export function ArenaClient() {
     const id = window.setTimeout(() => setSessionLeft((t) => t - 1), 1000);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, ending, timerMode, sessionLeft]);
+  }, [phase, ending, timerMode, sessionLeft, reportOpen]);
 
   // Prefetch next visual SVG while answering current question.
   useEffect(() => {

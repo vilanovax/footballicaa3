@@ -51,10 +51,15 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     async function syncFromServer() {
+      // Skip on guest shells — no session, no mission badge.
+      if (!player) {
+        if (!cancelled) setMissionDot(false);
+        return;
+      }
       try {
         const res = await fetch("/api/missions", { cache: "no-store" });
         if (!res.ok) {
-          if (res.status === 401 && !cancelled) setMissionDot(false);
+          if (!cancelled) setMissionDot(false);
           return;
         }
         const data = (await res.json()) as { ok?: boolean; claimable?: number };
@@ -73,6 +78,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       void syncFromServer();
     }
 
+    if (!ready) return;
     void syncFromServer();
     window.addEventListener("focus", syncFromServer);
     window.addEventListener("footballica-missions-updated", onUpdated);
@@ -83,7 +89,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
       window.removeEventListener("footballica-missions-updated", onUpdated);
       window.removeEventListener("footballica-missions-claimed", onUpdated);
     };
-  }, [pathname]);
+  }, [pathname, player, ready]);
 
   const showIdentity = mounted && ready && player;
 

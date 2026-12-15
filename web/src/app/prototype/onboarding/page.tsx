@@ -304,7 +304,7 @@ function OnboardingForm() {
                     )
                   }
                   className="min-w-0 flex-1 bg-transparent text-sm font-black text-text outline-none"
-                  placeholder="handle"
+                  placeholder="مثلاً ramtin_fc"
                   autoComplete="username"
                   maxLength={20}
                   dir="ltr"

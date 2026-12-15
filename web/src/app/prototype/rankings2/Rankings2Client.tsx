@@ -435,7 +435,8 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   const mainTab = mainTabOf(board);
 
   // Seat order, not dense rank — ties can leave many players on rank 1.
-  const restRows = rows.slice(3);
+  // Drop podium seats from the list so "me" is not shown twice (podium + table).
+  const restRows = rows.slice(3).filter((r) => !r.me || !podium.some((p) => p.me));
   const meInTopThree = podium.some((r) => r.me);
   const useAround = Boolean(
     me &&
@@ -444,11 +445,18 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       aroundRows.length > 0 &&
       !showFullBoard,
   );
-  const listRows = showFullBoard
+  const listRowsRaw = showFullBoard
     ? restRows
     : useAround
       ? aroundRows
       : restRows.slice(0, BOARD_PREVIEW);
+  // Around-me lists can still include a top-3 seat; never duplicate podium players.
+  const podiumKeys = new Set(
+    podium.map((p) => `${p.displayRank}:${p.name}:${p.me ? "me" : ""}`),
+  );
+  const listRows = listRowsRaw.filter(
+    (r) => !podiumKeys.has(`${r.displayRank}:${r.name}:${r.me ? "me" : ""}`),
+  );
   const hiddenCount = showFullBoard
     ? 0
     : Math.max(0, restRows.length - (useAround ? 0 : listRows.length));

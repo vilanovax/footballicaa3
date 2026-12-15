@@ -62,6 +62,31 @@ async function clubPathForFinishedMatch(opts: {
   });
 }
 
+
+async function computeSoloDisplayRewards(opts: {
+  rule: string;
+  correctCount: number;
+  categorySlug: string | null;
+}): Promise<RewardBundle> {
+  const isDaily = opts.rule.startsWith("daily");
+  const isPractice = isPracticeRule(opts.rule);
+  const isVisionEarly = isVisionRule(opts.rule);
+  const isPenaltyEarly = opts.rule.startsWith("penalty");
+  const balance = await loadBalanceConfig();
+  const zeroRewards: RewardBundle = { xp: 0, coin: 0, money: 0, fan: 0 };
+  const isClub = Boolean(opts.categorySlug?.startsWith("club-"));
+  if (isPractice || (isClub && opts.correctCount <= 0)) return zeroRewards;
+  if (isDaily) return dailyRewardBundle(opts.correctCount);
+  if (isVisionEarly) {
+    return visionRewards(opts.correctCount, balance, {
+      minCorrect: isPenaltyEarly
+        ? Math.min(3, balance.visionCoinMinCorrect)
+        : balance.visionCoinMinCorrect,
+    });
+  }
+  return soloRewards(opts.correctCount, balance);
+}
+
 /**
  * Complete a PLAYING Solo match early or at natural end.
  * Idempotent if already COMPLETED.
@@ -94,12 +119,18 @@ export async function finishSoloMatch(opts: {
   const rule = match.ruleVersion || "classic-v1";
 
   if (match.status === "COMPLETED") {
+    // Display-only: wallet already credited on the first finish.
+    const displayRewards = await computeSoloDisplayRewards({
+      rule,
+      correctCount,
+      categorySlug: match.categorySlug,
+    });
     return {
       alreadyDone: true,
       score: player.score,
       correctCount,
       wrongCount,
-      rewards: null,
+      rewards: displayRewards,
       record: null,
       missionsTouched: [],
       clubPath: await clubPathForFinishedMatch({
@@ -119,21 +150,13 @@ export async function finishSoloMatch(opts: {
 
   const isDaily = rule.startsWith("daily");
   const isPractice = isPracticeRule(rule);
-  const isVisionEarly = isVisionRule(rule);
-  const isPenaltyEarly = rule.startsWith("penalty");
-  const balance = await loadBalanceConfig();
   const zeroRewards: RewardBundle = { xp: 0, coin: 0, money: 0, fan: 0 };
-  let rewards: RewardBundle = isPractice
-    ? zeroRewards
-    : isDaily
-      ? await dailyRewardBundle(correctCount)
-      : isVisionEarly
-        ? visionRewards(correctCount, balance, {
-            minCorrect: isPenaltyEarly
-              ? Math.min(3, balance.visionCoinMinCorrect)
-              : balance.visionCoinMinCorrect,
-          })
-        : soloRewards(correctCount, balance);
+  // Failed club khan with zero correct → no participation payout (QA 0.035).
+  let rewards: RewardBundle = await computeSoloDisplayRewards({
+    rule,
+    correctCount,
+    categorySlug: match.categorySlug,
+  });
 
   let didComplete = false;
   await prisma.$transaction(async (tx) => {
@@ -167,12 +190,17 @@ export async function finishSoloMatch(opts: {
     if (fresh?.status !== "COMPLETED") {
       throw Object.assign(new Error("اتمام مچ ناموفق"), { status: 500 });
     }
+    const displayRewards = await computeSoloDisplayRewards({
+      rule,
+      correctCount,
+      categorySlug: match.categorySlug,
+    });
     return {
       alreadyDone: true,
       score: player.score,
       correctCount,
       wrongCount,
-      rewards: null,
+      rewards: displayRewards,
       record: null,
       missionsTouched: [],
       clubPath: await clubPathForFinishedMatch({
@@ -234,6 +262,7 @@ export async function finishSoloMatch(opts: {
   }
 
   const isCup = isWeeklyCupRule(rule);
+  const balance = await loadBalanceConfig();
 
   if ((isClassic && !isDaily) || isCup) {
     record = await updateSoloBestScore(opts.userId, player.score);

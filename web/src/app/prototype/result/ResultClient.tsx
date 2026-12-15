@@ -160,6 +160,12 @@ export function ResultClient() {
 
   const [duel, setDuel] = useState<DuelResultState | null>(null);
   const [missionChips, setMissionChips] = useState<MissionChip[]>([]);
+  const [serverRewards, setServerRewards] = useState<{
+    xp: number;
+    coin: number;
+    money: number;
+    fan: number;
+  } | null>(null);
   const [clubUnlocks, setClubUnlocks] = useState<
     { code: string; titleFa: string; khan: number }[]
   >([]);
@@ -195,41 +201,72 @@ export function ResultClient() {
   }, [refreshLivePlayer, matchId]);
 
   useEffect(() => {
-    if (!clubMode || !matchId) return;
+    // Solo-like modes: real rewards from /api/solo/complete (never invent 50/7/130).
+    const soloLike =
+      mode === "solo" ||
+      clubMode ||
+      mode === "daily" ||
+      mode === "career" ||
+      mode === "higher" ||
+      mode === "missing" ||
+      mode === "kit" ||
+      mode === "logo" ||
+      mode === "silhouette" ||
+      mode === "stadium" ||
+      mode === "speed" ||
+      mode === "survival" ||
+      mode === "streak" ||
+      mode === "marathon" ||
+      mode === "penalty" ||
+      mode === "practice" ||
+      mode === "weekly-cup";
+    if (!matchId || !soloLike) return;
     const id = window.setTimeout(() => {
       void (async () => {
         try {
           const { res, data } = await completeSoloMatchClient(matchId);
-          if (!res.ok || !data.ok || !data.clubPath) return;
-          const cp = data.clubPath;
-          const maxWrongs = Math.max(1, cp.maxWrongs ?? 3);
-          const wrong = cp.wrongCount;
-          setClubLifetime({
-            correct: cp.correctCount,
-            attempt: cp.attemptCount,
-            wrong,
-            maxWrongs,
-            livesLeft:
-              typeof cp.livesLeft === "number"
-                ? cp.livesLeft
-                : Math.max(0, maxWrongs - wrong),
-            clearedKhans: cp.clearedKhans,
-            currentKhan: cp.currentKhan,
-            completed: cp.completed,
-            clearedThisRun: cp.clearedThisRun,
-            khan: cp.khan,
-            clubTitleFa: cp.clubTitleFa ?? null,
-            prizeBadge: cp.prizeBadge ?? null,
-            nextBadge: cp.nextBadge ?? null,
-          });
-          setClubUnlocks(cp.newlyUnlocked ?? []);
+          if (!res.ok || !data.ok) return;
+          if (data.rewards && typeof data.rewards === "object") {
+            setServerRewards({
+              xp: Number(data.rewards.xp) || 0,
+              coin: Number(data.rewards.coin) || 0,
+              money: Number(data.rewards.money) || 0,
+              fan: Number(data.rewards.fan) || 0,
+            });
+          } else if (data.alreadyDone) {
+            setServerRewards({ xp: 0, coin: 0, money: 0, fan: 0 });
+          }
+          if (clubMode && data.clubPath) {
+            const cp = data.clubPath;
+            const maxWrongs = Math.max(1, cp.maxWrongs ?? 3);
+            const wrong = cp.wrongCount;
+            setClubLifetime({
+              correct: cp.correctCount,
+              attempt: cp.attemptCount,
+              wrong,
+              maxWrongs,
+              livesLeft:
+                typeof cp.livesLeft === "number"
+                  ? cp.livesLeft
+                  : Math.max(0, maxWrongs - wrong),
+              clearedKhans: cp.clearedKhans,
+              currentKhan: cp.currentKhan,
+              completed: cp.completed,
+              clearedThisRun: cp.clearedThisRun,
+              khan: cp.khan,
+              clubTitleFa: cp.clubTitleFa ?? null,
+              prizeBadge: cp.prizeBadge ?? null,
+              nextBadge: cp.nextBadge ?? null,
+            });
+            setClubUnlocks(cp.newlyUnlocked ?? []);
+          }
         } catch {
           /* ignore */
         }
       })();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [clubMode, matchId]);
+  }, [clubMode, matchId, mode]);
 
   // Solo / content / vision matches are MatchKind.SOLO — /api/duel/[id] 404s them.
   // Query params already carry score/correct/total for those modes.
@@ -480,34 +517,27 @@ export function ResultClient() {
                                   ? "تمرین"
                           : "سولو";
 
-  const xpGain = practice
-    ? 0
-    : daily
-      ? 80
+  const xpGain = serverRewards
+    ? serverRewards.xp
+    : practice
+      ? 0
       : ranked
         ? 65
-        : visionMode
-          ? 70
-          : contentMode
-            ? 55
-            : friendly && duelCompleted
-              ? 40
-              : 50;
-  const coinGain = practice
-    ? 0
-    : daily
-      ? 12
+        : friendly && duelCompleted
+          ? 40
+          : 0;
+  const coinGain = serverRewards
+    ? serverRewards.coin
+    : practice
+      ? 0
       : ranked
         ? 12
-        : visionMode
-          ? 14
-          : contentMode
-            ? 10
-            : friendly && duelCompleted
-              ? 8
-              : 7;
-  const fanGain =
-    ranked && eloDelta != null
+        : friendly && duelCompleted
+          ? 8
+          : 0;
+  const fanGain = serverRewards
+    ? serverRewards.fan
+    : ranked && eloDelta != null
       ? eloDelta > 0
         ? 30
         : eloDelta === 0
@@ -515,22 +545,16 @@ export function ResultClient() {
           : 5
       : ranked
         ? 30
-        : daily
-          ? 10
-          : 0;
-  const moneyGain = practice
-    ? 0
-    : daily
-      ? 200
+        : 0;
+  const moneyGain = serverRewards
+    ? serverRewards.money
+    : practice
+      ? 0
       : ranked
         ? 210
-        : visionMode
-          ? 180
-          : contentMode
-            ? 140
-            : friendly && duelCompleted
-              ? 100
-              : 130;
+        : friendly && duelCompleted
+          ? 100
+          : 0;
 
   const shownScore = useCountUp(score, 780);
   const shownXp = useCountUp(xpGain, 650);

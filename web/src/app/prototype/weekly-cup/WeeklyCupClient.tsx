@@ -74,7 +74,7 @@ export function WeeklyCupClient() {
     <div className="mx-auto flex min-h-full w-full max-w-md flex-col gap-4 px-3 pb-24 pt-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-black tracking-wide text-coin">WEEKLY CUP</p>
+          <p className="text-[10px] font-black tracking-wide text-coin">کاپ هفتگی</p>
           <h1 className="font-display text-2xl font-black text-text">کاپ هفتگی دسته</h1>
         </div>
         <Link href="/prototype/play" className="text-[11px] font-extrabold text-primary">

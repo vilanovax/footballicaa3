@@ -1170,9 +1170,23 @@ function StarterHome({
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const openStarter = starterMissions.filter((m) => !m.claimed).slice(0, 3);
+  const firstMatchDone = steps.some((s) => s.id === "match" && s.done);
+  const firstRewardReady = starterMissions.some(
+    (m) => m.code === "starter_first_match" && m.done && !m.claimed,
+  );
   const clubHref = favoriteClubSlug
     ? `/prototype/clubs#${encodeURIComponent(favoriteClubSlug)}`
     : "/prototype/clubs";
+  const primaryHref = firstMatchDone
+    ? firstRewardReady
+      ? "/prototype/missions2"
+      : "/prototype/play"
+    : "/prototype/arena?mode=solo&first=1";
+  const primaryLabel = firstMatchDone
+    ? firstRewardReady
+      ? "دریافت پاداش اولین مسابقه"
+      : "ادامه مسیر شروع"
+    : "شروع اولین مسابقه";
 
   return (
     <section className="relative overflow-hidden rounded-[24px] border border-primary/40 bg-linear-to-b from-[#1a2f28] to-[#121c28] p-4 shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
@@ -1181,22 +1195,28 @@ function StarterHome({
         {displayName.trim() || "بازیکن"}، خوش اومدی!
       </p>
       <h2 className="relative z-10 mt-1 font-display text-xl font-black text-text">
-        وقت اولین مسابقه‌ست!
+        {firstMatchDone ? "مسیر شروعت ادامه داره" : "وقت اولین مسابقه‌ست!"}
       </h2>
       <p className="relative z-10 mt-1 text-[12px] font-bold leading-relaxed text-secondary">
-        دانش فوتبالی‌ات رو بسنج و اولین پاداشت رو بگیر.
+        {firstMatchDone
+          ? "مأموریت‌های شروع رو تموم کن تا خانهٔ کامل باز بشه."
+          : "دانش فوتبالی‌ات رو بسنج و اولین پاداشت رو بگیر."}
       </p>
 
       <Link
-        href="/prototype/arena?mode=solo&first=1"
+        href={primaryHref}
         onClick={() => {
-          const props = { cta: "first_official", hadYourTurn: false, source: "starter_home" };
+          const props = {
+            cta: firstMatchDone ? "starter_continue" : "first_official",
+            hadYourTurn: false,
+            source: "starter_home",
+          };
           trackProductEvent("home_primary_click", props);
           trackProductEvent("home_play_start", props);
         }}
         className="game-btn-emerald relative z-10 mt-4 flex min-h-12 w-full items-center justify-center text-sm"
       >
-        شروع اولین مسابقه
+        {primaryLabel}
       </Link>
 
       <div className="relative z-10 mt-4 rounded-2xl border border-border/45 bg-bg/35 p-3">
@@ -1388,12 +1408,6 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     const announce = opts?.announce !== false;
     try {
       const res = await fetch("/api/missions", { cache: "no-store" });
-      if (res.status === 401) {
-        setMissions([]);
-        setMissionsReady(true);
-        if (announce) publishMissionClaimable(0);
-        return;
-      }
       const data = (await res.json()) as {
         ok?: boolean;
         claimable?: number;
@@ -1402,7 +1416,10 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         starter?: StarterMissionRow[];
       };
       if (!res.ok || !data.ok) {
+        setMissions([]);
+        setStarterMissions([]);
         setMissionsReady(true);
+        if (announce) publishMissionClaimable(0);
         return;
       }
       const items = asHomeMissions(data.daily, data.weekly);

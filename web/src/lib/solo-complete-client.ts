@@ -10,7 +10,7 @@ export type SoloCompletePayload = {
   score?: number;
   correctCount?: number;
   wrongCount?: number;
-  rewards?: unknown;
+  rewards?: { xp?: number; coin?: number; money?: number; fan?: number } | null;
   record?: unknown;
   missionsTouched?: string[];
   clubPath?: {

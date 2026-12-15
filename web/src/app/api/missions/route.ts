@@ -6,8 +6,12 @@ import { listMissionsForUser } from "@/lib/missions";
 export async function GET() {
   try {
     const user = await getSessionUser();
+    // 200 + ok:false — same as /api/auth/me — avoids noisy 401s on welcome/login.
     if (!user) {
-      return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
+      return NextResponse.json(
+        { ok: false, user: null, claimable: 0, daily: [], weekly: [], starter: [] },
+        { status: 200, headers: { "Cache-Control": "private, no-store" } },
+      );
     }
 
     const boards = await listMissionsForUser(user.id);
