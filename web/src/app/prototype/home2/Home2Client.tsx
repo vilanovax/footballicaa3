@@ -10,14 +10,23 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
-import { dailyMissions, type MissionItem } from "@/lib/prototype-data";
 import type { HomeBootstrap, MineBootstrap } from "@/lib/player-bootstrap";
 import type { RetentionStatus } from "@/lib/retention";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, faSigned, NUM_FA_CLASS } from "@/lib/fa-num";
 import { trackProductEvent } from "@/lib/track-event";
 
-const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
+type HomeMission = {
+  id: string;
+  title: string;
+  progress: number;
+  target: number;
+  xp: number;
+  coin: number;
+  done: boolean;
+  claimed: boolean;
+  period: "daily" | "weekly";
+};
 
 type DailyPayload = {
   ok?: boolean;
@@ -239,25 +248,37 @@ function ClockIcon() {
   );
 }
 
-function readClaimedIds(): string[] {
-  if (typeof window === "undefined") return [];
+function publishMissionClaimable(count: number) {
   try {
-    const raw = window.sessionStorage.getItem(CLAIM_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+    window.dispatchEvent(
+      new CustomEvent("footballica-missions-updated", { detail: { claimable: count } }),
+    );
   } catch {
-    return [];
+    /* ignore */
   }
 }
 
-function writeClaimedIds(ids: string[]) {
-  try {
-    window.sessionStorage.setItem(CLAIM_STORAGE_KEY, JSON.stringify(ids));
-    window.dispatchEvent(new Event("footballica-missions-claimed"));
-  } catch {
-    /* ignore quota */
-  }
+function asHomeMissions(
+  daily: HomeMission[] | undefined,
+  weekly: HomeMission[] | undefined,
+): HomeMission[] {
+  return [...(daily ?? []), ...(weekly ?? [])];
+}
+
+function pickClaimableMission(items: HomeMission[]): HomeMission | null {
+  return items.find((m) => m.done && !m.claimed) ?? null;
+}
+
+/** Nearest unfinished mission for the home tile; fall back to a claimable one. */
+function pickFocusMission(items: HomeMission[]): HomeMission | null {
+  const active = items
+    .filter((m) => !m.done && !m.claimed)
+    .sort(
+      (a, b) =>
+        a.target - a.progress - (b.target - b.progress) || a.target - b.target,
+    );
+  if (active[0]) return active[0];
+  return pickClaimableMission(items);
 }
 
 function FaAmount({ value }: { value: string }) {
@@ -286,20 +307,29 @@ function ClaimRow({
   mission,
   onClaim,
 }: {
-  mission: MissionItem;
-  onClaim: (id: string) => void;
+  mission: HomeMission;
+  onClaim: (id: string) => Promise<boolean>;
 }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleClaim() {
+  async function handleClaim() {
     if (busy || done) return;
     setBusy(true);
-    window.setTimeout(() => {
+    setError("");
+    try {
+      const ok = await onClaim(mission.id);
+      if (!ok) {
+        setError("دریافت نشد");
+        return;
+      }
       setDone(true);
+    } catch {
+      setError("خطای شبکه");
+    } finally {
       setBusy(false);
-      window.setTimeout(() => onClaim(mission.id), 650);
-    }, 150);
+    }
   }
 
   if (done) {
@@ -316,12 +346,16 @@ function ClaimRow({
       <div className="min-w-0 flex-1">
         <div className="truncate text-[11px] font-black text-text">جایزه آماده</div>
         <div className="text-[10px] font-bold text-secondary">
-          <RewardLine xp={mission.xp} coin={mission.coin} />
+          {error ? (
+            <span className="text-danger">{error}</span>
+          ) : (
+            <RewardLine xp={mission.xp} coin={mission.coin} />
+          )}
         </div>
       </div>
       <button
         type="button"
-        onClick={handleClaim}
+        onClick={() => void handleClaim()}
         disabled={busy}
         className="rounded-full border border-coin/45 bg-coin/15 px-3 py-1.5 text-[11px] font-black text-coin disabled:opacity-70"
       >
@@ -889,9 +923,9 @@ function LobbyExtras({
   dailyMode?: string;
   dailyHref: string;
   dailyUrgent?: string | null;
-  mission: MissionItem | null;
-  claimable: MissionItem | null;
-  onClaim: (id: string) => void;
+  mission: HomeMission | null;
+  claimable: HomeMission | null;
+  onClaim: (id: string) => Promise<boolean>;
   rating: number;
   league: string;
 }) {
@@ -1030,8 +1064,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   const router = useRouter();
   const { player: livePlayer, refresh: refreshLivePlayer } = useLivePlayer();
   const hasServerMine = Boolean(initial.authed && initial.mine);
-  const [claimedIds, setClaimedIds] = useState<string[]>([]);
-  const [claimReady, setClaimReady] = useState(false);
+  const [missions, setMissions] = useState<HomeMission[]>([]);
+  const [missionsReady, setMissionsReady] = useState(false);
   const [daily, setDaily] = useState<DailyPayload | null>(() =>
     dailyFromBootstrap(initial.daily),
   );
@@ -1045,11 +1079,6 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   );
   const [mineReady, setMineReady] = useState(hasServerMine);
   const [preview, setPreview] = useState<"empty" | "wait" | null>(null);
-
-  useEffect(() => {
-    setClaimedIds(readClaimedIds());
-    setClaimReady(true);
-  }, []);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;
@@ -1107,12 +1136,59 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     }
   }, []);
 
+  const refreshMissions = useCallback(async (opts?: { announce?: boolean }) => {
+    const announce = opts?.announce !== false;
+    try {
+      const res = await fetch("/api/missions", { cache: "no-store" });
+      if (res.status === 401) {
+        setMissions([]);
+        setMissionsReady(true);
+        if (announce) publishMissionClaimable(0);
+        return;
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        claimable?: number;
+        daily?: HomeMission[];
+        weekly?: HomeMission[];
+      };
+      if (!res.ok || !data.ok) {
+        setMissionsReady(true);
+        return;
+      }
+      const items = asHomeMissions(data.daily, data.weekly);
+      setMissions(items);
+      setMissionsReady(true);
+      const claimableCount =
+        typeof data.claimable === "number"
+          ? data.claimable
+          : items.filter((m) => m.done && !m.claimed).length;
+      if (announce) publishMissionClaimable(claimableCount);
+    } catch {
+      setMissionsReady(true);
+    }
+  }, []);
+
   // After account switch in the same browser, refetch mine for the new user id.
   useEffect(() => {
     if (!livePlayer?.id) return;
     void refreshMine();
     void refreshRetention();
-  }, [livePlayer?.id, refreshMine, refreshRetention]);
+    void refreshMissions();
+  }, [livePlayer?.id, refreshMine, refreshRetention, refreshMissions]);
+
+  useEffect(() => {
+    const onUpdated = () => {
+      // Quiet refresh — avoid re-emitting and looping with PhoneShell / missions page.
+      void refreshMissions({ announce: false });
+    };
+    window.addEventListener("footballica-missions-updated", onUpdated);
+    window.addEventListener("footballica-missions-claimed", onUpdated);
+    return () => {
+      window.removeEventListener("footballica-missions-updated", onUpdated);
+      window.removeEventListener("footballica-missions-claimed", onUpdated);
+    };
+  }, [refreshMissions]);
 
   useEffect(() => {
     // Soft refresh after SSR paint; immediate fetch when no server data.
@@ -1188,27 +1264,27 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         : yourTurn;
   const hasDuels = shownDuels.length > 0;
 
-  const claimable = useMemo(() => {
-    if (!claimReady) {
-      return dailyMissions.find((m) => m.done && !m.claimed) ?? null;
-    }
-    return (
-      dailyMissions.find((m) => m.done && !m.claimed && !claimedIds.includes(m.id)) ?? null
-    );
-  }, [claimedIds, claimReady]);
-
-  const activeMission = useMemo(
-    () => dailyMissions.find((m) => !m.done) ?? dailyMissions[0] ?? null,
-    [],
+  const claimable = useMemo(
+    () => (missionsReady ? pickClaimableMission(missions) : null),
+    [missions, missionsReady],
   );
 
-  function handleClaim(id: string) {
-    setClaimedIds((prev) => {
-      if (prev.includes(id)) return prev;
-      const next = [...prev, id];
-      writeClaimedIds(next);
-      return next;
+  const activeMission = useMemo(
+    () => (missionsReady ? pickFocusMission(missions) : null),
+    [missions, missionsReady],
+  );
+
+  async function handleClaim(id: string) {
+    const res = await fetch("/api/missions/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ missionId: id }),
     });
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok || !data.ok) return false;
+    await Promise.all([refreshMissions({ announce: true }), refreshLivePlayer()]);
+    window.dispatchEvent(new Event("footballica-profile-updated"));
+    return true;
   }
 
   return (
