@@ -7,6 +7,7 @@ import {
   rankedFanForOutcome,
   type RewardBundle,
 } from "@/lib/balance";
+import { resolveDuelEconomyFlags } from "@/lib/reward-policy";
 import { applyEloPair } from "@/lib/elo";
 import {
   isBotTierId,
@@ -394,7 +395,7 @@ async function finishTacticalMatch(
 ) {
   const matchMeta = await db.match.findUnique({
     where: { id: matchId },
-    select: { kind: true, isBotMatch: true },
+    select: { kind: true, isBotMatch: true, isPrivate: true },
   });
   if (!matchMeta) return { completed: false as const, rewards: null, elo: null };
 
@@ -421,8 +422,15 @@ async function finishTacticalMatch(
     const correctCount = await db.matchTurn.count({
       where: { matchId, seat: player.seat, isCorrect: true },
     });
-    const seatRewards = duelSeatRewards(correctCount, balance, { ranked });
     if (player.userId && !player.isBot) {
+      const flags = await resolveDuelEconomyFlags({
+        userId: player.userId,
+        kind: matchMeta.kind,
+        isPrivate: matchMeta.isPrivate,
+        cfg: balance,
+        db,
+      });
+      const seatRewards = duelSeatRewards(correctCount, balance, flags);
       await db.user.update({
         where: { id: player.userId },
         data: {
@@ -1135,7 +1143,13 @@ export async function submitTacticalAnswer(opts: {
       }),
     ]);
     correctCount = counted;
-    rewards = duelSeatRewards(counted, balance, { ranked });
+    const flags = await resolveDuelEconomyFlags({
+      userId: opts.userId,
+      kind: match.kind,
+      isPrivate: match.isPrivate,
+      cfg: balance,
+    });
+    rewards = duelSeatRewards(counted, balance, flags);
     missionsTouched = await missionsAfterComplete(match.id, opts.userId);
     if (
       ranked &&

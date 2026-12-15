@@ -26,16 +26,21 @@ export function nextLeagueGap(rating: number): {
   next: LeagueName;
   threshold: number;
   need: number;
+  /** 0–100 progress within the current → next band. */
+  pct: number;
 } | null {
   const current = leagueFromRating(rating);
   const idx = LEAGUE_THRESHOLDS.findIndex((t) => t.league === current);
   const next = LEAGUE_THRESHOLDS[idx + 1];
   if (!next) return null;
+  const floor = LEAGUE_THRESHOLDS[idx]?.min ?? 0;
+  const span = Math.max(1, next.min - floor);
   return {
     current,
     next: next.league,
     threshold: next.min,
     need: Math.max(0, next.min - rating),
+    pct: Math.min(100, Math.max(0, Math.round(((rating - floor) / span) * 100))),
   };
 }
 

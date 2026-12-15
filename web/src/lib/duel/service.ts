@@ -8,6 +8,7 @@ import {
   type BalanceConfig,
   type RewardBundle,
 } from "@/lib/balance";
+import { resolveDuelEconomyFlags } from "@/lib/reward-policy";
 import {
   isBotTierId,
   pickBotTierKnobs,
@@ -224,6 +225,11 @@ async function finalizeClassicDuelTx(
 
   const balance: BalanceConfig = await loadBalanceConfig();
   const ranked = opts.kind === "RANKED_DUEL";
+  const matchRow = await tx.match.findUnique({
+    where: { id: opts.matchId },
+    select: { isPrivate: true },
+  });
+  const isPrivate = matchRow?.isPrivate === true;
   const players = await tx.matchPlayer.findMany({ where: { matchId: opts.matchId } });
   let rewards: RewardBundle | null = null;
   let elo: {
@@ -239,7 +245,14 @@ async function finalizeClassicDuelTx(
     const seatCorrect = await tx.matchTurn.count({
       where: { matchId: opts.matchId, seat: p.seat, isCorrect: true },
     });
-    const seatRewards = duelSeatRewards(seatCorrect, balance, { ranked });
+    const flags = await resolveDuelEconomyFlags({
+      userId: p.userId,
+      kind: opts.kind,
+      isPrivate,
+      cfg: balance,
+      db: tx,
+    });
+    const seatRewards = duelSeatRewards(seatCorrect, balance, flags);
     if (p.userId === opts.actorUserId) rewards = seatRewards;
     await tx.user.update({
       where: { id: p.userId },
@@ -411,6 +424,8 @@ export function scheduleDuelMaintenance(opts?: { force?: boolean }) {
     try {
       await expireOverdueDuels(20);
       await processDueFriendlyBots(10);
+      const { scheduleWeeklyPodiumSettle } = await import("@/lib/weekly-podium");
+      scheduleWeeklyPodiumSettle();
     } catch {
       /* best-effort */
     } finally {
@@ -1613,7 +1628,7 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
     where: { matchId: match.id, seat: 0, isCorrect: true },
   });
   const balance = await loadBalanceConfig();
-  const hostRewards = duelSeatRewards(hostCorrect, balance, { ranked: false });
+  let hostRewards: RewardBundle = { xp: 0, coin: 0, money: 0, fan: 0 };
 
   await prisma.$transaction(async (tx) => {
     await tx.matchPlayer.create({
@@ -1640,6 +1655,14 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
       throw Object.assign(new Error("وضعیت دوئل عوض شد"), { status: 409 });
     }
     if (host.userId) {
+      const flags = await resolveDuelEconomyFlags({
+        userId: host.userId,
+        kind: match.kind === "RANKED_DUEL" ? "RANKED_DUEL" : "FRIENDLY_DUEL",
+        isPrivate: match.isPrivate,
+        cfg: balance,
+        db: tx,
+      });
+      hostRewards = duelSeatRewards(hostCorrect, balance, flags);
       await tx.user.update({
         where: { id: host.userId },
         data: {

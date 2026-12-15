@@ -2,6 +2,7 @@ import type { MatchPlayer, MysteryHand, MysteryPuzzle, Prisma } from "@prisma/cl
 import { prisma } from "@/lib/db";
 import { getGameConfig } from "@/lib/game-config";
 import { duelSeatRewards, loadBalanceConfig, soloRewards } from "@/lib/balance";
+import { resolveDuelEconomyFlags } from "@/lib/reward-policy";
 import { bumpMissions, syncUserLevel, updateSoloBestScore } from "@/lib/missions";
 import { nextStatus } from "@/lib/duel/transitions";
 import { parseClues, clueTypeLabel } from "./clues";
@@ -829,7 +830,10 @@ export async function settleMysteryDuel(opts: {
   });
   const balance = await loadBalanceConfig();
 
-  const already = await prisma.match.findUnique({ where: { id: opts.matchId } });
+  const already = await prisma.match.findUnique({
+    where: { id: opts.matchId },
+    select: { status: true, kind: true, isPrivate: true },
+  });
   if (already?.status === "COMPLETED") {
     const me = players.find((p) => p.userId === opts.actorUserId);
     const opp = players.find((p) => p.id !== me?.id);
@@ -857,19 +861,9 @@ export async function settleMysteryDuel(opts: {
     rewards: { xp: number; coin: number; money: number; fan: number };
   };
 
-  const paid: Paid[] = [];
-  for (const p of players) {
-    const units = Math.max(1, Math.round(p.score / 100));
-    paid.push({
-      playerId: p.id,
-      userId: p.userId,
-      score: p.score,
-      solvedUnits: units,
-      rewards: p.userId
-        ? duelSeatRewards(units, balance, { ranked: opts.ranked })
-        : { xp: 0, coin: 0, money: 0, fan: 0 },
-    });
-  }
+  const kind = opts.ranked ? ("RANKED_DUEL" as const) : ("FRIENDLY_DUEL" as const);
+  const isPrivate = already?.isPrivate === true;
+  let paid: Paid[] = [];
 
   await prisma.$transaction(
     async (tx) => {
@@ -884,17 +878,45 @@ export async function settleMysteryDuel(opts: {
       if (done.count === 0) {
         throw Object.assign(new Error("وضعیت دوئل عوض شد"), { status: 409 });
       }
-      for (const row of paid) {
-        if (!row.userId) continue;
+
+      const nextPaid: Paid[] = [];
+      for (const p of players) {
+        const units = Math.max(1, Math.round(p.score / 100));
+        if (!p.userId) {
+          nextPaid.push({
+            playerId: p.id,
+            userId: null,
+            score: p.score,
+            solvedUnits: units,
+            rewards: { xp: 0, coin: 0, money: 0, fan: 0 },
+          });
+          continue;
+        }
+        const flags = await resolveDuelEconomyFlags({
+          userId: p.userId,
+          kind,
+          isPrivate,
+          cfg: balance,
+          db: tx,
+        });
+        const rewards = duelSeatRewards(units, balance, flags);
+        nextPaid.push({
+          playerId: p.id,
+          userId: p.userId,
+          score: p.score,
+          solvedUnits: units,
+          rewards,
+        });
         await tx.user.update({
-          where: { id: row.userId },
+          where: { id: p.userId },
           data: {
-            xp: { increment: row.rewards.xp },
-            coin: { increment: row.rewards.coin },
-            money: { increment: row.rewards.money },
+            xp: { increment: rewards.xp },
+            coin: { increment: rewards.coin },
+            money: { increment: rewards.money },
           },
         });
       }
+      paid = nextPaid;
     },
     { timeout: 20_000 },
   );

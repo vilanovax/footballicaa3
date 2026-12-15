@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/db";
-import { loadBalanceConfig, soloRewards, type RewardBundle } from "@/lib/balance";
+import {
+  loadBalanceConfig,
+  soloRewards,
+  visionRewards,
+  type RewardBundle,
+} from "@/lib/balance";
 import {
   clubPathOutcomeSnapshot,
   creditClubPathRun,
@@ -114,12 +119,21 @@ export async function finishSoloMatch(opts: {
 
   const isDaily = rule.startsWith("daily");
   const isPractice = isPracticeRule(rule);
+  const isVisionEarly = isVisionRule(rule);
+  const isPenaltyEarly = rule.startsWith("penalty");
+  const balance = await loadBalanceConfig();
   const zeroRewards: RewardBundle = { xp: 0, coin: 0, money: 0, fan: 0 };
-  const rewards = isPractice
+  let rewards: RewardBundle = isPractice
     ? zeroRewards
     : isDaily
       ? await dailyRewardBundle(correctCount)
-      : soloRewards(correctCount, await loadBalanceConfig());
+      : isVisionEarly
+        ? visionRewards(correctCount, balance, {
+            minCorrect: isPenaltyEarly
+              ? Math.min(3, balance.visionCoinMinCorrect)
+              : balance.visionCoinMinCorrect,
+          })
+        : soloRewards(correctCount, balance);
 
   let didComplete = false;
   await prisma.$transaction(async (tx) => {
@@ -215,6 +229,17 @@ export async function finishSoloMatch(opts: {
 
   if ((isClassic && !isDaily) || isCup) {
     record = await updateSoloBestScore(opts.userId, player.score);
+    // Skill gate: Solo coin is low by default; new personal record unlocks a bonus.
+    if (record?.updated && balance.soloRecordCoinBonus > 0 && !isPractice) {
+      await prisma.user.update({
+        where: { id: opts.userId },
+        data: { coin: { increment: balance.soloRecordCoinBonus } },
+      });
+      rewards = {
+        ...rewards,
+        coin: rewards.coin + balance.soloRecordCoinBonus,
+      };
+    }
   } else if (isHigherSuddenRule(rule)) {
     record = await updateHigherBestStreak(opts.userId, correctCount);
   }

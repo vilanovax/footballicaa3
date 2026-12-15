@@ -68,6 +68,16 @@ type Config = {
   eloK: number;
   eloProvisionalK: number;
   eloProvisionalGames: number;
+  friendlyDailyFullCoinMatches: number;
+  soloRecordCoinBonus: number;
+  visionXpBase: number;
+  visionXpPerCorrect: number;
+  visionCoinMinCorrect: number;
+  visionCoinBase: number;
+  visionCoinPerCorrect: number;
+  weeklyPodiumCoin1: number;
+  weeklyPodiumCoin2: number;
+  weeklyPodiumCoin3: number;
   xpPerLevel: number;
   vaultTiers: VaultTierRow[];
   vaultTiersFull?: VaultTierRow[];
@@ -156,8 +166,21 @@ const TABS: { id: TabId; label: string; hint: string; keys: (keyof Config)[] }[]
   {
     id: "economy",
     label: "اقتصاد",
-    hint: "XP سطح · گاوصندوق",
-    keys: ["xpPerLevel", "vaultTiers"],
+    hint: "ضدفارم · ویژه‌ها · سکو · گاوصندوق",
+    keys: [
+      "friendlyDailyFullCoinMatches",
+      "soloRecordCoinBonus",
+      "visionXpBase",
+      "visionXpPerCorrect",
+      "visionCoinMinCorrect",
+      "visionCoinBase",
+      "visionCoinPerCorrect",
+      "weeklyPodiumCoin1",
+      "weeklyPodiumCoin2",
+      "weeklyPodiumCoin3",
+      "xpPerLevel",
+      "vaultTiers",
+    ],
   },
   {
     id: "dev",
@@ -413,6 +436,16 @@ function normalizeConfig(raw: Config): Config {
   return {
     ...raw,
     xpPerLevel: raw.xpPerLevel ?? 500,
+    friendlyDailyFullCoinMatches: raw.friendlyDailyFullCoinMatches ?? 5,
+    soloRecordCoinBonus: raw.soloRecordCoinBonus ?? 10,
+    visionXpBase: raw.visionXpBase ?? 25,
+    visionXpPerCorrect: raw.visionXpPerCorrect ?? 3,
+    visionCoinMinCorrect: raw.visionCoinMinCorrect ?? 5,
+    visionCoinBase: raw.visionCoinBase ?? 10,
+    visionCoinPerCorrect: raw.visionCoinPerCorrect ?? 2,
+    weeklyPodiumCoin1: raw.weeklyPodiumCoin1 ?? 100,
+    weeklyPodiumCoin2: raw.weeklyPodiumCoin2 ?? 60,
+    weeklyPodiumCoin3: raw.weeklyPodiumCoin3 ?? 40,
     vaultTiers: raw.vaultTiers ?? [],
   };
 }
@@ -1181,6 +1214,125 @@ export default function AdminConfigPage() {
                 {dirtyKeys.has("vaultTiers") ? (
                   <AdminBadge tone="warn">گاوصندوق تغییر کرده</AdminBadge>
                 ) : null}
+              </div>
+
+              <div>
+                <h2 className="mb-2 text-sm font-black text-text">ضدفارم و ویژه‌ها</h2>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  <NumField
+                    label="دوستانه · سقف سکه روزانه"
+                    value={config.friendlyDailyFullCoinMatches}
+                    dirty={dirtyKeys.has("friendlyDailyFullCoinMatches")}
+                    min={0}
+                    max={50}
+                    onChange={(n) => setNum("friendlyDailyFullCoinMatches", n)}
+                  />
+                  <NumField
+                    label="بونوس سکه رکورد سولو"
+                    value={config.soloRecordCoinBonus}
+                    dirty={dirtyKeys.has("soloRecordCoinBonus")}
+                    min={0}
+                    max={200}
+                    onChange={(n) => setNum("soloRecordCoinBonus", n)}
+                  />
+                  <NumField
+                    label="ویژه · حدنصاب سکه"
+                    value={config.visionCoinMinCorrect}
+                    dirty={dirtyKeys.has("visionCoinMinCorrect")}
+                    min={1}
+                    max={50}
+                    onChange={(n) => setNum("visionCoinMinCorrect", n)}
+                  />
+                  <NumField
+                    label="ویژه XP پایه"
+                    value={config.visionXpBase}
+                    dirty={dirtyKeys.has("visionXpBase")}
+                    onChange={(n) => setNum("visionXpBase", n)}
+                  />
+                  <NumField
+                    label="ویژه XP / درست"
+                    value={config.visionXpPerCorrect}
+                    dirty={dirtyKeys.has("visionXpPerCorrect")}
+                    onChange={(n) => setNum("visionXpPerCorrect", n)}
+                  />
+                  <NumField
+                    label="ویژه سکه پایه"
+                    value={config.visionCoinBase}
+                    dirty={dirtyKeys.has("visionCoinBase")}
+                    onChange={(n) => setNum("visionCoinBase", n)}
+                  />
+                  <NumField
+                    label="ویژه سکه / درست"
+                    value={config.visionCoinPerCorrect}
+                    dirty={dirtyKeys.has("visionCoinPerCorrect")}
+                    onChange={(n) => setNum("visionCoinPerCorrect", n)}
+                  />
+                  <NumField
+                    label="سکو ۱ (سکه)"
+                    value={config.weeklyPodiumCoin1}
+                    dirty={dirtyKeys.has("weeklyPodiumCoin1")}
+                    onChange={(n) => setNum("weeklyPodiumCoin1", n)}
+                  />
+                  <NumField
+                    label="سکو ۲ (سکه)"
+                    value={config.weeklyPodiumCoin2}
+                    dirty={dirtyKeys.has("weeklyPodiumCoin2")}
+                    onChange={(n) => setNum("weeklyPodiumCoin2", n)}
+                  />
+                  <NumField
+                    label="سکو ۳ (سکه)"
+                    value={config.weeklyPodiumCoin3}
+                    dirty={dirtyKeys.has("weeklyPodiumCoin3")}
+                    onChange={(n) => setNum("weeklyPodiumCoin3", n)}
+                  />
+                </div>
+                <p className="mt-2 text-[10px] font-bold text-secondary">
+                  دعوت دوست همیشه ۰ سکه است · خرج سکه: فروشگاه کمک‌ها
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      setError("");
+                      setOkMsg("");
+                      try {
+                        const res = await fetch("/api/admin/weekly-podium", {
+                          method: "POST",
+                        });
+                        const data = (await res.json()) as {
+                          ok?: boolean;
+                          error?: string;
+                          weekKey?: string;
+                          paidCoin?: number;
+                          paidFan?: number;
+                          boards?: { board: string; skipped?: boolean; reason?: string }[];
+                        };
+                        if (!res.ok || !data.ok) {
+                          setError(data.error || "تسویه سکو ناموفق");
+                          return;
+                        }
+                        const settled = (data.boards ?? []).filter((b) => !b.skipped).length;
+                        setOkMsg(
+                          settled > 0
+                            ? `هفته ${data.weekKey}: ${settled} جدول پرداخت شد · ${data.paidCoin ?? 0} سکه`
+                            : `هفته ${data.weekKey}: قبلاً تسویه شده یا جدول خالی بود`,
+                        );
+                      } catch {
+                        setError("اتصال برقرار نشد");
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    className="rounded-xl border border-coin/45 bg-coin/15 px-3 py-2 text-[11px] font-black text-coin disabled:opacity-50"
+                  >
+                    تسویه سکو هفته قبل
+                  </button>
+                  <span className="text-[10px] font-bold text-secondary">
+                    Cron: POST /api/cron/weekly-podium · هدر CRON_SECRET
+                  </span>
+                </div>
               </div>
 
               <div>

@@ -103,6 +103,7 @@ model User {
   clubProgress  PlayerClubProgress[]
   shopEvents    ShopLifelineEvent[]
   productEvents ProductEvent[]
+  weeklyPodiumPayouts WeeklyPodiumPayout[]
 
   @@index([isActive])
   @@index([ratingClassic])
@@ -363,8 +364,9 @@ model GameConfig {
   /** Phase 06 balance knobs (Ship Classic). */
   soloXpBase                Int      @default(20)
   soloXpPerCorrect          Int      @default(5)
-  soloCoinBase              Int      @default(5)
-  soloCoinPerCorrect        Int      @default(1)
+  /** Solo coin stays low — progression is XP; coin comes from Ranked / milestones. */
+  soloCoinBase              Int      @default(2)
+  soloCoinPerCorrect        Int      @default(0)
   soloMoneyBase             Int      @default(50)
   soloMoneyPerCorrect       Int      @default(10)
   duelXpBase                Int      @default(30)
@@ -376,11 +378,26 @@ model GameConfig {
   rankedFanWin              Int      @default(30)
   rankedFanDraw             Int      @default(12)
   rankedFanLoss             Int      @default(5)
-  rankedXpBonus             Int      @default(15)
-  rankedCoinBonus           Int      @default(5)
+  rankedXpBonus             Int      @default(20)
+  rankedCoinBonus           Int      @default(10)
   eloK                      Int      @default(32)
   eloProvisionalK           Int      @default(40)
   eloProvisionalGames       Int      @default(20)
+  /** Public friendly matches that still grant full coin per Tehran day. */
+  friendlyDailyFullCoinMatches Int   @default(5)
+  /** Extra coin when Classic Solo sets a new personal record. */
+  soloRecordCoinBonus       Int      @default(10)
+  /** Vision timed modes (speed/streak/penalty/…). */
+  visionXpBase              Int      @default(25)
+  visionXpPerCorrect        Int      @default(3)
+  /** Coin only after this many correct answers (anti-farm threshold). */
+  visionCoinMinCorrect      Int      @default(5)
+  visionCoinBase            Int      @default(10)
+  visionCoinPerCorrect      Int      @default(2)
+  /** Display + future payout for weekly board podium (1st–3rd). */
+  weeklyPodiumCoin1         Int      @default(100)
+  weeklyPodiumCoin2         Int      @default(60)
+  weeklyPodiumCoin3         Int      @default(40)
   /// XP needed per level (level = 1 + floor(xp / xpPerLevel))
   xpPerLevel                Int      @default(500)
   /// [{ level, capacity, upgradeCost }, ...] — names/accents stay in code
@@ -735,6 +752,30 @@ model DailyAttempt {
 
   @@unique([userId, dayKey])
   @@index([dayKey, status])
+}
+
+/**
+ * Idempotent weekly podium coin grants (places 1–3).
+ * weekKey = the Tehran ISO week that ended and was settled.
+ * board = rating | higher-week | speed-week | streak-week | penalty-week
+ */
+model WeeklyPodiumPayout {
+  id        String   @id @default(cuid())
+  weekKey   String
+  board     String
+  place     Int
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  coin      Int
+  fan       Int      @default(0)
+  /** Snapshot score / rating / streak at settlement. */
+  score     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([weekKey, board, place])
+  @@unique([weekKey, board, userId])
+  @@index([weekKey, board])
+  @@index([userId, createdAt])
 }
 
 /** Featured category for a Tehran ISO week (e.g. 2026-W50). */

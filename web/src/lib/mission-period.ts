@@ -26,6 +26,12 @@ function tehranMidnightUtc(y: number, m: number, d: number) {
   return new Date(Date.UTC(y, m - 1, d) - TEHRAN_OFFSET_MS);
 }
 
+/** Start of the current Tehran calendar day (UTC Date). */
+export function tehranDayStart(now = new Date()) {
+  const { y, m, d } = tehranParts(now);
+  return tehranMidnightUtc(y, m, d);
+}
+
 /** ISO-like week key in Tehran calendar day. */
 export function periodKeyFor(period: string, now = new Date()) {
   const { y, m, d } = tehranParts(now);

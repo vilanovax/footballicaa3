@@ -3,8 +3,24 @@ import { leagueFromRating } from "@/lib/league";
 import { periodKeyFor } from "@/lib/missions";
 import { isTestDisplayName } from "@/lib/phone-mask";
 
-export type LeaderboardBoard = "rating" | "xp" | "higher" | "higher-week";
+export type LeaderboardBoard =
+  | "rating"
+  | "xp"
+  | "higher"
+  | "higher-week"
+  | "speed-week"
+  | "streak-week"
+  | "penalty-week";
+
+export type VisionWeekBoard = "speed-week" | "streak-week" | "penalty-week";
+
 export { leagueFromRating };
+
+const VISION_WEEK_PREFIX: Record<VisionWeekBoard, string> = {
+  "speed-week": "speed",
+  "streak-week": "streak",
+  "penalty-week": "penalty",
+};
 
 const BOARD_CACHE_TTL_MS = 30_000;
 const TOTAL_CACHE_TTL_MS = 60_000;
@@ -86,11 +102,28 @@ export function parseLeaderboardBoard(raw: unknown): LeaderboardBoard {
   if (raw === "xp") return "xp";
   if (raw === "higher" || raw === "higher-all" || raw === "hl") return "higher";
   if (raw === "higher-week" || raw === "higher_week" || raw === "hl-week") return "higher-week";
+  if (raw === "speed-week" || raw === "speed_week" || raw === "speed") return "speed-week";
+  if (raw === "streak-week" || raw === "streak_week" || raw === "streak") return "streak-week";
+  if (raw === "penalty-week" || raw === "penalty_week" || raw === "penalty") {
+    return "penalty-week";
+  }
   return "rating";
 }
 
 export function isHigherBoard(board: LeaderboardBoard) {
   return board === "higher" || board === "higher-week";
+}
+
+export function isVisionWeekBoard(board: LeaderboardBoard): board is VisionWeekBoard {
+  return board === "speed-week" || board === "streak-week" || board === "penalty-week";
+}
+
+export function isWeeklyBoard(board: LeaderboardBoard) {
+  return board === "higher-week" || isVisionWeekBoard(board);
+}
+
+export function isScoreBoard(board: LeaderboardBoard) {
+  return isHigherBoard(board) || isVisionWeekBoard(board);
 }
 
 /** Monday 00:00 of the current Tehran week, as a UTC Date suitable for DB filters. */
@@ -248,9 +281,9 @@ async function loadHigherPopulation() {
   });
 }
 
-async function loadHigherWeekPopulation(): Promise<
-  { user: UserScoreRow; streak: number }[]
-> {
+async function loadWeekScorePopulation(
+  rulePrefix: string,
+): Promise<{ user: UserScoreRow; streak: number }[]> {
   const weekStart = tehranWeekStart();
   const grouped = await prisma.matchPlayer.groupBy({
     by: ["userId"],
@@ -260,7 +293,8 @@ async function loadHigherWeekPopulation(): Promise<
       score: { gt: 0 },
       match: {
         status: "COMPLETED",
-        ruleVersion: { startsWith: "higher" },
+        kind: "SOLO",
+        ruleVersion: { startsWith: rulePrefix },
         updatedAt: { gte: weekStart },
       },
     },
@@ -288,6 +322,45 @@ async function loadHigherWeekPopulation(): Promise<
   });
 }
 
+async function loadHigherWeekPopulation() {
+  // Higher can be solo or duel — keep prior behavior (any completed higher*).
+  const weekStart = tehranWeekStart();
+  const grouped = await prisma.matchPlayer.groupBy({
+    by: ["userId"],
+    where: {
+      userId: { not: null },
+      finished: true,
+      score: { gt: 0 },
+      match: {
+        status: "COMPLETED",
+        ruleVersion: { startsWith: "higher" },
+        updatedAt: { gte: weekStart },
+      },
+    },
+    _max: { score: true },
+  });
+
+  const ranked = grouped
+    .filter((g): g is typeof g & { userId: string } => Boolean(g.userId))
+    .map((g) => ({ userId: g.userId, streak: g._max.score ?? 0 }))
+    .filter((g) => g.streak > 0)
+    .sort((a, b) => b.streak - a.streak || a.userId.localeCompare(b.userId));
+
+  if (ranked.length === 0) return [] as { user: UserScoreRow; streak: number }[];
+
+  const users = await prisma.user.findMany({
+    where: { id: { in: ranked.map((r) => r.userId) } },
+    select: userSelect,
+  });
+  const byId = new Map(users.map((u) => [u.id, u]));
+
+  return ranked.flatMap((r) => {
+    const u = byId.get(r.userId);
+    if (!u) return [];
+    return [{ user: u, streak: r.streak }];
+  });
+}
+
 async function loadRankedPublic(board: LeaderboardBoard): Promise<RankedEntry[]> {
   const key = `${board}:public`;
   const hit = boardCache.get(key);
@@ -297,6 +370,13 @@ async function loadRankedPublic(board: LeaderboardBoard): Promise<RankedEntry[]>
 
   if (board === "higher-week") {
     const entries = await loadHigherWeekPopulation();
+    ranked = assignDenseRanks(
+      entries
+        .filter((e) => publicOnly(e.user))
+        .map((e) => ({ user: e.user, score: e.streak, streak: e.streak })),
+    );
+  } else if (isVisionWeekBoard(board)) {
+    const entries = await loadWeekScorePopulation(VISION_WEEK_PREFIX[board]);
     ranked = assignDenseRanks(
       entries
         .filter((e) => publicOnly(e.user))
@@ -347,7 +427,7 @@ async function loadViewer(viewerId: string): Promise<UserScoreRow | null> {
 function viewerScore(viewer: UserScoreRow, board: LeaderboardBoard, weekStreak: number) {
   if (board === "xp") return viewer.xp;
   if (board === "higher") return viewer.higherBestStreak;
-  if (board === "higher-week") return weekStreak;
+  if (isWeeklyBoard(board)) return weekStreak;
   return viewer.ratingClassic;
 }
 
@@ -360,6 +440,8 @@ export async function getLeaderboard(opts: {
   const viewerId = opts.viewerId ?? null;
   const rankedPublic = await loadRankedPublic(opts.board);
   const publicScores = rankedPublic.map((e) => e.score);
+  const { loadBalanceConfig, weeklyPodiumCoins } = await import("@/lib/balance");
+  const podiumCoins = weeklyPodiumCoins(await loadBalanceConfig());
 
   const rows = rankedPublic.slice(0, limit).map((e) =>
     toBoardRow(e, viewerId ? e.user.id === viewerId : false),
@@ -382,6 +464,9 @@ export async function getLeaderboard(opts: {
     if (opts.board === "higher-week") {
       const weekEntries = await loadHigherWeekPopulation();
       weekStreak = weekEntries.find((e) => e.user.id === viewerId)?.streak ?? 0;
+    } else if (isVisionWeekBoard(opts.board)) {
+      const weekEntries = await loadWeekScorePopulation(VISION_WEEK_PREFIX[opts.board]);
+      weekStreak = weekEntries.find((e) => e.user.id === viewerId)?.streak ?? 0;
     }
 
     const onPublic = rankedPublic.find((e) => e.user.id === viewerId);
@@ -392,7 +477,7 @@ export async function getLeaderboard(opts: {
         ? onPublic.score
         : viewerScore(viewer, opts.board, weekStreak);
       const streak =
-        opts.board === "higher-week"
+        isWeeklyBoard(opts.board)
           ? weekStreak
           : opts.board === "higher"
             ? viewer.higherBestStreak
@@ -402,7 +487,7 @@ export async function getLeaderboard(opts: {
         opts.board === "rating" ||
         opts.board === "xp" ||
         (opts.board === "higher" && viewer.higherBestStreak > 0) ||
-        (opts.board === "higher-week" && weekStreak > 0);
+        (isWeeklyBoard(opts.board) && weekStreak > 0);
 
       const rank = eligible ? denseRankAmong(score, publicScores) : 0;
 
@@ -431,7 +516,8 @@ export async function getLeaderboard(opts: {
 
   return {
     board: opts.board,
-    weekKey: opts.board === "higher-week" ? periodKeyFor("weekly") : null,
+    weekKey: isWeeklyBoard(opts.board) ? periodKeyFor("weekly") : null,
+    podiumCoins: [...podiumCoins],
     rows,
     me,
     above,
