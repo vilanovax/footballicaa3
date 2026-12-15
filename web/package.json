@@ -27,7 +27,8 @@
     "smoke:bot": "node scripts/smoke-bot-tiers.mjs",
     "smoke:invite": "node scripts/smoke-invite.mjs",
     "smoke:tactical": "node scripts/smoke-tactical.mjs",
-    "smoke:mystery": "node scripts/smoke-mystery.mjs"
+    "smoke:mystery": "node scripts/smoke-mystery.mjs",
+    "smoke:onboarding": "node scripts/smoke-onboarding.mjs"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

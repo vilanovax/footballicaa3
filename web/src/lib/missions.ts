@@ -11,6 +11,7 @@ const missionDefsCache = new TtlCache<MissionDefinition[]>(120_000, 8);
 const missionsListCache = new TtlCache<{
   daily: ReturnType<typeof mapMissionItems>["daily"];
   weekly: ReturnType<typeof mapMissionItems>["weekly"];
+  starter: ReturnType<typeof mapMissionItems>["starter"];
 }>(10_000, 400);
 
 export function invalidateMissionsListCache(userId?: string) {
@@ -49,7 +50,7 @@ function mapMissionItems(
       code: def.code,
       title: def.titleFa,
       hint: metricHint(def.metric, def.metricValue),
-      period: def.period as "daily" | "weekly",
+      period: def.period as "daily" | "weekly" | "starter",
       metric: def.metric,
       progress: Math.min(progress, def.target),
       target: def.target,
@@ -64,6 +65,7 @@ function mapMissionItems(
   return {
     daily: items.filter((i) => i.period === "daily"),
     weekly: items.filter((i) => i.period === "weekly"),
+    starter: items.filter((i) => i.period === "starter"),
   };
 }
 
@@ -91,7 +93,10 @@ export type MissionMetric =
   | "vision_match"
   | "tactical_match"
   | "category_correct"
-  | "category_round_win";
+  | "category_round_win"
+  | "duel_match"
+  | "favorite_club"
+  | "return_day";
 
 export type MissionEvents = {
   classicMatch?: number;
@@ -116,6 +121,12 @@ export type MissionEvents = {
   penaltyMatch?: number;
   visionMatch?: number;
   tacticalMatch?: number;
+  /** Any completed duel (friendly or ranked). */
+  duelMatch?: number;
+  /** Set favorite club during onboarding / profile. */
+  favoriteClub?: number;
+  /** Returned on a later calendar day after signup. */
+  returnDay?: number;
   /** Correct answers counted toward a specific category slug. */
   categoryCorrectBySlug?: Record<string, number>;
   /** Tactical round wins by category slug. */
@@ -201,6 +212,12 @@ function eventDelta(metric: string, events: MissionEvents): number | null {
       return events.categoryCorrect ?? 0;
     case "category_round_win":
       return events.categoryRoundWin ?? 0;
+    case "duel_match":
+      return events.duelMatch ?? 0;
+    case "favorite_club":
+      return events.favoriteClub ?? 0;
+    case "return_day":
+      return events.returnDay ?? 0;
     case "solo_score_ge":
       return null; // handled separately
     default:
@@ -324,6 +341,12 @@ function metricHint(metric: string, metricValue: number) {
     case "content_mode_match":
     case "daily_challenge":
       return "";
+    case "duel_match":
+      return "دوئل دوستانه یا رتبه‌ای";
+    case "favorite_club":
+      return "از پروفایل یا آنبورد";
+    case "return_day":
+      return "روز بعد از ثبت‌نام برگرد";
     default:
       return "";
   }
@@ -446,8 +469,8 @@ export async function claimMission(opts: { userId: string; missionId: string }) 
 }
 
 export async function claimAllReady(userId: string) {
-  const { daily, weekly } = await listMissionsForUser(userId);
-  const ready = [...daily, ...weekly].filter((m) => m.done && !m.claimed);
+  const { daily, weekly, starter } = await listMissionsForUser(userId);
+  const ready = [...starter, ...daily, ...weekly].filter((m) => m.done && !m.claimed);
   const claimed = [];
   for (const m of ready) {
     claimed.push(await claimMission({ userId, missionId: m.id }));

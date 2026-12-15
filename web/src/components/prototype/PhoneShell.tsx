@@ -27,7 +27,9 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isLogin =
     pathname.startsWith("/prototype/login") ||
-    pathname.startsWith("/prototype/onboarding");
+    pathname.startsWith("/prototype/onboarding") ||
+    pathname.startsWith("/prototype/welcome") ||
+    pathname.startsWith("/prototype/demo");
   const isArena = pathname.startsWith("/prototype/arena");
   const showChrome = !isLogin && !isArena;
   const { player, ready } = useLivePlayer();

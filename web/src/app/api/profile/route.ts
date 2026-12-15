@@ -107,6 +107,7 @@ export async function PATCH(req: Request) {
     displayName?: unknown;
     username?: unknown;
     avatarKey?: unknown;
+    favoriteClubSlug?: unknown;
   };
   try {
     body = (await req.json()) as typeof body;
@@ -118,6 +119,7 @@ export async function PATCH(req: Request) {
     displayName?: string;
     username?: string | null;
     avatarKey?: string | null;
+    favoriteClubSlug?: string | null;
   } = {};
 
   if (typeof body.displayName === "string") {
@@ -151,14 +153,52 @@ export async function PATCH(req: Request) {
     data.avatarKey = body.avatarKey;
   }
 
+  if (body.favoriteClubSlug === null || body.favoriteClubSlug === "") {
+    data.favoriteClubSlug = null;
+  } else if (typeof body.favoriteClubSlug === "string") {
+    const slug = body.favoriteClubSlug
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, "")
+      .slice(0, 64);
+    if (!slug) {
+      data.favoriteClubSlug = null;
+    } else {
+      const club = await prisma.category.findFirst({
+        where: { slug, kind: "CLUB", isActive: true },
+        select: { slug: true },
+      });
+      // Allow curated onboarding picks even if Club Path row is not seeded yet.
+      const { POPULAR_FAVORITE_TEAMS } = await import("@/lib/onboarding-constants");
+      const curated = POPULAR_FAVORITE_TEAMS.some((t) => t.slug === slug);
+      if (!club && !curated) {
+        return NextResponse.json({ ok: false, error: "باشگاه نامعتبر" }, { status: 400 });
+      }
+      data.favoriteClubSlug = slug;
+    }
+  }
+
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ ok: false, error: "چیزی برای ذخیره نیست" }, { status: 400 });
   }
 
   try {
+    const nextName = data.displayName ?? user.displayName;
+    const identityDone = !isPlaceholderDisplayName(nextName);
+    const prior = identityDone
+      ? await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { onboardingCompletedAt: true },
+        })
+      : null;
+    const markComplete = identityDone && !prior?.onboardingCompletedAt;
+
     const updated = await prisma.user.update({
       where: { id: user.id },
-      data,
+      data: {
+        ...data,
+        ...(markComplete ? { onboardingCompletedAt: new Date() } : {}),
+      },
       select: {
         id: true,
         displayName: true,
@@ -173,6 +213,21 @@ export async function PATCH(req: Request) {
         soloBestScore: true,
       },
     });
+
+    if (markComplete) {
+      const { recordProductEvent } = await import("@/lib/product-events");
+      await recordProductEvent({
+        name: "identity_complete",
+        userId: user.id,
+        props: { source: "onboarding" },
+      });
+    }
+
+    if (data.favoriteClubSlug) {
+      const { bumpMissions, invalidateMissionsListCache } = await import("@/lib/missions");
+      invalidateMissionsListCache(user.id);
+      await bumpMissions(user.id, { favoriteClub: 1 });
+    }
 
     return NextResponse.json({
       ok: true,

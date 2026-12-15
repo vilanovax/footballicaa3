@@ -90,6 +90,22 @@ model User {
   comebackAvailable Boolean @default(false)
   /** Admin can disable account — blocks login/session. */
   isActive      Boolean  @default(true)
+  /** Play-first: one-time welcome reward after demo + OTP. */
+  welcomeRewardClaimedAt DateTime?
+  /** Last completed pre-register demo score (0–3). */
+  demoScore              Int?
+  demoCompletedAt        DateTime?
+  /** Identity onboarding finished (name/avatar/team). */
+  onboardingCompletedAt  DateTime?
+  /** Optional favorite club category slug (Club Path). */
+  favoriteClubSlug       String?
+  /** First completed official match (solo/duel/daily). */
+  firstOfficialMatchAt   DateTime?
+  /** Entry A/B sticky variant: play_first | otp_first */
+  entryVariant           String?
+  /** First-week summary card claimed. */
+  week1SummaryClaimedAt  DateTime?
+  week1SummarySeenAt     DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   sessions      AuthSession[]
@@ -104,11 +120,35 @@ model User {
   shopEvents    ShopLifelineEvent[]
   productEvents ProductEvent[]
   weeklyPodiumPayouts WeeklyPodiumPayout[]
+  claimedDemos  OnboardingDemo[] @relation("DemoClaimedBy")
 
   @@index([isActive])
   @@index([ratingClassic])
   @@index([xp])
   @@index([lastLoginDayKey])
+  @@index([favoriteClubSlug])
+}
+
+/**
+ * Anonymous play-first demo (3 questions). No guest economy.
+ * status: PLAYING | COMPLETED | CLAIMED
+ */
+model OnboardingDemo {
+  id            String    @id @default(cuid())
+  questionIds   String[]
+  selectedKeys  String[]  @default([])
+  correctCount  Int       @default(0)
+  status        String    @default("PLAYING")
+  expiresAt     DateTime
+  completedAt   DateTime?
+  claimedAt     DateTime?
+  claimedUserId String?
+  claimedUser   User?     @relation("DemoClaimedBy", fields: [claimedUserId], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, expiresAt])
+  @@index([claimedUserId])
 }
 
 model AuthSession {

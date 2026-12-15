@@ -13,7 +13,8 @@ export async function GET() {
     const boards = await listMissionsForUser(user.id);
     const claimable =
       boards.daily.filter((m) => m.done && !m.claimed).length +
-      boards.weekly.filter((m) => m.done && !m.claimed).length;
+      boards.weekly.filter((m) => m.done && !m.claimed).length +
+      boards.starter.filter((m) => m.done && !m.claimed).length;
 
     return NextResponse.json(
       {

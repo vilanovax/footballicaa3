@@ -84,7 +84,9 @@ export async function syncLoginStreak(userId: string, now = new Date()): Promise
   let comebackAvailable = user.comebackAvailable;
   let gapDays = 0;
 
+  let crossedToNewDay = false;
   if (lastKey !== today) {
+    crossedToNewDay = true;
     if (!lastKey) {
       streak = 1;
       gapDays = 0;
@@ -118,6 +120,25 @@ export async function syncLoginStreak(userId: string, now = new Date()): Promise
   } else if (comebackAvailable) {
     // Still available from earlier sync this session wave
     gapDays = COMEBACK_GAP_DAYS;
+  }
+
+  // Starter mission: return on a later Tehran day after signup.
+  if (crossedToNewDay) {
+    try {
+      const created = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { createdAt: true },
+      });
+      if (created) {
+        const createdKey = periodKeyFor("daily", created.createdAt);
+        if (dayKeyDiff(createdKey, today) >= 1) {
+          const { bumpMissions } = await import("@/lib/missions");
+          await bumpMissions(userId, { returnDay: 1 });
+        }
+      }
+    } catch {
+      /* non-blocking */
+    }
   }
 
   const checkedInToday = user.checkInDayKey === today;

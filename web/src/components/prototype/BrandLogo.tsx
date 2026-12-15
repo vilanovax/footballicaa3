@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { APP_VERSION, faAppVersion } from "@/lib/app-build";
 import { NUM_FA_CLASS } from "@/lib/fa-num";
 
@@ -12,7 +13,10 @@ type BrandLogoProps = {
   /** CSS height of the wordmark in the header. */
   height?: number;
   priority?: boolean;
-  /** Show build version chip beside the mark (default true). */
+  /**
+   * Show build version chip beside the mark.
+   * Default: only after mount in non-production (avoids hydration mismatch).
+   */
   showVersion?: boolean;
 };
 
@@ -25,7 +29,7 @@ export function BrandLogo({
   className = "",
   height = 28,
   priority = true,
-  showVersion = process.env.NODE_ENV !== "production",
+  showVersion,
 }: BrandLogoProps) {
   // Source md asset is 215×72 (@~2.5× for 28–30 CSS px height)
   const width = Math.round((215 / 72) * height);
@@ -34,6 +38,19 @@ export function BrandLogo({
     ? "/brand/footballica-wordmark-lg.png"
     : "/brand/footballica-wordmark-md.png";
   const intrinsic = useLg ? { w: 286, h: 96 } : { w: 215, h: 72 };
+
+  const [devChip, setDevChip] = useState(false);
+  useEffect(() => {
+    if (showVersion === false) {
+      setDevChip(false);
+      return;
+    }
+    if (showVersion === true) {
+      setDevChip(true);
+      return;
+    }
+    setDevChip(process.env.NODE_ENV !== "production");
+  }, [showVersion]);
 
   const mark = (
     <span
@@ -52,7 +69,7 @@ export function BrandLogo({
     </span>
   );
 
-  const versionChip = showVersion ? (
+  const versionChip = devChip ? (
     <span
       className={`brand-build ${NUM_FA_CLASS}`}
       title={`نسخه بیلد ${APP_VERSION}`}
@@ -75,7 +92,7 @@ export function BrandLogo({
     <Link
       href={href}
       className="inline-flex min-h-11 items-center"
-      aria-label={`فوتبالیکا — خانه — نسخه ${APP_VERSION}`}
+      aria-label={devChip ? `فوتبالیکا — خانه — نسخه ${APP_VERSION}` : "فوتبالیکا — خانه"}
     >
       {cluster}
     </Link>

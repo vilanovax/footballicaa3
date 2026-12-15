@@ -199,6 +199,14 @@ export async function finishSoloMatch(opts: {
     };
   }
 
+  {
+    const { markFirstOfficialMatch } = await import("@/lib/onboarding");
+    await markFirstOfficialMatch({
+      userId: opts.userId,
+      matchKind: isDaily ? "DAILY" : "SOLO",
+    });
+  }
+
   let record: SoloFinishResult["record"] = null;
   const isClub = isClubRule(rule);
   const isClassic = rule.startsWith("classic") || rule.includes("classic");

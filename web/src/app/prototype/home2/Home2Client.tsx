@@ -1060,12 +1060,227 @@ function EmptyDuelsInvite({ emphasize }: { emphasize: boolean }) {
   );
 }
 
+type StarterMissionRow = {
+  id: string;
+  code: string;
+  title: string;
+  done: boolean;
+  claimed: boolean;
+  progress: number;
+  target: number;
+};
+
+type Week1Payload = {
+  eligible: boolean;
+  claimed: boolean;
+  daysSinceSignup: number;
+  reward: { xp: number; coin: number; money: number };
+  stats: {
+    matches: number;
+    correctAnswers: number;
+    starterClaimed: number;
+    starterTotal: number;
+    streakBest: number;
+    level: number;
+    xp: number;
+  };
+};
+
+function Week1SummaryCard({
+  summary,
+  busy,
+  onClaim,
+}: {
+  summary: Week1Payload;
+  busy: boolean;
+  onClaim: () => void;
+}) {
+  const { stats, reward } = summary;
+  return (
+    <section className="relative overflow-hidden rounded-[22px] border border-coin/45 bg-linear-to-b from-[#3a2f18] to-[#1a2230] p-4">
+      <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-coin/25 blur-3xl" />
+      <p className="relative z-10 text-[11px] font-black text-coin">جشن هفته اول</p>
+      <h2 className="relative z-10 mt-1 font-display text-lg font-black text-text">
+        یک هفته با فوتبالیکا
+      </h2>
+      <p className="relative z-10 mt-1 text-[12px] font-bold text-secondary">
+        روز {faNum(summary.daysSinceSignup)} از شروعت — خلاصه عملکردت اینه:
+      </p>
+      <div className="relative z-10 mt-3 grid grid-cols-2 gap-2">
+        {[
+          { label: "مسابقه", value: stats.matches },
+          { label: "پاسخ درست", value: stats.correctAnswers },
+          { label: "مأموریت شروع", value: stats.starterClaimed },
+          { label: "بهترین استریک", value: stats.streakBest },
+        ].map((row) => (
+          <div
+            key={row.label}
+            className="rounded-xl border border-border/45 bg-bg/40 px-2.5 py-2 text-center"
+          >
+            <div className="font-display text-lg font-black text-primary">
+              {faNum(row.value)}
+            </div>
+            <div className="text-[10px] font-bold text-secondary">{row.label}</div>
+          </div>
+        ))}
+      </div>
+      <p className="relative z-10 mt-3 text-center text-[11px] font-black text-coin">
+        پاداش: {faNum(reward.xp)} XP · {faNum(reward.coin)} سکه · {faNum(reward.money)} بودجه
+      </p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onClaim}
+        className="game-btn-emerald relative z-10 mt-3 flex min-h-11 w-full items-center justify-center text-sm disabled:opacity-60"
+      >
+        {busy ? "در حال دریافت…" : "دریافت پاداش هفته اول"}
+      </button>
+    </section>
+  );
+}
+
+function StarterHome({
+  displayName,
+  hasProfile,
+  hasFavoriteClub,
+  favoriteClubSlug,
+  starterMissions,
+}: {
+  displayName: string;
+  hasProfile: boolean;
+  hasFavoriteClub: boolean;
+  favoriteClubSlug: string | null;
+  starterMissions: StarterMissionRow[];
+}) {
+  const steps = [
+    { id: "account", label: "ساخت حساب بازیکن", done: true },
+    { id: "profile", label: "ساخت پروفایل", done: hasProfile },
+    {
+      id: "match",
+      label: "انجام اولین مسابقه رسمی",
+      done: starterMissions.some((m) => m.code === "starter_first_match" && m.done),
+    },
+    {
+      id: "reward",
+      label: "دریافت اولین پاداش مسابقه",
+      done: starterMissions.some(
+        (m) => m.code === "starter_first_match" && m.claimed,
+      ),
+    },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
+  const openStarter = starterMissions.filter((m) => !m.claimed).slice(0, 3);
+  const clubHref = favoriteClubSlug
+    ? `/prototype/clubs#${encodeURIComponent(favoriteClubSlug)}`
+    : "/prototype/clubs";
+
+  return (
+    <section className="relative overflow-hidden rounded-[24px] border border-primary/40 bg-linear-to-b from-[#1a2f28] to-[#121c28] p-4 shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
+      <div className="pointer-events-none absolute -left-10 top-0 h-36 w-36 rounded-full bg-primary/20 blur-3xl" />
+      <p className="relative z-10 text-[11px] font-black text-primary">
+        {displayName.trim() || "بازیکن"}، خوش اومدی!
+      </p>
+      <h2 className="relative z-10 mt-1 font-display text-xl font-black text-text">
+        وقت اولین مسابقه‌ست!
+      </h2>
+      <p className="relative z-10 mt-1 text-[12px] font-bold leading-relaxed text-secondary">
+        دانش فوتبالی‌ات رو بسنج و اولین پاداشت رو بگیر.
+      </p>
+
+      <Link
+        href="/prototype/arena?mode=solo&first=1"
+        onClick={() => {
+          const props = { cta: "first_official", hadYourTurn: false, source: "starter_home" };
+          trackProductEvent("home_primary_click", props);
+          trackProductEvent("home_play_start", props);
+        }}
+        className="game-btn-emerald relative z-10 mt-4 flex min-h-12 w-full items-center justify-center text-sm"
+      >
+        شروع اولین مسابقه
+      </Link>
+
+      <div className="relative z-10 mt-4 rounded-2xl border border-border/45 bg-bg/35 p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-black text-secondary">مسیر شروع</span>
+          <span className="text-[11px] font-black text-primary">
+            {faNum(doneCount)} از {faNum(steps.length)}
+          </span>
+        </div>
+        <ul className="space-y-2">
+          {steps.map((step) => (
+            <li key={step.id} className="flex items-center gap-2 text-[12px] font-bold">
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black ${
+                  step.done
+                    ? "bg-primary text-bg"
+                    : "border border-border/60 text-secondary"
+                }`}
+              >
+                {step.done ? "✓" : "·"}
+              </span>
+              <span className={step.done ? "text-secondary line-through" : "text-text"}>
+                {step.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {!hasProfile ? (
+          <Link
+            href="/prototype/onboarding?next=/prototype/home2"
+            className="mt-3 block text-center text-[11px] font-black text-primary"
+          >
+            تکمیل پروفایل
+          </Link>
+        ) : hasFavoriteClub ? (
+          <Link
+            href={clubHref}
+            className="mt-3 block text-center text-[11px] font-black text-primary"
+          >
+            مسیر باشگاه محبوبت
+          </Link>
+        ) : (
+          <Link
+            href="/prototype/onboarding?next=/prototype/home2"
+            className="mt-3 block text-center text-[11px] font-bold text-secondary"
+          >
+            انتخاب تیم محبوب (اختیاری)
+          </Link>
+        )}
+      </div>
+
+      {openStarter.length > 0 ? (
+        <div className="relative z-10 mt-3 rounded-2xl border border-coin/30 bg-coin/10 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-black text-coin">مأموریت‌های شروع</span>
+            <Link href="/prototype/missions2" className="text-[10px] font-bold text-secondary">
+              همه
+            </Link>
+          </div>
+          <ul className="space-y-1.5">
+            {openStarter.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                <span className={m.done ? "text-primary" : "text-text"}>{m.title}</span>
+                <span className="tabular-nums text-secondary">
+                  {faNum(m.progress)}/{faNum(m.target)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   const router = useRouter();
   const { player: livePlayer, refresh: refreshLivePlayer } = useLivePlayer();
   const hasServerMine = Boolean(initial.authed && initial.mine);
   const [missions, setMissions] = useState<HomeMission[]>([]);
   const [missionsReady, setMissionsReady] = useState(false);
+  const [starterMissions, setStarterMissions] = useState<StarterMissionRow[]>([]);
+  const [week1, setWeek1] = useState<Week1Payload | null>(null);
+  const [week1Busy, setWeek1Busy] = useState(false);
   const [daily, setDaily] = useState<DailyPayload | null>(() =>
     dailyFromBootstrap(initial.daily),
   );
@@ -1136,6 +1351,39 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     }
   }, []);
 
+  const refreshWeek1 = useCallback(async () => {
+    try {
+      const res = await fetch("/api/onboarding/week1", { cache: "no-store" });
+      if (res.status === 401) {
+        setWeek1(null);
+        return;
+      }
+      const data = (await res.json()) as Week1Payload & { ok?: boolean };
+      if (!res.ok || !data.ok) {
+        setWeek1(null);
+        return;
+      }
+      setWeek1(data.eligible && !data.claimed ? data : null);
+    } catch {
+      setWeek1(null);
+    }
+  }, []);
+
+  async function claimWeek1() {
+    if (week1Busy) return;
+    setWeek1Busy(true);
+    try {
+      const res = await fetch("/api/onboarding/week1", { method: "POST" });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) return;
+      setWeek1(null);
+      window.dispatchEvent(new Event("footballica-profile-updated"));
+      await refreshLivePlayer();
+    } finally {
+      setWeek1Busy(false);
+    }
+  }
+
   const refreshMissions = useCallback(async (opts?: { announce?: boolean }) => {
     const announce = opts?.announce !== false;
     try {
@@ -1151,6 +1399,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         claimable?: number;
         daily?: HomeMission[];
         weekly?: HomeMission[];
+        starter?: StarterMissionRow[];
       };
       if (!res.ok || !data.ok) {
         setMissionsReady(true);
@@ -1158,6 +1407,17 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       }
       const items = asHomeMissions(data.daily, data.weekly);
       setMissions(items);
+      setStarterMissions(
+        (data.starter ?? []).map((m) => ({
+          id: m.id,
+          code: m.code,
+          title: m.title,
+          done: Boolean(m.done),
+          claimed: Boolean(m.claimed),
+          progress: m.progress,
+          target: m.target,
+        })),
+      );
       setMissionsReady(true);
       const claimableCount =
         typeof data.claimable === "number"
@@ -1175,7 +1435,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     void refreshMine();
     void refreshRetention();
     void refreshMissions();
-  }, [livePlayer?.id, refreshMine, refreshRetention, refreshMissions]);
+    void refreshWeek1();
+  }, [livePlayer?.id, refreshMine, refreshRetention, refreshMissions, refreshWeek1]);
 
   useEffect(() => {
     const onUpdated = () => {
@@ -1263,6 +1524,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
           )
         : yourTurn;
   const hasDuels = shownDuels.length > 0;
+  const showStarter = Boolean(initial.starter && !hasDuels && preview !== "wait");
 
   const claimable = useMemo(
     () => (missionsReady ? pickClaimableMission(missions) : null),
@@ -1303,6 +1565,14 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         onComeback={() => void postRetention("comeback")}
       />
 
+      {week1 ? (
+        <Week1SummaryCard
+          summary={week1}
+          busy={week1Busy}
+          onClaim={() => void claimWeek1()}
+        />
+      ) : null}
+
       {!mineReady ? (
         <div className="h-44 animate-pulse rounded-3xl border border-border/40 bg-elevated/40" aria-hidden />
       ) : hasDuels ? (
@@ -1310,6 +1580,14 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
           yourTurn={shownDuels}
           meName={livePlayer?.displayName?.trim() || "بازیکن"}
           meAvatarKey={livePlayer?.avatarKey ?? null}
+        />
+      ) : showStarter ? (
+        <StarterHome
+          displayName={livePlayer?.displayName?.trim() || "بازیکن"}
+          hasProfile={initial.hasProfile || !livePlayer?.needsOnboarding}
+          hasFavoriteClub={Boolean(initial.favoriteClubSlug)}
+          favoriteClubSlug={initial.favoriteClubSlug}
+          starterMissions={starterMissions}
         />
       ) : (
         <DailyHero
@@ -1323,20 +1601,22 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         />
       )}
 
-      <LobbyExtras
-        showDailyCompact={hasDuels}
-        dailyDone={Boolean(daily?.completed)}
-        dailyMode={daily?.rotation?.mode}
-        dailyHref={dailyPlayHref(daily)}
-        dailyUrgent={daily?.completed ? null : hoursLeftLabel(daily?.resetsAt)}
-        mission={activeMission}
-        claimable={claimable}
-        onClaim={handleClaim}
-        rating={livePlayer?.ratingClassic ?? 1000}
-        league={livePlayer?.leagueFa ?? livePlayer?.league ?? "—"}
-      />
+      {!showStarter ? (
+        <LobbyExtras
+          showDailyCompact={hasDuels}
+          dailyDone={Boolean(daily?.completed)}
+          dailyMode={daily?.rotation?.mode}
+          dailyHref={dailyPlayHref(daily)}
+          dailyUrgent={daily?.completed ? null : hoursLeftLabel(daily?.resetsAt)}
+          mission={activeMission}
+          claimable={claimable}
+          onClaim={handleClaim}
+          rating={livePlayer?.ratingClassic ?? 1000}
+          league={livePlayer?.leagueFa ?? livePlayer?.league ?? "—"}
+        />
+      ) : null}
 
-      {!hasDuels && mineReady ? (
+      {!hasDuels && mineReady && !showStarter ? (
         <EmptyDuelsInvite emphasize={Boolean(daily?.completed)} />
       ) : null}
     </div>

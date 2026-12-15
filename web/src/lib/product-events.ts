@@ -1,10 +1,35 @@
 import { prisma } from "@/lib/db";
+import {
+  ONBOARDING_FUNNEL_EVENTS,
+  ONBOARDING_PROP_KEYS,
+} from "@/lib/onboarding-constants";
 
-export const CLIENT_PRODUCT_EVENTS = ["home_primary_click", "home_play_start"] as const;
+export const CLIENT_PRODUCT_EVENTS = [
+  "home_primary_click",
+  "home_play_start",
+  ...ONBOARDING_FUNNEL_EVENTS,
+] as const;
 
 export type ClientProductEvent = (typeof CLIENT_PRODUCT_EVENTS)[number];
 
-const PROP_KEYS = new Set(["cta", "hadYourTurn", "mode", "source", "kind", "ruleVersion"]);
+/** Events allowed before login (play-first funnel). */
+export const ANON_PRODUCT_EVENTS = new Set<string>([
+  "welcome_view",
+  "demo_start",
+  "demo_complete",
+  "otp_request",
+  "entry_ab_assign",
+]);
+
+const PROP_KEYS = new Set([
+  "cta",
+  "hadYourTurn",
+  "mode",
+  "source",
+  "kind",
+  "ruleVersion",
+  ...ONBOARDING_PROP_KEYS,
+]);
 
 export function sanitizeEventProps(input: unknown): Record<string, string | number | boolean> {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};

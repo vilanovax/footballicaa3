@@ -189,9 +189,15 @@ async function bumpClassicDuelMissions(matchId: string, kind: MatchKind) {
       classicMatch: ranked ? 0 : 1,
       rankedMatch: ranked ? 1 : 0,
       rankedWin: won ? 1 : 0,
+      duelMatch: 1,
       correctAnswers: correct,
     });
     await syncUserLevel(p.userId);
+    const { markFirstOfficialMatch } = await import("@/lib/onboarding");
+    await markFirstOfficialMatch({
+      userId: p.userId,
+      matchKind: ranked ? "RANKED_DUEL" : "FRIENDLY_DUEL",
+    });
   }
 }
 
@@ -933,11 +939,17 @@ export async function submitDuelAnswer(opts: {
         classicMatch: ranked ? 0 : 1,
         rankedMatch: ranked ? 1 : 0,
         rankedWin: won ? 1 : 0,
+        duelMatch: 1,
         correctAnswers: correct,
         ...categoryEvents,
       });
       if (p.userId === opts.userId) missionsTouched = bumped.touched;
       await syncUserLevel(p.userId);
+      const { markFirstOfficialMatch } = await import("@/lib/onboarding");
+      await markFirstOfficialMatch({
+        userId: p.userId,
+        matchKind: ranked ? "RANKED_DUEL" : "FRIENDLY_DUEL",
+      });
       if (higherSudden && correct > 0) {
         await prisma.user.updateMany({
           where: { id: p.userId, higherBestStreak: { lt: correct } },
@@ -1697,10 +1709,16 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
       : {};
     await bumpMissions(host.userId, {
       classicMatch: 1,
+      duelMatch: 1,
       correctAnswers: hostCorrect,
       ...categoryEvents,
     });
     await syncUserLevel(host.userId);
+    const { markFirstOfficialMatch } = await import("@/lib/onboarding");
+    await markFirstOfficialMatch({
+      userId: host.userId,
+      matchKind: "FRIENDLY_DUEL",
+    });
   }
 
   return {

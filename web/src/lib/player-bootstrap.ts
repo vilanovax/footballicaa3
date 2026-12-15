@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getDailyStatus } from "@/lib/daily";
+import { prisma } from "@/lib/db";
 import { listMyDuels } from "@/lib/duel";
 import { getLeaderboard, type LeaderboardBoard } from "@/lib/leaderboard";
 import { listMissionsForUser } from "@/lib/missions";
@@ -23,6 +24,10 @@ export type HomeBootstrap = {
   mine: MineBootstrap | null;
   daily: DailyBootstrap | null;
   retention: RetentionBootstrap | null;
+  /** New-player home: no completed official match yet. */
+  starter: boolean;
+  hasProfile: boolean;
+  favoriteClubSlug: string | null;
 };
 
 export type PlayBootstrap = {
@@ -36,6 +41,7 @@ export type MissionsBootstrap = {
   authed: boolean;
   daily: Awaited<ReturnType<typeof listMissionsForUser>>["daily"];
   weekly: Awaited<ReturnType<typeof listMissionsForUser>>["weekly"];
+  starter: Awaited<ReturnType<typeof listMissionsForUser>>["starter"];
 };
 
 export type RankingsBootstrap = {
@@ -57,20 +63,45 @@ export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
   await requireRequest();
   const user = await getSessionUser().catch(() => null);
   if (!user) {
-    return { authed: false, mine: null, daily: null, retention: null };
+    return {
+      authed: false,
+      mine: null,
+      daily: null,
+      retention: null,
+      starter: false,
+      hasProfile: false,
+      favoriteClubSlug: null,
+    };
   }
 
-  const [mine, daily, retention] = await Promise.all([
+  const [mine, daily, retention, profile] = await Promise.all([
     settled(listMyDuels(user.id)),
     settled(getDailyStatus(user.id)),
     settled(getRetentionStatus(user.id)),
+    settled(
+      prisma.user.findUnique({
+        where: { id: user.id },
+        select: {
+          firstOfficialMatchAt: true,
+          onboardingCompletedAt: true,
+          favoriteClubSlug: true,
+          displayName: true,
+        },
+      }),
+    ),
   ]);
+
+  const starter = !profile?.firstOfficialMatchAt;
+  const hasProfile = Boolean(profile?.onboardingCompletedAt);
 
   return {
     authed: true,
     mine: mine ? { ok: true, ...mine } : null,
     daily: daily ? { ok: true, ...daily } : null,
     retention: retention ? { ok: true, ...retention } : null,
+    starter,
+    hasProfile,
+    favoriteClubSlug: profile?.favoriteClubSlug ?? null,
   };
 }
 
@@ -100,13 +131,14 @@ export async function loadMissionsBootstrap(): Promise<MissionsBootstrap> {
   await requireRequest();
   const user = await getSessionUser().catch(() => null);
   if (!user) {
-    return { authed: false, daily: [], weekly: [] };
+    return { authed: false, daily: [], weekly: [], starter: [] };
   }
   const boards = await settled(listMissionsForUser(user.id));
   return {
     authed: true,
     daily: boards?.daily ?? [],
     weekly: boards?.weekly ?? [],
+    starter: boards?.starter ?? [],
   };
 }
 

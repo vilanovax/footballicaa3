@@ -4134,13 +4134,7 @@ button {
 }
 
 .login-brand .brand-build {
-  align-self: center;
-  margin-bottom: 0;
-  font-size: 0.7rem;
-  padding: 0.18rem 0.5rem;
-  border-color: rgba(105, 221, 160, 0.4);
-  background: rgba(0, 0, 0, 0.45);
-  box-shadow: 0 0 12px rgba(105, 221, 160, 0.15);
+  display: none;
 }
 
 /* —— Login (/prototype/login) —— */
@@ -4221,12 +4215,58 @@ button {
     drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
 }
 
+.login-brand-title {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #eef4fa;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
 .login-brand-otp-hint {
-  margin-top: 0.65rem;
+  margin-top: 0.35rem;
   font-size: 0.72rem;
   font-weight: 800;
   color: rgba(210, 224, 232, 0.88);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.login-resend {
+  display: flex;
+  min-height: 2.5rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: rgba(105, 221, 160, 0.95);
+}
+
+.login-resend:disabled {
+  color: rgba(158, 176, 196, 0.75);
+}
+
+.login-change-phone {
+  display: flex;
+  min-height: 2.65rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(61, 82, 107, 0.65);
+  background: rgba(10, 16, 24, 0.35);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: rgba(210, 224, 232, 0.88);
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.login-change-phone:hover {
+  border-color: rgba(105, 221, 160, 0.35);
+  background: rgba(18, 28, 40, 0.55);
+  color: #eef4fa;
 }
 
 .login-card {
@@ -4277,6 +4317,10 @@ button {
   gap: 0.75rem;
 }
 
+.login-form-otp {
+  gap: 0.65rem;
+}
+
 .login-label {
   display: flex;
   align-items: baseline;
@@ -4295,6 +4339,7 @@ button {
 
 .login-phone-field {
   display: flex;
+  direction: ltr;
   align-items: stretch;
   overflow: hidden;
   border-radius: 0.95rem;
@@ -4310,14 +4355,16 @@ button {
 
 .login-phone-flag {
   display: inline-flex;
-  min-width: 3.1rem;
+  flex-shrink: 0;
+  min-width: 3.25rem;
   align-items: center;
   justify-content: center;
-  border-inline-end: 1px solid rgba(61, 82, 107, 0.7);
+  border-right: 1px solid rgba(61, 82, 107, 0.7);
   background: rgba(105, 221, 160, 0.08);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 900;
   color: #69dda0;
+  letter-spacing: 0.02em;
 }
 
 .login-input {
@@ -4330,6 +4377,17 @@ button {
   font-weight: 800;
   color: #f2f5f3;
   outline: none;
+}
+
+.login-input-phone {
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.login-input-phone::placeholder {
+  letter-spacing: 0.04em;
+  color: rgba(158, 176, 196, 0.55);
+  opacity: 1;
 }
 
 .login-input-otp {
@@ -4346,26 +4404,6 @@ button {
 .login-input-otp:focus {
   border-color: rgba(105, 221, 160, 0.55);
   box-shadow: 0 0 0 3px rgba(105, 221, 160, 0.12);
-}
-
-.login-otp-dots {
-  display: flex;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
-.login-otp-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  background: rgba(61, 82, 107, 0.9);
-  transition: background 140ms ease, transform 140ms ease;
-}
-
-.login-otp-dot.is-on {
-  background: #69dda0;
-  transform: scale(1.15);
-  box-shadow: 0 0 8px rgba(105, 221, 160, 0.45);
 }
 
 .login-cta {
@@ -4417,6 +4455,38 @@ button {
   font-size: 0.75rem;
   font-weight: 900;
   color: #69dda0;
+}
+
+.login-dev-hint-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.login-dev-hint-btn:hover {
+  border-color: rgba(105, 221, 160, 0.5);
+  background: rgba(105, 221, 160, 0.16);
+}
+
+.login-dev-hint-btn:active {
+  transform: scale(0.985);
+}
+
+.login-dev-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.35rem;
+  border: 1px solid rgba(105, 221, 160, 0.45);
+  background: rgba(10, 16, 24, 0.55);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #9aefc0;
 }
 
 .login-hint-quiet {

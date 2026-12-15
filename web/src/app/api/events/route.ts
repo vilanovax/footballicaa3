@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import {
+  ANON_PRODUCT_EVENTS,
   CLIENT_PRODUCT_EVENTS,
   recordProductEvent,
   sanitizeEventProps,
@@ -12,10 +13,6 @@ export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
     const user = await getSessionUser();
-    if (!user) {
-      return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
-    }
-    rateLimitOrThrow(userOrIpKey("product-event", req, user.id), 40, 60_000);
 
     const body = (await req.json()) as { name?: string; props?: unknown };
     const name = body.name ?? "";
@@ -23,9 +20,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "رویداد نامعتبر" }, { status: 400 });
     }
 
+    if (!user && !ANON_PRODUCT_EVENTS.has(name)) {
+      return NextResponse.json({ ok: false, error: "وارد شو" }, { status: 401 });
+    }
+
+    rateLimitOrThrow(userOrIpKey("product-event", req, user?.id), 40, 60_000);
+
     await recordProductEvent({
       name,
-      userId: user.id,
+      userId: user?.id ?? null,
       props: sanitizeEventProps(body.props),
     });
     return NextResponse.json({ ok: true });

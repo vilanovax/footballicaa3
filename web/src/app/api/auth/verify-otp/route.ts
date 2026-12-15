@@ -10,11 +10,14 @@ import {
 } from "@/lib/auth";
 import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
 import { getGameConfig } from "@/lib/game-config";
+import { claimWelcomeReward } from "@/lib/onboarding";
+import { ENTRY_AB_COOKIE, isEntryAbVariant } from "@/lib/entry-ab";
 import {
   isPlaceholderDisplayName,
   maskPhone,
   ONBOARDING_SKIP_COOKIE,
 } from "@/lib/phone-mask";
+import { recordProductEvent } from "@/lib/product-events";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -28,9 +31,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = (await req.json()) as { phone?: string; otp?: string };
+    const body = (await req.json()) as {
+      phone?: string;
+      otp?: string;
+      demoId?: string;
+    };
     const phone = normalizePhone(body.phone ?? "");
     const otp = (body.otp ?? "").trim();
+    const demoId =
+      typeof body.demoId === "string" && body.demoId.trim().length >= 8
+        ? body.demoId.trim().slice(0, 64)
+        : null;
 
     if (!isValidIranMobile(phone)) {
       return NextResponse.json({ ok: false, error: "شماره نامعتبر" }, { status: 400 });
@@ -92,6 +103,26 @@ export async function POST(req: Request) {
     const { token, expiresAt } = await createSession(user.id);
     await setSessionCookie(token, expiresAt);
 
+    const jarEarly = await cookies();
+    const entryCookie = jarEarly.get(ENTRY_AB_COOKIE)?.value;
+    if (isNewUser && isEntryAbVariant(entryCookie) && !user.entryVariant) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { entryVariant: entryCookie },
+      });
+    }
+
+    let welcomeReward: { xp: number; money: number; coin: number } | null = null;
+    let welcomeRewardClaimed = false;
+    if (demoId) {
+      const claim = await claimWelcomeReward({ userId: user.id, demoId });
+      welcomeRewardClaimed = claim.claimed;
+      welcomeReward = claim.reward;
+      if (claim.claimed) {
+        user = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      }
+    }
+
     const needsOnboarding =
       isNewUser || isPlaceholderDisplayName(user.displayName);
 
@@ -101,10 +132,23 @@ export async function POST(req: Request) {
       jar.delete(ONBOARDING_SKIP_COOKIE);
     }
 
+    await recordProductEvent({
+      name: "otp_success",
+      userId: user.id,
+      props: {
+        isNewUser,
+        source: demoId ? "demo" : "login",
+        ...(demoId ? { demoId: demoId.slice(0, 80) } : {}),
+        ...(isEntryAbVariant(entryCookie) ? { variant: entryCookie } : {}),
+      },
+    });
+
     return NextResponse.json({
       ok: true,
       isNewUser,
       needsOnboarding,
+      welcomeRewardClaimed,
+      welcomeReward,
       user: {
         id: user.id,
         phoneMasked: maskPhone(user.phone),

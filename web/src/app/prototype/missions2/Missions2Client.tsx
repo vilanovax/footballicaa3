@@ -17,7 +17,7 @@ type MissionItem = {
   code: string;
   title: string;
   hint: string;
-  period: "daily" | "weekly";
+  period: "daily" | "weekly" | "starter";
   metric?: string;
   progress: number;
   target: number;
@@ -80,6 +80,9 @@ const METRIC_PLAY: Record<string, { href: string; label: string }> = {
   correct_answers: { href: "/prototype/play", label: "بازی جدید" },
   category_correct: { href: "/prototype/solo", label: "سولو" },
   category_round_win: { href: "/prototype/arena?mode=tactical", label: "دوئل تاکتیک" },
+  duel_match: { href: "/prototype/play", label: "دوئل" },
+  favorite_club: { href: "/prototype/onboarding?next=/prototype/missions2", label: "انتخاب تیم" },
+  return_day: { href: "/prototype/home2", label: "خانه" },
 };
 
 function missionKind(mission: MissionItem): MissionKind {
@@ -409,9 +412,12 @@ function ActiveRow({
 export default function Missions2Client({ initial }: { initial: MissionsBootstrap }) {
   const router = useRouter();
   const seeded = initial.authed;
-  const [tab, setTab] = useState<"daily" | "weekly">("daily");
+  const [tab, setTab] = useState<"starter" | "daily" | "weekly">("daily");
   const [daily, setDaily] = useState<MissionItem[]>(() => initial.daily as MissionItem[]);
   const [weekly, setWeekly] = useState<MissionItem[]>(() => initial.weekly as MissionItem[]);
+  const [starter, setStarter] = useState<MissionItem[]>(
+    () => (initial.starter as MissionItem[]) ?? [],
+  );
   const [showClaimed, setShowClaimed] = useState(false);
   const [showAllActive, setShowAllActive] = useState(false);
   const [error, setError] = useState("");
@@ -434,6 +440,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
         claimable?: number;
         daily?: MissionItem[];
         weekly?: MissionItem[];
+        starter?: MissionItem[];
       };
       if (res.status === 401) {
         router.push("/prototype/login");
@@ -446,12 +453,15 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       setError("");
       setDaily(data.daily ?? []);
       setWeekly(data.weekly ?? []);
+      setStarter(data.starter ?? []);
       const claimable =
         typeof data.claimable === "number"
           ? data.claimable
-          : [...(data.daily ?? []), ...(data.weekly ?? [])].filter(
-              (m) => m.done && !m.claimed,
-            ).length;
+          : [
+              ...(data.daily ?? []),
+              ...(data.weekly ?? []),
+              ...(data.starter ?? []),
+            ].filter((m) => m.done && !m.claimed).length;
       publishClaimable(claimable);
     } catch {
       setError("اتصال برقرار نشد");
@@ -469,20 +479,33 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
   }, [refresh, seeded]);
 
   useEffect(() => {
-    const seedClaimable = [...(initial.daily as MissionItem[]), ...(initial.weekly as MissionItem[])].filter(
-      (m) => getState(m) === "claimable",
-    ).length;
+    const seedClaimable = [
+      ...(initial.daily as MissionItem[]),
+      ...(initial.weekly as MissionItem[]),
+      ...((initial.starter as MissionItem[]) ?? []),
+    ].filter((m) => getState(m) === "claimable").length;
     if (seeded) publishClaimable(seedClaimable);
-  }, [initial.daily, initial.weekly, seeded]);
+  }, [initial.daily, initial.weekly, initial.starter, seeded]);
 
   useEffect(() => {
+    if (tab === "starter") {
+      setResetLabel("مادام‌العمر · یک‌بار");
+      return;
+    }
     const tick = () => setResetLabel(formatPeriodResetRemaining(tab, new Date(), faNum));
     tick();
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, [tab]);
 
-  const source = tab === "daily" ? daily : weekly;
+  const [starterTabSeeded, setStarterTabSeeded] = useState(false);
+  useEffect(() => {
+    if (starterTabSeeded || starter.length === 0) return;
+    if (starter.some((m) => getState(m) !== "claimed")) setTab("starter");
+    setStarterTabSeeded(true);
+  }, [starter, starterTabSeeded]);
+
+  const source = tab === "starter" ? starter : tab === "daily" ? daily : weekly;
   const items = useMemo(() => sortMissions(source), [source]);
   const claimable = useMemo(
     () => items.filter((m) => getState(m) === "claimable"),
@@ -562,9 +585,33 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
       <div
-        className="grid grid-cols-2 gap-1 rounded-xl border border-border/50 bg-bg/40 p-1"
+        className={`grid gap-1 rounded-xl border border-border/50 bg-bg/40 p-1 ${
+          starter.length > 0 ? "grid-cols-3" : "grid-cols-2"
+        }`}
         role="tablist"
       >
+        {starter.length > 0 ? (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "starter"}
+            onClick={() => {
+              setTab("starter");
+              setShowClaimed(false);
+              setShowAllActive(false);
+            }}
+            className={`min-h-11 rounded-lg text-sm font-black ${
+              tab === "starter" ? "bg-rating text-bg" : "text-secondary"
+            }`}
+          >
+            شروع
+            {starter.filter((m) => getState(m) === "claimable").length > 0 ? (
+              <span className="ms-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-bg/25 px-1 text-[9px]">
+                {faNum(starter.filter((m) => getState(m) === "claimable").length)}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
         <button
           type="button"
           role="tab"

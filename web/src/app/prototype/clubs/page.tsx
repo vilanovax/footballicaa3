@@ -103,7 +103,15 @@ export default function ClubsPathPage() {
         setClubs(data.clubs ?? []);
         setShowcase(data.showcase ?? []);
         if (data.clubs?.length) {
-          const pick = data.clubs.find((c) => !c.completed) ?? data.clubs[0]!;
+          const hash =
+            typeof window !== "undefined"
+              ? decodeURIComponent(window.location.hash.replace(/^#/, ""))
+              : "";
+          const fromHash = hash
+            ? data.clubs.find((c) => c.slug === hash)
+            : null;
+          const pick =
+            fromHash ?? data.clubs.find((c) => !c.completed) ?? data.clubs[0]!;
           setSelected(pick.slug);
         }
       } catch {

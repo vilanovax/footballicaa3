@@ -32,8 +32,9 @@ export function tehranDayStart(now = new Date()) {
   return tehranMidnightUtc(y, m, d);
 }
 
-/** ISO-like week key in Tehran calendar day. */
+/** ISO-like week key in Tehran calendar day. Lifetime key for starter onboarding. */
 export function periodKeyFor(period: string, now = new Date()) {
+  if (period === "starter") return "starter";
   const { y, m, d } = tehranParts(now);
   if (period === "weekly") {
     const utc = Date.UTC(y, m - 1, d);
