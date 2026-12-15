@@ -102,6 +102,7 @@ model User {
   clubBadges    PlayerClubBadge[]
   clubProgress  PlayerClubProgress[]
   shopEvents    ShopLifelineEvent[]
+  productEvents ProductEvent[]
 
   @@index([isActive])
   @@index([ratingClassic])
@@ -418,6 +419,24 @@ model GameConfig {
  * action: BUY | USE | GRANT | ADMIN_ADJUST
  * kind: skip | eliminate | extra_life
  */
+/**
+ * Product funnel events for the home pass.
+ * name: home_primary_click | home_play_start | duel_complete
+ */
+model ProductEvent {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  matchId   String?
+  props     Json?
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+  @@index([userId, createdAt])
+  @@index([matchId])
+}
+
 model ShopLifelineEvent {
   id        String   @id @default(cuid())
   userId    String

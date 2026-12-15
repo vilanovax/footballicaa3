@@ -1,10 +1,8 @@
 "use client";
 
 /**
- * home2 vs home:
- * - home = dense dashboard (many CTAs)
- * - home2 = one next-action lobby; secondary lanes stay quiet
- * Fold: live your-turn duels OR Daily Challenge. Compact Daily when duels exist.
+ * Ship home. One next action: a your-turn duel, otherwise the daily challenge.
+ * Daily stays compact while a duel is on screen.
  */
 
 import Link from "next/link";
@@ -16,7 +14,8 @@ import { dailyMissions, type MissionItem } from "@/lib/prototype-data";
 import type { HomeBootstrap, MineBootstrap } from "@/lib/player-bootstrap";
 import type { RetentionStatus } from "@/lib/retention";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
-import { faNum } from "@/lib/fa-num";
+import { faNum, faSigned, NUM_FA_CLASS } from "@/lib/fa-num";
+import { trackProductEvent } from "@/lib/track-event";
 
 const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
 
@@ -41,9 +40,14 @@ type RetentionPayload = RetentionStatus & { ok?: boolean };
 type LiveTurn = {
   id: string;
   type: "Ranked" | "Friendly" | "Tactic" | "TacticRanked" | "CategoryRival" | "Mystery";
+  /** closed = deadline passed and the server will reject play or a new join. */
+  phase: "turn" | "wait" | "closed";
+  /** True when the other seat has no player yet. */
+  openSeat: boolean;
   opponent: string;
   opponentAvatarKey: string | null;
-  timeLeft: string;
+  /** Null when no time remains. Playable turns omit it; closed uses matchStatus. */
+  timeLeft: string | null;
   hoursLeft: number;
   matchStatus: string;
   arenaHref: string;
@@ -59,16 +63,69 @@ type MinePayload = {
     ruleVersion?: string;
     yourTurn: boolean;
     waiting: boolean;
+    status?: string;
     opponentName: string;
     opponentAvatarKey?: string | null;
+    deadlineAt?: string | Date | null;
     hoursLeft: number;
     timeLeftLabel: string;
   }[];
 };
 
+function seatIsOpen(name: string) {
+  const trimmed = name.trim();
+  return !trimmed || trimmed.includes("انتظار") || trimmed.includes("ناشناس");
+}
+
+function remainingHours(deadlineAt?: string | Date | null, fallback = 24) {
+  if (!deadlineAt) return fallback;
+  const ms = new Date(deadlineAt).getTime() - Date.now();
+  if (!Number.isFinite(ms)) return fallback;
+  return Math.max(0, ms / 3_600_000);
+}
+
+/** Persian words. The shared API label stays on the frozen home. */
+function liveTimeLabel(hours: number): string | null {
+  if (hours <= 0) return null;
+  if (hours < 1) {
+    const minutes = Math.max(1, Math.round(hours * 60));
+    return `${faNum(minutes)} دقیقه`;
+  }
+  if (hours < 24) return `${faNum(Math.floor(hours))} ساعت`;
+  const days = Math.floor(hours / 24);
+  const rest = Math.floor(hours % 24);
+  if (rest > 0) return `${faNum(days)} روز و ${faNum(rest)} ساعت`;
+  return `${faNum(days)} روز`;
+}
+
+/**
+ * Same gates as accept/expire: a waiting invite is over, and a tactical
+ * YOUR_TURN past the deadline is expired on open. A PLAYING turn is still yours.
+ */
+function inviteClosed(status: string | undefined, ruleVersion: string | undefined, hours: number) {
+  if (hours > 0) return false;
+  if (status === "CREATED" || status === "WAITING") return true;
+  return Boolean(ruleVersion?.startsWith("tactical") && status === "YOUR_TURN");
+}
+
+function phaseRank(phase: LiveTurn["phase"]) {
+  if (phase === "turn") return 0;
+  if (phase === "wait") return 1;
+  return 2;
+}
+
+function duelModeTitle(type: LiveTurn["type"], rankedMystery: boolean) {
+  if (type === "Mystery") return rankedMystery ? "من کی‌ام؟ رتبه‌ای" : "من کی‌ام؟";
+  if (type === "TacticRanked") return "تاکتیک رتبه‌ای";
+  if (type === "Tactic") return "تاکتیک";
+  if (type === "CategoryRival") return "دربی دسته";
+  if (type === "Ranked") return "رتبه‌ای";
+  return "دوستانه";
+}
+
 function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): LiveTurn[] {
   return (data?.items ?? [])
-    .filter((d) => d.yourTurn)
+    .filter((d) => d.yourTurn || d.waiting)
     .map((d) => {
       const ranked = d.kind === "RANKED_DUEL";
       const tactical = d.ruleVersion?.startsWith("tactical");
@@ -85,49 +142,47 @@ function turnsFromMine(data: Pick<MinePayload, "items"> | null | undefined): Liv
               : ranked
                 ? "Ranked"
                 : "Friendly";
-      if (type === "Mystery") {
-        return {
-          id: d.matchId,
-          type,
-          opponent: d.opponentName,
-          opponentAvatarKey: d.opponentAvatarKey ?? null,
-          timeLeft: d.timeLeftLabel,
-          hoursLeft: d.hoursLeft,
-          matchStatus: ranked ? "نوبت شما · من کی هستم؟ رتبه‌ای" : "نوبت شما · من کی هستم؟",
-          arenaHref: `/prototype/mystery?matchId=${d.matchId}`,
-        };
-      }
-      const arenaMode =
-        type === "TacticRanked"
-          ? "tactical-ranked"
-          : type === "Tactic"
-            ? "tactical"
-            : type === "CategoryRival"
-              ? "category-rival"
-              : type === "Ranked"
-                ? "ranked"
-                : "friendly";
+      const hours = remainingHours(d.deadlineAt, d.hoursLeft);
+      const closed = inviteClosed(d.status, d.ruleVersion, hours);
+      const phase: LiveTurn["phase"] = closed ? "closed" : d.yourTurn ? "turn" : "wait";
+      const title = duelModeTitle(type, ranked);
+      const playHref =
+        type === "Mystery"
+          ? `/prototype/mystery?matchId=${d.matchId}`
+          : `/prototype/arena?mode=${
+              type === "TacticRanked"
+                ? "tactical-ranked"
+                : type === "Tactic"
+                  ? "tactical"
+                  : type === "CategoryRival"
+                    ? "category-rival"
+                    : type === "Ranked"
+                      ? "ranked"
+                      : "friendly"
+            }&matchId=${d.matchId}`;
       return {
         id: d.matchId,
         type,
+        phase,
+        openSeat: seatIsOpen(d.opponentName),
         opponent: d.opponentName,
         opponentAvatarKey: d.opponentAvatarKey ?? null,
-        timeLeft: d.timeLeftLabel,
-        hoursLeft: d.hoursLeft,
+        timeLeft: phase === "closed" ? null : liveTimeLabel(hours),
+        hoursLeft: hours,
         matchStatus:
-          type === "TacticRanked"
-            ? "نوبت شما · تاکتیک رتبه‌ای"
-            : type === "Tactic"
-              ? "نوبت شما · تاکتیک"
-              : type === "CategoryRival"
-                ? "نوبت شما · دربی دسته"
-                : type === "Ranked"
-                  ? "نوبت شما · رتبه‌ای"
-                  : "نوبت شما · دوستانه",
-        arenaHref: `/prototype/arena?mode=${arenaMode}&matchId=${d.matchId}`,
+          phase === "closed"
+            ? "مهلت به پایان رسید"
+            : phase === "turn"
+              ? `نوبت تو، ${title}`
+              : `نوبت حریف، ${title}`,
+        arenaHref: phase === "turn" ? playHref : `/prototype/waiting?matchId=${d.matchId}`,
       };
     })
-    .sort((a, b) => a.hoursLeft - b.hoursLeft);
+    .sort((a, b) => {
+      const rank = phaseRank(a.phase) - phaseRank(b.phase);
+      if (rank !== 0) return rank;
+      return a.hoursLeft - b.hoursLeft;
+    });
 }
 
 function dailyFromBootstrap(daily: HomeBootstrap["daily"]): DailyPayload | null {
@@ -205,6 +260,28 @@ function writeClaimedIds(ids: string[]) {
   }
 }
 
+function FaAmount({ value }: { value: string }) {
+  return (
+    <span dir="ltr" className={`${NUM_FA_CLASS} inline-block px-0.5`}>
+      {value}
+    </span>
+  );
+}
+
+function RewardLine({ xp, coin }: { xp: number; coin: number }) {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1">
+      <FaAmount value={faSigned(xp)} />
+      <span>تجربه</span>
+      <span className="text-border" aria-hidden>
+        |
+      </span>
+      <FaAmount value={faSigned(coin)} />
+      <span>سکه</span>
+    </span>
+  );
+}
+
 function ClaimRow({
   mission,
   onClaim,
@@ -228,7 +305,7 @@ function ClaimRow({
   if (done) {
     return (
       <div className="border-t border-border/40 px-3 py-2 text-center text-[11px] font-black text-primary">
-        جایزه ثبت شد ✓
+        جایزه دریافت شد ✓
       </div>
     );
   }
@@ -239,16 +316,16 @@ function ClaimRow({
       <div className="min-w-0 flex-1">
         <div className="truncate text-[11px] font-black text-text">جایزه آماده</div>
         <div className="text-[10px] font-bold text-secondary">
-          +{mission.xp.toLocaleString("fa-IR")} تجربه · +{mission.coin.toLocaleString("fa-IR")} سکه
+          <RewardLine xp={mission.xp} coin={mission.coin} />
         </div>
       </div>
       <button
         type="button"
         onClick={handleClaim}
         disabled={busy}
-        className="rounded-lg border border-coin/45 bg-coin/15 px-2.5 py-1.5 text-[11px] font-black text-coin disabled:opacity-70"
+        className="rounded-full border border-coin/45 bg-coin/15 px-3 py-1.5 text-[11px] font-black text-coin disabled:opacity-70"
       >
-        {busy ? "…" : "ثبت"}
+        {busy ? "…" : "دریافت"}
       </button>
     </div>
   );
@@ -268,7 +345,7 @@ function hoursLeftLabel(resetsAt?: string) {
   if (!resetsAt) return null;
   const hours = Math.max(0, Math.ceil((new Date(resetsAt).getTime() - Date.now()) / 3_600_000));
   if (hours <= 0) return "به‌زودی ریست";
-  if (hours <= 6) return `${hours.toLocaleString("fa-IR")} ساعت تا ریست`;
+  if (hours <= 6) return `${faNum(hours)} ساعت تا ریست`;
   return null;
 }
 
@@ -316,12 +393,15 @@ function RetentionStrip({
   retention,
   busy,
   flash,
+  quietCheckIn,
   onCheckIn,
   onComeback,
 }: {
   retention: RetentionPayload | null;
   busy: boolean;
   flash: string | null;
+  /** A live your-turn duel is the only filled button. Check-in stays outline. */
+  quietCheckIn: boolean;
   onCheckIn: () => void;
   onComeback: () => void;
 }) {
@@ -330,16 +410,38 @@ function RetentionStrip({
   const canCheckIn = retention.canCheckIn;
   const comeback = retention.comeback?.available ? retention.comeback : null;
 
+  if (!canCheckIn && !comeback) {
+    return (
+      <section className="space-y-1.5" aria-label="ورود روزانه">
+        <div className="flex items-center gap-2 rounded-xl border border-border/45 bg-bg/35 px-3 py-1.5">
+          <span className="text-sm" aria-hidden>
+            🔥
+          </span>
+          <span className="text-[12px] font-black text-text">استریک ورود</span>
+          <FaAmount value={faNum(streak)} />
+          <span className="text-[11px] font-bold text-secondary">روز</span>
+          <span className="ms-auto text-[10px] font-black text-primary">✓ امروز</span>
+        </div>
+        {flash ? (
+          <p className="px-0.5 text-center text-[11px] font-black text-primary">{flash}</p>
+        ) : null}
+      </section>
+    );
+  }
+
   return (
     <section className="space-y-1.5" aria-label="ورود روزانه">
       {comeback ? (
         <div className="flex items-center gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-3 py-2.5">
           <div className="min-w-0 flex-1">
             <div className="text-[12px] font-black text-text">خوش برگشتی</div>
-            <div className="text-[10px] font-bold text-secondary">
-              {comeback.gapDays.toLocaleString("fa-IR")}+ روز نبودی · +
-              {comeback.reward.xp.toLocaleString("fa-IR")} تجربه · +
-              {comeback.reward.coin.toLocaleString("fa-IR")} سکه
+            <div className="inline-flex flex-wrap items-center gap-x-1 text-[10px] font-bold text-secondary">
+              <FaAmount value={faNum(comeback.gapDays)} />
+              <span>روز نبودی</span>
+              <span className="mx-1 text-border" aria-hidden>
+                |
+              </span>
+              <RewardLine xp={comeback.reward.xp} coin={comeback.reward.coin} />
             </div>
           </div>
           <button
@@ -355,16 +457,30 @@ function RetentionStrip({
 
       <div className="flex items-center gap-2 rounded-2xl border border-border/55 bg-linear-to-l from-elevated/80 to-bg/40 px-3 py-2">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-fan/40 bg-fan/10 text-sm font-black text-fan">
-          🔥{streak.toLocaleString("fa-IR")}
+          🔥{faNum(streak)}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[12px] font-black text-text">
-            استریک ورود · {streak.toLocaleString("fa-IR")} روز
+          <div className="flex flex-wrap items-center gap-x-1 text-[12px] font-black text-text">
+            <span>استریک ورود</span>
+            <FaAmount value={faNum(streak)} />
+            <span>روز</span>
           </div>
-          <div className="truncate text-[10px] font-bold text-secondary">
-            {canCheckIn
-              ? `جایزه امروز · +${retention.checkInReward.xp.toLocaleString("fa-IR")} تجربه · +${retention.checkInReward.coin.toLocaleString("fa-IR")} سکه`
-              : `رکورد ${retention.streakBest.toLocaleString("fa-IR")} · فردا ادامه بده`}
+          <div className="text-[10px] font-bold text-secondary">
+            {canCheckIn ? (
+              <span className="inline-flex flex-wrap items-center gap-x-1">
+                <span>جایزه امروز</span>
+                <RewardLine
+                  xp={retention.checkInReward.xp}
+                  coin={retention.checkInReward.coin}
+                />
+              </span>
+            ) : (
+              <span className="inline-flex flex-wrap items-center gap-x-1">
+                <span>رکورد</span>
+                <FaAmount value={faNum(retention.streakBest)} />
+                <span>روز. فردا ادامه بده</span>
+              </span>
+            )}
           </div>
         </div>
         {canCheckIn ? (
@@ -372,9 +488,13 @@ function RetentionStrip({
             type="button"
             disabled={busy}
             onClick={onCheckIn}
-            className="game-btn-gold h-9 shrink-0 px-3 text-[11px] disabled:opacity-50"
+            className={
+              quietCheckIn
+                ? "h-9 shrink-0 rounded-xl border border-coin/40 px-3 text-[11px] font-black text-coin disabled:opacity-50"
+                : "game-btn-gold h-9 shrink-0 px-3 text-[11px] disabled:opacity-50"
+            }
           >
-            چک‌این
+            دریافت
           </button>
         ) : (
           <span className="shrink-0 rounded-lg border border-primary/35 bg-primary/10 px-2 py-1 text-[10px] font-black text-primary">
@@ -393,9 +513,11 @@ function RetentionStrip({
 function DailyHero({
   daily,
   pulse,
+  onPlay,
 }: {
   daily: DailyPayload | null;
   pulse?: boolean;
+  onPlay?: () => void;
 }) {
   const done = Boolean(daily?.completed);
   const playing = daily?.attempt?.status === "PLAYING";
@@ -474,10 +596,16 @@ function DailyHero({
       {done ? (
         <div className="relative z-10 space-y-2">
           <div className="rounded-xl border border-primary/35 bg-primary/10 px-3 py-2.5 text-center text-xs font-black text-primary">
-            چالش امروز ثبت شد
-            {typeof daily?.attempt?.score === "number"
-              ? ` · امتیاز ${daily.attempt.score.toLocaleString("fa-IR")}`
-              : ""}
+            چالش امروز انجام شد
+            {typeof daily?.attempt?.score === "number" ? (
+              <>
+                <span className="mx-1 text-primary/40" aria-hidden>
+                  |
+                </span>
+                <span>امتیاز</span>
+                <FaAmount value={faNum(daily.attempt.score)} />
+              </>
+            ) : null}
           </div>
           <Link
             href="/prototype/rankings2"
@@ -489,6 +617,7 @@ function DailyHero({
       ) : (
         <GoldButton
           href={playHref}
+          onClick={onPlay}
           className={`relative z-10 ${pulse ? "home-cta-pulse" : ""}`}
         >
           {playing ? "ادامه چالش · الان" : "شروع چالش امروز"}
@@ -499,65 +628,212 @@ function DailyHero({
   );
 }
 
-function CapacityDots({ filled, max }: { filled: number; max: number }) {
-  const slots = Array.from({ length: Math.max(1, max) }, (_, i) => i < filled);
+function duelTone(type: LiveTurn["type"]) {
+  if (type === "TacticRanked") return "is-tactic-ranked";
+  if (type === "Ranked") return "is-ranked";
+  if (type === "Tactic") return "is-tactic";
+  if (type === "CategoryRival") return "is-rival";
+  return "is-friendly";
+}
+
+function duelModeLabel(d: LiveTurn) {
+  return duelModeTitle(d.type, d.matchStatus.includes("رتبه‌ای"));
+}
+
+function fighterLabelOf(d: LiveTurn) {
+  if (!d.openSeat) return d.opponent;
+  return d.phase === "turn" ? "جای حریف خالی" : "حریف ننشسته";
+}
+
+function DuelFeatured({
+  duel,
+  meName,
+  meAvatarKey,
+}: {
+  duel: LiveTurn;
+  meName: string;
+  meAvatarKey: string | null;
+}) {
+  const yours = duel.phase === "turn";
+  const urgent = yours && duel.hoursLeft > 0 && duel.hoursLeft <= 6;
+  const ranked = duel.type === "Ranked" || duel.type === "TacticRanked";
+  const label = fighterLabelOf(duel);
+
   return (
-    <div className="flex items-center gap-1" aria-hidden>
-      {slots.map((on, i) => (
+    <Link
+      href={duel.arenaHref}
+      onClick={() => {
+        const props = { cta: yours ? "continue_duel" : "view_duel", hadYourTurn: yours, mode: duel.type };
+        trackProductEvent("home_primary_click", props);
+        if (yours) trackProductEvent("home_play_start", props);
+      }}
+      className={`home-duel-card is-stacked ${yours ? "is-primary" : "is-secondary"} ${duelTone(duel.type)} ${
+        urgent ? "is-urgent" : ""
+      }`}
+    >
+      <div className="home-duel-pitch" aria-hidden />
+      <div className="relative z-10 mb-1.5 flex items-center justify-between gap-2">
+        <span className="home-duel-mode">{duelModeLabel(duel)}</span>
+        {urgent ? (
+          <span className="rounded-md bg-danger/25 px-1.5 py-0.5 text-[10px] font-black text-danger">
+            فوری
+          </span>
+        ) : (
+          <span className="text-[10px] font-bold text-secondary/80">
+            {duel.phase === "closed" ? "مهلت تمام" : yours ? "نوبت تو" : "نوبت حریف"}
+          </span>
+        )}
+      </div>
+
+      <div className="home-duel-vs relative z-10">
+        <div className="home-duel-fighter">
+          <PlayerAvatar
+            name={meName}
+            avatarKey={meAvatarKey}
+            size="sm"
+            className="mx-auto rounded-full!"
+          />
+          <div className="mt-1 text-[10px] font-black text-text">شما</div>
+        </div>
+        <div className="home-duel-fighter">
+          {duel.openSeat ? (
+            <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-secondary/45 text-xs font-black text-secondary">
+              ?
+            </div>
+          ) : (
+            <PlayerAvatar
+              name={duel.opponent}
+              avatarKey={duel.opponentAvatarKey}
+              size="sm"
+              className={`mx-auto rounded-full! ${
+                ranked
+                  ? "border-rating/60! shadow-[0_0_18px_rgba(145,183,237,0.28)]"
+                  : "border-coin/60! shadow-[0_0_18px_rgba(232,196,95,0.28)]"
+              }`}
+              ring={false}
+            />
+          )}
+          <div
+            className={`mx-auto mt-1 max-w-24 text-center text-[10px] font-bold text-secondary ${
+              duel.openSeat ? "leading-tight" : "truncate"
+            }`}
+          >
+            {label}
+          </div>
+        </div>
+      </div>
+
+      {duel.phase === "closed" || duel.timeLeft ? (
+        <div className="relative z-10 mt-1.5 flex items-center justify-center gap-2 text-[11px] font-bold">
+          {duel.phase === "closed" ? (
+            <span className="text-text/90">{duel.matchStatus}</span>
+          ) : null}
+          {duel.timeLeft ? (
+            <span className={`inline-flex items-center gap-1 ${urgent ? "text-danger" : "text-secondary"}`}>
+              <ClockIcon />
+              {duel.timeLeft}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      {yours ? (
+        <span className="game-btn-emerald home-cta-pulse relative z-10 mt-2 flex h-11 w-full items-center justify-center text-sm">
+          ادامه دوئل
+        </span>
+      ) : (
+        <span className="relative z-10 mt-2 flex h-10 w-full items-center justify-center rounded-xl border border-border/60 bg-elevated/80 text-xs font-black text-secondary">
+          مشاهده
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function DuelRow({ duel }: { duel: LiveTurn }) {
+  const yours = duel.phase === "turn";
+  const urgent = yours && duel.hoursLeft > 0 && duel.hoursLeft <= 6;
+  return (
+    <Link
+      href={duel.arenaHref}
+      onClick={() => {
+        if (!yours) return;
+        trackProductEvent("home_play_start", {
+          cta: "duel_row",
+          hadYourTurn: true,
+          mode: duel.type,
+        });
+      }}
+      className="flex min-h-11 items-center gap-2 rounded-xl border border-border/55 bg-elevated/35 px-2.5 py-2"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[11px] font-black text-text">{duelModeLabel(duel)}</span>
+        <span className="block truncate text-[10px] font-bold text-secondary">
+          {duel.phase === "closed" ? (
+            "مهلت به پایان رسید"
+          ) : (
+            <>
+              {yours ? "نوبت تو" : "نوبت حریف"}
+              <span className="px-1 text-border">|</span>
+              {fighterLabelOf(duel)}
+            </>
+          )}
+        </span>
+      </span>
+      {duel.timeLeft ? (
         <span
-          key={i}
-          className={`flex h-5 w-5 items-center justify-center rounded-md border ${
-            on
-              ? "border-primary/50 bg-primary/20 text-primary"
-              : "border-border/70 bg-bg/50 text-secondary/35"
+          className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-black ${
+            urgent ? "text-danger" : "text-secondary"
           }`}
         >
-          {on ? <SwordsIcon className="h-2.5 w-2.5" /> : <span className="h-1 w-1 rounded-full bg-current" />}
+          <ClockIcon />
+          {duel.timeLeft}
         </span>
-      ))}
-    </div>
+      ) : null}
+      <span
+        className={`shrink-0 text-[11px] font-black ${yours ? "text-primary" : "text-secondary"}`}
+      >
+        {yours ? "ادامه" : "مشاهده"}
+      </span>
+    </Link>
   );
 }
 
 function DuelHero({
   yourTurn,
-  activeDuels,
-  maxDuels,
   meName,
   meAvatarKey,
 }: {
   yourTurn: LiveTurn[];
-  activeDuels: number;
-  maxDuels: number;
   meName: string;
   meAvatarKey: string | null;
 }) {
   const sorted = useMemo(
-    () => yourTurn.slice().sort((a, b) => a.hoursLeft - b.hoursLeft),
+    () =>
+      yourTurn.slice().sort((a, b) => {
+        const rank = phaseRank(a.phase) - phaseRank(b.phase);
+        if (rank !== 0) return rank;
+        return a.hoursLeft - b.hoursLeft;
+      }),
     [yourTurn],
   );
+  const turnCount = sorted.filter((d) => d.phase === "turn").length;
+  const waitCount = sorted.filter((d) => d.phase === "wait").length;
+  const heading = turnCount > 0 ? "نوبت تو" : waitCount > 0 ? "نوبت حریف" : "مهلت تمام";
+  const badgeCount = turnCount > 0 ? turnCount : waitCount > 0 ? waitCount : sorted.length;
 
   return (
     <section>
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-rating/40 bg-rating/20 text-rating">
-            <SwordsIcon />
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="text-sm font-black text-text">{heading}</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
+              turnCount > 0 ? "home-badge-pulse bg-danger text-bg" : "bg-elevated text-secondary"
+            }`}
+          >
+            {faNum(badgeCount)}
           </span>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-black text-text">نوبت تو</span>
-              <span className="home-badge-pulse rounded-full bg-danger px-2 py-0.5 text-[10px] font-black text-bg">
-                {sorted.length.toLocaleString("fa-IR")}
-              </span>
-            </div>
-            <div className="mt-1 flex items-center gap-2">
-              <CapacityDots filled={activeDuels} max={maxDuels} />
-              <span className="text-[10px] font-bold text-secondary">
-                {activeDuels.toLocaleString("fa-IR")}/{maxDuels.toLocaleString("fa-IR")}
-              </span>
-            </div>
-          </div>
         </div>
         <Link
           href="/prototype/play"
@@ -567,124 +843,30 @@ function DuelHero({
         </Link>
       </div>
 
-      <div className="relative max-w-full overflow-x-hidden">
-        <div className="rail-x flex gap-2 overflow-x-auto px-0.5 pb-1 pe-5 no-scrollbar">
-          {sorted.map((d, i) => {
-            const isRanked = d.type === "Ranked" || d.type === "TacticRanked";
-            const isTactic = d.type === "Tactic" || d.type === "TacticRanked";
-            const isRival = d.type === "CategoryRival";
-            const urgent = d.hoursLeft <= 6;
-            const primary = i === 0;
-            const modeLabel =
-              d.type === "TacticRanked"
-                ? "تاکتیک رتبه‌ای"
-                : d.type === "Tactic"
-                  ? "تاکتیک"
-                  : d.type === "CategoryRival"
-                    ? "دربی دسته"
-                    : d.type === "Ranked"
-                      ? "رتبه‌ای"
-                      : "دوستانه";
+      {sorted[0] ? (
+        <DuelFeatured
+          duel={sorted[0]}
+          meName={meName}
+          meAvatarKey={meAvatarKey}
+        />
+      ) : null}
 
-            return (
-              <Link
-                key={d.id}
-                href={d.arenaHref}
-                className={`home-duel-card ${primary ? "is-primary" : "is-secondary"} ${
-                  d.type === "TacticRanked"
-                    ? "is-tactic-ranked"
-                    : isRanked
-                      ? "is-ranked"
-                      : isTactic
-                        ? "is-tactic"
-                        : isRival
-                          ? "is-rival"
-                          : "is-friendly"
-                } ${urgent ? "is-urgent" : ""}`}
-              >
-                <div className="home-duel-pitch" aria-hidden />
-                <div className="relative z-10 mb-2.5 flex items-center justify-between gap-2">
-                  <span className="home-duel-mode">{modeLabel}</span>
-                  {urgent && primary ? (
-                    <span className="rounded-md bg-danger/25 px-1.5 py-0.5 text-[10px] font-black text-danger">
-                      فوری
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-bold text-secondary/80">نوبت تو</span>
-                  )}
-                </div>
-
-                <div className="home-duel-vs relative z-10">
-                  <div className="home-duel-fighter">
-                    <PlayerAvatar
-                      name={meName}
-                      avatarKey={meAvatarKey}
-                      size="md"
-                      className="mx-auto rounded-full!"
-                    />
-                    <div className="mt-1.5 text-[10px] font-black text-text">شما</div>
-                  </div>
-                  <div className="waiting-vs-badge shrink-0" aria-hidden>
-                    در برابر
-                  </div>
-                  <div className="home-duel-fighter">
-                    <PlayerAvatar
-                      name={d.opponent}
-                      avatarKey={d.opponentAvatarKey}
-                      size="md"
-                      className={`mx-auto rounded-full! ${
-                        isRanked
-                          ? "border-rating/60! shadow-[0_0_18px_rgba(145,183,237,0.28)]"
-                          : "border-coin/60! shadow-[0_0_18px_rgba(232,196,95,0.28)]"
-                      }`}
-                      ring={false}
-                    />
-                    <div className="mx-auto mt-1.5 max-w-22 truncate text-[10px] font-bold text-secondary">
-                      {d.opponent}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="relative z-10 mt-2.5 flex items-center justify-center gap-2 text-[11px] font-bold">
-                  <span className="text-text/90">{d.matchStatus}</span>
-                  <span className="text-border" aria-hidden>
-                    ·
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 ${
-                      urgent ? "text-danger" : "text-secondary"
-                    }`}
-                  >
-                    <ClockIcon />
-                    {d.timeLeft}
-                  </span>
-                </div>
-
-                {primary ? (
-                  <span className="game-btn-emerald home-cta-pulse relative z-10 mt-3 flex h-12 w-full items-center justify-center text-sm">
-                    ادامه دوئل
-                  </span>
-                ) : (
-                  <span className="relative z-10 mt-3 flex h-10 w-full items-center justify-center rounded-xl border border-border/60 bg-elevated/80 text-xs font-black text-secondary">
-                    باز کردن
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+      {sorted.length > 1 ? (
+        <div className="mt-2 space-y-1.5">
+          <div className="px-0.5 text-[10px] font-black text-secondary">بقیه مسابقات</div>
+          {sorted.slice(1, 3).map((d) => (
+            <DuelRow key={d.id} duel={d} />
+          ))}
+          {sorted.length > 3 ? (
+            <Link
+              href="/prototype/play"
+              className="flex min-h-11 items-center justify-center text-[11px] font-black text-primary"
+            >
+              {faNum(sorted.length - 3)} مسابقهٔ دیگر در مرکز دوئل
+            </Link>
+          ) : null}
         </div>
-
-        {sorted.length > 1 ? (
-          <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
-            {sorted.map((d, i) => (
-              <span
-                key={d.id}
-                className={`h-1.5 rounded-full ${i === 0 ? "w-5 bg-primary" : "w-1.5 bg-border"}`}
-              />
-            ))}
-          </div>
-        ) : null}
-      </div>
+      ) : null}
     </section>
   );
 }
@@ -720,12 +902,14 @@ function LobbyExtras({
   return (
     <section className="overflow-hidden rounded-[20px] border border-border/55 bg-linear-to-b from-[#1c2a3c]/90 to-[#121c28]/95 shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
       <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
-        <span className="text-[10px] font-black tracking-wide text-secondary">لابی</span>
+        <span className="text-[10px] font-black tracking-wide text-secondary">بازی‌ها</span>
         <Link
           href="/prototype/rankings2"
-          className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-[10px] font-extrabold text-rating"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1.5 text-[10px] font-extrabold text-rating"
         >
-          رتبه {faNum(rating)} · {league}
+          <span>رتبه</span>
+          <FaAmount value={faNum(rating)} />
+          <span>{league}</span>
         </Link>
       </div>
 
@@ -738,7 +922,7 @@ function LobbyExtras({
             <ClassicEmblem className="h-4 w-4" />
           </div>
           <div className="text-[11px] font-black text-text">سولو</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">فیلتر · مود</div>
+          <div className="mt-0.5 text-[9px] font-bold text-secondary">تمرین موضوعی</div>
         </Link>
 
         {showDailyCompact ? (
@@ -759,7 +943,7 @@ function LobbyExtras({
                 dailyDone ? "text-secondary" : dailyUrgent ? "text-danger" : "text-coin"
               }`}
             >
-              {dailyDone ? "تمام" : dailyUrgent ?? "یادآوری · ۱ تلاش"}
+              {dailyDone ? "تمام" : dailyUrgent ?? "فقط یک تلاش"}
             </div>
           </Link>
         ) : (
@@ -771,7 +955,7 @@ function LobbyExtras({
               ?
             </div>
             <div className="text-[11px] font-black text-text">من کی‌ام؟</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">۵ معما · سرنخ</div>
+            <div className="mt-0.5 text-[9px] font-bold text-secondary">معما با سرنخ</div>
           </Link>
         )}
 
@@ -786,14 +970,12 @@ function LobbyExtras({
           </div>
           <div className="text-[11px] font-black text-text">مأموریت</div>
           <div className="mt-0.5 text-[9px] font-bold tabular-nums text-secondary">
-            {mission
-              ? `${mission.progress.toLocaleString("fa-IR")}/${mission.target.toLocaleString("fa-IR")}`
-              : "—"}
+            {mission ? `${faNum(mission.progress)} از ${faNum(mission.target)}` : "—"}
           </div>
         </Link>
       </div>
 
-      {showDailyCompact ? (
+      {showDailyCompact && dailyMode !== "mystery" ? (
         <Link
           href="/prototype/mystery"
           className="flex items-center gap-2 border-t border-border/40 px-3 py-2.5 transition active:bg-primary/5"
@@ -801,7 +983,7 @@ function LobbyExtras({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/35 bg-primary/10 text-[12px] font-black text-primary">
             ?
           </span>
-          <span className="flex-1 text-[11px] font-black text-text">من کی هستم؟</span>
+          <span className="flex-1 text-[11px] font-black text-text">من کی‌ام؟</span>
           <span className="text-[10px] font-bold text-secondary">معما با سرنخ ←</span>
         </Link>
       ) : null}
@@ -811,17 +993,35 @@ function LobbyExtras({
   );
 }
 
-function EmptyDuelsChip() {
+function EmptyDuelsInvite({ emphasize }: { emphasize: boolean }) {
   return (
     <Link
       href="/prototype/play"
-      className="flex items-center gap-2 rounded-xl border border-border/50 bg-bg/35 px-3 py-2"
+      onClick={() => {
+        const props = { cta: "start_duel", hadYourTurn: false };
+        if (emphasize) trackProductEvent("home_primary_click", props);
+        trackProductEvent("home_play_start", props);
+      }}
+      className="block rounded-2xl border border-rating/35 bg-linear-to-b from-[#1c2c3e] to-[#121c28] px-3.5 py-3"
     >
-      <span className="text-rating">
-        <SwordsIcon className="h-3.5 w-3.5" />
+      <div className="mb-2 flex items-center gap-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-rating/40 bg-rating/15 text-rating">
+          <SwordsIcon />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-black text-text">دوئل بازی نداری</span>
+          <span className="block text-[11px] font-bold text-secondary">یک حریف پیدا کن و مسابقه را شروع کن</span>
+        </span>
+      </div>
+      <span
+        className={
+          emphasize
+            ? "game-btn-emerald flex h-11 w-full items-center justify-center text-sm"
+            : "flex h-11 w-full items-center justify-center rounded-xl border border-primary/40 text-sm font-black text-primary"
+        }
+      >
+        شروع دوئل
       </span>
-      <span className="flex-1 text-[11px] font-black text-text">ساخت دوئل جدید</span>
-      <span className="text-[11px] font-extrabold text-primary">←</span>
     </Link>
   );
 }
@@ -843,13 +1043,18 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   const [yourTurn, setYourTurn] = useState<LiveTurn[]>(() =>
     turnsFromMine(initial.mine as MineBootstrap | null),
   );
-  const [activeDuels, setActiveDuels] = useState(initial.mine?.activeDuels ?? 0);
-  const [maxDuels, setMaxDuels] = useState(initial.mine?.maxDuels ?? 3);
   const [mineReady, setMineReady] = useState(hasServerMine);
+  const [preview, setPreview] = useState<"empty" | "wait" | null>(null);
 
   useEffect(() => {
     setClaimedIds(readClaimedIds());
     setClaimReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const value = new URLSearchParams(window.location.search).get("preview");
+    if (value === "empty" || value === "wait") setPreview(value);
   }, []);
 
   useEffect(() => {
@@ -869,8 +1074,6 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   }, [livePlayer?.needsOnboarding, router]);
 
   const applyMine = useCallback((data: MinePayload) => {
-    setActiveDuels(data.activeDuels ?? 0);
-    setMaxDuels(data.maxDuels ?? 3);
     setYourTurn(turnsFromMine(data));
     setMineReady(true);
   }, []);
@@ -956,8 +1159,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       const coin = data.reward?.coin ?? 0;
       setRetentionFlash(
         action === "comeback"
-          ? `برگشت ثبت شد · +${faNum(xp)} تجربه`
-          : `چک‌این · روز ${faNum(data.streak ?? 0)} · +${faNum(xp)} تجربه · +${faNum(coin)} سکه`,
+          ? `جایزه برگشت دریافت شد، ${faNum(xp)} تجربه`
+          : `روز ${faNum(data.streak ?? 0)} ثبت شد، ${faNum(xp)} تجربه و ${faNum(coin)} سکه`,
       );
       window.dispatchEvent(new Event("footballica-profile-updated"));
       await Promise.all([refreshRetention(), refreshLivePlayer()]);
@@ -968,7 +1171,22 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     }
   }
 
-  const hasDuels = yourTurn.length > 0;
+  const shownDuels =
+    preview === "empty"
+      ? []
+      : preview === "wait"
+        ? yourTurn.map((d) =>
+            d.phase === "closed"
+              ? d
+              : {
+                  ...d,
+                  phase: "wait" as const,
+                  matchStatus: d.matchStatus.replace("نوبت تو", "نوبت حریف"),
+                  arenaHref: `/prototype/waiting?matchId=${d.id}`,
+                },
+          )
+        : yourTurn;
+  const hasDuels = shownDuels.length > 0;
 
   const claimable = useMemo(() => {
     if (!claimReady) {
@@ -995,10 +1213,16 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
 
   return (
     <div className="space-y-3">
+      {preview ? (
+        <p className="rounded-lg border border-coin/30 bg-coin/10 px-2 py-1 text-center text-[10px] font-black text-coin">
+          پیش‌نمایش {preview === "empty" ? "بدون دوئل" : "نوبت حریف"}
+        </p>
+      ) : null}
       <RetentionStrip
         retention={retention}
         busy={retentionBusy}
         flash={retentionFlash}
+        quietCheckIn={shownDuels.some((d) => d.phase === "turn")}
         onCheckIn={() => void postRetention("checkin")}
         onComeback={() => void postRetention("comeback")}
       />
@@ -1007,14 +1231,20 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         <div className="h-44 animate-pulse rounded-3xl border border-border/40 bg-elevated/40" aria-hidden />
       ) : hasDuels ? (
         <DuelHero
-          yourTurn={yourTurn}
-          activeDuels={activeDuels}
-          maxDuels={maxDuels}
+          yourTurn={shownDuels}
           meName={livePlayer?.displayName?.trim() || "بازیکن"}
           meAvatarKey={livePlayer?.avatarKey ?? null}
         />
       ) : (
-        <DailyHero daily={daily} pulse />
+        <DailyHero
+          daily={daily}
+          pulse
+          onPlay={() => {
+            const props = { cta: "daily", hadYourTurn: false };
+            trackProductEvent("home_primary_click", props);
+            trackProductEvent("home_play_start", props);
+          }}
+        />
       )}
 
       <LobbyExtras
@@ -1030,7 +1260,9 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         league={livePlayer?.leagueFa ?? livePlayer?.league ?? "—"}
       />
 
-      {!hasDuels && mineReady ? <EmptyDuelsChip /> : null}
+      {!hasDuels && mineReady ? (
+        <EmptyDuelsInvite emphasize={Boolean(daily?.completed)} />
+      ) : null}
     </div>
   );
 }

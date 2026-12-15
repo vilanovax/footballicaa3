@@ -4774,6 +4774,22 @@ button {
   border-color: rgba(232, 196, 95, 0.45);
 }
 
+.home-duel-card.is-stacked {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.65rem 0.75rem 0.7rem;
+}
+
+.home-duel-card.is-stacked .home-duel-vs {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.15rem 0.2rem 0;
+}
+
 .home-duel-card.is-urgent.is-primary {
   border-color: rgba(232, 100, 110, 0.55);
   box-shadow:

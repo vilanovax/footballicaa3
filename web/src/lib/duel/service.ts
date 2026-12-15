@@ -162,6 +162,13 @@ export async function finalizeClassicDuel(matchId: string, actorUserId: string) 
   );
   if (settled.completed) {
     await bumpClassicDuelMissions(matchId, match.kind);
+    const { recordProductEvent } = await import("@/lib/product-events");
+    await recordProductEvent({
+      name: "duel_complete",
+      userId: actorUserId,
+      matchId,
+      props: { source: "classic", kind: match.kind, ruleVersion: match.ruleVersion },
+    });
   }
   return settled.completed;
 }
@@ -1649,6 +1656,16 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
       }
     }
   });
+
+  {
+    const { recordProductEvent } = await import("@/lib/product-events");
+    await recordProductEvent({
+      name: "duel_complete",
+      userId: host.userId,
+      matchId: match.id,
+      props: { source: "bot_fill", kind: match.kind, ruleVersion: match.ruleVersion },
+    });
+  }
 
   if (host.userId) {
     const rival = isCategoryRivalRule(match.ruleVersion);

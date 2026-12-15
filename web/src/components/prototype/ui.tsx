@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { faNum } from "@/lib/fa-num";
 
 export function FutureBadge({ children = "بعداً" }: { children?: ReactNode }) {
@@ -89,11 +91,11 @@ export function DarkButton({ children, href, className = "", ...rest }: BtnProps
   );
 }
 
-export function GoldButton({ children, href, className = "", ...rest }: BtnProps) {
+export function GoldButton({ children, href, className = "", onClick, ...rest }: BtnProps) {
   const cls = `game-btn-gold inline-flex w-full items-center justify-center gap-2 px-4 text-sm ${className}`;
   if (href) {
     return (
-      <Link href={href} className={cls}>
+      <Link href={href} className={cls} onClick={onClick}>
         {children}
       </Link>
     );
@@ -105,6 +107,47 @@ export function GoldButton({ children, href, className = "", ...rest }: BtnProps
   );
 }
 
+const WALLET = [
+  {
+    id: "coin",
+    label: "سکه",
+    hint: "برای خرید در فروشگاه",
+    amountClass: "text-coin",
+    icon: (
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+        <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="8" cy="8" r="2.2" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: "money",
+    label: "پول",
+    hint: "قابل خرج و واریز به گاوصندوق",
+    amountClass: "text-money",
+    icon: (
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+        <rect x="1.5" y="4" width="13" height="8" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="8" cy="8" r="1.7" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: "fan",
+    label: "هوادار",
+    hint: "از نتیجهٔ دوئل رتبه‌ای جمع می‌شود",
+    amountClass: "text-fan",
+    icon: (
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+        <path
+          d="M8 13.2s-4.6-2.7-4.6-6A2.6 2.6 0 0 1 8 5.2a2.6 2.6 0 0 1 4.6 2c0 3.3-4.6 6-4.6 6z"
+          fill="currentColor"
+        />
+      </svg>
+    ),
+  },
+] as const;
+
 export function WalletPills({
   coin,
   money,
@@ -114,29 +157,37 @@ export function WalletPills({
   money: number;
   fan: number;
 }) {
+  const amounts = { coin, money, fan };
+  const [open, setOpen] = useState<(typeof WALLET)[number]["id"] | null>(null);
+  const active = WALLET.find((item) => item.id === open) ?? null;
+
   return (
-    <div
-      className="hud-pill flex shrink-0 items-center gap-2 rounded-full px-2.5 py-1.5"
-      title={`سکه ${coin} · پول ${money} · هوادار ${fan}`}
-    >
-      <span className="flex items-center gap-1 text-sm font-black text-coin">
-        <span aria-hidden>●</span>
-        <span className="num-fa">{faNum(coin)}</span>
-      </span>
-      <span className="text-border" aria-hidden>
-        ·
-      </span>
-      <span className="flex items-center gap-1 text-sm font-black text-money">
-        <span aria-hidden>◆</span>
-        <span className="num-fa">{faNum(money)}</span>
-      </span>
-      <span className="text-border" aria-hidden>
-        ·
-      </span>
-      <span className="flex items-center gap-1 text-sm font-black text-fan">
-        <span aria-hidden>★</span>
-        <span className="num-fa">{faNum(fan)}</span>
-      </span>
+    <div className="contents">
+      <div className="hud-pill flex shrink-0 items-center gap-1 rounded-full px-1 py-0.5">
+        {WALLET.map((item) => {
+          const selected = open === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={selected}
+              aria-label={`${item.label} ${faNum(amounts[item.id])}. ${item.hint}`}
+              onClick={() => setOpen(selected ? null : item.id)}
+              className={`flex min-h-8 min-w-0 items-center gap-0.5 rounded-full px-0.5 text-[12px] font-black ${item.amountClass} ${
+                selected ? "bg-bg/70" : ""
+              }`}
+            >
+              {item.icon}
+              <span className="num-fa">{faNum(amounts[item.id])}</span>
+            </button>
+          );
+        })}
+      </div>
+      {active ? (
+        <p className="basis-full px-0.5 text-[10px] font-bold leading-snug text-secondary">
+          <span className="text-text">{active.label}.</span> {active.hint}
+        </p>
+      ) : null}
     </div>
   );
 }

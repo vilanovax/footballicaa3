@@ -25,7 +25,7 @@ export function BrandLogo({
   className = "",
   height = 28,
   priority = true,
-  showVersion = true,
+  showVersion = process.env.NODE_ENV !== "production",
 }: BrandLogoProps) {
   // Source md asset is 215×72 (@~2.5× for 28–30 CSS px height)
   const width = Math.round((215 / 72) * height);

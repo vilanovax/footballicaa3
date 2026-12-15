@@ -899,6 +899,14 @@ export async function settleMysteryDuel(opts: {
     { timeout: 20_000 },
   );
 
+  const { recordProductEvent } = await import("@/lib/product-events");
+  await recordProductEvent({
+    name: "duel_complete",
+    userId: opts.actorUserId,
+    matchId: opts.matchId,
+    props: { source: "mystery", kind: opts.ranked ? "RANKED_DUEL" : "FRIENDLY_DUEL" },
+  });
+
   for (const row of paid) {
     if (!row.userId) continue;
     await syncUserLevel(row.userId);

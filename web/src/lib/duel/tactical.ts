@@ -502,6 +502,15 @@ async function finishTacticalMatch(
     }
   }
 
+  await db.productEvent.create({
+    data: {
+      name: "duel_complete",
+      userId: actorUserId ?? null,
+      matchId,
+      props: { source: "tactical", kind: matchMeta.kind },
+    },
+  });
+
   return { completed: true as const, rewards, elo };
 }
 

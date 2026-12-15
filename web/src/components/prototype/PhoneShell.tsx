@@ -124,7 +124,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="flex min-w-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <Link
               href="/prototype/profile"
               className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5"
@@ -155,14 +155,14 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
                 <div className="truncate text-sm font-black text-text">
                   {showIdentity ? player.displayName : "…"}
                 </div>
-                <div className="mt-1 flex items-center gap-2">
-                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-bg/90">
+                <div className="mt-1 flex items-center gap-1.5">
+                  <div className="h-1.5 w-10 shrink overflow-hidden rounded-full bg-bg/90">
                     <div
                       className="h-full rounded-full bg-linear-to-l from-xp to-[#9F82E8]"
                       style={{ width: `${xpPct}%` }}
                     />
                   </div>
-                  <span className="truncate text-xs font-bold text-secondary">
+                  <span className="shrink-0 whitespace-nowrap text-xs font-bold text-secondary">
                     {showIdentity ? player.leagueFa : "—"}
                   </span>
                 </div>
