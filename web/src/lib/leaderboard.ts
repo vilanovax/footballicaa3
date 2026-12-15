@@ -8,6 +8,8 @@ export { leagueFromRating };
 
 const BOARD_CACHE_TTL_MS = 30_000;
 const TOTAL_CACHE_TTL_MS = 60_000;
+const NEIGHBOR_RADIUS = 2;
+const POPULATION_CAP = 500;
 
 export type LeaderboardRow = {
   rank: number;
@@ -22,15 +24,63 @@ export type LeaderboardRow = {
   fan: number;
   league: string;
   delta: string;
+  me?: boolean;
+};
+
+export type LeaderboardNeighbor = {
+  rank: number;
+  name: string;
+  avatarKey: string | null;
+  rating: number;
+  xp: number;
+  streak: number;
+  league: string;
+  me: boolean;
+};
+
+export type LeaderboardAbove = {
+  rank: number;
+  name: string;
+  value: number;
+  gap: number;
+};
+
+type UserScoreRow = {
+  id: string;
+  displayName: string;
+  avatarKey: string | null;
+  ratingClassic: number;
+  xp: number;
+  level: number;
+  fan: number;
+  higherBestStreak: number;
+};
+
+type RankedEntry = {
+  rank: number;
+  score: number;
+  user: UserScoreRow;
+  streak: number;
 };
 
 type BoardCache = {
-  rows: LeaderboardRow[];
+  ranked: RankedEntry[];
   expiresAt: number;
 };
 
 const boardCache = new Map<string, BoardCache>();
 let totalCache: { value: number; expiresAt: number } | null = null;
+
+const userSelect = {
+  id: true,
+  displayName: true,
+  avatarKey: true,
+  ratingClassic: true,
+  xp: true,
+  level: true,
+  fan: true,
+  higherBestStreak: true,
+} as const;
 
 export function parseLeaderboardBoard(raw: unknown): LeaderboardBoard {
   if (raw === "xp") return "xp";
@@ -46,7 +96,6 @@ export function isHigherBoard(board: LeaderboardBoard) {
 /** Monday 00:00 of the current Tehran week, as a UTC Date suitable for DB filters. */
 export function tehranWeekStart(now = new Date()) {
   const key = periodKeyFor("weekly", now);
-  // Walk backward until week key changes, then step forward one day.
   for (let i = 0; i <= 8; i++) {
     const probe = new Date(now.getTime() - i * 86_400_000);
     if (periodKeyFor("weekly", probe) !== key) {
@@ -60,88 +109,149 @@ export function tehranWeekStart(now = new Date()) {
   return fallback;
 }
 
-function toBoardRow(
-  u: {
-    id: string;
-    displayName: string;
-    avatarKey: string | null;
-    ratingClassic: number;
-    xp: number;
-    level: number;
-    fan: number;
-    higherBestStreak: number;
-  },
-  rank: number,
-  streak?: number,
-): LeaderboardRow {
+function publicOnly(u: { displayName: string }) {
+  return !isTestDisplayName(u.displayName);
+}
+
+function toBoardRow(entry: RankedEntry, me = false): LeaderboardRow {
+  const u = entry.user;
   return {
-    rank,
+    rank: entry.rank,
     userId: u.id,
     name: u.displayName,
     avatarKey: u.avatarKey,
     rating: u.ratingClassic,
     xp: u.xp,
-    streak: streak ?? u.higherBestStreak,
+    streak: entry.streak,
     level: u.level,
     fan: u.fan,
     league: leagueFromRating(u.ratingClassic),
     delta: "0",
+    me,
   };
 }
 
-async function loadClassicBoardRows(board: "rating" | "xp", limit: number) {
-  const orderBy =
-    board === "xp" ? ({ xp: "desc" as const }) : ({ ratingClassic: "desc" as const });
-
-  // Over-fetch then drop placeholder / smoke accounts so the public board stays clean.
-  const users = await prisma.user.findMany({
-    where: { isActive: true },
-    orderBy: [orderBy, { id: "asc" }],
-    take: Math.min(500, Math.max(limit * 4, limit + 40)),
-    select: {
-      id: true,
-      displayName: true,
-      avatarKey: true,
-      ratingClassic: true,
-      xp: true,
-      level: true,
-      fan: true,
-      higherBestStreak: true,
-    },
-  });
-
-  return users
-    .filter((u) => !isTestDisplayName(u.displayName))
-    .slice(0, limit)
-    .map((u, index) => toBoardRow(u, index + 1));
+function toNeighbor(row: LeaderboardRow): LeaderboardNeighbor {
+  return {
+    rank: row.rank,
+    name: row.name,
+    avatarKey: row.avatarKey,
+    rating: row.rating,
+    xp: row.xp,
+    streak: row.streak,
+    league: row.league,
+    me: Boolean(row.me),
+  };
 }
 
-async function loadHigherAllTimeRows(limit: number) {
-  const users = await prisma.user.findMany({
+/** Dense rank: equal scores share the same number (1,1,1,4…). */
+function assignDenseRanks(
+  sorted: { score: number; user: UserScoreRow; streak: number }[],
+): RankedEntry[] {
+  let lastScore: number | null = null;
+  let lastRank = 0;
+  return sorted.map((entry, index) => {
+    if (lastScore === null || entry.score !== lastScore) {
+      lastRank = index + 1;
+      lastScore = entry.score;
+    }
+    return { rank: lastRank, score: entry.score, user: entry.user, streak: entry.streak };
+  });
+}
+
+function denseRankAmong(score: number, publicScoresDesc: number[]) {
+  let better = 0;
+  for (const s of publicScoresDesc) {
+    if (s > score) better += 1;
+    else break;
+  }
+  return better + 1;
+}
+
+function closestAbove(
+  rankedPublic: RankedEntry[],
+  viewerScore: number,
+): LeaderboardAbove | null {
+  const better = rankedPublic
+    .filter((e) => e.score > viewerScore)
+    .sort((a, b) => a.score - b.score || a.user.id.localeCompare(b.user.id));
+  const closest = better[0];
+  if (!closest) return null;
+  return {
+    rank: closest.rank,
+    name: closest.user.displayName,
+    value: closest.score,
+    gap: closest.score - viewerScore,
+  };
+}
+
+/**
+ * Window of ~5 rows around the viewer. If the viewer is a test account
+ * (absent from the public list), splice them into the window by dense rank.
+ */
+function pickAround(
+  rankedPublic: RankedEntry[],
+  viewerId: string,
+  viewerRank: number,
+  viewerEntry: RankedEntry | null,
+): LeaderboardNeighbor[] {
+  if (viewerRank <= 3 || (!rankedPublic.length && !viewerEntry)) return [];
+
+  const publicRows = rankedPublic.map((e) => toBoardRow(e, e.user.id === viewerId));
+  let idx = publicRows.findIndex((r) => r.userId === viewerId);
+
+  let list = publicRows;
+  if (idx < 0 && viewerEntry) {
+    const viewerRow = toBoardRow(viewerEntry, true);
+    const merged = [...publicRows, viewerRow];
+    merged.sort((a, b) => {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      if (a.me !== b.me) return a.me ? 1 : -1;
+      return a.userId.localeCompare(b.userId);
+    });
+    list = merged;
+    idx = list.findIndex((r) => r.me);
+  }
+
+  if (idx < 0) return [];
+
+  const want = NEIGHBOR_RADIUS * 2 + 1;
+  let start = Math.max(0, idx - NEIGHBOR_RADIUS);
+  let end = Math.min(list.length, idx + NEIGHBOR_RADIUS + 1);
+  if (end - start < want) {
+    start = Math.max(0, end - want);
+    end = Math.min(list.length, start + want);
+  }
+  return list.slice(start, end).map(toNeighbor);
+}
+
+async function loadClassicPopulation(board: "rating" | "xp") {
+  const orderBy =
+    board === "xp"
+      ? ([{ xp: "desc" as const }, { id: "asc" as const }] as const)
+      : ([{ ratingClassic: "desc" as const }, { id: "asc" as const }] as const);
+
+  return prisma.user.findMany({
+    where: { isActive: true },
+    orderBy: [...orderBy],
+    take: POPULATION_CAP,
+    select: userSelect,
+  });
+}
+
+async function loadHigherPopulation() {
+  return prisma.user.findMany({
     where: { isActive: true, higherBestStreak: { gt: 0 } },
     orderBy: [{ higherBestStreak: "desc" }, { id: "asc" }],
-    take: Math.min(500, Math.max(limit * 4, limit + 40)),
-    select: {
-      id: true,
-      displayName: true,
-      avatarKey: true,
-      ratingClassic: true,
-      xp: true,
-      level: true,
-      fan: true,
-      higherBestStreak: true,
-    },
+    take: POPULATION_CAP,
+    select: userSelect,
   });
-
-  return users
-    .filter((u) => !isTestDisplayName(u.displayName))
-    .slice(0, limit)
-    .map((u, index) => toBoardRow(u, index + 1));
 }
 
-async function loadHigherWeekRows(limit: number) {
+async function loadHigherWeekPopulation(): Promise<
+  { user: UserScoreRow; streak: number }[]
+> {
   const weekStart = tehranWeekStart();
-
   const grouped = await prisma.matchPlayer.groupBy({
     by: ["userId"],
     where: {
@@ -159,83 +269,86 @@ async function loadHigherWeekRows(limit: number) {
 
   const ranked = grouped
     .filter((g): g is typeof g & { userId: string } => Boolean(g.userId))
-    .map((g) => ({
-      userId: g.userId,
-      streak: g._max.score ?? 0,
-    }))
+    .map((g) => ({ userId: g.userId, streak: g._max.score ?? 0 }))
     .filter((g) => g.streak > 0)
-    .sort((a, b) => b.streak - a.streak || a.userId.localeCompare(b.userId))
-    .slice(0, limit);
+    .sort((a, b) => b.streak - a.streak || a.userId.localeCompare(b.userId));
 
-  if (ranked.length === 0) return [] as LeaderboardRow[];
+  if (ranked.length === 0) return [];
 
   const users = await prisma.user.findMany({
     where: { id: { in: ranked.map((r) => r.userId) } },
-    select: {
-      id: true,
-      displayName: true,
-      avatarKey: true,
-      ratingClassic: true,
-      xp: true,
-      level: true,
-      fan: true,
-      higherBestStreak: true,
-    },
+    select: userSelect,
   });
   const byId = new Map(users.map((u) => [u.id, u]));
 
-  return ranked
-    .flatMap((r) => {
-      const u = byId.get(r.userId);
-      if (!u || isTestDisplayName(u.displayName)) return [];
-      return [{ u, streak: r.streak }];
-    })
-    .slice(0, limit)
-    .map((row, index) => toBoardRow(row.u, index + 1, row.streak));
+  return ranked.flatMap((r) => {
+    const u = byId.get(r.userId);
+    if (!u) return [];
+    return [{ user: u, streak: r.streak }];
+  });
 }
 
-async function loadBoardRows(board: LeaderboardBoard, limit: number) {
-  const key = `${board}:${limit}`;
+async function loadRankedPublic(board: LeaderboardBoard): Promise<RankedEntry[]> {
+  const key = `${board}:public`;
   const hit = boardCache.get(key);
-  if (hit && hit.expiresAt > performance.now()) return hit.rows;
+  if (hit && hit.expiresAt > performance.now()) return hit.ranked;
 
-  const rows =
-    board === "higher"
-      ? await loadHigherAllTimeRows(limit)
-      : board === "higher-week"
-        ? await loadHigherWeekRows(limit)
-        : await loadClassicBoardRows(board, limit);
+  let ranked: RankedEntry[] = [];
 
-  boardCache.set(key, { rows, expiresAt: performance.now() + BOARD_CACHE_TTL_MS });
-  return rows;
+  if (board === "higher-week") {
+    const entries = await loadHigherWeekPopulation();
+    ranked = assignDenseRanks(
+      entries
+        .filter((e) => publicOnly(e.user))
+        .map((e) => ({ user: e.user, score: e.streak, streak: e.streak })),
+    );
+  } else if (board === "higher") {
+    const users = await loadHigherPopulation();
+    ranked = assignDenseRanks(
+      users
+        .filter(publicOnly)
+        .map((user) => ({
+          user,
+          score: user.higherBestStreak,
+          streak: user.higherBestStreak,
+        })),
+    );
+  } else {
+    const users = await loadClassicPopulation(board);
+    ranked = assignDenseRanks(
+      users
+        .filter(publicOnly)
+        .map((user) => ({
+          user,
+          score: board === "xp" ? user.xp : user.ratingClassic,
+          streak: user.higherBestStreak,
+        })),
+    );
+  }
+
+  boardCache.set(key, { ranked, expiresAt: performance.now() + BOARD_CACHE_TTL_MS });
+  return ranked;
 }
 
 async function loadUserTotal() {
   if (totalCache && totalCache.expiresAt > performance.now()) return totalCache.value;
-  const total = await prisma.user.count();
+  const total = await prisma.user.count({ where: { isActive: true } });
   totalCache = { value: total, expiresAt: performance.now() + TOTAL_CACHE_TTL_MS };
   return total;
 }
 
-async function viewerRankForHigherWeek(viewerId: string, streak: number) {
-  if (streak <= 0) return { rank: 0, streak: 0 };
-  const weekStart = tehranWeekStart();
-  const grouped = await prisma.matchPlayer.groupBy({
-    by: ["userId"],
-    where: {
-      userId: { not: null },
-      finished: true,
-      score: { gt: 0 },
-      match: {
-        status: "COMPLETED",
-        ruleVersion: { startsWith: "higher" },
-        updatedAt: { gte: weekStart },
-      },
-    },
-    _max: { score: true },
+async function loadViewer(viewerId: string): Promise<UserScoreRow | null> {
+  return prisma.user.findUnique({
+    where: { id: viewerId },
+    select: userSelect,
   });
-  const better = grouped.filter((g) => (g._max.score ?? 0) > streak).length;
-  return { rank: better + 1, streak };
+}
+
+function viewerScore(viewer: UserScoreRow, board: LeaderboardBoard, weekStreak: number) {
+  if (board === "xp") return viewer.xp;
+  if (board === "higher") return viewer.higherBestStreak;
+  if (board === "higher-week") return weekStreak;
+  return viewer.ratingClassic;
 }
 
 export async function getLeaderboard(opts: {
@@ -244,106 +357,74 @@ export async function getLeaderboard(opts: {
   viewerId?: string | null;
 }) {
   const limit = Math.min(50, Math.max(5, opts.limit ?? 20));
-  const baseRows = await loadBoardRows(opts.board, limit);
+  const viewerId = opts.viewerId ?? null;
+  const rankedPublic = await loadRankedPublic(opts.board);
+  const publicScores = rankedPublic.map((e) => e.score);
 
-  const rows = baseRows.map((r) => ({
-    ...r,
-    me: opts.viewerId ? r.userId === opts.viewerId : false,
-  }));
+  const rows = rankedPublic.slice(0, limit).map((e) =>
+    toBoardRow(e, viewerId ? e.user.id === viewerId : false),
+  );
 
-  let me:
-    | {
-        rank: number;
-        rating: number;
-        xp: number;
-        streak: number;
-        league: string;
-        name: string;
-        avatarKey: string | null;
-      }
-    | null = null;
+  let me: {
+    rank: number;
+    rating: number;
+    xp: number;
+    streak: number;
+    league: string;
+    name: string;
+    avatarKey: string | null;
+  } | null = null;
+  let above: LeaderboardAbove | null = null;
+  let around: LeaderboardNeighbor[] = [];
 
-  if (opts.viewerId) {
-    const onBoard = rows.find((r) => r.me);
-    if (onBoard) {
+  if (viewerId) {
+    let weekStreak = 0;
+    if (opts.board === "higher-week") {
+      const weekEntries = await loadHigherWeekPopulation();
+      weekStreak = weekEntries.find((e) => e.user.id === viewerId)?.streak ?? 0;
+    }
+
+    const onPublic = rankedPublic.find((e) => e.user.id === viewerId);
+    const viewer = onPublic?.user ?? (await loadViewer(viewerId));
+
+    if (viewer) {
+      const score = onPublic
+        ? onPublic.score
+        : viewerScore(viewer, opts.board, weekStreak);
+      const streak =
+        opts.board === "higher-week"
+          ? weekStreak
+          : opts.board === "higher"
+            ? viewer.higherBestStreak
+            : viewer.higherBestStreak;
+
+      const eligible =
+        opts.board === "rating" ||
+        opts.board === "xp" ||
+        (opts.board === "higher" && viewer.higherBestStreak > 0) ||
+        (opts.board === "higher-week" && weekStreak > 0);
+
+      const rank = eligible ? denseRankAmong(score, publicScores) : 0;
+
       me = {
-        rank: onBoard.rank,
-        rating: onBoard.rating,
-        xp: onBoard.xp,
-        streak: onBoard.streak,
-        league: onBoard.league,
-        name: onBoard.name,
-        avatarKey: onBoard.avatarKey,
+        rank,
+        rating: viewer.ratingClassic,
+        xp: viewer.xp,
+        streak,
+        league: leagueFromRating(viewer.ratingClassic),
+        name: viewer.displayName,
+        avatarKey: viewer.avatarKey,
       };
-    } else {
-      const viewer = await prisma.user.findUnique({
-        where: { id: opts.viewerId },
-        select: {
-          displayName: true,
-          avatarKey: true,
-          ratingClassic: true,
-          xp: true,
-          higherBestStreak: true,
-        },
-      });
-      if (viewer) {
-        if (opts.board === "higher") {
-          const streak = viewer.higherBestStreak;
-          const better =
-            streak > 0
-              ? await prisma.user.count({ where: { higherBestStreak: { gt: streak } } })
-              : await prisma.user.count({ where: { higherBestStreak: { gt: 0 } } });
-          me = {
-            rank: streak > 0 ? better + 1 : 0,
-            rating: viewer.ratingClassic,
-            xp: viewer.xp,
-            streak,
-            league: leagueFromRating(viewer.ratingClassic),
-            name: viewer.displayName,
-            avatarKey: viewer.avatarKey,
-          };
-        } else if (opts.board === "higher-week") {
-          const weekStart = tehranWeekStart();
-          const mine = await prisma.matchPlayer.aggregate({
-            where: {
-              userId: opts.viewerId,
-              finished: true,
-              match: {
-                status: "COMPLETED",
-                ruleVersion: { startsWith: "higher" },
-                updatedAt: { gte: weekStart },
-              },
-            },
-            _max: { score: true },
-          });
-          const streak = mine._max.score ?? 0;
-          const placed = await viewerRankForHigherWeek(opts.viewerId, streak);
-          me = {
-            rank: placed.rank,
-            rating: viewer.ratingClassic,
-            xp: viewer.xp,
-            streak,
-            league: leagueFromRating(viewer.ratingClassic),
-            name: viewer.displayName,
-            avatarKey: viewer.avatarKey,
-          };
-        } else {
-          const better =
-            opts.board === "xp"
-              ? await prisma.user.count({ where: { xp: { gt: viewer.xp } } })
-              : await prisma.user.count({
-                  where: { ratingClassic: { gt: viewer.ratingClassic } },
-                });
-          me = {
-            rank: better + 1,
-            rating: viewer.ratingClassic,
-            xp: viewer.xp,
-            streak: viewer.higherBestStreak,
-            league: leagueFromRating(viewer.ratingClassic),
-            name: viewer.displayName,
-            avatarKey: viewer.avatarKey,
-          };
-        }
+
+      if (eligible && rank > 0) {
+        above = closestAbove(rankedPublic, score);
+        const viewerEntry: RankedEntry = onPublic ?? {
+          rank,
+          score,
+          user: viewer,
+          streak,
+        };
+        around = pickAround(rankedPublic, viewerId, rank, viewerEntry);
       }
     }
   }
@@ -353,6 +434,8 @@ export async function getLeaderboard(opts: {
     weekKey: opts.board === "higher-week" ? periodKeyFor("weekly") : null,
     rows,
     me,
+    above,
+    around,
     total: await loadUserTotal(),
   };
 }

@@ -1,12 +1,42 @@
 /** Pure rating → league label (safe for client + server). */
 
-export function leagueFromRating(rating: number) {
+export const LEAGUE_THRESHOLDS = [
+  { league: "Iron", min: 0 },
+  { league: "Bronze", min: 1000 },
+  { league: "Silver", min: 1200 },
+  { league: "Gold", min: 1400 },
+  { league: "Platinum", min: 1600 },
+  { league: "Diamond", min: 1800 },
+] as const;
+
+export type LeagueName = (typeof LEAGUE_THRESHOLDS)[number]["league"];
+
+export function leagueFromRating(rating: number): LeagueName {
   if (rating >= 1800) return "Diamond";
   if (rating >= 1600) return "Platinum";
   if (rating >= 1400) return "Gold";
   if (rating >= 1200) return "Silver";
   if (rating >= 1000) return "Bronze";
   return "Iron";
+}
+
+/** Points needed to reach the next league tier. Null at Diamond. */
+export function nextLeagueGap(rating: number): {
+  current: LeagueName;
+  next: LeagueName;
+  threshold: number;
+  need: number;
+} | null {
+  const current = leagueFromRating(rating);
+  const idx = LEAGUE_THRESHOLDS.findIndex((t) => t.league === current);
+  const next = LEAGUE_THRESHOLDS[idx + 1];
+  if (!next) return null;
+  return {
+    current,
+    next: next.league,
+    threshold: next.min,
+    need: Math.max(0, next.min - rating),
+  };
 }
 
 /** Persian label for HUD / profile — keep English code for ranking math if needed. */

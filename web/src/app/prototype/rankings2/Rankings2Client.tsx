@@ -2,7 +2,7 @@
 
 /**
  * FINAL rankings UI (Ship).
- * Podium + climb CTA + short "around me" window (no wall of 20 rows).
+ * Podium + climb CTA + around-me window from the same public population.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -10,7 +10,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import type { LeaderboardBoard } from "@/lib/leaderboard";
-import { leagueLabelFa } from "@/lib/league";
+import { leagueLabelFa, nextLeagueGap } from "@/lib/league";
+import { faNum } from "@/lib/fa-num";
 import type { RankingsBootstrap } from "@/lib/player-bootstrap";
 
 type Board = LeaderboardBoard;
@@ -27,6 +28,13 @@ type BoardRow = {
   displayRank: number;
 };
 
+type AboveMeta = {
+  rank: number;
+  name: string;
+  value: number;
+  gap: number;
+};
+
 function isHigherBoard(board: Board) {
   return board === "higher" || board === "higher-week";
 }
@@ -41,53 +49,16 @@ function boardUnit(board: Board) {
   return board === "rating" ? "امتیاز" : "تجربه";
 }
 
-const NEIGHBOR_RADIUS = 2;
 const BOARD_PREVIEW = 5;
-
-function TrendIcon({ delta }: { delta: string }) {
-  if (delta === "0") {
-    return (
-      <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-        <path d="M5 12h14" />
-      </svg>
-    );
-  }
-  if (delta.startsWith("+")) {
-    return (
-      <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-        <path d="M12 19V5M5 12l7-7 7 7" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-      <path d="M12 5v14M19 12l-7 7-7-7" />
-    </svg>
-  );
-}
-
-function DeltaChip({ delta }: { delta: string }) {
-  const neutral = delta === "0";
-  const up = delta.startsWith("+");
-  return (
-    <span
-      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
-        neutral
-          ? "bg-elevated text-secondary"
-          : up
-            ? "bg-primary/15 text-primary"
-            : "bg-danger/15 text-danger"
-      }`}
-    >
-      <TrendIcon delta={delta} />
-      {delta}
-    </span>
-  );
-}
 
 function Crown() {
   return (
-    <svg className="h-3.5 w-3.5 text-coin drop-shadow-[0_0_8px_rgba(232,196,95,0.75)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <svg
+      className="h-3.5 w-3.5 text-coin drop-shadow-[0_0_8px_rgba(232,196,95,0.75)]"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
       <path d="M3 17h18l-1.5-9-4.5 4L12 5l-3 7-4.5-4L3 17zm0 2h18v2H3v-2z" />
     </svg>
   );
@@ -128,11 +99,15 @@ function PodiumStep({
             player.me ? "!border-primary ring-2 ring-primary/40" : ""
           }`}
         />
-        <div className={`mt-1 max-w-18 truncate text-center font-black text-text ${isChamp ? "text-[11px]" : "text-[10px]"}`}>
+        <div
+          className={`mt-1 max-w-18 truncate text-center font-black text-text ${
+            isChamp ? "text-[11px]" : "text-[10px]"
+          }`}
+        >
           {player.me ? "تو" : player.name}
         </div>
         <div className={`tabular-nums font-black text-[10px] ${valueTone}`}>
-          {value.toLocaleString("fa-IR")}
+          {faNum(value)}
         </div>
       </div>
 
@@ -149,7 +124,7 @@ function PodiumStep({
                 : "bg-bg/50 text-fan"
           }`}
         >
-          {player.displayRank.toLocaleString("fa-IR")}
+          {faNum(player.displayRank)}
         </span>
       </div>
     </div>
@@ -175,13 +150,13 @@ function BoardList({
         const value = boardValue(row, board);
         return (
           <li
-            key={`${row.name}-${row.displayRank}`}
+            key={`${row.name}-${row.displayRank}-${row.me ? "me" : idx}`}
             className={`flex items-center gap-2 px-2.5 py-2 ${
               idx > 0 ? "border-t border-border/35" : ""
             } ${row.me ? "bg-primary/12" : ""}`}
           >
             <span className="w-4 text-center text-[11px] font-black tabular-nums text-secondary">
-              {row.displayRank.toLocaleString("fa-IR")}
+              {faNum(row.displayRank)}
             </span>
             <PlayerAvatar
               name={row.name}
@@ -194,46 +169,15 @@ function BoardList({
               <p className="truncate text-[12px] font-black text-text">
                 {row.me ? "تو" : row.name}
               </p>
-              {row.delta !== "0" ? (
-                <div className="mt-0.5">
-                  <DeltaChip delta={row.delta} />
-                </div>
-              ) : null}
             </div>
             <p className={`shrink-0 text-[13px] font-black tabular-nums ${valueTone}`}>
-              {value.toLocaleString("fa-IR")}
+              {faNum(value)}
             </p>
           </li>
         );
       })}
     </ul>
   );
-}
-
-/** Prefer ranks around the viewer; fall back to the top of the rest table. */
-function pickFocusRows(rest: BoardRow[], meRank: number | null): BoardRow[] {
-  if (rest.length === 0) return [];
-  if (!meRank || meRank <= 3) {
-    return rest.slice(0, BOARD_PREVIEW);
-  }
-
-  const idx = rest.findIndex((r) => r.displayRank === meRank);
-  if (idx < 0) {
-    return rest.slice(0, BOARD_PREVIEW);
-  }
-
-  const start = Math.max(0, idx - NEIGHBOR_RADIUS);
-  const end = Math.min(rest.length, idx + NEIGHBOR_RADIUS + 1);
-  let slice = rest.slice(start, end);
-
-  // Keep a stable ~5-row window when near edges.
-  if (slice.length < BOARD_PREVIEW) {
-    const need = BOARD_PREVIEW - slice.length;
-    const growStart = Math.max(0, start - need);
-    const growEnd = Math.min(rest.length, end + need);
-    slice = rest.slice(growStart, growEnd).slice(0, BOARD_PREVIEW);
-  }
-  return slice;
 }
 
 function rowsFromBootstrap(initial: RankingsBootstrap): BoardRow[] {
@@ -251,11 +195,33 @@ function rowsFromBootstrap(initial: RankingsBootstrap): BoardRow[] {
   }));
 }
 
+function neighborsFromBootstrap(initial: RankingsBootstrap): BoardRow[] {
+  const around = initial.data?.around ?? [];
+  return around.map((row) => ({
+    rank: row.rank,
+    name: row.name,
+    avatarKey: row.avatarKey,
+    rating: row.rating,
+    xp: row.xp,
+    streak: row.streak,
+    league: leagueLabelFa(row.league),
+    delta: "0",
+    me: row.me,
+    displayRank: row.rank,
+  }));
+}
+
 export default function Rankings2Client({ initial }: { initial: RankingsBootstrap }) {
   const router = useRouter();
   const seeded = Boolean(initial.authed && initial.data);
   const [board, setBoard] = useState<Board>(initial.board);
   const [rows, setRows] = useState<BoardRow[]>(() => rowsFromBootstrap(initial));
+  const [aroundRows, setAroundRows] = useState<BoardRow[]>(() =>
+    neighborsFromBootstrap(initial),
+  );
+  const [above, setAbove] = useState<AboveMeta | null>(
+    () => initial.data?.above ?? null,
+  );
   const [meMeta, setMeMeta] = useState<{
     rank: number;
     rating: number;
@@ -290,6 +256,17 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         ok?: boolean;
         error?: string;
         rows?: Omit<BoardRow, "displayRank">[];
+        around?: {
+          rank: number;
+          name: string;
+          avatarKey?: string | null;
+          rating: number;
+          xp: number;
+          streak: number;
+          league: string;
+          me: boolean;
+        }[];
+        above?: AboveMeta | null;
         me?: {
           rank: number;
           rating: number;
@@ -317,10 +294,18 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           delta: row.delta ?? "0",
         })),
       );
+      setAroundRows(
+        (data.around ?? []).map((row) => ({
+          ...row,
+          streak: row.streak ?? 0,
+          displayRank: row.rank,
+          delta: "0",
+          league: leagueLabelFa(row.league),
+        })),
+      );
+      setAbove(data.above ?? null);
       setMeMeta(
-        data.me
-          ? { ...data.me, streak: data.me.streak ?? 0 }
-          : null,
+        data.me ? { ...data.me, streak: data.me.streak ?? 0 } : null,
       );
     } catch {
       setError("اتصال برقرار نشد");
@@ -335,10 +320,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
 
   useEffect(() => {
     if (seeded && board === initial.board && rows.length > 0) {
-      const id = window.setTimeout(() => {
-        void refresh();
-      }, 30_000);
-      return () => window.clearTimeout(id);
+      return undefined;
     }
     void refresh();
     return undefined;
@@ -361,23 +343,18 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         me: true,
       } satisfies BoardRow;
     }
-    return rows[0] ?? null;
+    return null;
   }, [rows, meMeta]);
 
   const podium = rows.slice(0, 3);
   const meValue = me ? boardValue(me, board) : 0;
-  const nearAbove = me
-    ? rows.find((r) => r.displayRank === me.displayRank - 1)
-    : undefined;
-  const gapToNext =
-    me && nearAbove ? boardValue(nearAbove, board) - boardValue(me, board) : 0;
+  const gapToNext = above?.gap ?? 0;
+  const tiedAtTop = Boolean(me && me.displayRank === 1 && gapToNext <= 0);
+  const tiedWithAbove = Boolean(me && me.displayRank > 1 && gapToNext <= 0);
 
   const gapPct =
-    me && nearAbove && gapToNext > 0
-      ? Math.min(
-          96,
-          Math.round((meValue / Math.max(1, boardValue(nearAbove, board))) * 100),
-        )
+    me && above && gapToNext > 0
+      ? Math.min(96, Math.round((meValue / Math.max(1, above.value)) * 100))
       : 100;
 
   const playHref = isHigherBoard(board)
@@ -394,15 +371,30 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
     : board === "rating"
       ? "دوئل رتبه‌ای"
       : "سولو کلاسیک";
-  const restRows = rows.filter((r) => r.displayRank > 3);
-  const meOnPodium = Boolean(me && me.displayRank <= 3);
 
-  const focusRows = useMemo(
-    () => pickFocusRows(restRows, me?.displayRank ?? null),
-    [restRows, me?.displayRank],
+  // Seat order, not dense rank — ties can leave many players on rank 1.
+  const restRows = rows.slice(3);
+  const meInTopThree = podium.some((r) => r.me);
+  const useAround = Boolean(
+    me &&
+      !meInTopThree &&
+      me.displayRank > 3 &&
+      aroundRows.length > 0 &&
+      !showFullBoard,
   );
-  const listRows = showFullBoard ? restRows : focusRows;
-  const hiddenCount = Math.max(0, restRows.length - focusRows.length);
+  const listRows = showFullBoard
+    ? restRows
+    : useAround
+      ? aroundRows
+      : restRows.slice(0, BOARD_PREVIEW);
+  const hiddenCount = showFullBoard
+    ? 0
+    : Math.max(0, restRows.length - (useAround ? 0 : listRows.length));
+  const listTitle =
+    useAround && !showFullBoard ? "اطراف رتبه تو" : meInTopThree ? null : "جدول";
+
+  const leagueGap =
+    board === "rating" && meMeta ? nextLeagueGap(meMeta.rating) : null;
 
   const podiumVisual = [podium[1], podium[0], podium[2]].filter(Boolean) as BoardRow[];
   const stepHeights = [56, 84, 44];
@@ -410,15 +402,9 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   return (
     <div className="space-y-2.5 pb-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-danger/70" />
-            <span className="relative h-2 w-2 rounded-full bg-danger" />
-          </span>
-          <span className="text-[11px] font-black text-secondary">
-            {loading ? "بارگذاری…" : "زنده"}
-          </span>
-        </div>
+        <span className="text-[11px] font-bold text-secondary">
+          {loading ? "بارگذاری…" : boardUnit(board)}
+        </span>
         <div
           className="grid grid-cols-4 gap-0.5 rounded-lg border border-border/50 bg-bg/50 p-0.5"
           role="tablist"
@@ -429,7 +415,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
               ["rating", "امتیاز", "bg-rating text-bg"],
               ["xp", "تجربه", "bg-xp text-bg"],
               ["higher", "زنجیره", "bg-fan text-bg"],
-              ["higher-week", "هفته", "bg-fan text-bg"],
+              ["higher-week", "زنجیره هفته", "bg-fan text-bg"],
             ] as const
           ).map(([id, label, active]) => (
             <button
@@ -441,7 +427,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
                 setBoard(id);
                 router.replace(`/prototype/rankings2?board=${id}`, { scroll: false });
               }}
-              className={`min-h-8 rounded-md px-1.5 text-[10px] font-black ${
+              className={`min-h-8 rounded-md px-1 text-[9px] font-black leading-tight ${
                 board === id ? active : "text-secondary"
               }`}
             >
@@ -462,7 +448,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           {podiumVisual.length > 0 ? (
             podiumVisual.map((player, i) => (
               <PodiumStep
-                key={`${player.name}-${player.displayRank}`}
+                key={`${player.name}-${player.displayRank}-${i}`}
                 player={player}
                 board={board}
                 stepH={stepHeights[i] ?? 44}
@@ -478,12 +464,16 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       </section>
 
       <section className="rounded-2xl border border-primary/35 bg-primary/8 p-3">
-        {me && meOnPodium && nearAbove && gapToNext > 0 ? (
+        {me && tiedAtTop ? (
+          <p className="mb-3 text-center text-xs font-black text-coin">
+            برابر با صدر — نگهش دار
+          </p>
+        ) : me && gapToNext > 0 && above ? (
           <>
             <div className="mb-1.5 flex items-center justify-between gap-2 text-[12px] font-black">
               <span className="text-text">تا رتبه بالاتر</span>
               <span className="tabular-nums text-fan">
-                {gapToNext.toLocaleString("fa-IR")} {boardUnit(board)}
+                {faNum(gapToNext)} {boardUnit(board)}
               </span>
             </div>
             <div className="mb-3 h-2.5 overflow-hidden rounded-full bg-bg/80">
@@ -493,42 +483,56 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
               />
             </div>
           </>
-        ) : me && me.displayRank === 1 ? (
-          <p className="mb-3 text-center text-xs font-black text-coin">تاج مال توست — نگهش دار</p>
-        ) : me ? (
+        ) : me && tiedWithAbove ? (
+          <p className="mb-3 text-center text-xs font-black text-primary">
+            برابر با نفر بالاتر
+          </p>
+        ) : me && me.displayRank > 0 ? (
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="text-xs font-black text-primary">
-              رتبه #{me.displayRank.toLocaleString("fa-IR")}
+              رتبه {faNum(me.displayRank)}
             </div>
             <div className="text-[12px] font-black tabular-nums text-rating">
-              {meValue.toLocaleString("fa-IR")}
+              {faNum(meValue)} {boardUnit(board)}
             </div>
           </div>
+        ) : me ? (
+          <p className="mb-3 text-center text-[11px] font-bold text-secondary">
+            هنوز در این جدول نیستی
+          </p>
         ) : (
           <p className="mb-3 text-center text-[11px] font-bold text-secondary">
             وارد شو تا جایگاهت را ببینی
           </p>
         )}
 
+        {leagueGap && leagueGap.need > 0 ? (
+          <p className="mb-3 text-center text-[11px] font-bold text-secondary">
+            {faNum(leagueGap.need)} امتیاز تا {leagueLabelFa(leagueGap.next)}
+          </p>
+        ) : null}
+
         <Link
           href={playHref}
           className="game-btn-emerald flex min-h-11 w-full items-center justify-center gap-2 text-sm"
         >
           {playLabel}
-          <span className="text-xs opacity-85">← صعود</span>
         </Link>
       </section>
 
       <section className="space-y-1.5">
+        {listTitle ? (
+          <p className="px-0.5 text-[11px] font-black text-secondary">{listTitle}</p>
+        ) : null}
         <BoardList rows={listRows} board={board} />
 
-        {hiddenCount > 0 || showFullBoard ? (
+        {hiddenCount > 0 || showFullBoard || (useAround && restRows.length > 0) ? (
           <button
             type="button"
             onClick={() => setShowFullBoard((v) => !v)}
             className="flex w-full items-center justify-center rounded-xl border border-border/40 bg-bg/25 py-2 text-[11px] font-black text-secondary"
           >
-            {showFullBoard ? "نمایش کمتر" : "نمایش بیشتر"}
+            {showFullBoard ? "نمایش کمتر" : useAround ? "جدول برترها" : "نمایش بیشتر"}
           </button>
         ) : null}
       </section>

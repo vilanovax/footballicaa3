@@ -181,13 +181,25 @@ function rewardLine(m: MissionItem) {
 
 function hintIsUseful(title: string, hint: string) {
   if (!hint.trim()) return false;
+  if (hint === "سولو یا دوئل دوستانه") return false;
   const t = title.replace(/\s+/g, "");
   const h = hint.replace(/\s+/g, "");
   if (!h) return false;
   if (t.includes(h) || h.includes(t)) return false;
   const bare = h.replace(/^[۰-۹0-9]+/, "");
+  if (bare.length >= 5 && t.includes(bare.slice(0, Math.min(8, bare.length)))) return false;
   if (bare && t.includes(bare)) return false;
   return true;
+}
+
+/** Titles in DB still mix English mode names. */
+function displayTitle(title: string) {
+  return title
+    .replace(/\bClassic\b/gi, "کلاسیک")
+    .replace(/\bVision\b/gi, "دید")
+    .replace(/\bRanked\b/gi, "رتبه‌ای")
+    .replace(/\bSolo\b/gi, "سولو")
+    .replace(/\bTactical\b/gi, "تاکتیک");
 }
 
 function publishClaimable(count: number) {
@@ -326,65 +338,69 @@ function ActiveRow({
 }) {
   const pct = Math.min(100, Math.round((mission.progress / Math.max(mission.target, 1)) * 100));
   const badge = kindBadge(mission);
-  const showHint = hintIsUseful(mission.title, mission.hint);
+  const title = displayTitle(mission.title);
+  const showHint = hintIsUseful(title, mission.hint);
   const rem = remainingWork(mission);
+  const label = playLabelFor(mission);
+  const showBadge = Boolean(badge) && !title.includes(badge!.label);
 
   return (
     <Link
       href={playHrefFor(mission)}
-      className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 transition active:scale-[0.99] ${
-        loudPlay ? "border-primary/40 bg-primary/8" : "border-border/45 bg-bg/30"
+      className={`block rounded-xl border px-3 py-2.5 transition active:scale-[0.99] ${
+        loudPlay ? "border-primary/45 bg-primary/10" : "border-border/45 bg-bg/30"
       }`}
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3 className="min-w-0 flex-1 truncate text-[12px] font-black text-text">
-            {mission.title}
-          </h3>
-          {badge ? (
-            <span
-              className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[9px] font-black ${badge.className}`}
-            >
-              {badge.label}
-            </span>
-          ) : null}
-          <span className="shrink-0 text-[10px] font-black tabular-nums text-secondary">
-            <FaAmount value={faNum(mission.progress)} />
-            <span className="mx-0.5">از</span>
-            <FaAmount value={faNum(mission.target)} />
-          </span>
-        </div>
-        {showHint ? (
-          <p className="mt-0.5 truncate text-[10px] font-bold text-secondary/85">{mission.hint}</p>
-        ) : rem > 0 && rem <= 3 && mission.progress > 0 ? (
-          <p className="mt-0.5 truncate text-[10px] font-bold text-primary">
-            فقط <FaAmount value={faNum(rem)} /> تا تکمیل
-          </p>
-        ) : null}
-        <div className="mt-1.5 flex items-center gap-2">
-          {mission.progress > 0 ? (
-            <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-bg">
-              <div
-                className={`h-full rounded-full ${
-                  missionKind(mission) === "category" && !isCategoryRoundWin(mission)
-                    ? "bg-coin"
-                    : "bg-primary"
-                }`}
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          ) : (
-            <div className="min-w-0 flex-1" />
-          )}
-          <span className="shrink-0 text-[9px] font-bold text-secondary">{rewardLine(mission)}</span>
+      <div className="flex items-start gap-2">
+        <h3 className="min-w-0 flex-1 text-[12px] font-black leading-snug text-text">{title}</h3>
+        {showBadge ? (
           <span
-            className={`shrink-0 text-[10px] font-extrabold ${
-              loudPlay ? "text-primary" : "text-secondary"
-            }`}
+            className={`mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 text-[9px] font-black ${badge!.className}`}
           >
-            {playLabelFor(mission)} ←
+            {badge!.label}
           </span>
+        ) : null}
+        <span className="mt-0.5 shrink-0 rounded-md bg-bg/70 px-1.5 py-0.5 text-[10px] font-black text-secondary">
+          <FaAmount value={faNum(mission.progress)} />
+          <span className="mx-0.5">از</span>
+          <FaAmount value={faNum(mission.target)} />
+        </span>
+      </div>
+
+      {showHint ? (
+        <p className="mt-1 truncate text-[10px] font-bold text-secondary/85">{mission.hint}</p>
+      ) : rem > 0 && rem <= 3 && mission.progress > 0 ? (
+        <p className="mt-1 truncate text-[10px] font-bold text-primary">
+          فقط <FaAmount value={faNum(rem)} /> تا تکمیل
+        </p>
+      ) : null}
+
+      {mission.progress > 0 ? (
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-bg">
+          <div
+            className={`h-full rounded-full ${
+              missionKind(mission) === "category" && !isCategoryRoundWin(mission)
+                ? "bg-coin"
+                : "bg-primary"
+            }`}
+            style={{ width: `${pct}%` }}
+          />
         </div>
+      ) : null}
+
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-[10px] font-bold text-secondary">
+          {rewardLine(mission)}
+        </span>
+        <span
+          className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[10px] font-black ${
+            loudPlay
+              ? "bg-primary/20 text-primary"
+              : "border border-border/55 bg-elevated/50 text-text"
+          }`}
+        >
+          {label} ←
+        </span>
       </div>
     </Link>
   );
@@ -530,24 +546,17 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
 
   return (
     <div className="space-y-2.5 pb-2">
-      <div className="flex items-end justify-between gap-2 px-0.5">
-        <div>
-          <h1 className="text-base font-black text-text">مأموریت‌ها</h1>
-          <p className="text-[11px] font-bold text-secondary">
-            {loading
-              ? "بارگذاری…"
-              : hasClaim
-                ? "اول جوایز، بعد بازی"
-                : active.length > 0
-                  ? "نزدیک‌ترین پیشنهادها"
-                  : "تمام شد"}
-          </p>
-        </div>
-        {resetLabel ? (
-          <p className="max-w-[11rem] text-left text-[10px] font-bold leading-snug text-secondary">
-            {resetLabel}
-          </p>
-        ) : null}
+      <div className="px-0.5">
+        <h1 className="text-base font-black text-text">مأموریت‌ها</h1>
+        <p className="text-[11px] font-bold text-secondary">
+          {loading
+            ? "بارگذاری…"
+            : hasClaim
+              ? "اول جوایز، بعد بازی"
+              : active.length > 0
+                ? "یک بازی دیگر تا جایزه بعدی"
+                : "تمام شد"}
+        </p>
       </div>
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
@@ -597,6 +606,10 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
           ) : null}
         </button>
       </div>
+
+      {resetLabel ? (
+        <p className="px-0.5 text-[10px] font-bold text-secondary">{resetLabel}</p>
+      ) : null}
 
       <ClaimVault
         items={claimable}

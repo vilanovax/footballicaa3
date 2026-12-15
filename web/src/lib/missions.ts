@@ -295,21 +295,37 @@ function metricHint(metric: string, metricValue: number) {
     case "ranked_match":
       return "دوئل رتبه‌ای معتبر";
     case "ranked_win":
-      return "برد رنکد این دوره";
+      return "برد رتبه‌ای این دوره";
     case "correct_answers":
       return "پاسخ صحیح در مود رسمی";
     case "solo_score_ge":
-      return `سولو رسمی ≥ ${metricValue}`;
+      return "";
     case "mystery_match":
       return "من کی هستم؟ کامل";
     case "tactical_match":
-      return "دوئل تاکتیک کامل";
+      return "";
     case "category_correct":
       return "پاسخ صحیح در هر دسته";
     case "category_round_win":
       return "برد راند تاکتیک";
+    case "speed_match":
+    case "survival_match":
+    case "streak_match":
+    case "marathon_match":
+    case "penalty_match":
+    case "missing_match":
+    case "kit_match":
+    case "logo_match":
+    case "silhouette_match":
+    case "stadium_match":
+    case "career_match":
+    case "vision_match":
+    case "higher_match":
+    case "content_mode_match":
+    case "daily_challenge":
+      return "";
     default:
-      return "سولو یا دوئل دوستانه";
+      return "";
   }
 }
 
