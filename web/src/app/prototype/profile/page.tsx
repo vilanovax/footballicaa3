@@ -7,7 +7,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DarkButton } from "@/components/prototype/ui";
 import { VaultPanel } from "@/components/prototype/VaultPanel";
 import {
   ProfileEditSheet,
@@ -68,7 +67,6 @@ export default function ProfilePage() {
   const [clubBadges, setClubBadges] = useState<ClubBadge[]>([]);
   const [loading, setLoading] = useState(true);
   const [catsOpen, setCatsOpen] = useState(false);
-  const [catsPanelOpen, setCatsPanelOpen] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -160,6 +158,7 @@ export default function ProfilePage() {
     ? `${leagueLabelFa(view.league)} · سطح ${view.level.toLocaleString("fa-IR")}`
     : "";
 
+  /** Strongest categories for the showcase list. */
   const rankedCats = useMemo(() => {
     return [...categoryStats].sort((a, b) => {
       const scoreA = a.roundsWon * 3 + a.accuracyPct + a.attemptCount;
@@ -170,6 +169,17 @@ export default function ProfilePage() {
 
   const visibleCats = catsOpen ? rankedCats : rankedCats.slice(0, 3);
 
+  /** Weakest practiced category → next solo drill. */
+  const practiceCat = useMemo(() => {
+    const withAttempts = categoryStats.filter((c) => c.attemptCount > 0);
+    if (withAttempts.length === 0) return null;
+    const solid = withAttempts.filter((c) => c.attemptCount >= 5);
+    const pool = solid.length > 0 ? solid : withAttempts;
+    return [...pool].sort(
+      (a, b) => a.accuracyPct - b.accuracyPct || b.attemptCount - a.attemptCount,
+    )[0] ?? null;
+  }, [categoryStats]);
+
   const editInitial = useMemo<ProfileEditValues>(
     () => ({
       displayName: view?.displayName ?? "",
@@ -178,15 +188,6 @@ export default function ProfilePage() {
     }),
     [view?.displayName, view?.username, view?.avatarKey],
   );
-
-  async function logout() {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      /* ignore */
-    }
-    router.push("/prototype/login");
-  }
 
   async function saveProfile(values: ProfileEditValues) {
     if (busy) return;
@@ -254,20 +255,28 @@ export default function ProfilePage() {
           <p className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-center text-[12px] font-bold text-danger">
             {error}
           </p>
-          <DarkButton className="w-full" onClick={() => void refresh()}>
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="flex h-11 w-full items-center justify-center rounded-xl border border-border/50 bg-bg/40 text-[13px] font-black text-text"
+          >
             تلاش دوباره
-          </DarkButton>
+          </button>
         </div>
       );
     }
     return (
       <div className="space-y-3 pb-2" aria-busy="true">
-        <div className="mx-auto h-72 w-full max-w-88 animate-pulse rounded-[28px] border border-border/40 bg-elevated/40" />
+        <div className="mx-auto h-44 w-full max-w-80 animate-pulse rounded-[28px] border border-border/40 bg-elevated/40" />
         <div className="h-20 animate-pulse rounded-2xl border border-border/40 bg-elevated/30" />
         <div className="h-24 animate-pulse rounded-2xl border border-border/40 bg-elevated/25" />
       </div>
     );
   }
+
+  const practiceHref = practiceCat
+    ? `/prototype/arena?mode=solo&cat=${encodeURIComponent(practiceCat.slug)}`
+    : "/prototype/solo";
 
   return (
     <div className="profile-ship space-y-2.5 pb-2">
@@ -281,11 +290,10 @@ export default function ProfilePage() {
         <ProfileCard
           className="profile2-player-card mx-auto"
           avatarUrl={avatarUrl}
-          miniAvatarUrl={avatarUrl}
           name={view.displayName}
           title={cardTitle}
           handle={handleClean}
-          status={`رتبه ${view.ratingClassic.toLocaleString("fa-IR")} · آنلاین`}
+          status={`امتیاز ${faNum(view.ratingClassic)}`}
           statusColor="#69dda0"
           contactText="ویرایش"
           onContactClick={() => {
@@ -298,13 +306,37 @@ export default function ProfilePage() {
           holo={0.8}
           glare={0.55}
           enableTilt={!cardReduceMotion}
-          tiltStrength={12}
-          parallax={cardReduceMotion ? 0 : 8}
+          tiltStrength={10}
+          parallax={cardReduceMotion ? 0 : 6}
           enableMobileTilt={!cardReduceMotion}
           autoPreview={false}
           intro={!cardReduceMotion}
         />
       </section>
+
+      {practiceCat ? (
+        <section
+          aria-label="تمرین پیشنهادی"
+          className="rounded-2xl border border-primary/35 bg-primary/10 px-3 py-2.5"
+        >
+          <p className="text-[10px] font-black text-primary">تمرین پیشنهادی</p>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-black text-text">{practiceCat.titleFa}</p>
+              <p className="text-[10px] font-bold text-secondary">
+                دقت {faPercent(practiceCat.accuracyPct)} ·{" "}
+                {faRatio(practiceCat.correctCount, practiceCat.attemptCount)} درست
+              </p>
+            </div>
+            <Link
+              href={practiceHref}
+              className="shrink-0 rounded-full border border-primary/45 bg-primary/20 px-3 py-1.5 text-[11px] font-black text-primary"
+            >
+              تمرین موضوعی
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       <VaultPanel startCollapsed />
 
@@ -314,92 +346,67 @@ export default function ProfilePage() {
       >
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="text-[11px] font-black text-xp">
-            {xpLeft > 0
-              ? `تا سطح ${nextLevel.toLocaleString("fa-IR")}`
-              : "آماده ارتقا سطح"}
+            {xpLeft > 0 ? `تا سطح ${faNum(nextLevel)}` : "آماده ارتقا سطح"}
           </span>
           <div className="flex items-center gap-2">
-            <span className="num-fa text-[10px] font-bold text-secondary">
-              {xpPct.toLocaleString("fa-IR")}٪
+            <span className="text-[10px] font-bold text-secondary">
+              {faNum(xpPct)}٪ تجربه
             </span>
             <Link href="/prototype/rankings2" className="text-[10px] font-black text-rating">
-              رتبه
+              جدول رتبه
             </Link>
           </div>
         </div>
         <div
           className="mb-2.5 h-1.5 overflow-hidden rounded-full bg-bg"
-          aria-label={`پیشرفت سطح ${xpPct} درصد`}
+          aria-label={`پیشرفت تجربه تا سطح بعد ${xpPct} درصد`}
         >
           <div
             className="h-full rounded-full bg-linear-to-l from-xp to-[#9F82E8]"
             style={{ width: `${xpPct}%` }}
           />
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {[
-            {
-              label: "دسته فعال",
-              value: categoryStats.length
-                ? categoryStats.length.toLocaleString("fa-IR")
-                : "—",
-              color: "text-text",
-            },
-            {
-              label: "سطح",
-              value: view.level.toLocaleString("fa-IR"),
-              color: "text-primary",
-            },
-            {
-              label: "رکورد",
-              value: view.soloBestScore.toLocaleString("fa-IR"),
-              color: "text-coin",
-            },
-          ].map((stat) => (
-            <div key={stat.label} className="rounded-xl bg-bg/50 px-1 py-1.5 text-center">
-              <div className={`text-[13px] font-black tabular-nums leading-none ${stat.color}`}>
-                {stat.value}
-              </div>
-              <div className="mt-1 text-[9px] font-bold text-secondary">{stat.label}</div>
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="rounded-xl bg-bg/50 px-1 py-1.5 text-center">
+            <div className="text-[13px] font-black tabular-nums leading-none text-text">
+              {categoryStats.length ? faNum(categoryStats.length) : "—"}
             </div>
-          ))}
+            <div className="mt-1 text-[9px] font-bold text-secondary">دسته فعال</div>
+          </div>
+          <div className="rounded-xl bg-bg/50 px-1 py-1.5 text-center">
+            <div className="text-[13px] font-black tabular-nums leading-none text-coin">
+              {faNum(view.soloBestScore)}
+            </div>
+            <div className="mt-1 text-[9px] font-bold text-secondary">بهترین سولو</div>
+          </div>
         </div>
       </section>
 
       <section
-        aria-label="ویترین بج باشگاه"
+        aria-label="ویترین بج"
         className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
       >
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-xs font-black text-text">ویترین بج</h2>
-          <Link href="/prototype/clubs" className="text-[11px] font-black text-coin">
-            مسیر باشگاه
-          </Link>
-        </div>
+        <h2 className="mb-2 text-xs font-black text-text">ویترین بج</h2>
         {clubBadges.length === 0 ? (
           <>
             <p className="profile-vitrin-empty-hint">
-              نمونه بج‌ها — با رد کردن خان‌های مسیر باشگاه آنلاک می‌شن
+              هنوز بج باشگاهی نداری — با خان‌های مسیر باشگاه آنلاک می‌شن
             </p>
             <div className="badge-vitrin" role="list">
-              {sampleShowcaseBadges().map((b) => (
-                <div key={b.key} role="listitem">
-                  <BadgeMedal
-                    badgeKey={b.key}
-                    titleFa={b.titleFa}
-                    subtitleFa={b.rarityFa}
-                    locked
-                    size="sm"
-                  />
-                </div>
-              ))}
+              {sampleShowcaseBadges()
+                .slice(0, 3)
+                .map((b) => (
+                  <div key={b.key} role="listitem">
+                    <BadgeMedal
+                      badgeKey={b.key}
+                      titleFa={b.titleFa}
+                      subtitleFa="قفل"
+                      locked
+                      size="sm"
+                    />
+                  </div>
+                ))}
             </div>
-            <Link
-              href="/prototype/clubs"
-              className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-coin/40 bg-coin/12 px-3 text-[11px] font-black text-coin"
-            >
-              شروع مسیر باشگاه
-            </Link>
           </>
         ) : (
           <div className="badge-vitrin" role="list">
@@ -417,7 +424,7 @@ export default function ProfilePage() {
             ))}
             {sampleShowcaseBadges()
               .filter((s) => !clubBadges.some((u) => u.badgeKey === s.key))
-              .slice(0, 6)
+              .slice(0, 3)
               .map((b) => (
                 <div key={`sample-${b.key}`} role="listitem">
                   <BadgeMedal
@@ -431,18 +438,19 @@ export default function ProfilePage() {
               ))}
           </div>
         )}
+        <Link
+          href="/prototype/clubs"
+          className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-coin/40 bg-coin/12 px-3 text-[11px] font-black text-coin"
+        >
+          {clubBadges.length === 0 ? "شروع مسیر باشگاه" : "ادامه مسیر باشگاه"}
+        </Link>
       </section>
 
-      <section aria-label="آمار دسته‌ها" className="cat-power-panel">
+      <section aria-label="دقت پاسخ در دسته‌ها" className="cat-power-panel">
         <span className="cat-power-pitch" aria-hidden />
-        <button
-          type="button"
-          className="cat-power-head"
-          aria-expanded={catsPanelOpen}
-          onClick={() => setCatsPanelOpen((v) => !v)}
-        >
+        <div className="cat-power-head">
           <div className="min-w-0">
-            <div className="cat-power-title">قدرت دسته‌ها</div>
+            <div className="cat-power-title">دقت پاسخ در دسته‌ها</div>
             <div className="cat-power-sub">
               {loading
                 ? "در حال بارگذاری…"
@@ -456,13 +464,9 @@ export default function ProfilePage() {
                     )}`}
             </div>
           </div>
-          <span className="cat-power-toggle" aria-hidden>
-            {catsPanelOpen ? "بستن" : "باز کردن"}
-            <span className="text-[10px]">{catsPanelOpen ? "▴" : "▾"}</span>
-          </span>
-        </button>
+        </div>
 
-        <div className="cat-power-body" hidden={!catsPanelOpen}>
+        <div className="cat-power-body">
           {loading ? (
             <div className="space-y-1.5" aria-hidden>
               <div className="h-12 animate-pulse rounded-xl bg-elevated/40" />
@@ -471,11 +475,8 @@ export default function ProfilePage() {
           ) : rankedCats.length === 0 ? (
             <div className="cat-power-empty">
               <p className="text-[12px] font-black text-text">هنوز آمار دسته‌ای نداری</p>
-              <Link
-                href="/prototype/arena?mode=tactical"
-                className="cat-power-tactic mt-2 inline-flex"
-              >
-                شروع تاکتیک
+              <Link href="/prototype/solo" className="cat-power-tactic mt-2 inline-flex">
+                شروع سولو موضوعی
               </Link>
             </div>
           ) : (
@@ -488,9 +489,7 @@ export default function ProfilePage() {
                     key={stat.categoryId}
                     className={`cat-power-row${hot ? " is-hot" : ""}`}
                   >
-                    <span className="cat-power-rank num-fa">
-                      {faNum(idx + 1)}
-                    </span>
+                    <span className="cat-power-rank num-fa">{faNum(idx + 1)}</span>
                     <div className="min-w-0">
                       <div className="cat-power-name">{stat.titleFa}</div>
                       <div className="cat-power-meta">
@@ -499,19 +498,14 @@ export default function ProfilePage() {
                             ? faRatio(stat.correctCount, stat.attemptCount)
                             : faNum(stat.correctCount)}
                         </span>
-                        {" درست · "}
+                        {" درست از سؤال · "}
                         <span className="num-fa">{faNum(stat.roundsWon)}</span>
                         {" برد"}
                       </div>
                     </div>
-                    <div className="cat-power-pct num-fa">
-                      {faPercent(stat.accuracyPct)}
-                    </div>
+                    <div className="cat-power-pct num-fa">{faPercent(stat.accuracyPct)}</div>
                     <div className="cat-power-track" aria-hidden>
-                      <div
-                        className="cat-power-fill"
-                        style={{ width: `${fill}%` }}
-                      />
+                      <div className="cat-power-fill" style={{ width: `${fill}%` }} />
                     </div>
                   </div>
                 );
@@ -523,18 +517,20 @@ export default function ProfilePage() {
                     onClick={() => setCatsOpen((v) => !v)}
                     className="cat-power-more"
                   >
-                    {catsOpen
-                      ? "نمایش کمتر"
-                      : `همه · ${faNum(rankedCats.length)} دسته`}
+                    {catsOpen ? "نمایش کمتر" : `همه · ${faNum(rankedCats.length)} دسته`}
                   </button>
                 ) : (
                   <span className="flex-1" />
                 )}
                 <Link
-                  href="/prototype/arena?mode=tactical"
+                  href={
+                    practiceCat
+                      ? practiceHref
+                      : "/prototype/arena?mode=tactical"
+                  }
                   className="cat-power-tactic"
                 >
-                  تاکتیک
+                  {practiceCat ? "تمرین موضوعی" : "تاکتیک"}
                 </Link>
               </div>
             </>
@@ -542,12 +538,12 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      <DarkButton
-        onClick={logout}
-        className="h-9 w-full border-danger/25 text-xs text-danger/80"
+      <Link
+        href="/prototype/settings"
+        className="block text-center text-[11px] font-bold text-secondary"
       >
-        خروج از حساب
-      </DarkButton>
+        تنظیمات حساب و خروج ←
+      </Link>
 
       <ProfileEditSheet
         open={editOpen}

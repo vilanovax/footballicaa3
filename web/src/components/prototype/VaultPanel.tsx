@@ -324,6 +324,9 @@ export function VaultPanel({
               <span className="text-secondary"> · جیب {formatMoney(wallet)}</span>
             ) : null}
           </div>
+          {isFull ? (
+            <p className="mt-1 text-[10px] font-black text-coin">پر · برای ذخیره بیشتر ارتقا بده</p>
+          ) : null}
           <div className="vault-meter-bar mt-2">
             <div
               className="vault-meter-fill"
@@ -334,7 +337,7 @@ export function VaultPanel({
             />
           </div>
         </div>
-        <span className="vault-open-chip">باز کردن</span>
+        <span className="vault-open-chip">{isFull ? "ارتقا" : "باز کردن"}</span>
       </button>
     );
   }
