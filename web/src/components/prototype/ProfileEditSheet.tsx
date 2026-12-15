@@ -46,12 +46,22 @@ export function ProfileEditSheet({
     };
   }, [open]);
 
+  const usernameError = useMemo(() => {
+    const user = username.trim().replace(/^@/, "");
+    if (!user) return null;
+    if (!/^[a-zA-Z0-9._]+$/.test(user)) {
+      return "فقط حرف انگلیسی، عدد، . و _";
+    }
+    if (user.length < 3 || user.length > 20) {
+      return "نام کاربری ۳ تا ۲۰ کاراکتر";
+    }
+    return null;
+  }, [username]);
+
   const canSave = useMemo(() => {
     const nameOk = displayName.trim().length >= 2 && displayName.trim().length <= 24;
-    const user = username.trim().replace(/^@/, "");
-    const userOk = user.length === 0 || (user.length >= 3 && user.length <= 20);
-    return nameOk && userOk && !busy;
-  }, [displayName, username, busy]);
+    return nameOk && !usernameError && !busy;
+  }, [displayName, usernameError, busy]);
 
   if (!open) return null;
 
@@ -125,8 +135,12 @@ export function ProfileEditSheet({
                 dir="ltr"
               />
             </div>
-            <span className="block text-[10px] font-bold text-secondary/80">
-              انگلیسی · عدد · نقطه · زیرخط · اختیاری
+            <span
+              className={`block text-[10px] font-bold ${
+                usernameError ? "text-danger" : "text-secondary/80"
+              }`}
+            >
+              {usernameError ?? "انگلیسی · عدد · نقطه · زیرخط · اختیاری"}
             </span>
           </label>
 

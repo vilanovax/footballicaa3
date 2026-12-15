@@ -34,9 +34,11 @@ export function BrandLogo({
   // Source md asset is 215×72 (@~2.5× for 28–30 CSS px height)
   const width = Math.round((215 / 72) * height);
   const useLg = height >= 40;
+  // Cache-bust when wordmark pixels change (ball removed under کا).
+  const bust = "lika-dots1";
   const src = useLg
-    ? "/brand/footballica-wordmark-lg.png"
-    : "/brand/footballica-wordmark-md.png";
+    ? `/brand/footballica-wordmark-lg.png?v=${bust}`
+    : `/brand/footballica-wordmark-md.png?v=${bust}`;
   const intrinsic = useLg ? { w: 286, h: 96 } : { w: 215, h: 72 };
 
   const [devChip, setDevChip] = useState(false);
@@ -63,6 +65,7 @@ export function BrandLogo({
         width={intrinsic.w}
         height={intrinsic.h}
         priority={priority}
+        unoptimized
         className="brand-logo-img h-full w-auto"
         sizes={`${width}px`}
       />

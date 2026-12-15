@@ -134,6 +134,14 @@ export async function PATCH(req: Request) {
   }
 
   if (typeof body.username === "string") {
+    const rawHandle = body.username.trim().replace(/^@+/, "");
+    // Non-empty input that strips to nothing (e.g. «تست!!») must error — never clear silently.
+    if (rawHandle.length > 0 && !/^[a-zA-Z0-9._]+$/.test(rawHandle)) {
+      return NextResponse.json(
+        { ok: false, error: "نام کاربری فقط حرف انگلیسی، عدد، . و _" },
+        { status: 400 },
+      );
+    }
     const username = sanitizeUsername(body.username);
     if (!isValidUsername(username)) {
       return NextResponse.json(

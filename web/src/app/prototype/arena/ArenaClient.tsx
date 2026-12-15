@@ -262,7 +262,7 @@ export function ArenaClient() {
     }
     if (isCategoryRival) {
       return {
-        titleEn: "CATEGORY RIVAL",
+        titleEn: "دربی دسته",
         titleFa: "دربی دسته",
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: "۳ پیشنهاد · ۱۰ سؤال از یک دسته",
@@ -272,7 +272,7 @@ export function ArenaClient() {
     }
     if (isTactical) {
       return {
-        titleEn: isTacticalRanked ? "TACTIC RANKED" : "TACTIC",
+        titleEn: isTacticalRanked ? "تاکتیک رتبه‌ای" : "تاکتیک",
         titleFa: isTacticalRanked ? "تاکتیک رتبه‌ای" : "تاکتیک",
         accent: isTacticalRanked
           ? "text-rating border-rating/50 bg-rating/15"
@@ -288,7 +288,7 @@ export function ArenaClient() {
     }
     if (mode === "ranked") {
       return {
-        titleEn: "RANKED",
+        titleEn: "دوئل رتبه‌ای",
         titleFa: "دوئل رتبه‌ای",
         accent: "text-rating border-rating/50 bg-rating/15",
         badge: "تأثیر روی رتبه",
@@ -298,7 +298,7 @@ export function ArenaClient() {
     }
     if (mode === "friendly") {
       return {
-        titleEn: wantPrivate ? "CUSTOM" : "FRIENDLY",
+        titleEn: wantPrivate ? "دعوت دوست" : "دوئل دوستانه",
         titleFa: wantPrivate ? "دعوت دوست" : "دوئل دوستانه",
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: wantPrivate
@@ -320,7 +320,7 @@ export function ArenaClient() {
     }
     if (isCareer) {
       return {
-        titleEn: "CAREER",
+        titleEn: "مسیر باشگاهی",
         titleFa: "مسیر باشگاهی",
         accent: "text-xp border-xp/50 bg-xp/15",
         badge: "ترتیب باشگاه‌ها · حدس بازیکن",
@@ -330,7 +330,7 @@ export function ArenaClient() {
     }
     if (isHigherDuel) {
       return {
-        titleEn: "HIGHER DUEL",
+        titleEn: "بیشتر/کمتر · حریف",
         titleFa: "بیشتر/کمتر · حریف",
         accent: "text-fan border-fan/50 bg-fan/15",
         badge: "زنجیره مشترک · دیرتر اشتباه کنی می‌بری",
@@ -340,7 +340,7 @@ export function ArenaClient() {
     }
     if (isHigher) {
       return {
-        titleEn: "HIGHER / LOWER",
+        titleEn: "بیشتر یا کمتر",
         titleFa: "بیشتر یا کمتر",
         accent: "text-fan border-fan/50 bg-fan/15",
         badge: "آمار کارت اول معلوم است · یک غلط بازی را تمام می‌کند",
@@ -350,7 +350,7 @@ export function ArenaClient() {
     }
     if (isMissing) {
       return {
-        titleEn: "MISSING XI",
+        titleEn: "ترکیب ناقص",
         titleFa: "ترکیب ناقص",
         accent: "text-money border-money/50 bg-money/15",
         badge: "۱۰ نفر پر · یک جای خالی",
@@ -360,7 +360,7 @@ export function ArenaClient() {
     }
     if (isKit) {
       return {
-        titleEn: "KIT QUIZ",
+        titleEn: "کیت کوئیز",
         titleFa: "کیت کوئیز",
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: "پیراهن مینیمال · حدس باشگاه",
@@ -370,7 +370,7 @@ export function ArenaClient() {
     }
     if (isLogo) {
       return {
-        titleEn: "LOGO QUIZ",
+        titleEn: "لوگو کوئیز",
         titleFa: "لوگو کوئیز",
         accent: "text-rating border-rating/50 bg-rating/15",
         badge: "نشان مینیمال · سخت = زوم",
@@ -380,7 +380,7 @@ export function ArenaClient() {
     }
     if (isSilhouette) {
       return {
-        titleEn: "WHO'S THAT?",
+        titleEn: "سایه بازیکن",
         titleFa: "سایه بازیکن",
         accent: "text-fan border-fan/50 bg-fan/15",
         badge: "سایه مشکی · سخت = بدون راهنما",
@@ -390,7 +390,7 @@ export function ArenaClient() {
     }
     if (isStadium) {
       return {
-        titleEn: "STADIUM",
+        titleEn: "استادیوم",
         titleFa: "استادیوم",
         accent: "text-primary border-primary/50 bg-primary/15",
         badge: "نمای هوایی مینیمال · سخت = بدون شهر",
@@ -400,7 +400,7 @@ export function ArenaClient() {
     }
     if (isSpeed) {
       return {
-        titleEn: "SPEED",
+        titleEn: "سرعت",
         titleFa: "سرعت",
         accent: "text-danger border-danger/50 bg-danger/15",
         badge: "۶۰ ثانیه رگباری · هرچه بیشتر بهتر",
@@ -410,7 +410,7 @@ export function ArenaClient() {
     }
     if (isSurvival) {
       return {
-        titleEn: "SURVIVAL",
+        titleEn: "بقا",
         titleFa: "بقا",
         accent: "text-fan border-fan/50 bg-fan/15",
         badge: "۳ جان · اشتباه = یک جان کمتر",
@@ -420,7 +420,7 @@ export function ArenaClient() {
     }
     if (isStreak) {
       return {
-        titleEn: "STREAK",
+        titleEn: "استریک",
         titleFa: "استریک",
         accent: "text-danger border-danger/50 bg-danger/15",
         badge: "یک اشتباه = پایان · زنجیره را نگه دار",
@@ -430,7 +430,7 @@ export function ArenaClient() {
     }
     if (isMarathon) {
       return {
-        titleEn: "MARATHON",
+        titleEn: "ماراتن",
         titleFa: "ماراتن",
         accent: "text-rating border-rating/50 bg-rating/15",
         badge: "تا ۹۰ سؤال · استقامت کلاسیک",
@@ -440,7 +440,7 @@ export function ArenaClient() {
     }
     if (isPenalty) {
       return {
-        titleEn: "PENALTY",
+        titleEn: "پنالتی",
         titleFa: "پنالتی",
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: "۵ ضربه · ۸ ثانیه هر شوت",
@@ -450,7 +450,7 @@ export function ArenaClient() {
     }
     if (isPractice) {
       return {
-        titleEn: "PRACTICE",
+        titleEn: "تمرین",
         titleFa: "تمرین",
         accent: "text-secondary border-border/60 bg-elevated/40",
         badge: "۱۰ سؤال · بدون جایزه و میشن",
@@ -1287,6 +1287,7 @@ export function ArenaClient() {
       eloAfter?: number;
       best?: number;
       newRecord?: boolean;
+      rewards?: { xp?: number; coin?: number; money?: number; fan?: number } | null;
     },
   ) {
     // Stop any later timeouts from flipping UI after we leave.
@@ -1318,6 +1319,29 @@ export function ArenaClient() {
     if (typeof opts?.eloBefore === "number") qs.set("eloBefore", String(opts.eloBefore));
     if (typeof opts?.eloDelta === "number") qs.set("eloDelta", String(opts.eloDelta));
     if (typeof opts?.eloAfter === "number") qs.set("eloAfter", String(opts.eloAfter));
+    // Pass exact granted loot so Result matches the header (record bonus included).
+    if (opts?.rewards && typeof opts.rewards === "object") {
+      const r = opts.rewards;
+      if (typeof r.xp === "number") qs.set("rxp", String(r.xp));
+      if (typeof r.coin === "number") qs.set("rcoin", String(r.coin));
+      if (typeof r.money === "number") qs.set("rmoney", String(r.money));
+      if (typeof r.fan === "number") qs.set("rfan", String(r.fan));
+      if (opts.matchId) {
+        try {
+          sessionStorage.setItem(
+            `footballica:soloRewards:${opts.matchId}`,
+            JSON.stringify({
+              xp: Number(r.xp) || 0,
+              coin: Number(r.coin) || 0,
+              money: Number(r.money) || 0,
+              fan: Number(r.fan) || 0,
+            }),
+          );
+        } catch {
+          /* ignore */
+        }
+      }
+    }
     if (clubPath) {
       qs.set("club", "1");
       if (catParam) qs.set("cat", catParam);
@@ -1490,6 +1514,12 @@ export function ArenaClient() {
     let tacticalCategory: string | null = null;
     let soloBest: number | undefined;
     let soloNewRecord = false;
+    let soloGrantedRewards: {
+      xp: number;
+      coin: number;
+      money: number;
+      fan: number;
+    } | null = null;
     const actionGen = ++actionGenRef.current;
 
     // Never trust a client-side answer key — /start no longer ships correctKey.
@@ -1792,6 +1822,7 @@ export function ArenaClient() {
           done?: boolean;
           timedOutSession?: boolean;
           record?: { updated?: boolean; soloBestScore?: number; higherBestStreak?: number } | null;
+          rewards?: { xp?: number; coin?: number; money?: number; fan?: number } | null;
         };
         if (res.status === 409) {
           setDeckError("");
@@ -1819,6 +1850,14 @@ export function ArenaClient() {
             } else if (typeof typed.record.higherBestStreak === "number") {
               soloBest = typed.record.higherBestStreak;
             }
+          }
+          if (typed.rewards && typeof typed.rewards === "object") {
+            soloGrantedRewards = {
+              xp: Number(typed.rewards.xp) || 0,
+              coin: Number(typed.rewards.coin) || 0,
+              money: Number(typed.rewards.money) || 0,
+              fan: Number(typed.rewards.fan) || 0,
+            };
           }
         }
       } else if (isTactical && matchId) {
@@ -2161,6 +2200,7 @@ export function ArenaClient() {
             eloAfter: duelElo?.after,
             best,
             newRecord,
+            rewards: soloGrantedRewards,
           });
         }
       } else {

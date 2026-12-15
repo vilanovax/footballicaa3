@@ -277,12 +277,12 @@ export function toClientQuestion(
           { key: "A", text: q.optionA || "بیشتر" },
           { key: "B", text: q.optionB || "کمتر" },
         ]
-      : [
+      : shuffleInPlace([
           { key: "A", text: q.optionA },
           { key: "B", text: q.optionB },
           { key: "C", text: q.optionC },
           { key: "D", text: q.optionD },
-        ];
+        ]);
 
   return {
     index,

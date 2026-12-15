@@ -507,9 +507,11 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
 
   const source = tab === "starter" ? starter : tab === "daily" ? daily : weekly;
   const items = useMemo(() => sortMissions(source), [source]);
+  // Claim vault spans all tabs — «دریافت همه» credits starter+daily+weekly.
   const claimable = useMemo(
-    () => items.filter((m) => getState(m) === "claimable"),
-    [items],
+    () =>
+      [...starter, ...daily, ...weekly].filter((m) => getState(m) === "claimable"),
+    [starter, daily, weekly],
   );
   const active = useMemo(() => items.filter((m) => getState(m) === "active"), [items]);
   const claimed = useMemo(
@@ -538,6 +540,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
         return;
       }
       await refresh();
+      window.dispatchEvent(new Event("footballica-profile-updated"));
     } catch {
       setError("خطای شبکه");
     } finally {
@@ -560,6 +563,8 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
         return;
       }
       await refresh();
+      // Header wallet + mission dot — claim credits XP/coin/money immediately.
+      window.dispatchEvent(new Event("footballica-profile-updated"));
     } catch {
       setError("خطای شبکه");
     } finally {

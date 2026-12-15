@@ -96,7 +96,10 @@ export function WeeklyCupClient() {
               {data?.titleFa ?? "—"}
             </h2>
             <p className="mt-2 text-[11px] font-bold text-secondary">
-              {data?.weekKey} · {faNum(data?.totalPlayers ?? 0)} بازیکن · ریست هفته بعد
+              {data?.weekKey
+                ? data.weekKey.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!)
+                : "—"}{" "}
+              · {faNum(data?.totalPlayers ?? 0)} بازیکن · ریست هفته بعد
             </p>
             {data?.me ? (
               <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-black text-text">

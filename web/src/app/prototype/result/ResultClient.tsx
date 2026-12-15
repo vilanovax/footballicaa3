@@ -157,6 +157,19 @@ export function ResultClient() {
   const eloBeforeParam = params.get("eloBefore");
   const eloDeltaParam = params.get("eloDelta");
   const eloAfterParam = params.get("eloAfter");
+  const rxp = params.get("rxp");
+  const rcoin = params.get("rcoin");
+  const rmoney = params.get("rmoney");
+  const rfan = params.get("rfan");
+  const queryRewards =
+    rxp != null || rcoin != null || rmoney != null || rfan != null
+      ? {
+          xp: Number(rxp) || 0,
+          coin: Number(rcoin) || 0,
+          money: Number(rmoney) || 0,
+          fan: Number(rfan) || 0,
+        }
+      : null;
 
   const [duel, setDuel] = useState<DuelResultState | null>(null);
   const [missionChips, setMissionChips] = useState<MissionChip[]>([]);
@@ -165,7 +178,7 @@ export function ResultClient() {
     coin: number;
     money: number;
     fan: number;
-  } | null>(null);
+  } | null>(queryRewards);
   const [clubUnlocks, setClubUnlocks] = useState<
     { code: string; titleFa: string; khan: number }[]
   >([]);
@@ -201,6 +214,28 @@ export function ResultClient() {
   }, [refreshLivePlayer, matchId]);
 
   useEffect(() => {
+    if (queryRewards || !matchId) return;
+    try {
+      const raw = sessionStorage.getItem(`footballica:soloRewards:${matchId}`);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        xp?: number;
+        coin?: number;
+        money?: number;
+        fan?: number;
+      };
+      setServerRewards({
+        xp: Number(parsed.xp) || 0,
+        coin: Number(parsed.coin) || 0,
+        money: Number(parsed.money) || 0,
+        fan: Number(parsed.fan) || 0,
+      });
+    } catch {
+      /* ignore */
+    }
+  }, [matchId, queryRewards]);
+
+  useEffect(() => {
     // Solo-like modes: real rewards from /api/solo/complete (never invent 50/7/130).
     const soloLike =
       mode === "solo" ||
@@ -234,7 +269,8 @@ export function ResultClient() {
               fan: Number(data.rewards.fan) || 0,
             });
           } else if (data.alreadyDone) {
-            setServerRewards({ xp: 0, coin: 0, money: 0, fan: 0 });
+            // Keep query/session seed if /answer already granted; don't flash zeros.
+            setServerRewards((prev) => prev ?? { xp: 0, coin: 0, money: 0, fan: 0 });
           }
           if (clubMode && data.clubPath) {
             const cp = data.clubPath;

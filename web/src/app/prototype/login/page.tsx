@@ -84,7 +84,7 @@ function LoginForm() {
   const nextPath = safeNext(params.get("next"));
   const demoId = useMemo(() => readDemoId(params.get("demo")), [params]);
   const fromDemo = Boolean(demoId);
-  const { applyPlayer } = useLivePlayer();
+  const { applyPlayer, player, ready } = useLivePlayer();
   const phoneRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phoneLocal, setPhoneLocal] = useState("");
@@ -97,11 +97,21 @@ function LoginForm() {
   const apiPhone = toApiPhone(phoneLocal);
   const phoneReady = isReadyLocal(phoneLocal);
 
+  // Logged-in user who landed here via otp_first `/` — bounce home (or onboarding).
+  useEffect(() => {
+    if (!ready || !player || fromDemo) return;
+    const dest = player.needsOnboarding
+      ? `/prototype/onboarding?next=${encodeURIComponent(nextPath)}`
+      : nextPath;
+    window.location.replace(dest);
+  }, [ready, player, fromDemo, nextPath]);
+
   useEffect(() => {
     if (step !== "phone") return;
+    if (player) return;
     const id = window.setTimeout(() => phoneRef.current?.focus(), 80);
     return () => window.clearTimeout(id);
-  }, [step]);
+  }, [step, player]);
 
   useEffect(() => {
     if (fromDemo) return;

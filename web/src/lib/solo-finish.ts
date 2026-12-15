@@ -23,6 +23,10 @@ import { isHigherSuddenRule } from "@/lib/modes";
 import { getGameConfig } from "@/lib/game-config";
 import { ensureWeeklyCupWeek, isWeeklyCupRule } from "@/lib/weekly-cup";
 import { isPracticeRule, isVisionRule } from "@/lib/vision";
+import { TtlCache } from "@/lib/ttl-cache";
+
+/** Granted solo rewards by matchId — Result page may hit alreadyDone after /answer. */
+const grantedSoloRewards = new TtlCache<RewardBundle>(5 * 60_000, 2000);
 
 export type SoloFinishResult = {
   alreadyDone: boolean;
@@ -119,12 +123,14 @@ export async function finishSoloMatch(opts: {
   const rule = match.ruleVersion || "classic-v1";
 
   if (match.status === "COMPLETED") {
-    // Display-only: wallet already credited on the first finish.
-    const displayRewards = await computeSoloDisplayRewards({
-      rule,
-      correctCount,
-      categorySlug: match.categorySlug,
-    });
+    // Prefer the exact bundle granted on first finish (includes record coin bonus).
+    const displayRewards =
+      grantedSoloRewards.get(opts.matchId) ??
+      (await computeSoloDisplayRewards({
+        rule,
+        correctCount,
+        categorySlug: match.categorySlug,
+      }));
     return {
       alreadyDone: true,
       score: player.score,
@@ -190,11 +196,13 @@ export async function finishSoloMatch(opts: {
     if (fresh?.status !== "COMPLETED") {
       throw Object.assign(new Error("اتمام مچ ناموفق"), { status: 500 });
     }
-    const displayRewards = await computeSoloDisplayRewards({
-      rule,
-      correctCount,
-      categorySlug: match.categorySlug,
-    });
+    const displayRewards =
+      grantedSoloRewards.get(opts.matchId) ??
+      (await computeSoloDisplayRewards({
+        rule,
+        correctCount,
+        categorySlug: match.categorySlug,
+      }));
     return {
       alreadyDone: true,
       score: player.score,
@@ -215,6 +223,7 @@ export async function finishSoloMatch(opts: {
   }
 
   if (isPractice) {
+    grantedSoloRewards.set(opts.matchId, zeroRewards);
     return {
       alreadyDone: false,
       score: player.score,
@@ -389,6 +398,8 @@ export async function finishSoloMatch(opts: {
   });
 
   await syncUserLevel(opts.userId);
+
+  grantedSoloRewards.set(opts.matchId, rewards);
 
   return {
     alreadyDone: false,
