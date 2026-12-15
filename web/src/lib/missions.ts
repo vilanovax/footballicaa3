@@ -1,8 +1,11 @@
 import type { MissionDefinition } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getGameConfig } from "@/lib/game-config";
+import { periodKeyFor } from "@/lib/mission-period";
 import { TtlCache } from "@/lib/ttl-cache";
 import { levelFromXp } from "@/lib/vault";
+
+export { periodKeyFor } from "@/lib/mission-period";
 
 const missionDefsCache = new TtlCache<MissionDefinition[]>(120_000, 8);
 const missionsListCache = new TtlCache<{
@@ -122,40 +125,6 @@ export type MissionEvents = {
   /** Any-category tactical round wins. */
   categoryRoundWin?: number;
 };
-
-const TEHRAN = "Asia/Tehran";
-
-function tehranParts(now = new Date()) {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TEHRAN,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  const parts = Object.fromEntries(
-    fmt.formatToParts(now).filter((p) => p.type !== "literal").map((p) => [p.type, p.value]),
-  ) as { year: string; month: string; day: string };
-  return {
-    y: Number(parts.year),
-    m: Number(parts.month),
-    d: Number(parts.day),
-  };
-}
-
-/** ISO-like week key in Tehran calendar day. */
-export function periodKeyFor(period: string, now = new Date()) {
-  const { y, m, d } = tehranParts(now);
-  if (period === "weekly") {
-    const utc = Date.UTC(y, m - 1, d);
-    const day = new Date(utc);
-    const dow = day.getUTCDay() || 7; // Mon=1 … Sun=7
-    day.setUTCDate(day.getUTCDate() + 4 - dow);
-    const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
-    const week = Math.ceil(((day.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-    return `${day.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
-  }
-  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-}
 
 export { levelFromXp } from "@/lib/vault";
 

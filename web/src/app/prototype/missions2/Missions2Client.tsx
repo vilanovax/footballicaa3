@@ -1,13 +1,16 @@
 "use client";
 
 /**
- * FINAL missions UI — hard-capped list (3 visible) so the page doesn't scroll forever.
+ * Missions board. Cap the first screen at 3 active rows.
+ * Claimables first, then least remaining work.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MissionsBootstrap } from "@/lib/player-bootstrap";
+import { faNum, faSigned, NUM_FA_CLASS } from "@/lib/fa-num";
+import { formatPeriodResetRemaining } from "@/lib/mission-period";
 
 type MissionItem = {
   id: string;
@@ -28,7 +31,6 @@ type MissionItem = {
 type MissionState = "claimable" | "active" | "claimed";
 type MissionKind = "ranked" | "classic" | "tactical" | "category" | "play";
 
-/** First screen shows only this many active rows. */
 const ACTIVE_VISIBLE = 3;
 
 function getState(m: MissionItem): MissionState {
@@ -38,27 +40,54 @@ function getState(m: MissionItem): MissionState {
   return "active";
 }
 
+function remainingWork(m: MissionItem) {
+  return Math.max(0, m.target - m.progress);
+}
+
 function sortMissions(list: MissionItem[]) {
   const rank: Record<MissionState, number> = { claimable: 0, active: 1, claimed: 2 };
-  const kindBoost = (m: MissionItem) => {
-    const kind = missionKind(m);
-    if (kind === "tactical" || kind === "category") return 1;
-    return 0;
-  };
   return [...list].sort((a, b) => {
     const diff = rank[getState(a)] - rank[getState(b)];
     if (diff !== 0) return diff;
-    const boost = kindBoost(b) - kindBoost(a);
-    if (boost !== 0) return boost;
-    return b.progress / Math.max(b.target, 1) - a.progress / Math.max(a.target, 1);
+    const rem = remainingWork(a) - remainingWork(b);
+    if (rem !== 0) return rem;
+    return a.target - b.target;
   });
 }
+
+const METRIC_PLAY: Record<string, { href: string; label: string }> = {
+  ranked_match: { href: "/prototype/arena?mode=ranked", label: "دوئل رتبه‌ای" },
+  ranked_win: { href: "/prototype/arena?mode=ranked", label: "دوئل رتبه‌ای" },
+  classic_match: { href: "/prototype/arena?mode=solo", label: "سولو" },
+  solo_score_ge: { href: "/prototype/arena?mode=solo", label: "سولو" },
+  tactical_match: { href: "/prototype/arena?mode=tactical", label: "دوئل تاکتیک" },
+  mystery_match: { href: "/prototype/mystery", label: "من کی‌ام؟" },
+  daily_challenge: { href: "/prototype/arena?mode=daily", label: "چالش امروز" },
+  higher_match: { href: "/prototype/arena?mode=higher", label: "بیشتر کمتر" },
+  speed_match: { href: "/prototype/arena?mode=speed", label: "سرعت" },
+  survival_match: { href: "/prototype/arena?mode=survival", label: "بقا" },
+  streak_match: { href: "/prototype/arena?mode=streak", label: "استریک" },
+  marathon_match: { href: "/prototype/arena?mode=marathon", label: "ماراتن" },
+  penalty_match: { href: "/prototype/arena?mode=penalty", label: "پنالتی" },
+  missing_match: { href: "/prototype/arena?mode=missing", label: "جاافتاده" },
+  kit_match: { href: "/prototype/arena?mode=kit", label: "کیت" },
+  logo_match: { href: "/prototype/arena?mode=logo", label: "لوگو" },
+  silhouette_match: { href: "/prototype/arena?mode=silhouette", label: "سیلوئت" },
+  stadium_match: { href: "/prototype/arena?mode=stadium", label: "ورزشگاه" },
+  career_match: { href: "/prototype/arena?mode=career", label: "کارنامه" },
+  vision_match: { href: "/prototype/arena?mode=vision", label: "دید" },
+  content_mode_match: { href: "/prototype/play", label: "بازی جدید" },
+  correct_answers: { href: "/prototype/play", label: "بازی جدید" },
+  category_correct: { href: "/prototype/solo", label: "سولو" },
+  category_round_win: { href: "/prototype/arena?mode=tactical", label: "دوئل تاکتیک" },
+};
 
 function missionKind(mission: MissionItem): MissionKind {
   const metric = mission.metric ?? "";
   if (
     metric === "tactical_match" ||
     metric === "category_round_win" ||
+    metric.startsWith("category_round_win:") ||
     /tactical|تاکتیک/i.test(`${mission.code} ${mission.title}`)
   ) {
     return "tactical";
@@ -66,7 +95,6 @@ function missionKind(mission: MissionItem): MissionKind {
   if (
     metric === "category_correct" ||
     metric.startsWith("category_correct:") ||
-    metric.startsWith("category_round_win:") ||
     /category|دسته|جام جهانی|فوتبال ایران/i.test(`${mission.code} ${mission.title} ${mission.hint}`)
   ) {
     return "category";
@@ -77,36 +105,99 @@ function missionKind(mission: MissionItem): MissionKind {
   return "play";
 }
 
-function playHrefFor(mission: MissionItem) {
+function isCategoryRoundWin(mission: MissionItem) {
+  const metric = mission.metric ?? "";
+  return metric === "category_round_win" || metric.startsWith("category_round_win:");
+}
+
+function playRouteFor(mission: MissionItem) {
+  const metric = mission.metric ?? "";
+  if (metric.startsWith("category_correct:")) {
+    return { href: "/prototype/solo", label: "سولو" };
+  }
+  if (metric.startsWith("category_round_win:")) {
+    return { href: "/prototype/arena?mode=tactical", label: "دوئل تاکتیک" };
+  }
+  const fromMetric = METRIC_PLAY[metric];
+  if (fromMetric) return fromMetric;
+
   const kind = missionKind(mission);
-  if (kind === "ranked") return "/prototype/arena?mode=ranked";
-  if (kind === "classic") return "/prototype/arena?mode=solo";
-  if (kind === "tactical") return "/prototype/arena?mode=tactical";
-  if (kind === "category") return "/prototype/weekly-cup";
-  return "/prototype/play";
+  if (kind === "ranked") return METRIC_PLAY.ranked_match!;
+  if (kind === "classic") return METRIC_PLAY.classic_match!;
+  if (kind === "tactical") return METRIC_PLAY.tactical_match!;
+  if (kind === "category") {
+    return isCategoryRoundWin(mission)
+      ? METRIC_PLAY.category_round_win!
+      : METRIC_PLAY.category_correct!;
+  }
+  return { href: "/prototype/play", label: "بازی جدید" };
+}
+
+function playHrefFor(mission: MissionItem) {
+  return playRouteFor(mission).href;
 }
 
 function playLabelFor(mission: MissionItem) {
-  const kind = missionKind(mission);
-  if (kind === "ranked") return "دوئل";
-  if (kind === "classic") return "سولو";
-  if (kind === "tactical") return "تاکتیک";
-  if (kind === "category") return "دربی";
-  return "برو";
+  return playRouteFor(mission).label;
 }
 
 function kindBadge(mission: MissionItem) {
   const kind = missionKind(mission);
   if (kind === "tactical") return { label: "تاکتیک", className: "border-primary/40 bg-primary/15 text-primary" };
-  if (kind === "category") return { label: "دسته", className: "border-coin/40 bg-coin/15 text-coin" };
-  if (kind === "ranked") return { label: "رنکد", className: "border-rating/40 bg-rating/15 text-rating" };
+  if (kind === "category") {
+    return isCategoryRoundWin(mission)
+      ? { label: "تاکتیک", className: "border-primary/40 bg-primary/15 text-primary" }
+      : { label: "موضوع", className: "border-coin/40 bg-coin/15 text-coin" };
+  }
+  if (kind === "ranked") return { label: "رتبه‌ای", className: "border-rating/40 bg-rating/15 text-rating" };
   return null;
 }
 
+function FaAmount({ value }: { value: string }) {
+  return (
+    <span dir="ltr" className={`${NUM_FA_CLASS} inline-block px-0.5`}>
+      {value}
+    </span>
+  );
+}
+
 function rewardLine(m: MissionItem) {
-  const parts = [`+${m.xp.toLocaleString("fa-IR")} تجربه`];
-  if (m.coin > 0) parts.push(`+${m.coin.toLocaleString("fa-IR")} سکه`);
-  return parts.join(" · ");
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1">
+      <FaAmount value={faSigned(m.xp)} />
+      <span>تجربه</span>
+      {m.coin > 0 ? (
+        <>
+          <span className="text-border" aria-hidden>
+            |
+          </span>
+          <FaAmount value={faSigned(m.coin)} />
+          <span>سکه</span>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+function hintIsUseful(title: string, hint: string) {
+  if (!hint.trim()) return false;
+  const t = title.replace(/\s+/g, "");
+  const h = hint.replace(/\s+/g, "");
+  if (!h) return false;
+  if (t.includes(h) || h.includes(t)) return false;
+  const bare = h.replace(/^[۰-۹0-9]+/, "");
+  if (bare && t.includes(bare)) return false;
+  return true;
+}
+
+function publishClaimable(count: number) {
+  try {
+    window.dispatchEvent(
+      new CustomEvent("footballica-missions-updated", { detail: { claimable: count } }),
+    );
+  } catch {
+    /* ignore */
+  }
 }
 
 function ClaimChipRow({
@@ -130,9 +221,9 @@ function ClaimChipRow({
         type="button"
         disabled={busy}
         onClick={() => onClaim(mission.id)}
-        className="shrink-0 rounded-lg border border-coin/45 bg-coin/20 px-2.5 py-1 text-[10px] font-black text-coin disabled:opacity-50"
+        className="shrink-0 rounded-full border border-coin/45 bg-coin/20 px-2.5 py-1 text-[10px] font-black text-coin disabled:opacity-50"
       >
-        ثبت
+        دریافت
       </button>
     </div>
   );
@@ -176,11 +267,19 @@ function ClaimVault({
       <div className="flex items-center gap-2 border-b border-coin/25 px-3 py-2">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-black tracking-wide text-coin">
-            {items.length.toLocaleString("fa-IR")} جایزه آماده
+            <FaAmount value={faNum(items.length)} />
+            <span className="ms-1">جایزه آماده</span>
           </div>
           <div className="mt-0.5 text-[10px] font-bold text-secondary">
-            مجموع +{totals.xp.toLocaleString("fa-IR")} تجربه
-            {totals.coin > 0 ? ` · +${totals.coin.toLocaleString("fa-IR")} سکه` : ""}
+            مجموع <FaAmount value={faSigned(totals.xp)} /> تجربه
+            {totals.coin > 0 ? (
+              <>
+                <span className="mx-1 text-border" aria-hidden>
+                  |
+                </span>
+                <FaAmount value={faSigned(totals.coin)} /> سکه
+              </>
+            ) : null}
           </div>
         </div>
         <button
@@ -189,7 +288,7 @@ function ClaimVault({
           onClick={onClaimAll}
           className="game-btn-gold h-9 shrink-0 px-3 text-[11px] disabled:opacity-60"
         >
-          {items.length > 1 ? "دریافت همه" : "ثبت جایزه"}
+          {items.length > 1 ? "دریافت همه" : "دریافت"}
         </button>
       </div>
 
@@ -205,14 +304,19 @@ function ClaimVault({
           onClick={() => setExpanded((v) => !v)}
           className="flex w-full items-center justify-center border-t border-coin/20 py-1.5 text-[10px] font-black text-coin/90"
         >
-          {expanded ? "بستن" : `+${hidden.toLocaleString("fa-IR")} جایزه دیگر`}
+          {expanded ? "بستن" : (
+            <>
+              +
+              <FaAmount value={faNum(hidden)} />
+              <span className="ms-1">جایزه دیگر</span>
+            </>
+          )}
         </button>
       ) : null}
     </section>
   );
 }
 
-/** One-line dense row — title · progress · CTA */
 function ActiveRow({
   mission,
   loudPlay,
@@ -221,8 +325,9 @@ function ActiveRow({
   loudPlay: boolean;
 }) {
   const pct = Math.min(100, Math.round((mission.progress / Math.max(mission.target, 1)) * 100));
-
   const badge = kindBadge(mission);
+  const showHint = hintIsUseful(mission.title, mission.hint);
+  const rem = remainingWork(mission);
 
   return (
     <Link
@@ -244,30 +349,40 @@ function ActiveRow({
             </span>
           ) : null}
           <span className="shrink-0 text-[10px] font-black tabular-nums text-secondary">
-            {mission.progress.toLocaleString("fa-IR")}/{mission.target.toLocaleString("fa-IR")}
+            <FaAmount value={faNum(mission.progress)} />
+            <span className="mx-0.5">از</span>
+            <FaAmount value={faNum(mission.target)} />
           </span>
         </div>
-        {mission.hint ? (
+        {showHint ? (
           <p className="mt-0.5 truncate text-[10px] font-bold text-secondary/85">{mission.hint}</p>
+        ) : rem > 0 && rem <= 3 && mission.progress > 0 ? (
+          <p className="mt-0.5 truncate text-[10px] font-bold text-primary">
+            فقط <FaAmount value={faNum(rem)} /> تا تکمیل
+          </p>
         ) : null}
         <div className="mt-1.5 flex items-center gap-2">
-          <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-bg">
-            <div
-              className={`h-full rounded-full ${
-                missionKind(mission) === "category" ? "bg-coin" : "bg-primary"
-              }`}
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <span className="shrink-0 text-[9px] font-bold text-xp">
-            +{mission.xp.toLocaleString("fa-IR")}
-          </span>
+          {mission.progress > 0 ? (
+            <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-bg">
+              <div
+                className={`h-full rounded-full ${
+                  missionKind(mission) === "category" && !isCategoryRoundWin(mission)
+                    ? "bg-coin"
+                    : "bg-primary"
+                }`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          ) : (
+            <div className="min-w-0 flex-1" />
+          )}
+          <span className="shrink-0 text-[9px] font-bold text-secondary">{rewardLine(mission)}</span>
           <span
             className={`shrink-0 text-[10px] font-extrabold ${
               loudPlay ? "text-primary" : "text-secondary"
             }`}
           >
-            {loudPlay ? `${playLabelFor(mission)} ←` : "برو ←"}
+            {playLabelFor(mission)} ←
           </span>
         </div>
       </div>
@@ -286,6 +401,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(!seeded);
+  const [resetLabel, setResetLabel] = useState("");
 
   useEffect(() => {
     if (!initial.authed) {
@@ -299,6 +415,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
+        claimable?: number;
         daily?: MissionItem[];
         weekly?: MissionItem[];
       };
@@ -313,6 +430,13 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       setError("");
       setDaily(data.daily ?? []);
       setWeekly(data.weekly ?? []);
+      const claimable =
+        typeof data.claimable === "number"
+          ? data.claimable
+          : [...(data.daily ?? []), ...(data.weekly ?? [])].filter(
+              (m) => m.done && !m.claimed,
+            ).length;
+      publishClaimable(claimable);
     } catch {
       setError("اتصال برقرار نشد");
     } finally {
@@ -327,6 +451,20 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
     }, delay);
     return () => window.clearTimeout(id);
   }, [refresh, seeded]);
+
+  useEffect(() => {
+    const seedClaimable = [...(initial.daily as MissionItem[]), ...(initial.weekly as MissionItem[])].filter(
+      (m) => getState(m) === "claimable",
+    ).length;
+    if (seeded) publishClaimable(seedClaimable);
+  }, [initial.daily, initial.weekly, seeded]);
+
+  useEffect(() => {
+    const tick = () => setResetLabel(formatPeriodResetRemaining(tab, new Date(), faNum));
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, [tab]);
 
   const source = tab === "daily" ? daily : weekly;
   const items = useMemo(() => sortMissions(source), [source]);
@@ -399,12 +537,17 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
             {loading
               ? "بارگذاری…"
               : hasClaim
-                ? "اول جوایز · بعد بازی"
+                ? "اول جوایز، بعد بازی"
                 : active.length > 0
-                  ? `${active.length.toLocaleString("fa-IR")} فعال · ${Math.min(ACTIVE_VISIBLE, active.length).toLocaleString("fa-IR")} در دید`
+                  ? "نزدیک‌ترین پیشنهادها"
                   : "تمام شد"}
           </p>
         </div>
+        {resetLabel ? (
+          <p className="max-w-[11rem] text-left text-[10px] font-bold leading-snug text-secondary">
+            {resetLabel}
+          </p>
+        ) : null}
       </div>
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
@@ -429,7 +572,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
           روزانه
           {daily.filter((m) => getState(m) === "claimable").length > 0 ? (
             <span className="ms-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-bg/25 px-1 text-[9px]">
-              {daily.filter((m) => getState(m) === "claimable").length.toLocaleString("fa-IR")}
+              {faNum(daily.filter((m) => getState(m) === "claimable").length)}
             </span>
           ) : null}
         </button>
@@ -449,7 +592,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
           هفتگی
           {weekly.filter((m) => getState(m) === "claimable").length > 0 ? (
             <span className="ms-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-bg/20 px-1 text-[9px]">
-              {weekly.filter((m) => getState(m) === "claimable").length.toLocaleString("fa-IR")}
+              {faNum(weekly.filter((m) => getState(m) === "claimable").length)}
             </span>
           ) : null}
         </button>
@@ -465,8 +608,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       <section className="space-y-1.5" aria-label="مأموریت‌های فعال">
         {active.length > 0 ? (
           <h2 className="px-0.5 text-[10px] font-black tracking-wide text-secondary">
-            نزدیک‌ترین‌ها · {visibleActive.length.toLocaleString("fa-IR")} از{" "}
-            {active.length.toLocaleString("fa-IR")}
+            نزدیک‌ترین‌ها
           </h2>
         ) : null}
 
@@ -480,9 +622,18 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
             onClick={() => setShowAllActive((v) => !v)}
             className="flex w-full items-center justify-center rounded-xl border border-border/45 bg-bg/30 py-2.5 text-[12px] font-black text-text"
           >
-            {showAllActive
-              ? "جمع کردن لیست"
-              : `نمایش بقیه · +${hiddenActive.toLocaleString("fa-IR")}`}
+            {showAllActive ? (
+              "جمع کردن لیست"
+            ) : (
+              <>
+                نمایش بقیه
+                <span className="mx-1 text-border" aria-hidden>
+                  |
+                </span>
+                +
+                <FaAmount value={faNum(hiddenActive)} />
+              </>
+            )}
           </button>
         ) : null}
 
@@ -500,7 +651,10 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
             onClick={() => setShowClaimed((v) => !v)}
             className="flex w-full items-center justify-between px-0.5 py-1 text-[10px] font-black text-secondary/80"
           >
-            <span>دریافت‌شده ({claimed.length.toLocaleString("fa-IR")})</span>
+            <span>
+              دریافت‌شده (
+              <FaAmount value={faNum(claimed.length)} />)
+            </span>
             <span>{showClaimed ? "بستن" : "نمایش"}</span>
           </button>
           {showClaimed ? (

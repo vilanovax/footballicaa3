@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  useState,
+  type ButtonHTMLAttributes,
+  type MouseEventHandler,
+  type ReactNode,
+} from "react";
 import { faNum } from "@/lib/fa-num";
 
 export function FutureBadge({ children = "بعداً" }: { children?: ReactNode }) {
@@ -95,13 +100,17 @@ export function GoldButton({ children, href, className = "", onClick, ...rest }:
   const cls = `game-btn-gold inline-flex w-full items-center justify-center gap-2 px-4 text-sm ${className}`;
   if (href) {
     return (
-      <Link href={href} className={cls} onClick={onClick}>
+      <Link
+        href={href}
+        className={cls}
+        onClick={onClick as MouseEventHandler<HTMLAnchorElement> | undefined}
+      >
         {children}
       </Link>
     );
   }
   return (
-    <button type="button" className={cls} {...rest}>
+    <button type="button" className={cls} onClick={onClick} {...rest}>
       {children}
     </button>
   );

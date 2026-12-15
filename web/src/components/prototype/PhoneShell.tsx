@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { dailyMissions, weeklyMissions } from "@/lib/prototype-data";
 import { faNum } from "@/lib/fa-num";
 import { BrandLogo } from "./BrandLogo";
 import { PlayerAvatar } from "./PlayerAvatar";
@@ -12,8 +11,6 @@ import { SettingsIcon } from "./SettingsIcon";
 import { ShopIcon } from "./ShopIcon";
 import { WalletPills } from "./ui";
 import { LivePlayerProvider, useLivePlayer } from "./LivePlayerContext";
-
-const CLAIM_STORAGE_KEY = "footballica.prototype.claimedMissions";
 
 const sideTabs = [
   { href: "/prototype/home2", label: "خانه", icon: "⌂", key: "home" },
@@ -24,27 +21,6 @@ const sideTabs = [
 
 function isTabActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function readClaimedIds(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.sessionStorage.getItem(CLAIM_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function hasUnclaimedMissionReward() {
-  const claimed = readClaimedIds();
-  return [...dailyMissions, ...weeklyMissions].some((m) => {
-    const done = Boolean(m.done || m.progress >= m.target);
-    const isClaimed = Boolean(m.claimed) || claimed.includes(m.id);
-    return done && !isClaimed;
-  });
 }
 
 function PhoneShellChrome({ children }: { children: ReactNode }) {
@@ -67,15 +43,40 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
     : 0;
 
   useEffect(() => {
-    const sync = () => setMissionDot(hasUnclaimedMissionReward());
-    sync();
-    window.addEventListener("storage", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("footballica-missions-claimed", sync);
+    let cancelled = false;
+
+    async function syncFromServer() {
+      try {
+        const res = await fetch("/api/missions", { cache: "no-store" });
+        if (!res.ok) {
+          if (res.status === 401 && !cancelled) setMissionDot(false);
+          return;
+        }
+        const data = (await res.json()) as { ok?: boolean; claimable?: number };
+        if (!cancelled) setMissionDot(Boolean(data.ok && (data.claimable ?? 0) > 0));
+      } catch {
+        /* keep last known */
+      }
+    }
+
+    function onUpdated(event: Event) {
+      const detail = (event as CustomEvent<{ claimable?: number }>).detail;
+      if (typeof detail?.claimable === "number") {
+        setMissionDot(detail.claimable > 0);
+        return;
+      }
+      void syncFromServer();
+    }
+
+    void syncFromServer();
+    window.addEventListener("focus", syncFromServer);
+    window.addEventListener("footballica-missions-updated", onUpdated);
+    window.addEventListener("footballica-missions-claimed", onUpdated);
     return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("footballica-missions-claimed", sync);
+      cancelled = true;
+      window.removeEventListener("focus", syncFromServer);
+      window.removeEventListener("footballica-missions-updated", onUpdated);
+      window.removeEventListener("footballica-missions-claimed", onUpdated);
     };
   }, [pathname]);
 
