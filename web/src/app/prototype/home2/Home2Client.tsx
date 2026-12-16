@@ -6,7 +6,8 @@
  */
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { GoldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
@@ -423,13 +424,133 @@ function dailyPlayHref(daily: DailyPayload | null) {
   return "/prototype/arena?mode=daily";
 }
 
+function LootMark({ kind }: { kind: "xp" | "coin" | "money" | "fan" }) {
+  const common = {
+    viewBox: "0 0 16 16",
+    className: "comeback-loot-icon",
+    "aria-hidden": true as const,
+  };
+  if (kind === "coin") {
+    return (
+      <svg {...common}>
+        <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="8" cy="8" r="2.2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (kind === "money") {
+    return (
+      <svg {...common}>
+        <rect x="1.5" y="4" width="13" height="8" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="8" cy="8" r="1.7" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (kind === "fan") {
+    return (
+      <svg {...common}>
+        <path
+          d="M8 13.2s-4.6-2.7-4.6-6A2.6 2.6 0 0 1 8 5.2a2.6 2.6 0 0 1 4.6 2c0 3.3-4.6 6-4.6 6z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path
+        d="M8 1.6l1.55 3.35 3.65.45-2.7 2.5.7 3.6L8 9.7l-3.2 1.8.7-3.6-2.7-2.5 3.65-.45L8 1.6z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function ComebackModal({
+  gapDays,
+  reward,
+  busy,
+  flash,
+  onClaim,
+}: {
+  gapDays: number;
+  reward: { xp: number; coin: number; money: number; fan: number };
+  busy: boolean;
+  flash: string | null;
+  onClaim: () => void;
+}) {
+  const claimRef = useRef<HTMLButtonElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    claimRef.current?.focus();
+  }, [mounted]);
+
+  const loot = [
+    { kind: "xp" as const, value: reward.xp, label: "تجربه" },
+    { kind: "coin" as const, value: reward.coin, label: "سکه" },
+    { kind: "money" as const, value: reward.money, label: "پول" },
+    { kind: "fan" as const, value: reward.fan, label: "هوادار" },
+  ].filter((item) => item.value > 0);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="comeback-modal">
+      <div className="comeback-scrim" />
+      <div
+        className="comeback-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="comeback-title"
+      >
+        <p className="comeback-kicker">خوش برگشتی</p>
+        <h2 id="comeback-title" className="comeback-title">
+          <FaAmount value={faNum(gapDays)} />
+          <span className="comeback-title-rest">روز نبودی</span>
+        </h2>
+        <p className="comeback-lead">جایزهٔ برگشت آماده‌ست</p>
+        <ul className="comeback-loot">
+          {loot.map((item) => (
+            <li key={item.kind} className={`is-${item.kind}`}>
+              <LootMark kind={item.kind} />
+              <span className="comeback-loot-value">
+                <FaAmount value={faSigned(item.value)} />
+              </span>
+              <span className="comeback-loot-label">{item.label}</span>
+            </li>
+          ))}
+        </ul>
+        {flash && !flash.includes("دریافت شد") ? (
+          <p className="comeback-flash" role="alert">
+            {flash}
+          </p>
+        ) : null}
+        <button
+          ref={claimRef}
+          type="button"
+          className="game-btn-gold comeback-cta"
+          disabled={busy}
+          onClick={onClaim}
+        >
+          {busy ? "در حال دریافت…" : "دریافت و ادامه"}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function RetentionStrip({
   retention,
   busy,
   flash,
   quietCheckIn,
   onCheckIn,
-  onComeback,
 }: {
   retention: RetentionPayload | null;
   busy: boolean;
@@ -437,14 +558,12 @@ function RetentionStrip({
   /** A live your-turn duel is the only filled button. Check-in stays outline. */
   quietCheckIn: boolean;
   onCheckIn: () => void;
-  onComeback: () => void;
 }) {
   if (!retention) return null;
   const streak = retention.streak;
   const canCheckIn = retention.canCheckIn;
-  const comeback = retention.comeback?.available ? retention.comeback : null;
 
-  if (!canCheckIn && !comeback) {
+  if (!canCheckIn) {
     return (
       <section className="space-y-1.5" aria-label="ورود روزانه">
         <div className="flex items-center gap-2 rounded-xl border border-border/45 bg-bg/35 px-3 py-1.5">
@@ -465,33 +584,9 @@ function RetentionStrip({
 
   return (
     <section className="space-y-1.5" aria-label="ورود روزانه">
-      {comeback ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-danger/40 bg-danger/10 px-3 py-2.5">
-          <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-black text-text">خوش برگشتی</div>
-            <div className="inline-flex flex-wrap items-center gap-x-1 text-[10px] font-bold text-secondary">
-              <FaAmount value={faNum(comeback.gapDays)} />
-              <span>روز نبودی</span>
-              <span className="mx-1 text-border" aria-hidden>
-                |
-              </span>
-              <RewardLine xp={comeback.reward.xp} coin={comeback.reward.coin} />
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onComeback}
-            className="shrink-0 rounded-xl border border-danger/45 bg-danger/20 px-2.5 py-1.5 text-[11px] font-black text-danger disabled:opacity-50"
-          >
-            جایزه برگشت
-          </button>
-        </div>
-      ) : null}
-
       <div className="flex items-center gap-2 rounded-2xl border border-border/55 bg-linear-to-l from-elevated/80 to-bg/40 px-3 py-2">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-fan/40 bg-fan/10 text-sm font-black text-fan">
-          🔥{faNum(streak)}
+          🔥
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-1 text-[12px] font-black text-text">
@@ -1525,6 +1620,9 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
     }
   }
 
+  const comeback = retention?.comeback?.available ? retention.comeback : null;
+  const showComeback = Boolean(comeback) && preview == null;
+
   const shownDuels =
     preview === "empty"
       ? []
@@ -1576,11 +1674,19 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       <RetentionStrip
         retention={retention}
         busy={retentionBusy}
-        flash={retentionFlash}
+        flash={showComeback ? null : retentionFlash}
         quietCheckIn={shownDuels.some((d) => d.phase === "turn")}
         onCheckIn={() => void postRetention("checkin")}
-        onComeback={() => void postRetention("comeback")}
       />
+      {showComeback && comeback ? (
+        <ComebackModal
+          gapDays={comeback.gapDays}
+          reward={comeback.reward}
+          busy={retentionBusy}
+          flash={retentionFlash}
+          onClaim={() => void postRetention("comeback")}
+        />
+      ) : null}
 
       {!mineReady ? (
         <div className="h-44 animate-pulse rounded-3xl border border-border/40 bg-elevated/40" aria-hidden />

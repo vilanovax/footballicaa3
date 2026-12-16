@@ -294,7 +294,7 @@ function LoginForm() {
               ? "تأیید کد"
               : fromDemo
                 ? "ذخیره پیشرفت"
-                : "ورود با موبایل"}
+                : "ورود به زمین"}
           </p>
           {step === "otp" ? (
             <p className="login-brand-otp-hint">
@@ -302,22 +302,30 @@ function LoginForm() {
             </p>
           ) : fromDemo ? (
             <p className="login-brand-otp-hint">پیشرفتت رو ذخیره کن</p>
-          ) : null}
+          ) : (
+            <p className="login-brand-otp-hint">
+              شماره موبایل = حساب بازیکن
+            </p>
+          )}
           <h1 className="sr-only">
-            {step === "phone" ? "ورود با موبایل" : "تأیید کد"}
+            {step === "phone" ? "ورود به زمین" : "تأیید کد"}
           </h1>
         </header>
 
-        <section className="login-card" aria-label="فرم ورود">
+        <section className="login-card" aria-label="ورود و ثبت‌نام">
           <div className="login-card-accent" aria-hidden />
 
           {step === "phone" ? (
             <div className="login-form">
               {fromDemo ? (
-                <p className="mb-1 text-center text-[12px] font-bold leading-relaxed text-secondary">
+                <p className="login-lead">
                   شماره موبایلت رو وارد کن تا حساب بازیکنت ساخته بشه و پاداش شروع فعال بشه.
                 </p>
-              ) : null}
+              ) : (
+                <p className="login-lead">
+                  بازیکن قدیمی با همین شماره وارد شو. اولین بار؟ حسابت همین‌جا ساخته می‌شه.
+                </p>
+              )}
               <label className="login-label" htmlFor="login-phone">
                 <span>شماره موبایل</span>
                 <span className="login-label-hint">۱۰ رقم · بدون صفر اول</span>
@@ -355,7 +363,11 @@ function LoginForm() {
                 disabled={busy || !phoneReady}
                 className="login-cta min-h-12"
               >
-                {busy ? "در حال ارسال…" : "دریافت کد"}
+                {busy
+                  ? "در حال ارسال…"
+                  : fromDemo
+                    ? "دریافت کد · ذخیره"
+                    : "دریافت کد · ورود به بازی"}
               </EmeraldButton>
 
               <p id="login-phone-help" className="login-hint-quiet">
@@ -363,15 +375,35 @@ function LoginForm() {
               </p>
 
               {!fromDemo ? (
-                <p className="text-center text-[11px] font-bold text-secondary">
-                  تازه‌ای؟{" "}
+                <div className="login-path-split" role="presentation">
+                  <span className="login-path-rule" aria-hidden />
+                  <span className="login-path-or">یا</span>
+                  <span className="login-path-rule" aria-hidden />
+                </div>
+              ) : null}
+
+              {!fromDemo ? (
+                <div className="login-signup-lane">
+                  <div className="login-signup-copy">
+                    <p className="login-signup-kicker">تازه‌وارد</p>
+                    <p className="login-signup-title">ثبت‌نام از مسیر بازی</p>
+                    <p className="login-signup-meta">
+                      ۳ سؤال رایگان · بعد حساب بساز
+                    </p>
+                  </div>
                   <Link
-                    href="/prototype/welcome"
-                    className="text-primary underline-offset-2 hover:underline"
+                    href="/prototype/demo"
+                    className="game-btn-dark login-signup-cta inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 text-sm"
+                    onClick={() => {
+                      trackProductEvent("welcome_view", {
+                        cta: "signup_demo",
+                        source: "login",
+                      });
+                    }}
                   >
-                    اول ۳ سؤال بازی کن
+                    ثبت‌نام · شروع آزمایشی
                   </Link>
-                </p>
+                </div>
               ) : null}
             </div>
           ) : (
