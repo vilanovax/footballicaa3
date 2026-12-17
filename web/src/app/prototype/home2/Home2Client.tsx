@@ -545,6 +545,130 @@ function ComebackModal({
   );
 }
 
+type StreakCelebrate = {
+  streak: number;
+  streakBest: number;
+  reward: { xp: number; coin: number; money?: number; fan?: number };
+};
+
+/** Post-claim celebration — mirrors comeback energy for daily login streak. */
+function StreakCheckInModal({
+  streak,
+  streakBest,
+  reward,
+  onDismiss,
+}: StreakCelebrate & { onDismiss: () => void }) {
+  const dismissRef = useRef<HTMLButtonElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const weekDay = Math.max(1, Math.min(7, streak || 1));
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    dismissRef.current?.focus();
+  }, [mounted]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onDismiss();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onDismiss]);
+
+  const loot = [
+    { kind: "xp" as const, value: reward.xp, label: "تجربه" },
+    { kind: "coin" as const, value: reward.coin, label: "سکه" },
+    { kind: "money" as const, value: reward.money ?? 0, label: "پول" },
+    { kind: "fan" as const, value: reward.fan ?? 0, label: "هوادار" },
+  ].filter((item) => item.value > 0);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="streak-modal">
+      <button
+        type="button"
+        className="streak-scrim"
+        aria-label="بستن"
+        onClick={onDismiss}
+      />
+      <div
+        className="streak-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="streak-title"
+      >
+        <div className="streak-flame" aria-hidden>
+          🔥
+        </div>
+        <p className="streak-kicker">استریک ورود</p>
+        <h2 id="streak-title" className="streak-title">
+          <span className="streak-day-num">
+            <FaAmount value={faNum(streak)} />
+          </span>
+          <span className="streak-title-rest">روز پشت‌سرهم</span>
+        </h2>
+        <p className="streak-lead">جایزهٔ امروز ثبت شد</p>
+
+        <ol className="streak-week" aria-label={`روز ${faNum(weekDay)} از ۷`}>
+          {Array.from({ length: 7 }, (_, i) => {
+            const day = i + 1;
+            const lit = day <= weekDay;
+            const current = day === weekDay;
+            return (
+              <li
+                key={day}
+                className={`streak-week-day${lit ? " is-lit" : ""}${
+                  current ? " is-current" : ""
+                }`}
+              >
+                <span className="streak-week-orb" aria-hidden />
+                <span className="streak-week-label num-fa">{faNum(day)}</span>
+              </li>
+            );
+          })}
+        </ol>
+
+        <ul className="streak-loot">
+          {loot.map((item, idx) => (
+            <li
+              key={item.kind}
+              className={`is-${item.kind}`}
+              style={{ animationDelay: `${120 + idx * 70}ms` }}
+            >
+              <LootMark kind={item.kind} />
+              <span className="streak-loot-value">
+                <FaAmount value={faSigned(item.value)} />
+              </span>
+              <span className="streak-loot-label">{item.label}</span>
+            </li>
+          ))}
+        </ul>
+
+        {streakBest > 0 ? (
+          <p className="streak-best">
+            {streak >= streakBest && streak > 1 ? "رکورد جدید · " : "رکورد "}
+            <FaAmount value={faNum(streakBest)} /> روز
+          </p>
+        ) : null}
+
+        <button
+          ref={dismissRef}
+          type="button"
+          className="game-btn-emerald streak-cta"
+          onClick={onDismiss}
+        >
+          عالی · ادامه
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function RetentionStrip({
   retention,
   busy,
@@ -1185,6 +1309,7 @@ type Week1Payload = {
   };
 };
 
+/** Compact teaser — details live in the celebrate modal after claim. */
 function Week1SummaryCard({
   summary,
   busy,
@@ -1195,42 +1320,157 @@ function Week1SummaryCard({
   onClaim: () => void;
 }) {
   const { stats, reward } = summary;
-  const highlights = [
-    stats.matches > 0 ? `${faNum(stats.matches)} مسابقه` : null,
-    stats.correctAnswers > 0 ? `${faNum(stats.correctAnswers)} درست` : null,
-    stats.streakBest > 0 ? `استریک ${faNum(stats.streakBest)}` : null,
-    stats.starterClaimed > 0
-      ? `${faNum(stats.starterClaimed)} از ${faNum(stats.starterTotal)} شروع`
-      : null,
-  ].filter(Boolean);
+  const heroStat =
+    stats.matches > 0
+      ? { value: faNum(stats.matches), label: "مسابقه" }
+      : stats.streakBest > 0
+        ? { value: faNum(stats.streakBest), label: "استریک" }
+        : { value: faNum(summary.daysSinceSignup), label: "روز" };
+
+  const lootPreview = [
+    { kind: "xp" as const, value: reward.xp },
+    { kind: "coin" as const, value: reward.coin },
+    { kind: "money" as const, value: reward.money },
+  ].filter((item) => item.value > 0);
 
   return (
-    <section
-      className="flex items-center gap-2.5 rounded-2xl border border-coin/40 bg-coin/10 px-3 py-2.5"
-      aria-label="پاداش هفته اول"
-    >
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-black text-coin">جشن هفته اول</p>
-        <p className="text-[13px] font-black leading-snug text-text">
-          پاداش هفته‌ات آماده‌ست
-        </p>
-        <p className="mt-0.5 truncate text-[10px] font-bold text-secondary">
-          روز {faNum(summary.daysSinceSignup)}
-          {highlights.length > 0 ? ` · ${highlights.join(" · ")}` : ""}
-        </p>
-        <p className="mt-1 text-[10px] font-black text-coin">
-          {faNum(reward.xp)} XP · {faNum(reward.coin)} سکه · {faNum(reward.money)} بودجه
+    <section className="week1-teaser" aria-label="پاداش هفته اول">
+      <div className="week1-teaser-emblem" aria-hidden>
+        ★
+      </div>
+      <div className="week1-teaser-body">
+        <p className="week1-teaser-kicker">جشن هفته اول</p>
+        <p className="week1-teaser-title">پاداش آماده‌ست</p>
+        <div className="week1-teaser-loot" aria-label="جایزه‌ها">
+          {lootPreview.map((item) => (
+            <span key={item.kind} className={`week1-chip is-${item.kind}`}>
+              <LootMark kind={item.kind} />
+              <FaAmount value={faNum(item.value)} />
+            </span>
+          ))}
+        </div>
+        <p className="week1-teaser-stat">
+          <FaAmount value={heroStat.value} />
+          <span>{heroStat.label}</span>
         </p>
       </div>
       <button
         type="button"
         disabled={busy}
         onClick={onClaim}
-        className="game-btn-gold h-10 shrink-0 px-3.5 text-[12px] disabled:opacity-60"
+        className="game-btn-gold week1-teaser-cta"
       >
         {busy ? "…" : "دریافت"}
       </button>
     </section>
+  );
+}
+
+function Week1CelebrateModal({
+  summary,
+  onDismiss,
+}: {
+  summary: Week1Payload;
+  onDismiss: () => void;
+}) {
+  const dismissRef = useRef<HTMLButtonElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const { stats, reward } = summary;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    dismissRef.current?.focus();
+  }, [mounted]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onDismiss();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onDismiss]);
+
+  const loot = [
+    { kind: "xp" as const, value: reward.xp, label: "تجربه" },
+    { kind: "coin" as const, value: reward.coin, label: "سکه" },
+    { kind: "money" as const, value: reward.money, label: "بودجه" },
+  ].filter((item) => item.value > 0);
+
+  const statTiles = [
+    { value: stats.matches, label: "مسابقه" },
+    { value: stats.correctAnswers, label: "درست" },
+    { value: stats.streakBest, label: "استریک" },
+    { value: summary.daysSinceSignup, label: "روز" },
+  ].filter((s) => s.value > 0);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="week1-modal">
+      <button
+        type="button"
+        className="week1-scrim"
+        aria-label="بستن"
+        onClick={onDismiss}
+      />
+      <div
+        className="week1-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="week1-title"
+      >
+        <div className="week1-badge" aria-hidden>
+          ★
+        </div>
+        <p className="week1-kicker">جشن هفته اول</p>
+        <h2 id="week1-title" className="week1-title">
+          پاداش هفته ثبت شد
+        </h2>
+        <p className="week1-lead">مسیر شروعت بسته شد · غنیمتت اینه</p>
+
+        {statTiles.length > 0 ? (
+          <ul className="week1-stats" aria-label="خلاصه هفته">
+            {statTiles.slice(0, 4).map((tile, idx) => (
+              <li key={tile.label} style={{ animationDelay: `${80 + idx * 60}ms` }}>
+                <span className="week1-stat-value">
+                  <FaAmount value={faNum(tile.value)} />
+                </span>
+                <span className="week1-stat-label">{tile.label}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <ul className="week1-loot">
+          {loot.map((item, idx) => (
+            <li
+              key={item.kind}
+              className={`is-${item.kind}`}
+              style={{ animationDelay: `${160 + idx * 80}ms` }}
+            >
+              <LootMark kind={item.kind} />
+              <span className="week1-loot-value">
+                <FaAmount value={faSigned(item.value)} />
+              </span>
+              <span className="week1-loot-label">{item.label}</span>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          ref={dismissRef}
+          type="button"
+          className="game-btn-gold week1-cta"
+          onClick={onDismiss}
+        >
+          عالی · بریم بازی
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -1396,6 +1636,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   const [starterMissions, setStarterMissions] = useState<StarterMissionRow[]>([]);
   const [week1, setWeek1] = useState<Week1Payload | null>(null);
   const [week1Busy, setWeek1Busy] = useState(false);
+  const [week1Celebrate, setWeek1Celebrate] = useState<Week1Payload | null>(null);
   const [daily, setDaily] = useState<DailyPayload | null>(() =>
     dailyFromBootstrap(initial.daily),
   );
@@ -1404,6 +1645,9 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   );
   const [retentionBusy, setRetentionBusy] = useState(false);
   const [retentionFlash, setRetentionFlash] = useState<string | null>(null);
+  const [streakCelebrate, setStreakCelebrate] = useState<StreakCelebrate | null>(
+    null,
+  );
   const [yourTurn, setYourTurn] = useState<LiveTurn[]>(() =>
     turnsFromMine(initial.mine as MineBootstrap | null),
   );
@@ -1485,13 +1729,15 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   }, []);
 
   async function claimWeek1() {
-    if (week1Busy) return;
+    if (week1Busy || !week1) return;
     setWeek1Busy(true);
+    const snapshot = week1;
     try {
       const res = await fetch("/api/onboarding/week1", { method: "POST" });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) return;
       setWeek1(null);
+      setWeek1Celebrate(snapshot);
       window.dispatchEvent(new Event("footballica-profile-updated"));
       await refreshLivePlayer();
     } finally {
@@ -1597,8 +1843,9 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
-        reward?: { xp: number; coin: number };
+        reward?: { xp: number; coin: number; money?: number; fan?: number };
         streak?: number;
+        streakBest?: number;
       };
       if (!res.ok || !data.ok) {
         setRetentionFlash(data.error || "ناموفق");
@@ -1606,11 +1853,21 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       }
       const xp = data.reward?.xp ?? 0;
       const coin = data.reward?.coin ?? 0;
-      setRetentionFlash(
-        action === "comeback"
-          ? `جایزه برگشت دریافت شد، ${faNum(xp)} تجربه`
-          : `روز ${faNum(data.streak ?? 0)} ثبت شد، ${faNum(xp)} تجربه و ${faNum(coin)} سکه`,
-      );
+      if (action === "checkin") {
+        setStreakCelebrate({
+          streak: data.streak ?? retention?.streak ?? 1,
+          streakBest: data.streakBest ?? retention?.streakBest ?? data.streak ?? 1,
+          reward: {
+            xp,
+            coin,
+            money: data.reward?.money ?? 0,
+            fan: data.reward?.fan ?? 0,
+          },
+        });
+        setRetentionFlash(null);
+      } else {
+        setRetentionFlash(`جایزه برگشت دریافت شد، ${faNum(xp)} تجربه`);
+      }
       window.dispatchEvent(new Event("footballica-profile-updated"));
       await Promise.all([refreshRetention(), refreshLivePlayer()]);
     } catch {
@@ -1674,7 +1931,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       <RetentionStrip
         retention={retention}
         busy={retentionBusy}
-        flash={showComeback ? null : retentionFlash}
+        flash={showComeback || streakCelebrate ? null : retentionFlash}
         quietCheckIn={shownDuels.some((d) => d.phase === "turn")}
         onCheckIn={() => void postRetention("checkin")}
       />
@@ -1685,6 +1942,14 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
           busy={retentionBusy}
           flash={retentionFlash}
           onClaim={() => void postRetention("comeback")}
+        />
+      ) : null}
+      {streakCelebrate && !showComeback ? (
+        <StreakCheckInModal
+          streak={streakCelebrate.streak}
+          streakBest={streakCelebrate.streakBest}
+          reward={streakCelebrate.reward}
+          onDismiss={() => setStreakCelebrate(null)}
         />
       ) : null}
 
@@ -1738,9 +2003,17 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
           onClaim={() => void claimWeek1()}
         />
       ) : null}
+      {week1Celebrate ? (
+        <Week1CelebrateModal
+          summary={week1Celebrate}
+          onDismiss={() => setWeek1Celebrate(null)}
+        />
+      ) : null}
 
       {!hasDuels && mineReady && !showStarter ? (
-        <EmptyDuelsInvite emphasize={Boolean(daily?.completed) && !week1} />
+        <EmptyDuelsInvite
+          emphasize={Boolean(daily?.completed) && !week1 && !week1Celebrate}
+        />
       ) : null}
     </div>
   );

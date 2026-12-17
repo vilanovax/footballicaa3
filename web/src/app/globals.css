@@ -474,6 +474,655 @@ button {
   }
 }
 
+/* Daily streak celebrate — portaled after check-in claim. */
+.streak-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.streak-scrim {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(390px, 100%);
+  transform: translateX(-50%);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(6, 10, 16, 0.5) 0%, rgba(6, 14, 18, 0.88) 20%, rgba(6, 14, 18, 0.94) 100%);
+}
+
+.streak-card {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
+  width: min(20.5rem, calc(100% - 2rem));
+  margin-top: -1.5rem;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  border: 1.5px solid rgba(105, 221, 160, 0.55);
+  background:
+    radial-gradient(ellipse 75% 48% at 50% -5%, rgba(255, 140, 66, 0.28), transparent 58%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(105, 221, 160, 0.14), transparent 55%),
+    linear-gradient(180deg, #24322a 0%, #141c24 48%, #0e161e 100%);
+  padding: 1.15rem 1rem 1rem;
+  text-align: center;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(105, 221, 160, 0.12),
+    inset 0 1px 0 rgba(180, 255, 210, 0.16);
+  animation: streakCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes streakCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.streak-flame {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 0.15rem;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 160, 80, 0.45);
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 200, 100, 0.35), transparent 65%),
+    rgba(8, 14, 18, 0.65);
+  font-size: 1.55rem;
+  line-height: 1;
+  box-shadow: 0 0 22px rgba(255, 140, 66, 0.28);
+  animation: streakFlamePop 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes streakFlamePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.streak-kicker {
+  margin: 0.45rem 0 0;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffb06a;
+}
+
+.streak-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #eef4fa;
+}
+
+.streak-day-num {
+  display: inline-block;
+  font-size: 2.45rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #ffc078;
+  text-shadow: 0 8px 22px rgba(255, 140, 66, 0.35);
+  animation: streakNumPop 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+@keyframes streakNumPop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.streak-title-rest {
+  font-size: 1rem;
+}
+
+.streak-lead {
+  margin: 0.5rem 0 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: rgba(180, 220, 200, 0.9);
+}
+
+.streak-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.28rem;
+  margin: 0.95rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.streak-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.streak-week-orb {
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(61, 82, 107, 0.85);
+  background: rgba(8, 14, 22, 0.7);
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.streak-week-day.is-lit .streak-week-orb {
+  border-color: rgba(255, 160, 80, 0.7);
+  background: linear-gradient(180deg, #ffd090, #ff8c42);
+  box-shadow: 0 0 10px rgba(255, 140, 66, 0.45);
+}
+
+.streak-week-day.is-current .streak-week-orb {
+  animation: streakOrbPulse 900ms ease-in-out infinite;
+}
+
+@keyframes streakOrbPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(255, 140, 66, 0.4);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 16px rgba(255, 140, 66, 0.7);
+  }
+}
+
+.streak-week-label {
+  font-size: 0.52rem;
+  font-weight: 900;
+  color: rgba(158, 176, 196, 0.75);
+}
+
+.streak-week-day.is-lit .streak-week-label {
+  color: #ffc078;
+}
+
+.streak-loot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr));
+  gap: 0.4rem;
+  margin: 0.95rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.streak-loot li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.14rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  background: rgba(8, 12, 18, 0.55);
+  padding: 0.45rem 0.15rem 0.4rem;
+  opacity: 0;
+  animation: streakLootIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.streak-loot li.is-xp {
+  color: var(--xp);
+}
+
+.streak-loot li.is-coin {
+  color: var(--coin);
+}
+
+.streak-loot li.is-money {
+  color: var(--money);
+}
+
+.streak-loot li.is-fan {
+  color: var(--fan);
+}
+
+@keyframes streakLootIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.streak-loot-value {
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1;
+  color: inherit;
+}
+
+.streak-loot-label {
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: rgba(190, 210, 200, 0.78);
+}
+
+.streak-best {
+  margin: 0.65rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(168, 184, 202, 0.88);
+}
+
+.streak-cta {
+  width: 100%;
+  margin-top: 0.9rem;
+  font-size: 0.92rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-card,
+  .streak-flame,
+  .streak-day-num,
+  .streak-loot li,
+  .streak-week-day.is-current .streak-week-orb {
+    animation: none;
+  }
+
+  .streak-loot li {
+    opacity: 1;
+  }
+}
+
+html.prefs-reduce-motion .streak-card,
+html.prefs-reduce-motion .streak-flame,
+html.prefs-reduce-motion .streak-day-num,
+html.prefs-reduce-motion .streak-loot li,
+html.prefs-reduce-motion .streak-week-day.is-current .streak-week-orb {
+  animation: none !important;
+}
+
+html.prefs-reduce-motion .streak-loot li {
+  opacity: 1;
+}
+
+/* —— Week-1 reward teaser + celebrate modal —— */
+.week1-teaser {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  border: 1.5px solid rgba(232, 196, 95, 0.5);
+  background:
+    radial-gradient(ellipse 70% 80% at 0% 50%, rgba(232, 196, 95, 0.16), transparent 55%),
+    linear-gradient(165deg, #2a2418 0%, #161d28 100%);
+  padding: 0.7rem 0.75rem;
+  box-shadow:
+    0 8px 0 rgba(8, 12, 18, 0.65),
+    inset 0 1px 0 rgba(255, 236, 190, 0.12);
+}
+
+.week1-teaser-emblem {
+  display: grid;
+  height: 2.6rem;
+  width: 2.6rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(232, 196, 95, 0.5);
+  background:
+    radial-gradient(circle at 40% 30%, rgba(255, 230, 160, 0.35), transparent 60%),
+    rgba(8, 12, 18, 0.55);
+  font-size: 1.15rem;
+  color: #f0d878;
+  box-shadow: 0 0 14px rgba(232, 196, 95, 0.22);
+}
+
+.week1-teaser-body {
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+}
+
+.week1-teaser-kicker {
+  margin: 0;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #e8c45f;
+}
+
+.week1-teaser-title {
+  margin: 0.1rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #f7f1e4;
+}
+
+.week1-teaser-loot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.week1-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: rgba(8, 12, 18, 0.5);
+  padding: 0.15rem 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+
+.week1-chip .comeback-loot-icon {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.week1-chip.is-xp {
+  color: var(--xp);
+}
+
+.week1-chip.is-coin {
+  color: var(--coin);
+}
+
+.week1-chip.is-money {
+  color: var(--money);
+}
+
+.week1-teaser-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: rgba(214, 206, 186, 0.82);
+}
+
+.week1-teaser-cta {
+  flex-shrink: 0;
+  min-height: 2.55rem;
+  padding-inline: 0.85rem;
+  font-size: 0.75rem;
+}
+
+.week1-teaser-cta:disabled {
+  opacity: 0.6;
+}
+
+.week1-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.week1-scrim {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(390px, 100%);
+  transform: translateX(-50%);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(6, 10, 16, 0.5) 0%, rgba(10, 12, 16, 0.9) 22%, rgba(8, 10, 14, 0.95) 100%);
+}
+
+.week1-card {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
+  width: min(20.5rem, calc(100% - 2rem));
+  margin-top: -1.5rem;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  border: 1.5px solid rgba(232, 196, 95, 0.58);
+  background:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(232, 196, 95, 0.32), transparent 58%),
+    linear-gradient(180deg, #2e2618 0%, #161d28 48%, #101820 100%);
+  padding: 1.15rem 1rem 1rem;
+  text-align: center;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(232, 196, 95, 0.12),
+    inset 0 1px 0 rgba(255, 236, 190, 0.18);
+  animation: week1CardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes week1CardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.week1-badge {
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(232, 196, 95, 0.55);
+  background:
+    radial-gradient(circle at 40% 30%, rgba(255, 230, 160, 0.4), transparent 62%),
+    rgba(8, 12, 18, 0.6);
+  font-size: 1.35rem;
+  color: #f0d878;
+  box-shadow: 0 0 20px rgba(232, 196, 95, 0.3);
+  animation: week1BadgePop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes week1BadgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.week1-kicker {
+  margin: 0.5rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #e8c45f;
+}
+
+.week1-title {
+  margin: 0.2rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #f7f1e4;
+}
+
+.week1-lead {
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgba(214, 206, 186, 0.88);
+}
+
+.week1-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week1-stats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(61, 82, 107, 0.7);
+  background: rgba(8, 12, 18, 0.5);
+  padding: 0.4rem 0.15rem;
+  opacity: 0;
+  animation: week1TileIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.week1-stat-value {
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #f0d878;
+}
+
+.week1-stat-label {
+  font-size: 0.52rem;
+  font-weight: 800;
+  color: rgba(190, 200, 210, 0.78);
+}
+
+.week1-loot {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week1-loot li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.14rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  background: rgba(8, 12, 18, 0.55);
+  padding: 0.5rem 0.15rem 0.4rem;
+  opacity: 0;
+  animation: week1TileIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.week1-loot li.is-xp {
+  color: var(--xp);
+}
+
+.week1-loot li.is-coin {
+  color: var(--coin);
+}
+
+.week1-loot li.is-money {
+  color: var(--money);
+}
+
+.week1-loot-value {
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1;
+  color: inherit;
+}
+
+.week1-loot-label {
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: rgba(214, 206, 186, 0.78);
+}
+
+@keyframes week1TileIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.week1-cta {
+  width: 100%;
+  margin-top: 0.95rem;
+  font-size: 0.92rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week1-card,
+  .week1-badge,
+  .week1-stats li,
+  .week1-loot li {
+    animation: none;
+  }
+
+  .week1-stats li,
+  .week1-loot li {
+    opacity: 1;
+  }
+}
+
+html.prefs-reduce-motion .week1-card,
+html.prefs-reduce-motion .week1-badge,
+html.prefs-reduce-motion .week1-stats li,
+html.prefs-reduce-motion .week1-loot li {
+  animation: none !important;
+}
+
+html.prefs-reduce-motion .week1-stats li,
+html.prefs-reduce-motion .week1-loot li {
+  opacity: 1;
+}
+
 .game-btn-emerald {
   position: relative;
   min-height: 50px;
