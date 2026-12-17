@@ -100,16 +100,23 @@ function LifelineIcon({ kind }: { kind: ShopItem["kind"] }) {
   if (kind === "eliminate") {
     return (
       <svg {...common}>
-        <circle cx="12" cy="12" r="8.2" />
-        <path d="M8.2 12h7.6" />
-        <path d="M12 8.2v7.6" opacity="0.35" />
+        <rect x="4.2" y="5.2" width="6.2" height="6.2" rx="1.2" />
+        <rect x="13.6" y="5.2" width="6.2" height="6.2" rx="1.2" opacity="0.4" />
+        <rect x="4.2" y="12.6" width="6.2" height="6.2" rx="1.2" opacity="0.4" />
+        <rect x="13.6" y="12.6" width="6.2" height="6.2" rx="1.2" />
+        <path d="M14.8 7.2l3.2 3.2M18 7.2l-3.2 3.2" />
+        <path d="M5.4 14.6l3.2 3.2M8.6 14.6L5.4 17.8" />
       </svg>
     );
   }
   return (
     <svg {...common}>
-      <path d="M12 20s-6-3.4-6-8a3.4 3.4 0 016-2.2A3.4 3.4 0 0118 12c0 4.6-6 8-6 8z" />
-      <path d="M12 9.2v3.2M10.4 10.8h3.2" />
+      <path
+        d="M12 20s-6-3.4-6-8a3.4 3.4 0 016-2.2A3.4 3.4 0 0118 12c0 4.6-6 8-6 8z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path d="M12 9.4v3.4M10.3 11.1h3.4" stroke="#0d1821" strokeWidth="1.8" />
     </svg>
   );
 }
@@ -130,6 +137,7 @@ function BuyButton({
   coin,
   disabled,
   busy,
+  wide,
   onBuy,
   onEarn,
 }: {
@@ -139,42 +147,76 @@ function BuyButton({
   coin: number;
   disabled?: boolean;
   busy: boolean;
+  wide?: boolean;
   onBuy: () => void;
   onEarn: () => void;
 }) {
+  const gold = `game-btn-gold ${wide ? "shop-buy-wide" : "shrink-0"} px-3.5 py-2.5 text-[12px]`;
+  const earn = `shop-earn-btn ${wide ? "shop-buy-wide" : ""} px-3.5 py-2.5 text-[12px]`;
   if (busy) {
     return (
-      <button type="button" className="game-btn-gold px-3.5 py-2 text-[12px]" disabled>
+      <button type="button" className={gold} disabled>
         {busyLabel ?? "…"}
       </button>
     );
   }
   if (disabled) {
     return (
-      <button type="button" className="game-btn-gold px-3.5 py-2 text-[12px] disabled:opacity-45" disabled>
+      <button type="button" className={`${gold} disabled:opacity-45`} disabled>
         غیرفعال
       </button>
     );
   }
   if (coin < cost) {
     return (
-      <button
-        type="button"
-        className="shop-earn-btn px-3.5 py-2 text-[12px]"
-        onClick={onEarn}
-      >
+      <button type="button" className={earn} onClick={onEarn}>
         کسب سکه
       </button>
     );
   }
   return (
-    <button
-      type="button"
-      className="game-btn-gold shrink-0 px-3.5 py-2 text-[12px]"
-      onClick={onBuy}
-    >
+    <button type="button" className={gold} onClick={onBuy}>
       {label}
     </button>
+  );
+}
+
+function PackBuyFoot({
+  pack,
+  coin,
+  enabled,
+  busy,
+  onBuy,
+  onEarn,
+}: {
+  pack: ShopPack;
+  coin: number;
+  enabled: boolean;
+  busy: boolean;
+  onBuy: () => void;
+  onEarn: () => void;
+}) {
+  return (
+    <div className="shop-deal-foot">
+      {pack.listCoin > pack.coinCost ? (
+        <p className="shop-list-price">
+          <span className="shop-list-was" dir="ltr">
+            {faNum(pack.listCoin)}
+          </span>
+          <span>سکه</span>
+        </p>
+      ) : null}
+      <BuyButton
+        label={`خرید بسته · ${faNum(pack.coinCost)}`}
+        cost={pack.coinCost}
+        coin={coin}
+        disabled={!enabled || !pack.buyable}
+        busy={busy}
+        wide
+        onBuy={onBuy}
+        onEarn={onEarn}
+      />
+    </div>
   );
 }
 
@@ -246,7 +288,7 @@ function CardRow({
             ))}
           </div>
           <BuyButton
-            label={`${faNum(total)} سکه`}
+            label={`خرید · ${faNum(total)}`}
             cost={total}
             coin={coin}
             disabled={!buyable}
@@ -285,7 +327,7 @@ function CompactCard({
         <LifelineIcon kind={item.kind} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <h3 className="text-[13px] font-black text-text">{item.titleFa}</h3>
           <span className="shop-owned">×{faNum(item.owned)}</span>
         </div>
@@ -294,7 +336,7 @@ function CompactCard({
         </p>
       </div>
       <BuyButton
-        label={`${faNum(item.coinCost)} سکه`}
+        label={`خرید · ${faNum(item.coinCost)}`}
         cost={item.coinCost}
         coin={coin}
         disabled={!buyable}
@@ -563,35 +605,25 @@ export default function ShopPage() {
               <SaveBadge pct={featuredPack.savePct} />
             </div>
             <PackContents pack={featuredPack} />
-            <div className="mt-3 flex items-end justify-between gap-2">
-              <div>
-                {featuredPack.listCoin > featuredPack.coinCost ? (
-                  <div className="text-[10px] font-bold text-secondary line-through">
-                    {faNum(featuredPack.listCoin)} سکه
-                  </div>
-                ) : null}
-              </div>
-              <BuyButton
-                label={`خرید بسته · ${faNum(featuredPack.coinCost)}`}
-                cost={featuredPack.coinCost}
-                coin={coin}
-                disabled={!enabled || !featuredPack.buyable}
-                busy={busy === `pack:${featuredPack.id}`}
-                onBuy={() => void buyPack(featuredPack.id)}
-                onEarn={openEarn}
-              />
-            </div>
+            <PackBuyFoot
+              pack={featuredPack}
+              coin={coin}
+              enabled={enabled}
+              busy={busy === `pack:${featuredPack.id}`}
+              onBuy={() => void buyPack(featuredPack.id)}
+              onEarn={openEarn}
+            />
           </article>
         ) : null}
 
-        <div className="flex items-end justify-between gap-2 px-0.5">
+        <div className="shop-section-head">
           <h2 className="text-[14px] font-black text-text">کارت‌های کمکی</h2>
           <button
             type="button"
-            className="text-[10px] font-black text-coin"
+            className="shop-section-link"
             onClick={() => setAisle("cards")}
           >
-            همه ←
+            همه کارت‌ها
           </button>
         </div>
         <div className="space-y-2">
@@ -659,24 +691,14 @@ export default function ShopPage() {
               <SaveBadge pct={pack.savePct} />
             </div>
             <PackContents pack={pack} />
-            <div className="mt-3 flex items-end justify-between gap-2">
-              <div>
-                {pack.listCoin > pack.coinCost ? (
-                  <div className="text-[10px] font-bold text-secondary line-through">
-                    {faNum(pack.listCoin)} سکه
-                  </div>
-                ) : null}
-              </div>
-              <BuyButton
-                label={`خرید بسته · ${faNum(pack.coinCost)}`}
-                cost={pack.coinCost}
-                coin={coin}
-                disabled={!enabled || !pack.buyable}
-                busy={busy === `pack:${pack.id}`}
-                onBuy={() => void buyPack(pack.id)}
-                onEarn={openEarn}
-              />
-            </div>
+            <PackBuyFoot
+              pack={pack}
+              coin={coin}
+              enabled={enabled}
+              busy={busy === `pack:${pack.id}`}
+              onBuy={() => void buyPack(pack.id)}
+              onEarn={openEarn}
+            />
           </article>
         ))}
       </section>
@@ -722,23 +744,15 @@ export default function ShopPage() {
   return (
     <div className="shop-stage space-y-3 pb-6">
       <header className="shop-top">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-[17px] font-black text-text">فروشگاه</h1>
-          <span className="shop-coin-chip" aria-label={`سکه ${faNum(coin)}`}>
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
-              <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              <circle cx="8" cy="8" r="2.2" fill="currentColor" />
-            </svg>
-            {faNum(coin)}
-          </span>
-        </div>
+        <h1 className="text-[17px] font-black text-text">فروشگاه</h1>
         {!loading && items.length > 0 ? (
           <div className="shop-owned-belt" aria-label="آیتم‌های من">
+            <span className="shop-owned-label">آیتم‌های من</span>
             {items.map((item) => (
               <button
                 key={item.kind}
                 type="button"
-                className="shop-owned-chip"
+                className={`shop-owned-chip is-${item.kind}`}
                 onClick={() => {
                   setShowEarn(false);
                   setAisle("cards");

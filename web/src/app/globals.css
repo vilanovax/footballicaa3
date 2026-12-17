@@ -1938,27 +1938,21 @@ html.prefs-reduce-motion .week1-loot li {
 .shop-top {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-}
-
-.shop-coin-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border-radius: 999px;
-  border: 1px solid rgba(232, 196, 95, 0.45);
-  background: rgba(232, 196, 95, 0.12);
-  padding: 0.28rem 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 900;
-  color: #e8c45f;
-  font-variant-numeric: tabular-nums;
+  gap: 0.45rem;
 }
 
 .shop-owned-belt {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.35rem;
+}
+
+.shop-owned-label {
+  margin-inline-end: 0.1rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: rgba(168, 184, 202, 0.88);
 }
 
 .shop-owned-chip {
@@ -1966,23 +1960,79 @@ html.prefs-reduce-motion .week1-loot li {
   align-items: center;
   gap: 0.28rem;
   border-radius: 999px;
-  border: 1px solid rgba(61, 82, 107, 0.7);
-  background: rgba(10, 18, 26, 0.55);
+  border: 1px solid color-mix(in srgb, currentColor 35%, rgba(61, 82, 107, 0.7));
+  background: color-mix(in srgb, currentColor 10%, rgba(10, 18, 26, 0.55));
   padding: 0.28rem 0.55rem;
   font-size: 0.62rem;
   font-weight: 900;
   color: rgba(220, 232, 238, 0.92);
 }
 
-.shop-owned-chip .shop-life-icon {
-  width: 0.85rem;
-  height: 0.85rem;
+.shop-owned-chip.is-skip {
+  color: #69dda0;
+}
+
+.shop-owned-chip.is-eliminate {
   color: #e8c45f;
 }
 
+.shop-owned-chip.is-extra_life {
+  color: #a78bfa;
+}
+
+.shop-owned-chip .shop-life-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
 .shop-owned-chip strong {
-  color: #e8c45f;
+  color: inherit;
   font-variant-numeric: tabular-nums;
+}
+
+.shop-section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.15rem;
+  margin-top: 0.15rem;
+}
+
+.shop-section-link {
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #e8c45f;
+}
+
+.shop-deal-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.shop-list-price {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgba(180, 196, 210, 0.78);
+}
+
+.shop-list-was {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: rgba(232, 196, 95, 0.7);
+}
+
+.shop-buy-wide {
+  width: 100%;
+  min-height: 2.75rem;
 }
 
 .shop-life-icon {
@@ -2003,7 +2053,14 @@ html.prefs-reduce-motion .week1-loot li {
 
 .shop-card-compact {
   align-items: center;
-  padding: 0.7rem 0.75rem;
+  gap: 0.55rem;
+  padding: 0.65rem 0.7rem;
+}
+
+.shop-card-compact .shop-card-glyph {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.75rem;
 }
 
 .shop-earn-btn {
@@ -2015,6 +2072,10 @@ html.prefs-reduce-motion .week1-loot li {
   color: #69dda0;
   font-weight: 900;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.shop-buy-wide.shop-earn-btn {
+  min-height: 2.75rem;
 }
 
 .shop-earn-panel {
