@@ -815,16 +815,8 @@ html.prefs-reduce-motion .streak-loot li {
   text-align: start;
 }
 
-.week1-teaser-kicker {
-  margin: 0;
-  font-size: 0.58rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: #e8c45f;
-}
-
 .week1-teaser-title {
-  margin: 0.1rem 0 0;
+  margin: 0;
   font-size: 0.88rem;
   font-weight: 900;
   line-height: 1.2;
@@ -865,16 +857,6 @@ html.prefs-reduce-motion .streak-loot li {
 
 .week1-chip.is-money {
   color: var(--money);
-}
-
-.week1-teaser-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin: 0.35rem 0 0;
-  font-size: 0.62rem;
-  font-weight: 800;
-  color: rgba(214, 206, 186, 0.82);
 }
 
 .week1-teaser-cta {
@@ -948,16 +930,19 @@ html.prefs-reduce-motion .streak-loot li {
   display: grid;
   place-items: center;
   margin: 0 auto;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(232, 196, 95, 0.55);
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(232, 196, 95, 0.65);
   background:
-    radial-gradient(circle at 40% 30%, rgba(255, 230, 160, 0.4), transparent 62%),
-    rgba(8, 12, 18, 0.6);
-  font-size: 1.35rem;
-  color: #f0d878;
-  box-shadow: 0 0 20px rgba(232, 196, 95, 0.3);
+    radial-gradient(circle at 40% 28%, rgba(255, 236, 180, 0.55), transparent 58%),
+    radial-gradient(circle at 50% 100%, rgba(232, 196, 95, 0.2), transparent 55%),
+    rgba(8, 12, 18, 0.72);
+  font-size: 1.45rem;
+  color: #f5df8a;
+  box-shadow:
+    0 0 28px rgba(232, 196, 95, 0.38),
+    inset 0 1px 0 rgba(255, 245, 210, 0.35);
   animation: week1BadgePop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -968,91 +953,48 @@ html.prefs-reduce-motion .streak-loot li {
   }
   55% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(1.1);
   }
   100% {
     transform: scale(1);
   }
 }
 
-.week1-kicker {
-  margin: 0.5rem 0 0;
-  font-size: 0.68rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: #e8c45f;
-}
-
 .week1-title {
-  margin: 0.2rem 0 0;
-  font-size: 1.2rem;
+  margin: 0.55rem 0 0;
+  font-size: 1.28rem;
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1.2;
   color: #f7f1e4;
-}
-
-.week1-lead {
-  margin: 0.4rem 0 0;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: rgba(214, 206, 186, 0.88);
-}
-
-.week1-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.35rem;
-  margin: 0.9rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.week1-stats li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.12rem;
-  border-radius: 0.8rem;
-  border: 1px solid rgba(61, 82, 107, 0.7);
-  background: rgba(8, 12, 18, 0.5);
-  padding: 0.4rem 0.15rem;
-  opacity: 0;
-  animation: week1TileIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.week1-stat-value {
-  font-size: 0.88rem;
-  font-weight: 900;
-  line-height: 1;
-  color: #f0d878;
-}
-
-.week1-stat-label {
-  font-size: 0.52rem;
-  font-weight: 800;
-  color: rgba(190, 200, 210, 0.78);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .week1-loot {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
-  margin: 0.85rem 0 0;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .week1-loot li {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.14rem;
-  border-radius: 0.9rem;
-  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
-  background: rgba(8, 12, 18, 0.55);
-  padding: 0.5rem 0.15rem 0.4rem;
+  gap: 0.22rem;
+  border-radius: 1rem;
+  border: 1.5px solid color-mix(in srgb, currentColor 48%, transparent);
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, currentColor 22%, transparent), transparent 70%),
+    rgba(6, 10, 16, 0.72);
+  padding: 0.65rem 0.2rem 0.5rem;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   opacity: 0;
-  animation: week1TileIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: week1TileIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .week1-loot li.is-xp {
@@ -1067,23 +1009,41 @@ html.prefs-reduce-motion .streak-loot li {
   color: var(--money);
 }
 
+.week1-loot-orb {
+  display: grid;
+  place-items: center;
+  width: 2.05rem;
+  height: 2.05rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background:
+    radial-gradient(circle at 40% 30%, color-mix(in srgb, currentColor 35%, transparent), transparent 65%),
+    rgba(8, 12, 18, 0.75);
+  box-shadow: 0 0 14px color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.week1-loot-orb .comeback-loot-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
 .week1-loot-value {
-  font-size: 0.92rem;
+  font-size: 1.05rem;
   font-weight: 900;
   line-height: 1;
-  color: inherit;
+  color: #f7f1e4;
 }
 
 .week1-loot-label {
-  font-size: 0.55rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  color: rgba(214, 206, 186, 0.78);
+  color: color-mix(in srgb, currentColor 70%, #d6cebbaa);
 }
 
 @keyframes week1TileIn {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.92);
+    transform: translateY(10px) scale(0.88);
   }
   to {
     opacity: 1;
@@ -1093,19 +1053,18 @@ html.prefs-reduce-motion .streak-loot li {
 
 .week1-cta {
   width: 100%;
-  margin-top: 0.95rem;
-  font-size: 0.92rem;
+  margin-top: 1.05rem;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .week1-card,
   .week1-badge,
-  .week1-stats li,
   .week1-loot li {
     animation: none;
   }
 
-  .week1-stats li,
   .week1-loot li {
     opacity: 1;
   }
@@ -1113,14 +1072,12 @@ html.prefs-reduce-motion .streak-loot li {
 
 html.prefs-reduce-motion .week1-card,
 html.prefs-reduce-motion .week1-badge,
-html.prefs-reduce-motion .week1-stats li,
 html.prefs-reduce-motion .week1-loot li {
   animation: none !important;
 }
 
-html.prefs-reduce-motion .week1-stats li,
 html.prefs-reduce-motion .week1-loot li {
-  opacity: 1;
+  opacity: 1 !important;
 }
 
 .game-btn-emerald {
@@ -1978,100 +1935,30 @@ html.prefs-reduce-motion .week1-loot li {
   min-height: 100%;
 }
 
-.shop-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.4rem;
-  border: 1.5px solid rgba(232, 196, 95, 0.38);
-  background:
-    radial-gradient(ellipse 70% 80% at 12% -10%, rgba(232, 196, 95, 0.28), transparent 55%),
-    radial-gradient(ellipse 55% 55% at 95% 90%, rgba(105, 221, 160, 0.14), transparent 50%),
-    linear-gradient(160deg, #2c2516 0%, #121a26 62%);
-  padding: 1rem 1rem 0.85rem;
-  box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.shop-hero-grid {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0.09;
-  background-image:
-    linear-gradient(#e8c45f 1px, transparent 1px),
-    linear-gradient(90deg, #e8c45f 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 75% 65% at 30% 20%, #000 15%, transparent 75%);
-}
-
-.shop-hero-badge {
+.shop-top {
   display: flex;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.shop-coin-chip {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 0.95rem;
-  border: 1px solid rgba(232, 196, 95, 0.5);
-  background: linear-gradient(160deg, rgba(232, 196, 95, 0.28), rgba(232, 196, 95, 0.1));
+  gap: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 196, 95, 0.45);
+  background: rgba(232, 196, 95, 0.12);
+  padding: 0.28rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 900;
   color: #e8c45f;
-  box-shadow:
-    0 0 18px rgba(232, 196, 95, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.shop-wallet {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-  margin-top: 0.9rem;
-}
-
-.shop-wallet-pill {
-  border-radius: 0.85rem;
-  border: 1px solid rgba(61, 82, 107, 0.7);
-  background: rgba(10, 18, 26, 0.55);
-  padding: 0.45rem 0.5rem;
-  text-align: center;
-}
-
-.shop-wallet-pill.is-coin {
-  border-color: rgba(232, 196, 95, 0.4);
-  background: rgba(232, 196, 95, 0.1);
-}
-
-.shop-wallet-pill.is-fan {
-  border-color: rgba(105, 221, 160, 0.35);
-  background: rgba(105, 221, 160, 0.08);
-}
-
-.shop-wallet-pill.is-money {
-  border-color: rgba(167, 139, 250, 0.35);
-  background: rgba(167, 139, 250, 0.08);
-}
-
-.shop-wallet-label {
-  display: block;
-  font-size: 0.58rem;
-  font-weight: 900;
-  color: rgba(232, 240, 236, 0.55);
-}
-
-.shop-wallet-value {
-  display: block;
-  margin-top: 0.15rem;
-  font-size: 0.92rem;
-  font-weight: 900;
   font-variant-numeric: tabular-nums;
-  color: #f2f5f3;
 }
 
 .shop-owned-belt {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  margin-top: 0.65rem;
 }
 
 .shop-owned-chip {
@@ -2087,15 +1974,63 @@ html.prefs-reduce-motion .week1-loot li {
   color: rgba(220, 232, 238, 0.92);
 }
 
+.shop-owned-chip .shop-life-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: #e8c45f;
+}
+
 .shop-owned-chip strong {
   color: #e8c45f;
   font-variant-numeric: tabular-nums;
 }
 
-.shop-owned-chip.is-earn {
-  border-color: rgba(105, 221, 160, 0.4);
-  background: rgba(105, 221, 160, 0.1);
-  color: rgba(160, 230, 190, 0.95);
+.shop-life-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+
+.shop-chip .shop-life-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.shop-card-glyph .shop-life-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.shop-card-compact {
+  align-items: center;
+  padding: 0.7rem 0.75rem;
+}
+
+.shop-earn-btn {
+  position: relative;
+  min-height: 2.35rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid rgba(105, 221, 160, 0.45);
+  background: rgba(105, 221, 160, 0.14);
+  color: #69dda0;
+  font-weight: 900;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.shop-earn-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.shop-earn-close {
+  border-radius: 0.65rem;
+  border: 1px solid rgba(61, 82, 107, 0.7);
+  background: rgba(18, 28, 40, 0.85);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: rgba(200, 214, 224, 0.9);
 }
 
 .shop-aisles {
@@ -2199,49 +2134,6 @@ html.prefs-reduce-motion .week1-loot li {
   font-size: 0.65rem;
   font-weight: 900;
   color: rgba(242, 245, 243, 0.88);
-}
-
-.shop-feature-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.55rem;
-}
-
-.shop-feature-tile {
-  display: block;
-  border-radius: 1.05rem;
-  border: 1.5px solid rgba(61, 82, 107, 0.75);
-  background: linear-gradient(165deg, rgba(36, 56, 79, 0.55), rgba(14, 20, 30, 0.9));
-  padding: 0.8rem 0.75rem;
-  text-align: right;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease;
-}
-
-.shop-feature-tile:active {
-  transform: scale(0.98);
-}
-
-.shop-feature-tile.is-look {
-  border-color: rgba(167, 139, 250, 0.4);
-  background: linear-gradient(165deg, rgba(70, 50, 100, 0.4), rgba(14, 20, 30, 0.9));
-}
-
-.shop-feature-tile.is-earn {
-  border-color: rgba(105, 221, 160, 0.4);
-  background: linear-gradient(165deg, rgba(30, 70, 55, 0.45), rgba(14, 20, 30, 0.9));
-}
-
-.shop-feature-tile.is-play {
-  border-color: rgba(232, 196, 95, 0.4);
-}
-
-.shop-feature-kicker {
-  font-size: 0.58rem;
-  font-weight: 900;
-  color: rgba(232, 196, 95, 0.9);
 }
 
 .shop-card {

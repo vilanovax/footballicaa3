@@ -1,19 +1,19 @@
 "use client";
 
 /**
- * Game shop — lifelines, packs, avatars, and earn-coin lanes.
+ * Game shop — lifelines, packs, avatars.
+ * Earn-coin lanes open only when the wallet cannot cover a buy.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AVATAR_OPTIONS } from "@/lib/avatars";
 import { faNum } from "@/lib/fa-num";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
-import { ShopIcon } from "@/components/prototype/ShopIcon";
 
-type Aisle = "featured" | "cards" | "packs" | "looks" | "earn";
+type Aisle = "featured" | "cards" | "packs" | "looks";
 
 type ShopItem = {
   kind: "skip" | "eliminate" | "extra_life";
@@ -41,12 +41,6 @@ type ShopPack = {
 
 type Wallet = { coin: number; fan: number; money: number };
 
-const KIND_GLYPH: Record<ShopItem["kind"], string> = {
-  skip: "⇉",
-  eliminate: "½",
-  extra_life: "+",
-};
-
 const KIND_SHORT: Record<ShopItem["kind"], string> = {
   skip: "رد",
   eliminate: "حذف",
@@ -58,7 +52,6 @@ const AISLES: { id: Aisle; label: string }[] = [
   { id: "cards", label: "کارت" },
   { id: "packs", label: "بسته" },
   { id: "looks", label: "ظاهر" },
-  { id: "earn", label: "کسب سکه" },
 ];
 
 const EARN_LANES = [
@@ -83,18 +76,268 @@ const EARN_LANES = [
     cta: "مأموریت",
     tone: "soft" as const,
   },
-  {
-    href: "/prototype/home2",
-    title: "خانه و چک‌این",
-    blurb: "استریک ورود و پاداش بازگشت",
-    cta: "خانه",
-    tone: "soft" as const,
-  },
 ];
+
+function LifelineIcon({ kind }: { kind: ShopItem["kind"] }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    className: "shop-life-icon",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+  };
+  if (kind === "skip") {
+    return (
+      <svg {...common}>
+        <path d="M5 8l6 4-6 4V8z" fill="currentColor" stroke="none" />
+        <path d="M13 8l6 4-6 4V8z" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (kind === "eliminate") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8.2" />
+        <path d="M8.2 12h7.6" />
+        <path d="M12 8.2v7.6" opacity="0.35" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M12 20s-6-3.4-6-8a3.4 3.4 0 016-2.2A3.4 3.4 0 0118 12c0 4.6-6 8-6 8z" />
+      <path d="M12 9.2v3.2M10.4 10.8h3.2" />
+    </svg>
+  );
+}
+
+function SaveBadge({ pct }: { pct: number }) {
+  if (pct <= 0) return null;
+  return (
+    <span className="shop-save" dir="ltr">
+      −{faNum(pct)}٪
+    </span>
+  );
+}
+
+function BuyButton({
+  label,
+  busyLabel,
+  cost,
+  coin,
+  disabled,
+  busy,
+  onBuy,
+  onEarn,
+}: {
+  label: string;
+  busyLabel?: string;
+  cost: number;
+  coin: number;
+  disabled?: boolean;
+  busy: boolean;
+  onBuy: () => void;
+  onEarn: () => void;
+}) {
+  if (busy) {
+    return (
+      <button type="button" className="game-btn-gold px-3.5 py-2 text-[12px]" disabled>
+        {busyLabel ?? "…"}
+      </button>
+    );
+  }
+  if (disabled) {
+    return (
+      <button type="button" className="game-btn-gold px-3.5 py-2 text-[12px] disabled:opacity-45" disabled>
+        غیرفعال
+      </button>
+    );
+  }
+  if (coin < cost) {
+    return (
+      <button
+        type="button"
+        className="shop-earn-btn px-3.5 py-2 text-[12px]"
+        onClick={onEarn}
+      >
+        کسب سکه
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="game-btn-gold shrink-0 px-3.5 py-2 text-[12px]"
+      onClick={onBuy}
+    >
+      {label}
+    </button>
+  );
+}
+
+function PackContents({ pack }: { pack: ShopPack }) {
+  return (
+    <div className="mt-2.5 flex flex-wrap gap-1.5">
+      {(Object.keys(KIND_SHORT) as ShopItem["kind"][]).map((k) => {
+        const q = pack.contents[k] ?? 0;
+        if (!q) return null;
+        return (
+          <span key={k} className="shop-chip">
+            <LifelineIcon kind={k} />
+            {KIND_SHORT[k]} ×{faNum(q)}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function CardRow({
+  item,
+  qty,
+  coin,
+  enabled,
+  busy,
+  onQty,
+  onBuy,
+  onEarn,
+}: {
+  item: ShopItem;
+  qty: number;
+  coin: number;
+  enabled: boolean;
+  busy: boolean;
+  onQty: (n: number) => void;
+  onBuy: () => void;
+  onEarn: () => void;
+}) {
+  const total = item.coinCost * qty;
+  const buyable = enabled && item.buyable !== false && item.coinCost > 0;
+  return (
+    <article
+      className="shop-card"
+      style={{ ["--shop-accent" as string]: item.accent ?? "#69dda0" }}
+    >
+      <div className="shop-card-glyph" aria-hidden>
+        <LifelineIcon kind={item.kind} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-[14px] font-black text-text">{item.titleFa}</h3>
+          <span className="shop-owned">×{faNum(item.owned)}</span>
+        </div>
+        <p className="mt-1 text-[11px] font-bold leading-relaxed text-secondary">
+          {item.blurbFa}
+        </p>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="shop-qty" role="group" aria-label="تعداد">
+            {[1, 2, 3].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`shop-qty-btn${qty === n ? " is-on" : ""}`}
+                onClick={() => onQty(n)}
+              >
+                {faNum(n)}
+              </button>
+            ))}
+          </div>
+          <BuyButton
+            label={`${faNum(total)} سکه`}
+            cost={total}
+            coin={coin}
+            disabled={!buyable}
+            busy={busy}
+            onBuy={onBuy}
+            onEarn={onEarn}
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function CompactCard({
+  item,
+  coin,
+  enabled,
+  busy,
+  onBuy,
+  onEarn,
+}: {
+  item: ShopItem;
+  coin: number;
+  enabled: boolean;
+  busy: boolean;
+  onBuy: () => void;
+  onEarn: () => void;
+}) {
+  const buyable = enabled && item.buyable !== false && item.coinCost > 0;
+  return (
+    <article
+      className="shop-card shop-card-compact"
+      style={{ ["--shop-accent" as string]: item.accent ?? "#69dda0" }}
+    >
+      <div className="shop-card-glyph" aria-hidden>
+        <LifelineIcon kind={item.kind} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-[13px] font-black text-text">{item.titleFa}</h3>
+          <span className="shop-owned">×{faNum(item.owned)}</span>
+        </div>
+        <p className="mt-0.5 text-[10px] font-bold text-secondary line-clamp-1">
+          {item.useFa ?? item.blurbFa}
+        </p>
+      </div>
+      <BuyButton
+        label={`${faNum(item.coinCost)} سکه`}
+        cost={item.coinCost}
+        coin={coin}
+        disabled={!buyable}
+        busy={busy}
+        onBuy={onBuy}
+        onEarn={onEarn}
+      />
+    </article>
+  );
+}
+
+function EarnPanel({ onClose }: { onClose: () => void }) {
+  return (
+    <section className="shop-earn-panel" aria-label="کسب سکه">
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <div>
+          <h2 className="text-[15px] font-black text-text">سکه کم است</h2>
+          <p className="text-[10px] font-bold text-secondary">بازی کن، برگرد بخر</p>
+        </div>
+        <button type="button" className="shop-earn-close" onClick={onClose}>
+          بستن
+        </button>
+      </div>
+      {EARN_LANES.map((lane) => (
+        <Link
+          key={lane.href}
+          href={lane.href}
+          className={`shop-earn shop-earn-${lane.tone}`}
+        >
+          <div className="min-w-0">
+            <h3 className="text-[14px] font-black text-text">{lane.title}</h3>
+            <p className="mt-0.5 text-[11px] font-bold text-secondary">{lane.blurb}</p>
+          </div>
+          <span className="shop-earn-cta">{lane.cta}</span>
+        </Link>
+      ))}
+    </section>
+  );
+}
 
 export default function ShopPage() {
   const router = useRouter();
-  const { player, refresh } = useLivePlayer();
+  const { refresh } = useLivePlayer();
   const [aisle, setAisle] = useState<Aisle>("featured");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -106,13 +349,10 @@ export default function ShopPage() {
   const [packs, setPacks] = useState<ShopPack[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [qtyByKind, setQtyByKind] = useState<Record<string, number>>({});
+  const [showEarn, setShowEarn] = useState(false);
 
   const coin = wallet.coin;
   const featuredPack = packs.find((p) => p.buyable) ?? packs[0] ?? null;
-  const hotCard = useMemo(() => {
-    const buyable = items.filter((i) => i.buyable);
-    return buyable.sort((a, b) => a.coinCost - b.coinCost)[0] ?? items[0] ?? null;
-  }, [items]);
 
   const load = useCallback(async () => {
     try {
@@ -169,9 +409,13 @@ export default function ShopPage() {
     return Math.max(1, Math.min(5, qtyByKind[kind] ?? 1));
   }
 
-  async function buyCard(kind: ShopItem["kind"]) {
+  function openEarn() {
+    setShowEarn(true);
+  }
+
+  async function buyCard(kind: ShopItem["kind"], forceQty?: number) {
     if (busy) return;
-    const qty = qtyOf(kind);
+    const qty = forceQty ?? qtyOf(kind);
     setBusy(kind);
     setError("");
     try {
@@ -200,7 +444,12 @@ export default function ShopPage() {
       else if (typeof data.coin === "number") setWallet((w) => ({ ...w, coin: data.coin! }));
       if (data.items) setItems(data.items);
       if (data.packs) setPacks(data.packs);
-      flash(qty > 1 ? `${faNum(qty)} کارت خرید شد` : "خرید شد");
+      setShowEarn(false);
+      flash(
+        qty > 1
+          ? `${faNum(qty)} ${KIND_SHORT[kind]} خرید شد`
+          : `${KIND_SHORT[kind]} خرید شد`,
+      );
       void refresh();
     } catch {
       setError("خرید انجام نشد");
@@ -239,6 +488,7 @@ export default function ShopPage() {
       else if (typeof data.coin === "number") setWallet((w) => ({ ...w, coin: data.coin! }));
       if (data.items) setItems(data.items);
       if (data.packs) setPacks(data.packs);
+      setShowEarn(false);
       flash("بسته خرید شد");
       void refresh();
     } catch {
@@ -281,69 +531,224 @@ export default function ShopPage() {
     }
   }
 
+  let body: ReactNode = null;
+  if (loading) {
+    body = (
+      <div className="space-y-2">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="shop-card h-24 animate-pulse opacity-45" />
+        ))}
+      </div>
+    );
+  } else if (showEarn) {
+    body = <EarnPanel onClose={() => setShowEarn(false)} />;
+  } else if (aisle === "featured") {
+    body = (
+      <div className="space-y-3">
+        {featuredPack ? (
+          <article
+            className="shop-deal"
+            style={{ ["--shop-accent" as string]: featuredPack.accent }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="shop-deal-badge">{featuredPack.badgeFa}</span>
+                <h2 className="mt-1.5 text-[17px] font-black text-text">
+                  {featuredPack.titleFa}
+                </h2>
+                <p className="mt-1 text-[11px] font-bold text-secondary">
+                  {featuredPack.blurbFa}
+                </p>
+              </div>
+              <SaveBadge pct={featuredPack.savePct} />
+            </div>
+            <PackContents pack={featuredPack} />
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <div>
+                {featuredPack.listCoin > featuredPack.coinCost ? (
+                  <div className="text-[10px] font-bold text-secondary line-through">
+                    {faNum(featuredPack.listCoin)} سکه
+                  </div>
+                ) : null}
+              </div>
+              <BuyButton
+                label={`خرید بسته · ${faNum(featuredPack.coinCost)}`}
+                cost={featuredPack.coinCost}
+                coin={coin}
+                disabled={!enabled || !featuredPack.buyable}
+                busy={busy === `pack:${featuredPack.id}`}
+                onBuy={() => void buyPack(featuredPack.id)}
+                onEarn={openEarn}
+              />
+            </div>
+          </article>
+        ) : null}
+
+        <div className="flex items-end justify-between gap-2 px-0.5">
+          <h2 className="text-[14px] font-black text-text">کارت‌های کمکی</h2>
+          <button
+            type="button"
+            className="text-[10px] font-black text-coin"
+            onClick={() => setAisle("cards")}
+          >
+            همه ←
+          </button>
+        </div>
+        <div className="space-y-2">
+          {items.map((item) => (
+            <CompactCard
+              key={item.kind}
+              item={item}
+              coin={coin}
+              enabled={enabled}
+              busy={busy === item.kind}
+              onBuy={() => void buyCard(item.kind, 1)}
+              onEarn={openEarn}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  } else if (aisle === "cards") {
+    body = (
+      <section className="space-y-2.5" aria-label="کارت‌های کمکی">
+        <div className="px-0.5">
+          <h2 className="text-[15px] font-black text-text">کارت‌های کمکی</h2>
+          <p className="text-[10px] font-bold text-secondary">
+            قبل از سوت بخر · وسط سولو / باشگاه مصرف کن
+          </p>
+        </div>
+        {items.map((item) => (
+          <CardRow
+            key={item.kind}
+            item={item}
+            qty={qtyOf(item.kind)}
+            coin={coin}
+            enabled={enabled}
+            busy={busy === item.kind}
+            onQty={(n) => setQtyByKind((prev) => ({ ...prev, [item.kind]: n }))}
+            onBuy={() => void buyCard(item.kind)}
+            onEarn={openEarn}
+          />
+        ))}
+      </section>
+    );
+  } else if (aisle === "packs") {
+    body = (
+      <section className="space-y-2.5" aria-label="بسته‌ها">
+        <div className="px-0.5">
+          <h2 className="text-[15px] font-black text-text">بسته‌های صرفه‌جو</h2>
+          <p className="text-[10px] font-bold text-secondary">
+            چند کارت با یک کلیک — ارزان‌تر از تکی
+          </p>
+        </div>
+        {packs.map((pack) => (
+          <article
+            key={pack.id}
+            className="shop-pack"
+            style={{ ["--shop-accent" as string]: pack.accent }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <h3 className="text-[15px] font-black text-text">{pack.titleFa}</h3>
+                  <span className="shop-deal-badge">{pack.badgeFa}</span>
+                </div>
+                <p className="mt-1 text-[11px] font-bold text-secondary">{pack.blurbFa}</p>
+              </div>
+              <SaveBadge pct={pack.savePct} />
+            </div>
+            <PackContents pack={pack} />
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <div>
+                {pack.listCoin > pack.coinCost ? (
+                  <div className="text-[10px] font-bold text-secondary line-through">
+                    {faNum(pack.listCoin)} سکه
+                  </div>
+                ) : null}
+              </div>
+              <BuyButton
+                label={`خرید بسته · ${faNum(pack.coinCost)}`}
+                cost={pack.coinCost}
+                coin={coin}
+                disabled={!enabled || !pack.buyable}
+                busy={busy === `pack:${pack.id}`}
+                onBuy={() => void buyPack(pack.id)}
+                onEarn={openEarn}
+              />
+            </div>
+          </article>
+        ))}
+      </section>
+    );
+  } else if (aisle === "looks") {
+    body = (
+      <section className="space-y-3" aria-label="ظاهر">
+        <div className="px-0.5">
+          <h2 className="text-[15px] font-black text-text">ظاهر بازیکن</h2>
+          <p className="text-[10px] font-bold text-secondary">
+            الان رایگان است — لمس کن تا فعال شود
+          </p>
+        </div>
+        <div className="shop-avatar-grid">
+          {AVATAR_OPTIONS.map((av) => {
+            const on = avatarKey === av.key;
+            return (
+              <button
+                key={av.key}
+                type="button"
+                disabled={busy === `avatar:${av.key}`}
+                onClick={() => void equipAvatar(av.key)}
+                className={`shop-avatar${on ? " is-on" : ""}`}
+                aria-pressed={on}
+                title={av.label}
+              >
+                <Image
+                  src={av.src}
+                  alt={av.label}
+                  width={72}
+                  height={72}
+                  className="h-full w-full object-cover"
+                />
+                {on ? <span className="shop-avatar-check">✓</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="shop-stage space-y-3 pb-6">
-      <header className="shop-hero">
-        <div className="shop-hero-grid" aria-hidden />
-        <div className="relative z-10 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-black tracking-wide text-coin">
-              فروشگاه فوتبالیکا
-            </p>
-            <h1 className="font-display mt-1 text-[30px] font-black leading-none text-text">
-              شاپ بازی
-            </h1>
-            <p className="mt-1.5 max-w-[16rem] text-[12px] font-bold leading-relaxed text-secondary">
-              کارت، بسته، ظاهر — بخر و برو ببر
-            </p>
-          </div>
-          <div className="shop-hero-badge" aria-hidden>
-            <ShopIcon className="h-6 w-6" />
-          </div>
+      <header className="shop-top">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-[17px] font-black text-text">فروشگاه</h1>
+          <span className="shop-coin-chip" aria-label={`سکه ${faNum(coin)}`}>
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+              <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <circle cx="8" cy="8" r="2.2" fill="currentColor" />
+            </svg>
+            {faNum(coin)}
+          </span>
         </div>
-
-        <div className="shop-wallet relative z-10" aria-label="کیف پول خرید">
-          <div className="shop-wallet-pill is-coin">
-            <span className="shop-wallet-label">سکه خرید</span>
-            <span className="shop-wallet-value">{faNum(coin)}</span>
-          </div>
-          <div className="shop-wallet-pill is-fan">
-            <span className="shop-wallet-label">هوادار</span>
-            <span className="shop-wallet-value">
-              {faNum(wallet.fan || player?.fan || 0)}
-            </span>
-          </div>
-          <div className="shop-wallet-pill is-money">
-            <span className="shop-wallet-label">پول</span>
-            <span className="shop-wallet-value">
-              {faNum(wallet.money || player?.money || 0)}
-            </span>
-          </div>
-        </div>
-
         {!loading && items.length > 0 ? (
-          <div className="shop-owned-belt relative z-10" aria-label="کارت‌های موجودی">
+          <div className="shop-owned-belt" aria-label="آیتم‌های من">
             {items.map((item) => (
               <button
                 key={item.kind}
                 type="button"
                 className="shop-owned-chip"
-                onClick={() => setAisle("cards")}
+                onClick={() => {
+                  setShowEarn(false);
+                  setAisle("cards");
+                }}
               >
-                <span aria-hidden>{KIND_GLYPH[item.kind]}</span>
+                <LifelineIcon kind={item.kind} />
                 <span>{KIND_SHORT[item.kind]}</span>
                 <strong>×{faNum(item.owned)}</strong>
               </button>
             ))}
-            {coin < (hotCard?.coinCost ?? 0) ? (
-              <button
-                type="button"
-                className="shop-owned-chip is-earn"
-                onClick={() => setAisle("earn")}
-              >
-                سکه کم · کسب
-              </button>
-            ) : null}
           </div>
         ) : null}
       </header>
@@ -353,8 +758,11 @@ export default function ShopPage() {
           <button
             key={tab.id}
             type="button"
-            className={`shop-aisle${aisle === tab.id ? " is-on" : ""}`}
-            onClick={() => setAisle(tab.id)}
+            className={`shop-aisle${aisle === tab.id && !showEarn ? " is-on" : ""}`}
+            onClick={() => {
+              setShowEarn(false);
+              setAisle(tab.id);
+            }}
           >
             {tab.label}
           </button>
@@ -363,7 +771,7 @@ export default function ShopPage() {
 
       {!enabled ? (
         <p className="rounded-xl border border-coin/35 bg-coin/10 px-3 py-2 text-center text-[11px] font-black text-coin">
-          خرید موقتاً تعطیل است — ظاهر و کسب سکه باز است
+          خرید موقتاً تعطیل است — ظاهر باز است
         </p>
       ) : null}
       {toast ? (
@@ -377,345 +785,10 @@ export default function ShopPage() {
         </p>
       ) : null}
 
-      {loading ? (
-        <div className="space-y-2">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="shop-card h-24 animate-pulse opacity-45" />
-          ))}
-        </div>
-      ) : null}
-
-      {!loading && aisle === "featured" ? (
-        <div className="space-y-3">
-          {featuredPack ? (
-            <article
-              className="shop-deal"
-              style={{ ["--shop-accent" as string]: featuredPack.accent }}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="shop-deal-badge">{featuredPack.badgeFa}</span>
-                  <h2 className="mt-1.5 text-[17px] font-black text-text">
-                    {featuredPack.titleFa}
-                  </h2>
-                  <p className="mt-1 text-[11px] font-bold text-secondary">
-                    {featuredPack.blurbFa}
-                  </p>
-                </div>
-                {featuredPack.savePct > 0 ? (
-                  <span className="shop-save">٪{faNum(featuredPack.savePct)}−</span>
-                ) : null}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {(Object.keys(KIND_SHORT) as ShopItem["kind"][]).map((k) => {
-                  const q = featuredPack.contents[k] ?? 0;
-                  if (!q) return null;
-                  return (
-                    <span key={k} className="shop-chip">
-                      {KIND_SHORT[k]} ×{faNum(q)}
-                    </span>
-                  );
-                })}
-              </div>
-              <div className="mt-3 flex items-end justify-between gap-2">
-                <div>
-                  {featuredPack.listCoin > featuredPack.coinCost ? (
-                    <div className="text-[10px] font-bold text-secondary line-through">
-                      {faNum(featuredPack.listCoin)} سکه
-                    </div>
-                  ) : null}
-                  <div className="text-[16px] font-black text-coin">
-                    {faNum(featuredPack.coinCost)} سکه
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  disabled={
-                    !enabled ||
-                    !featuredPack.buyable ||
-                    coin < featuredPack.coinCost ||
-                    busy === `pack:${featuredPack.id}`
-                  }
-                  onClick={() => void buyPack(featuredPack.id)}
-                  className="game-btn-gold px-4 py-2.5 text-[12px] disabled:opacity-45"
-                >
-                  {busy === `pack:${featuredPack.id}`
-                    ? "…"
-                    : coin < featuredPack.coinCost
-                      ? "سکه کم"
-                      : "خرید ویژه"}
-                </button>
-              </div>
-            </article>
-          ) : null}
-
-          <div className="shop-feature-grid">
-            {hotCard ? (
-              <button
-                type="button"
-                className="shop-feature-tile"
-                onClick={() => setAisle("cards")}
-              >
-                <span className="shop-feature-kicker">کارت داغ</span>
-                <span className="mt-1 block text-[14px] font-black text-text">
-                  {hotCard.titleFa}
-                </span>
-                <span className="mt-1 block text-[11px] font-bold text-coin">
-                  از {faNum(hotCard.coinCost)} سکه
-                </span>
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="shop-feature-tile is-look"
-              onClick={() => setAisle("looks")}
-            >
-              <span className="shop-feature-kicker">ظاهر</span>
-              <span className="mt-1 block text-[14px] font-black text-text">آواتار رایگان</span>
-              <span className="mt-1 block text-[11px] font-bold text-secondary">
-                ۲۸ ظاهر آماده
-              </span>
-            </button>
-            <button
-              type="button"
-              className="shop-feature-tile is-earn"
-              onClick={() => setAisle("earn")}
-            >
-              <span className="shop-feature-kicker">بدون خرید</span>
-              <span className="mt-1 block text-[14px] font-black text-text">سکه بگیر</span>
-              <span className="mt-1 block text-[11px] font-bold text-primary">
-                سولو · مأموریت · باشگاه
-              </span>
-            </button>
-            <Link href="/prototype/solo" className="shop-feature-tile is-play">
-              <span className="shop-feature-kicker">آماده؟</span>
-              <span className="mt-1 block text-[14px] font-black text-text">برو سولو</span>
-              <span className="mt-1 block text-[11px] font-bold text-secondary">
-                کارت‌ها را وسط بازی مصرف کن
-              </span>
-            </Link>
-          </div>
-        </div>
-      ) : null}
-
-      {!loading && aisle === "cards" ? (
-        <section className="space-y-2.5" aria-label="کارت‌های کمکی">
-          <div className="flex items-end justify-between gap-2 px-0.5">
-            <div>
-              <h2 className="text-[15px] font-black text-text">کارت‌های کمکی</h2>
-              <p className="text-[10px] font-bold text-secondary">
-                قبل از سوت بخر · وسط سولو / باشگاه مصرف کن
-              </p>
-            </div>
-            <button
-              type="button"
-              className="text-[10px] font-black text-coin"
-              onClick={() => setAisle("packs")}
-            >
-              بسته‌ها ←
-            </button>
-          </div>
-          {items.map((item) => {
-            const qty = qtyOf(item.kind);
-            const total = item.coinCost * qty;
-            const canBuy =
-              enabled &&
-              item.buyable !== false &&
-              item.coinCost > 0 &&
-              coin >= total &&
-              busy !== item.kind;
-            return (
-              <article
-                key={item.kind}
-                className="shop-card"
-                style={{ ["--shop-accent" as string]: item.accent ?? "#69dda0" }}
-              >
-                <div className="shop-card-glyph" aria-hidden>
-                  {KIND_GLYPH[item.kind]}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-[14px] font-black text-text">{item.titleFa}</h3>
-                    <span className="shop-owned">×{faNum(item.owned)}</span>
-                  </div>
-                  <p className="mt-1 text-[11px] font-bold leading-relaxed text-secondary">
-                    {item.blurbFa}
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="shop-qty" role="group" aria-label="تعداد">
-                      {[1, 2, 3].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          className={`shop-qty-btn${qty === n ? " is-on" : ""}`}
-                          onClick={() =>
-                            setQtyByKind((prev) => ({ ...prev, [item.kind]: n }))
-                          }
-                        >
-                          {faNum(n)}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!canBuy}
-                      onClick={() => void buyCard(item.kind)}
-                      className="game-btn-gold shrink-0 px-3.5 py-2 text-[12px] disabled:opacity-45"
-                    >
-                      {busy === item.kind
-                        ? "…"
-                        : item.coinCost <= 0 || item.buyable === false
-                          ? "غیرفعال"
-                          : coin < total
-                            ? "سکه کم"
-                            : `${faNum(total)} سکه`}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </section>
-      ) : null}
-
-      {!loading && aisle === "packs" ? (
-        <section className="space-y-2.5" aria-label="بسته‌ها">
-          <div className="px-0.5">
-            <h2 className="text-[15px] font-black text-text">بسته‌های صرفه‌جو</h2>
-            <p className="text-[10px] font-bold text-secondary">
-              چند کارت با یک کلیک — ارزان‌تر از تکی
-            </p>
-          </div>
-          {packs.map((pack) => {
-            const canBuy =
-              enabled &&
-              pack.buyable &&
-              pack.coinCost > 0 &&
-              coin >= pack.coinCost &&
-              busy !== `pack:${pack.id}`;
-            return (
-              <article
-                key={pack.id}
-                className="shop-pack"
-                style={{ ["--shop-accent" as string]: pack.accent }}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="text-[15px] font-black text-text">{pack.titleFa}</h3>
-                      <span className="shop-deal-badge">{pack.badgeFa}</span>
-                    </div>
-                    <p className="mt-1 text-[11px] font-bold text-secondary">{pack.blurbFa}</p>
-                  </div>
-                  {pack.savePct > 0 ? (
-                    <span className="shop-save">٪{faNum(pack.savePct)}−</span>
-                  ) : null}
-                </div>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {(Object.keys(KIND_SHORT) as ShopItem["kind"][]).map((k) => {
-                    const q = pack.contents[k] ?? 0;
-                    if (!q) return null;
-                    return (
-                      <span key={k} className="shop-chip">
-                        {KIND_GLYPH[k]} {KIND_SHORT[k]} ×{faNum(q)}
-                      </span>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 flex items-end justify-between gap-2">
-                  <div>
-                    {pack.listCoin > pack.coinCost ? (
-                      <div className="text-[10px] font-bold text-secondary line-through">
-                        {faNum(pack.listCoin)}
-                      </div>
-                    ) : null}
-                    <div className="text-[15px] font-black text-coin">
-                      {faNum(pack.coinCost)} سکه
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!canBuy}
-                    onClick={() => void buyPack(pack.id)}
-                    className="game-btn-gold px-3.5 py-2 text-[12px] disabled:opacity-45"
-                  >
-                    {busy === `pack:${pack.id}`
-                      ? "…"
-                      : !pack.buyable
-                        ? "غیرفعال"
-                        : coin < pack.coinCost
-                          ? "سکه کم"
-                          : "خرید بسته"}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </section>
-      ) : null}
-
-      {!loading && aisle === "looks" ? (
-        <section className="space-y-3" aria-label="ظاهر">
-          <div className="px-0.5">
-            <h2 className="text-[15px] font-black text-text">ظاهر بازیکن</h2>
-            <p className="text-[10px] font-bold text-secondary">
-              الان رایگان است — لمس کن تا فعال شود
-            </p>
-          </div>
-          <div className="shop-avatar-grid">
-            {AVATAR_OPTIONS.map((av) => {
-              const on = avatarKey === av.key;
-              return (
-                <button
-                  key={av.key}
-                  type="button"
-                  disabled={busy === `avatar:${av.key}`}
-                  onClick={() => void equipAvatar(av.key)}
-                  className={`shop-avatar${on ? " is-on" : ""}`}
-                  aria-pressed={on}
-                  title={av.label}
-                >
-                  <Image
-                    src={av.src}
-                    alt={av.label}
-                    width={72}
-                    height={72}
-                    className="h-full w-full object-cover"
-                  />
-                  {on ? <span className="shop-avatar-check">✓</span> : null}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
-
-      {!loading && aisle === "earn" ? (
-        <section className="space-y-2.5" aria-label="کسب سکه">
-          <div className="px-0.5">
-            <h2 className="text-[15px] font-black text-text">سکه بدون خرید</h2>
-            <p className="text-[10px] font-bold text-secondary">
-              بازی کن، مأموریت بزن، برگرد به شاپ
-            </p>
-          </div>
-          {EARN_LANES.map((lane) => (
-            <Link
-              key={lane.href}
-              href={lane.href}
-              className={`shop-earn shop-earn-${lane.tone}`}
-            >
-              <div className="min-w-0">
-                <h3 className="text-[14px] font-black text-text">{lane.title}</h3>
-                <p className="mt-0.5 text-[11px] font-bold text-secondary">{lane.blurb}</p>
-              </div>
-              <span className="shop-earn-cta">{lane.cta}</span>
-            </Link>
-          ))}
-        </section>
-      ) : null}
+      {body}
 
       <p className="px-1 pt-1 text-center text-[10px] font-bold leading-relaxed text-secondary/90">
-        خرید با سکه داخل‌بازی · کارت‌ها در سولو و مسیر باشگاه مصرف می‌شوند
+        خرید با سکه · کارت‌ها در سولو و مسیر باشگاه مصرف می‌شوند
       </p>
     </div>
   );

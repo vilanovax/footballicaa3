@@ -1309,7 +1309,7 @@ type Week1Payload = {
   };
 };
 
-/** Compact teaser — details live in the celebrate modal after claim. */
+/** Compact teaser — week stats live in the celebrate modal after claim. */
 function Week1SummaryCard({
   summary,
   busy,
@@ -1319,14 +1319,7 @@ function Week1SummaryCard({
   busy: boolean;
   onClaim: () => void;
 }) {
-  const { stats, reward } = summary;
-  const heroStat =
-    stats.matches > 0
-      ? { value: faNum(stats.matches), label: "مسابقه" }
-      : stats.streakBest > 0
-        ? { value: faNum(stats.streakBest), label: "استریک" }
-        : { value: faNum(summary.daysSinceSignup), label: "روز" };
-
+  const { reward } = summary;
   const lootPreview = [
     { kind: "xp" as const, value: reward.xp },
     { kind: "coin" as const, value: reward.coin },
@@ -1339,7 +1332,6 @@ function Week1SummaryCard({
         ★
       </div>
       <div className="week1-teaser-body">
-        <p className="week1-teaser-kicker">جشن هفته اول</p>
         <p className="week1-teaser-title">پاداش آماده‌ست</p>
         <div className="week1-teaser-loot" aria-label="جایزه‌ها">
           {lootPreview.map((item) => (
@@ -1349,10 +1341,6 @@ function Week1SummaryCard({
             </span>
           ))}
         </div>
-        <p className="week1-teaser-stat">
-          <FaAmount value={heroStat.value} />
-          <span>{heroStat.label}</span>
-        </p>
       </div>
       <button
         type="button"
@@ -1375,7 +1363,7 @@ function Week1CelebrateModal({
 }) {
   const dismissRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
-  const { stats, reward } = summary;
+  const { reward } = summary;
 
   useEffect(() => {
     setMounted(true);
@@ -1399,13 +1387,6 @@ function Week1CelebrateModal({
     { kind: "money" as const, value: reward.money, label: "بودجه" },
   ].filter((item) => item.value > 0);
 
-  const statTiles = [
-    { value: stats.matches, label: "مسابقه" },
-    { value: stats.correctAnswers, label: "درست" },
-    { value: stats.streakBest, label: "استریک" },
-    { value: summary.daysSinceSignup, label: "روز" },
-  ].filter((s) => s.value > 0);
-
   if (!mounted) return null;
 
   return createPortal(
@@ -1425,33 +1406,20 @@ function Week1CelebrateModal({
         <div className="week1-badge" aria-hidden>
           ★
         </div>
-        <p className="week1-kicker">جشن هفته اول</p>
         <h2 id="week1-title" className="week1-title">
-          پاداش هفته ثبت شد
+          غنیمت هفته
         </h2>
-        <p className="week1-lead">مسیر شروعت بسته شد · غنیمتت اینه</p>
 
-        {statTiles.length > 0 ? (
-          <ul className="week1-stats" aria-label="خلاصه هفته">
-            {statTiles.slice(0, 4).map((tile, idx) => (
-              <li key={tile.label} style={{ animationDelay: `${80 + idx * 60}ms` }}>
-                <span className="week1-stat-value">
-                  <FaAmount value={faNum(tile.value)} />
-                </span>
-                <span className="week1-stat-label">{tile.label}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <ul className="week1-loot">
+        <ul className="week1-loot" aria-label="جایزه‌ها">
           {loot.map((item, idx) => (
             <li
               key={item.kind}
               className={`is-${item.kind}`}
-              style={{ animationDelay: `${160 + idx * 80}ms` }}
+              style={{ animationDelay: `${90 + idx * 70}ms` }}
             >
-              <LootMark kind={item.kind} />
+              <span className="week1-loot-orb" aria-hidden>
+                <LootMark kind={item.kind} />
+              </span>
               <span className="week1-loot-value">
                 <FaAmount value={faSigned(item.value)} />
               </span>
@@ -1466,7 +1434,7 @@ function Week1CelebrateModal({
           className="game-btn-gold week1-cta"
           onClick={onDismiss}
         >
-          عالی · بریم بازی
+          عالی · بریم
         </button>
       </div>
     </div>,
