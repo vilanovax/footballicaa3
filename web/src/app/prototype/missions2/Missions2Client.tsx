@@ -9,7 +9,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MissionsBootstrap } from "@/lib/player-bootstrap";
-import { faNum, faSigned, NUM_FA_CLASS } from "@/lib/fa-num";
+import { faNum, NUM_FA_CLASS } from "@/lib/fa-num";
+import { CoinIcon, XpIcon } from "@/components/prototype/CurrencyIcon";
 import { formatPeriodResetRemaining } from "@/lib/mission-period";
 
 type MissionItem = {
@@ -180,17 +181,23 @@ function FaAmount({ value }: { value: string }) {
 
 function rewardLine(m: MissionItem) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1">
-      <FaAmount value={faSigned(m.xp)} />
-      <span>تجربه</span>
+    <span
+      className="inline-flex flex-wrap items-center gap-x-1.5"
+      aria-label={
+        m.coin > 0
+          ? `${faNum(m.xp)} تجربه، ${faNum(m.coin)} سکه`
+          : `${faNum(m.xp)} تجربه`
+      }
+    >
+      <span className="reward-mark">
+        <XpIcon />
+        <FaAmount value={faNum(m.xp)} />
+      </span>
       {m.coin > 0 ? (
-        <>
-          <span className="text-border" aria-hidden>
-            |
-          </span>
-          <FaAmount value={faSigned(m.coin)} />
-          <span>سکه</span>
-        </>
+        <span className="reward-mark">
+          <CoinIcon />
+          <FaAmount value={faNum(m.coin)} />
+        </span>
       ) : null}
     </span>
   );
@@ -310,15 +317,24 @@ function ClaimVault({
             <FaAmount value={faNum(items.length)} />
             <span className="ms-1">جایزه آماده</span>
           </div>
-          <div className="mt-0.5 text-[10px] font-bold text-secondary">
-            مجموع <FaAmount value={faSigned(totals.xp)} /> تجربه
+          <div
+            className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[10px] font-bold text-secondary"
+            aria-label={
+              totals.coin > 0
+                ? `مجموع ${faNum(totals.xp)} تجربه و ${faNum(totals.coin)} سکه`
+                : `مجموع ${faNum(totals.xp)} تجربه`
+            }
+          >
+            <span>مجموع</span>
+            <span className="reward-mark">
+              <XpIcon />
+              <FaAmount value={faNum(totals.xp)} />
+            </span>
             {totals.coin > 0 ? (
-              <>
-                <span className="mx-1 text-border" aria-hidden>
-                  |
-                </span>
-                <FaAmount value={faSigned(totals.coin)} /> سکه
-              </>
+              <span className="reward-mark">
+                <CoinIcon />
+                <FaAmount value={faNum(totals.coin)} />
+              </span>
             ) : null}
           </div>
         </div>

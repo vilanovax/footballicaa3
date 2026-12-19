@@ -14,7 +14,9 @@ import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import type { HomeBootstrap, MineBootstrap } from "@/lib/player-bootstrap";
 import type { RetentionStatus } from "@/lib/retention";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
-import { faNum, faSigned, NUM_FA_CLASS } from "@/lib/fa-num";
+import { faNum, NUM_FA_CLASS } from "@/lib/fa-num";
+import { CoinIcon, LootGlyph, XpIcon, showsLootLabel } from "@/components/prototype/CurrencyIcon";
+import { DuelIcon, SoloIcon } from "@/components/prototype/ModeIcon";
 import { trackProductEvent } from "@/lib/track-event";
 
 type HomeMission = {
@@ -220,26 +222,6 @@ function dailyFromBootstrap(daily: HomeBootstrap["daily"]): DailyPayload | null 
   };
 }
 
-function ClassicEmblem({ className = "h-6 w-6" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="9" />
-      <polygon points="12,7 15.8,9.8 14.3,14.2 9.7,14.2 8.2,9.8" fill="currentColor" />
-    </svg>
-  );
-}
-
-function SwordsIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
-      <path d="M14.5 17.5L3 6V3h3l11.5 11.5" />
-      <path d="M13 19l6-6" />
-      <path d="M9.5 17.5L21 6V3h-3L6.5 14.5" />
-      <path d="M11 19l-6-6" />
-    </svg>
-  );
-}
-
 function ClockIcon() {
   return (
     <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -292,14 +274,18 @@ function FaAmount({ value }: { value: string }) {
 
 function RewardLine({ xp, coin }: { xp: number; coin: number }) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1">
-      <FaAmount value={faSigned(xp)} />
-      <span>تجربه</span>
-      <span className="text-border" aria-hidden>
-        |
+    <span
+      className="inline-flex flex-wrap items-center gap-x-1.5"
+      aria-label={`${faNum(xp)} تجربه، ${faNum(coin)} سکه`}
+    >
+      <span className="reward-mark">
+        <XpIcon />
+        <FaAmount value={faNum(xp)} />
       </span>
-      <FaAmount value={faSigned(coin)} />
-      <span>سکه</span>
+      <span className="reward-mark text-coin">
+        <CoinIcon />
+        <FaAmount value={faNum(coin)} />
+      </span>
     </span>
   );
 }
@@ -425,45 +411,7 @@ function dailyPlayHref(daily: DailyPayload | null) {
 }
 
 function LootMark({ kind }: { kind: "xp" | "coin" | "money" | "fan" }) {
-  const common = {
-    viewBox: "0 0 16 16",
-    className: "comeback-loot-icon",
-    "aria-hidden": true as const,
-  };
-  if (kind === "coin") {
-    return (
-      <svg {...common}>
-        <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="8" cy="8" r="2.2" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (kind === "money") {
-    return (
-      <svg {...common}>
-        <rect x="1.5" y="4" width="13" height="8" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="8" cy="8" r="1.7" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (kind === "fan") {
-    return (
-      <svg {...common}>
-        <path
-          d="M8 13.2s-4.6-2.7-4.6-6A2.6 2.6 0 0 1 8 5.2a2.6 2.6 0 0 1 4.6 2c0 3.3-4.6 6-4.6 6z"
-          fill="currentColor"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path
-        d="M8 1.6l1.55 3.35 3.65.45-2.7 2.5.7 3.6L8 9.7l-3.2 1.8.7-3.6-2.7-2.5 3.65-.45L8 1.6z"
-        fill="currentColor"
-      />
-    </svg>
-  );
+  return <LootGlyph kind={kind} />;
 }
 
 function ComebackModal({
@@ -516,12 +464,18 @@ function ComebackModal({
         <p className="comeback-lead">جایزهٔ برگشت آماده‌ست</p>
         <ul className="comeback-loot">
           {loot.map((item) => (
-            <li key={item.kind} className={`is-${item.kind}`}>
+            <li
+              key={item.kind}
+              className={`is-${item.kind}`}
+              aria-label={`${item.label} ${faNum(item.value)}`}
+            >
               <LootMark kind={item.kind} />
               <span className="comeback-loot-value">
-                <FaAmount value={faSigned(item.value)} />
+                <FaAmount value={faNum(item.value)} />
               </span>
-              <span className="comeback-loot-label">{item.label}</span>
+              {showsLootLabel(item.kind) ? (
+                <span className="comeback-loot-label">{item.label}</span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -638,12 +592,15 @@ function StreakCheckInModal({
               key={item.kind}
               className={`is-${item.kind}`}
               style={{ animationDelay: `${120 + idx * 70}ms` }}
+              aria-label={`${item.label} ${faNum(item.value)}`}
             >
               <LootMark kind={item.kind} />
               <span className="streak-loot-value">
-                <FaAmount value={faSigned(item.value)} />
+                <FaAmount value={faNum(item.value)} />
               </span>
-              <span className="streak-loot-label">{item.label}</span>
+              {showsLootLabel(item.kind) ? (
+                <span className="streak-loot-label">{item.label}</span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -1175,8 +1132,8 @@ function LobbyExtras({
           href="/prototype/solo"
           className="border-l border-border/35 px-2 py-3 text-center transition active:bg-primary/5"
         >
-          <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-primary/35 bg-primary/10 text-primary">
-            <ClassicEmblem className="h-4 w-4" />
+          <div className="mx-auto mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-primary/35 bg-primary/10">
+            <SoloIcon className="home-mode-icon" />
           </div>
           <div className="text-[11px] font-black text-text">سولو</div>
           <div className="mt-0.5 text-[9px] font-bold text-secondary">تمرین موضوعی</div>
@@ -1262,8 +1219,8 @@ function EmptyDuelsInvite({ emphasize }: { emphasize: boolean }) {
       className="block rounded-2xl border border-rating/35 bg-linear-to-b from-[#1c2c3e] to-[#121c28] px-3.5 py-3"
     >
       <div className="mb-2 flex items-center gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-rating/40 bg-rating/15 text-rating">
-          <SwordsIcon />
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-rating/40 bg-rating/15">
+          <DuelIcon className="home-mode-icon" />
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-black text-text">دوئل بازی نداری</span>
@@ -1335,7 +1292,11 @@ function Week1SummaryCard({
         <p className="week1-teaser-title">پاداش آماده‌ست</p>
         <div className="week1-teaser-loot" aria-label="جایزه‌ها">
           {lootPreview.map((item) => (
-            <span key={item.kind} className={`week1-chip is-${item.kind}`}>
+            <span
+              key={item.kind}
+              className={`week1-chip is-${item.kind}`}
+              aria-label={`${item.kind === "xp" ? "تجربه" : item.kind === "coin" ? "سکه" : "پول"} ${faNum(item.value)}`}
+            >
               <LootMark kind={item.kind} />
               <FaAmount value={faNum(item.value)} />
             </span>
@@ -1384,7 +1345,7 @@ function Week1CelebrateModal({
   const loot = [
     { kind: "xp" as const, value: reward.xp, label: "تجربه" },
     { kind: "coin" as const, value: reward.coin, label: "سکه" },
-    { kind: "money" as const, value: reward.money, label: "بودجه" },
+    { kind: "money" as const, value: reward.money, label: "پول" },
   ].filter((item) => item.value > 0);
 
   if (!mounted) return null;
@@ -1416,14 +1377,17 @@ function Week1CelebrateModal({
               key={item.kind}
               className={`is-${item.kind}`}
               style={{ animationDelay: `${90 + idx * 70}ms` }}
+              aria-label={`${item.label} ${faNum(item.value)}`}
             >
               <span className="week1-loot-orb" aria-hidden>
                 <LootMark kind={item.kind} />
               </span>
               <span className="week1-loot-value">
-                <FaAmount value={faSigned(item.value)} />
+                <FaAmount value={faNum(item.value)} />
               </span>
-              <span className="week1-loot-label">{item.label}</span>
+              {showsLootLabel(item.kind) ? (
+                <span className="week1-loot-label">{item.label}</span>
+              ) : null}
             </li>
           ))}
         </ul>

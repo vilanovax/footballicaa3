@@ -13,6 +13,7 @@ import type { LeaderboardBoard } from "@/lib/leaderboard";
 import { leagueLabelFa, nextLeagueGap } from "@/lib/league";
 import { formatPeriodResetRemaining } from "@/lib/mission-period";
 import { faNum } from "@/lib/fa-num";
+import { CoinIcon } from "@/components/prototype/CurrencyIcon";
 import type { RankingsBootstrap } from "@/lib/player-bootstrap";
 
 const DEFAULT_PODIUM_COINS = [100, 60, 40];
@@ -498,26 +499,26 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         >
           {(
             [
-              ["rating", "لیگ رنکد", "bg-rating text-bg"],
-              ["special", "زمین ویژه", "bg-fan text-bg"],
-              ["xp", "تجربه", "bg-xp text-bg"],
+              ["rating", "لیگ رنکد", "/icons/ranked.png"],
+              ["special", "زمین ویژه", "/icons/field.png"],
+              ["xp", "تجربه", "/icons/xp-board.png"],
             ] as const
-          ).map(([id, label, active]) => (
+          ).map(([id, label, icon]) => (
             <button
               key={id}
               type="button"
               role="tab"
+              aria-label={label}
               aria-selected={mainTab === id}
               onClick={() => {
                 if (id === "rating") selectBoard("rating");
                 else if (id === "xp") selectBoard("xp");
                 else selectBoard(isScoreBoard(board) ? board : "speed-week");
               }}
-              className={`min-h-8 rounded-md px-1 text-[9px] font-black leading-tight ${
-                mainTab === id ? active : "text-secondary"
-              }`}
+              className={`rank-board-tab${mainTab === id ? " is-on" : ""}`}
             >
-              {label}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={icon} alt="" aria-hidden className="rank-board-tab-icon" />
             </button>
           ))}
         </div>
@@ -553,9 +554,13 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       {showPodiumPrizes ? (
         <div className="rounded-xl border border-coin/35 bg-coin/10 px-3 py-2 text-center">
           <p className="text-[10px] font-black text-coin">جایزه پایان هفته · سکو ۱ تا ۳</p>
-          <p className="mt-0.5 text-[11px] font-bold tabular-nums text-text">
+          <p
+            className="mt-0.5 inline-flex items-center justify-center gap-1 text-[11px] font-bold tabular-nums text-text"
+            aria-label={`سکه ${faNum(podiumCoins[0] ?? 100)}، ${faNum(podiumCoins[1] ?? 60)}، ${faNum(podiumCoins[2] ?? 40)}`}
+          >
             {faNum(podiumCoins[0] ?? 100)} · {faNum(podiumCoins[1] ?? 60)} ·{" "}
-            {faNum(podiumCoins[2] ?? 40)} سکه
+            {faNum(podiumCoins[2] ?? 40)}
+            <CoinIcon />
           </p>
           <p className="mt-1 text-[9px] font-bold text-secondary">
             دوشنبه نیمه‌شب تهران خودکار واریز می‌شود

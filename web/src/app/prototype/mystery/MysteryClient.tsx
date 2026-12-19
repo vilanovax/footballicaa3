@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { faNum } from "@/lib/fa-num";
+import { CoinIcon, MoneyIcon, XpIcon } from "@/components/prototype/CurrencyIcon";
 import type {
   ClientMysteryPuzzleView,
   MysteryRevealPayload,
@@ -563,14 +564,26 @@ export default function MysteryClient() {
         </div>
         {finished.rewards ? (
           <div className="grid grid-cols-3 gap-2 text-center text-xs font-black">
-            <div className="rounded-xl border border-border/50 bg-bg/40 py-2">
-              تجربه {faNum(finished.rewards.xp)}
+            <div
+              className="flex items-center justify-center gap-1 rounded-xl border border-border/50 bg-bg/40 py-2"
+              aria-label={`تجربه ${faNum(finished.rewards.xp)}`}
+            >
+              <XpIcon />
+              {faNum(finished.rewards.xp)}
             </div>
-            <div className="rounded-xl border border-border/50 bg-bg/40 py-2">
-              سکه {faNum(finished.rewards.coin)}
+            <div
+              className="flex items-center justify-center gap-1 rounded-xl border border-border/50 bg-bg/40 py-2"
+              aria-label={`سکه ${faNum(finished.rewards.coin)}`}
+            >
+              <CoinIcon />
+              {faNum(finished.rewards.coin)}
             </div>
-            <div className="rounded-xl border border-border/50 bg-bg/40 py-2">
-              پول {faNum(finished.rewards.money)}
+            <div
+              className="flex items-center justify-center gap-1 rounded-xl border border-border/50 bg-bg/40 py-2 text-money"
+              aria-label={`پول ${faNum(finished.rewards.money)}`}
+            >
+              <MoneyIcon />
+              {faNum(finished.rewards.money)}
             </div>
           </div>
         ) : null}

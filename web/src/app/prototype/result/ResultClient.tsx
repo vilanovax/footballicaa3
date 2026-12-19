@@ -12,6 +12,7 @@ import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { BadgeMedal } from "@/components/prototype/BadgeMedal";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, faPercent, faRatio, faSigned } from "@/lib/fa-num";
+import { CoinIcon, FanIcon, MoneyIcon, XpIcon } from "@/components/prototype/CurrencyIcon";
 import { completeSoloMatchClient } from "@/lib/solo-complete-client";
 
 function shortBadgeTitle(titleFa: string) {
@@ -1272,7 +1273,7 @@ export function ResultClient() {
                 {
                   key: "xp",
                   label: "تجربه",
-                  icon: "✦",
+                  icon: "xp" as const,
                   value: shownXp,
                   tone: "text-xp",
                   border: "border-xp/45",
@@ -1281,7 +1282,7 @@ export function ResultClient() {
                 {
                   key: "coin",
                   label: "سکه",
-                  icon: "●",
+                  icon: "coin" as const,
                   value: shownCoin,
                   tone: "text-coin",
                   border: "border-coin/45",
@@ -1290,7 +1291,7 @@ export function ResultClient() {
                 {
                   key: "fan",
                   label: "فن",
-                  icon: "★",
+                  icon: "fan",
                   value: shownFan,
                   tone: "text-fan",
                   border: "border-fan/45",
@@ -1299,7 +1300,7 @@ export function ResultClient() {
                 {
                   key: "money",
                   label: "پول",
-                  icon: "◆",
+                  icon: "$",
                   value: shownMoney,
                   tone: "text-money",
                   border: "border-money/50",
@@ -1313,13 +1314,33 @@ export function ResultClient() {
               const hot = loot.value > 0;
               const body = (
                 <>
-                  <span className={`result-loot-icon ${loot.tone}`} aria-hidden>
-                    {loot.icon}
+                  <span
+                    className={`result-loot-icon ${loot.tone}${
+                      loot.key === "xp" ||
+                      loot.key === "coin" ||
+                      loot.key === "money" ||
+                      loot.key === "fan"
+                        ? " is-art"
+                        : ""
+                    }`}
+                    aria-hidden
+                  >
+                    {loot.key === "xp" ? (
+                      <XpIcon />
+                    ) : loot.key === "coin" ? (
+                      <CoinIcon />
+                    ) : loot.key === "money" ? (
+                      <MoneyIcon />
+                    ) : (
+                      <FanIcon />
+                    )}
                   </span>
                   <div className={`result-loot-value ${loot.tone}`}>
-                    {empty ? faNum(0) : faSigned(loot.value)}
+                    {empty ? faNum(0) : faNum(loot.value)}
                   </div>
-                  <div className="text-[9px] font-bold text-secondary">{loot.label}</div>
+                  {loot.key === "xp" || loot.key === "coin" ? null : (
+                    <div className="text-[9px] font-bold text-secondary">{loot.label}</div>
+                  )}
                   {"hint" in loot && loot.hint && hot ? (
                     <div className="text-[8px] font-bold text-money/80">{loot.hint}</div>
                   ) : null}
@@ -1341,7 +1362,7 @@ export function ResultClient() {
                     key={loot.key}
                     href={loot.href}
                     className={`${cls} active:scale-[0.98]`}
-                    aria-label={`${loot.label} ${faSigned(loot.value)}`}
+                    aria-label={`${loot.label} ${faNum(loot.value)}`}
                   >
                     {body}
                   </Link>
@@ -1351,7 +1372,7 @@ export function ResultClient() {
                 <div
                   key={loot.key}
                   className={cls}
-                  aria-label={`${loot.label} ${faSigned(loot.value)}`}
+                  aria-label={`${loot.label} ${faNum(loot.value)}`}
                 >
                   {body}
                 </div>

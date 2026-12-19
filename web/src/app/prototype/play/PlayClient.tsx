@@ -12,6 +12,7 @@ import { FutureBadge } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { demoPlayer, laterModes } from "@/lib/prototype-data";
 import type { PlayBootstrap } from "@/lib/player-bootstrap";
+import { DuelIcon, RankIcon, SoloIcon, TacticIcon } from "@/components/prototype/ModeIcon";
 
 type DuelItem = {
   matchId: string;
@@ -103,42 +104,12 @@ function PlayIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
-function ClassicEmblem({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <circle cx="12" cy="12" r="9" />
-      <polygon points="12,7 15.8,9.8 14.3,14.2 9.7,14.2 8.2,9.8" fill="currentColor" />
-    </svg>
-  );
-}
-
 function TrophyIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
       <path d="M8 4h8v3a4 4 0 01-8 0V4z" />
       <path d="M6 5H4a3 3 0 003 3M18 5h2a3 3 0 01-3 3" />
       <path d="M12 11v3M9 20h6M10 17h4v3h-4z" />
-    </svg>
-  );
-}
-
-function HandshakeIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-      <path d="M8 13l3 3 7-7" />
-      <path d="M3 12l4-4 3 2 2-2 4 3" />
-      <path d="M14 7l2-2 3 3-2 2" />
-    </svg>
-  );
-}
-
-function SwordsIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden>
-      <path d="M14.5 17.5L3 6V3h3l11.5 11.5" />
-      <path d="M13 19l6-6" />
-      <path d="M9.5 17.5L21 6V3h-3L6.5 14.5" />
-      <path d="M11 19l-6-6" />
     </svg>
   );
 }
@@ -472,8 +443,8 @@ function KickoffLanes({
 
       <div className="space-y-1.5">
         <Link href="/prototype/solo" className="play-lane play-lane-solo">
-          <div className="play-lane-orb text-primary">
-            <ClassicEmblem className="h-5 w-5" />
+          <div className="play-lane-orb">
+            <SoloIcon />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">سولو</div>
@@ -492,8 +463,8 @@ function KickoffLanes({
             if (duelLocked) e.preventDefault();
           }}
         >
-          <div className="play-lane-orb text-coin">
-            <HandshakeIcon className="h-5 w-5" />
+          <div className="play-lane-orb">
+            <DuelIcon />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">با حریف</div>
@@ -516,8 +487,8 @@ function KickoffLanes({
             if (duelLocked) e.preventDefault();
           }}
         >
-          <div className="play-lane-orb text-[#91b7ed]">
-            <SwordsIcon className="h-5 w-5" />
+          <div className="play-lane-orb">
+            <TacticIcon />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">تاکتیک</div>
@@ -540,8 +511,8 @@ function KickoffLanes({
             if (duelLocked) e.preventDefault();
           }}
         >
-          <div className="play-lane-orb text-rating">
-            <TrophyIcon className="h-5 w-5" />
+          <div className="play-lane-orb">
+            <RankIcon />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">رتبه‌ای</div>

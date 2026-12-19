@@ -38,46 +38,26 @@ type VaultPayload = {
   kind?: string;
 };
 
-/** Visual vault door — fill rises like gold behind the door plate. */
 function VaultDoorArt({
-  fillPct,
-  accent,
   size = "md",
 }: {
-  fillPct: number;
-  accent: string;
+  fillPct?: number;
+  accent?: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const clamped = Math.max(0, Math.min(100, fillPct));
   const dim =
     size === "lg" ? "h-24 w-24" : size === "sm" ? "h-14 w-14" : "h-[4.75rem] w-[4.75rem]";
 
   return (
-    <div
-      className={`vault-door ${dim}`}
-      style={
-        {
-          "--vault-accent": accent,
-          "--vault-fill": `${clamped}%`,
-        } as CSSProperties
-      }
-      aria-hidden
-    >
-      <div className="vault-door-glow" />
-      <div className="vault-door-frame">
-        <div className="vault-door-gold" />
-        <div className="vault-door-plate">
-          <span className="vault-door-bolt is-tl" />
-          <span className="vault-door-bolt is-tr" />
-          <span className="vault-door-bolt is-bl" />
-          <span className="vault-door-bolt is-br" />
-          <span className="vault-door-ring">
-            <span className="vault-door-keyhole" />
-          </span>
-          <span className="vault-door-handle" />
-        </div>
-      </div>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/icons/safe.png" alt="" aria-hidden className={`vault-safe ${dim}`} />
+  );
+}
+
+function UpgradeMark() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/icons/upgrade.png" alt="" aria-hidden className="vault-upgrade-icon" />
   );
 }
 
@@ -98,7 +78,7 @@ function VaultMeter({
 
   return (
     <div className="vault-meter">
-      <VaultDoorArt fillPct={clamped} accent={accent} size="lg" />
+      <VaultDoorArt size="lg" />
       <div className="min-w-0 flex-1">
         <div className="text-[10px] font-black tracking-wide text-secondary">
           داخل صندوق
@@ -254,7 +234,7 @@ export function VaultPanel({
       if (action === "deposit") {
         flash(`🔒 ${formatMoney(data.moved ?? 0)} ذخیره شد`);
       } else if (action === "withdraw") {
-        flash(`◆ ${formatMoney(data.moved ?? 0)} به جیب برگشت`);
+        flash(`$ ${formatMoney(data.moved ?? 0)} به جیب برگشت`);
       } else {
         const name = data.tier?.nameFa ?? "ارتقا";
         flash(`⬆️ ${name} · ظرفیت ${formatMoney(data.capacity ?? 0)}`);
@@ -307,7 +287,7 @@ export function VaultPanel({
         }
       >
         <span className="vault-collapsed-pitch" aria-hidden />
-        <VaultDoorArt fillPct={fillPct} accent={tier.accent} size="md" />
+        <VaultDoorArt size="md" />
         <div className="min-w-0 flex-1 text-start">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[14px] font-black text-text">گاوصندوق</span>
@@ -337,7 +317,12 @@ export function VaultPanel({
             />
           </div>
         </div>
-        <span className="vault-open-chip">{isFull ? "ارتقا" : "باز کردن"}</span>
+        <span
+          className={`vault-open-chip${isFull ? " is-icon" : ""}`}
+          aria-label={isFull ? "ارتقا" : "باز کردن"}
+        >
+          {isFull ? <UpgradeMark /> : "باز کردن"}
+        </span>
       </button>
     );
   }
@@ -467,9 +452,12 @@ export function VaultPanel({
                   disabled={!canUpgrade}
                   className={`text-xs ${isFull || canUpgrade ? "h-11" : "h-9 opacity-90"}`}
                 >
-                  {canUpgrade
-                    ? `ارتقا به ${nextTier.nameFa}`
-                    : "هنوز برای ارتقا کافی نیست"}
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <UpgradeMark />
+                    {canUpgrade
+                      ? `ارتقا به ${nextTier.nameFa}`
+                      : "هنوز برای ارتقا کافی نیست"}
+                  </span>
                 </GoldButton>
               </div>
             )}

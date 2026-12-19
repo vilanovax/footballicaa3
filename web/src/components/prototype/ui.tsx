@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { faNum } from "@/lib/fa-num";
+import { CoinIcon, FanIcon, MoneyIcon } from "./CurrencyIcon";
 
 export function FutureBadge({ children = "بعداً" }: { children?: ReactNode }) {
   return (
@@ -122,38 +123,21 @@ const WALLET = [
     label: "سکه",
     hint: "برای خرید در فروشگاه",
     amountClass: "text-coin",
-    icon: (
-      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
-        <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="8" cy="8" r="2.2" fill="currentColor" />
-      </svg>
-    ),
+    icon: <CoinIcon className="hud-coin-icon" />,
   },
   {
     id: "money",
     label: "پول",
     hint: "قابل خرج و واریز به گاوصندوق",
     amountClass: "text-money",
-    icon: (
-      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
-        <rect x="1.5" y="4" width="13" height="8" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="8" cy="8" r="1.7" fill="currentColor" />
-      </svg>
-    ),
+    icon: <MoneyIcon className="hud-money-icon" />,
   },
   {
     id: "fan",
     label: "هوادار",
     hint: "از نتیجهٔ دوئل رتبه‌ای جمع می‌شود",
     amountClass: "text-fan",
-    icon: (
-      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
-        <path
-          d="M8 13.2s-4.6-2.7-4.6-6A2.6 2.6 0 0 1 8 5.2a2.6 2.6 0 0 1 4.6 2c0 3.3-4.6 6-4.6 6z"
-          fill="currentColor"
-        />
-      </svg>
-    ),
+    icon: <FanIcon className="hud-fan-icon" />,
   },
 ] as const;
 

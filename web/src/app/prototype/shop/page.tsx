@@ -12,6 +12,8 @@ import { useRouter } from "next/navigation";
 import { AVATAR_OPTIONS } from "@/lib/avatars";
 import { faNum } from "@/lib/fa-num";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
+import { CoinIcon } from "@/components/prototype/CurrencyIcon";
+import { ShopIcon } from "@/components/prototype/ShopIcon";
 
 type Aisle = "featured" | "cards" | "packs" | "looks";
 
@@ -141,7 +143,7 @@ function BuyButton({
   onBuy,
   onEarn,
 }: {
-  label: string;
+  label: ReactNode;
   busyLabel?: string;
   cost: number;
   coin: number;
@@ -176,7 +178,7 @@ function BuyButton({
   }
   return (
     <button type="button" className={gold} onClick={onBuy}>
-      {label}
+      <span className="inline-flex items-center gap-1">{label}</span>
     </button>
   );
 }
@@ -203,11 +205,16 @@ function PackBuyFoot({
           <span className="shop-list-was" dir="ltr">
             {faNum(pack.listCoin)}
           </span>
-          <span>سکه</span>
+          <CoinIcon />
         </p>
       ) : null}
       <BuyButton
-        label={`خرید بسته · ${faNum(pack.coinCost)}`}
+        label={
+          <>
+            خرید بسته · {faNum(pack.coinCost)}
+            <CoinIcon />
+          </>
+        }
         cost={pack.coinCost}
         coin={coin}
         disabled={!enabled || !pack.buyable}
@@ -288,7 +295,12 @@ function CardRow({
             ))}
           </div>
           <BuyButton
-            label={`خرید · ${faNum(total)}`}
+            label={
+              <>
+                خرید · {faNum(total)}
+                <CoinIcon />
+              </>
+            }
             cost={total}
             coin={coin}
             disabled={!buyable}
@@ -336,7 +348,12 @@ function CompactCard({
         </p>
       </div>
       <BuyButton
-        label={`خرید · ${faNum(item.coinCost)}`}
+        label={
+          <>
+            خرید · {faNum(item.coinCost)}
+            <CoinIcon />
+          </>
+        }
         cost={item.coinCost}
         coin={coin}
         disabled={!buyable}
@@ -744,7 +761,10 @@ export default function ShopPage() {
   return (
     <div className="shop-stage space-y-3 pb-6">
       <header className="shop-top">
-        <h1 className="text-[17px] font-black text-text">فروشگاه</h1>
+        <h1 className="inline-flex items-center gap-1.5 text-[17px] font-black text-text">
+          <ShopIcon className="h-8 w-8" />
+          فروشگاه
+        </h1>
         {!loading && items.length > 0 ? (
           <div className="shop-owned-belt" aria-label="آیتم‌های من">
             <span className="shop-owned-label">آیتم‌های من</span>

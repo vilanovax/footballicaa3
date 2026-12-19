@@ -341,6 +341,19 @@
     transform 0.2s ease;
 }
 
+.profile-card__contact.is-icon {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.profile-card__contact-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
 .profile-card__contact:active {
   filter: var(--pfc-press);
   transform: scale(0.96);

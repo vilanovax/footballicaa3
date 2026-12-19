@@ -14,6 +14,7 @@ import {
 } from "@/lib/onboarding-constants";
 import { faNum } from "@/lib/fa-num";
 import { NUM_FA_CLASS } from "@/lib/fa-num";
+import { MoneyIcon } from "@/components/prototype/CurrencyIcon";
 
 function ResultBody() {
   const router = useRouter();
@@ -130,10 +131,13 @@ function ResultBody() {
 
               <div className="mt-4 rounded-xl border border-primary/25 bg-primary/10 px-3 py-3">
                 <p className="text-[11px] font-black text-primary">پاداش خوشامدگویی</p>
-                <p className="mt-1 text-sm font-black text-text">
+                <p className="mt-1 flex items-center justify-center gap-1 text-sm font-black text-text">
                   <span className={NUM_FA_CLASS}>{faNum(WELCOME_REWARD.xp)}</span> XP
                   {" · "}
-                  <span className={NUM_FA_CLASS}>{faNum(WELCOME_REWARD.money)}</span> بودجه
+                  <span className="inline-flex items-center gap-0.5 text-money">
+                    <MoneyIcon />
+                    <span className={NUM_FA_CLASS}>{faNum(WELCOME_REWARD.money)}</span>
+                  </span>
                 </p>
                 <p className="mt-1 text-[11px] font-bold text-secondary">
                   با ساخت حساب، پاداش شروع را دریافت کن

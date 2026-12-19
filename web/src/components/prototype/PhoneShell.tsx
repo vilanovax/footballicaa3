@@ -192,7 +192,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
                 title="شاپ"
                 aria-current={pathname.startsWith("/prototype/shop") ? "page" : undefined}
               >
-                <ShopIcon className="h-5.5 w-5.5" />
+                <ShopIcon className="h-8 w-8" />
               </Link>
             </div>
           </div>

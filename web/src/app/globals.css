@@ -438,6 +438,133 @@ button {
   height: 0.95rem;
 }
 
+.currency-icon {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.currency-icon.is-coin {
+  width: 1.45rem;
+  height: 1.15rem;
+}
+
+.currency-icon.is-xp {
+  width: 1.35rem;
+  height: 1.28rem;
+}
+
+.currency-icon.is-shop {
+  width: 1.9rem;
+  height: 1.68rem;
+}
+
+.currency-icon.is-money {
+  display: grid;
+  place-items: center;
+  width: 0.92rem;
+  height: 0.92rem;
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1;
+  color: currentColor;
+}
+
+.currency-icon.is-fan {
+  width: 1.38rem;
+  height: 1.08rem;
+}
+
+.hud-coin-icon {
+  width: 1.28rem;
+  height: 1.02rem;
+}
+
+.hud-money-icon {
+  width: 0.88rem;
+  height: 0.88rem;
+  font-size: 0.92rem;
+}
+
+.hud-fan-icon {
+  width: 1.42rem;
+  height: 1.12rem;
+}
+
+.mode-icon {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.mode-icon.is-solo {
+  width: 1.55rem;
+  height: 1.75rem;
+}
+
+.mode-icon.is-duel {
+  width: 2.05rem;
+  height: 1.48rem;
+}
+
+.mode-icon.is-tactic {
+  width: 1.42rem;
+  height: 1.85rem;
+}
+
+.mode-icon.is-rank {
+  width: 1.72rem;
+  height: 1.78rem;
+}
+
+.home-mode-icon.is-solo {
+  width: 1.35rem;
+  height: 1.52rem;
+}
+
+.home-mode-icon.is-duel {
+  width: 1.85rem;
+  height: 1.34rem;
+}
+
+.solo-hub-hero-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.solo-hub-hero-art.is-solo {
+  width: 2.7rem;
+  height: 3.05rem;
+}
+
+.loot-glyph.is-coin {
+  width: 1.55rem;
+  height: 1.22rem;
+}
+
+.loot-glyph.is-xp {
+  width: 1.45rem;
+  height: 1.38rem;
+}
+
+.loot-glyph.is-money {
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 1.12rem;
+}
+
+.loot-glyph.is-fan {
+  width: 1.48rem;
+  height: 1.16rem;
+}
+
+.reward-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+}
+
 .comeback-loot-value {
   font-size: 0.82rem;
   font-weight: 900;
@@ -1025,6 +1152,48 @@ html.prefs-reduce-motion .streak-loot li {
 .week1-loot-orb .comeback-loot-icon {
   width: 1.05rem;
   height: 1.05rem;
+}
+
+.week1-loot-orb .loot-glyph.is-coin {
+  width: 1.45rem;
+  height: 1.15rem;
+}
+
+.week1-loot-orb .loot-glyph.is-xp {
+  width: 1.35rem;
+  height: 1.28rem;
+}
+
+.week1-loot-orb .loot-glyph.is-money {
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: 1.18rem;
+}
+
+.week1-chip .loot-glyph.is-coin {
+  width: 1.05rem;
+  height: 0.84rem;
+}
+
+.week1-chip .loot-glyph.is-xp {
+  width: 0.98rem;
+  height: 0.94rem;
+}
+
+.week1-chip .loot-glyph.is-money {
+  width: 0.78rem;
+  height: 0.78rem;
+  font-size: 0.78rem;
+}
+
+.week1-chip .loot-glyph.is-fan {
+  width: 1.02rem;
+  height: 0.8rem;
+}
+
+.week1-loot-orb .loot-glyph.is-fan {
+  width: 1.42rem;
+  height: 1.12rem;
 }
 
 .week1-loot-value {
@@ -1636,6 +1805,52 @@ html.prefs-reduce-motion .week1-loot li {
     linear-gradient(120deg, rgba(36, 56, 79, 0.98), rgba(22, 35, 51, 1));
 }
 
+.cup-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.85rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(232, 196, 95, 0.42);
+  background:
+    radial-gradient(ellipse 80% 70% at 100% 0%, rgba(232, 196, 95, 0.2), transparent 55%),
+    linear-gradient(180deg, rgba(36, 44, 32, 0.95), rgba(16, 24, 34, 0.96));
+  padding: 1.05rem 0.9rem 0.9rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 170, 0.1),
+    0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.cup-hero-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-dastkhat), Tahoma, sans-serif;
+  font-size: 1.85rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #f7f1e4;
+}
+
+.cup-hero-standing {
+  margin: -0.25rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #e8c45f;
+}
+
+.cup-hero-cta {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  background: #e8c45f;
+  color: #1a1408;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
 .play-cup-strip {
   display: flex;
   min-height: 3.15rem;
@@ -2015,7 +2230,7 @@ html.prefs-reduce-motion .week1-loot li {
 
 .shop-list-price {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 0.3rem;
   margin: 0;
@@ -4973,6 +5188,35 @@ html.prefs-reduce-motion .week1-loot li {
   line-height: 1;
 }
 
+.result-loot-icon.is-art {
+  height: 1.85rem;
+  width: 2.05rem;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.result-loot-icon.is-art .currency-icon.is-coin {
+  width: 1.85rem;
+  height: 1.48rem;
+}
+
+.result-loot-icon.is-art .currency-icon.is-xp {
+  width: 1.7rem;
+  height: 1.62rem;
+}
+
+.result-loot-icon.is-art .currency-icon.is-money {
+  width: 1.55rem;
+  height: 1.55rem;
+  font-size: 1.35rem;
+}
+
+.result-loot-icon.is-art .currency-icon.is-fan {
+  width: 1.78rem;
+  height: 1.4rem;
+}
+
 .result-loot-value {
   font-family: var(--font-dastkhat), Tahoma, sans-serif;
   font-size: clamp(1.05rem, 4.6vw, 1.25rem);
@@ -6820,6 +7064,27 @@ html.prefs-reduce-motion .settings-game-switch-knob {
   padding: 0.18rem 0.55rem;
 }
 
+.vault-safe {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.vault-upgrade-icon {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.vault-open-chip.is-icon {
+  display: grid;
+  width: 2.15rem;
+  height: 2.15rem;
+  place-items: center;
+  padding: 0;
+}
+
 .vault-open-chip {
   flex-shrink: 0;
   border-radius: 0.65rem;
@@ -7187,4 +7452,32 @@ html:not([dir="rtl"]) .cat-power-track {
 html.prefs-reduce-motion .vault-meter-fill,
 html.prefs-reduce-motion .cat-power-fill {
   transition: none;
+}
+
+.rank-board-tab {
+  display: grid;
+  min-height: 2.85rem;
+  min-width: 3.1rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  padding: 0.2rem 0.4rem;
+  opacity: 0.72;
+}
+
+.rank-board-tab.is-on {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  opacity: 1;
+}
+
+.rank-board-tab-icon {
+  display: block;
+  width: 2.35rem;
+  height: 2.35rem;
+  object-fit: contain;
+}
+
+.rank-board-tab[aria-label="زمین ویژه"] .rank-board-tab-icon {
+  width: 2.85rem;
+  height: 2.2rem;
 }

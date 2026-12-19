@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { faNum } from "@/lib/fa-num";
+import { SoloIcon } from "@/components/prototype/ModeIcon";
 
 type Cat = { slug: string; titleFa: string; questionLinks: number };
 
@@ -442,14 +443,17 @@ function SoloPickerInner() {
     <div className="solo-hub space-y-4 pb-5">
       <header className="solo-hub-hero">
         <div className="solo-hub-hero-grid" aria-hidden />
-        <div className="relative z-10">
-          <p className="text-[11px] font-black text-primary">سولو</p>
-          <h1 className="font-display mt-1 text-[28px] font-black leading-none text-text">
-            آرنای شخصی
-          </h1>
-          <p className="mt-1.5 text-[12px] font-bold text-secondary">
-            یک ضربه تا سوت · دسته و سختی اختیاری
-          </p>
+        <div className="solo-hub-hero-row relative z-10">
+          <SoloIcon className="solo-hub-hero-art" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-black text-primary">سولو</p>
+            <h1 className="font-display mt-1 text-[28px] font-black leading-none text-text">
+              آرنای شخصی
+            </h1>
+            <p className="mt-1.5 text-[12px] font-bold text-secondary">
+              یک ضربه تا سوت · دسته و سختی اختیاری
+            </p>
+          </div>
         </div>
 
         <div className="solo-hub-kick relative z-10">

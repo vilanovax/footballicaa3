@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
+import { faNum } from "@/lib/fa-num";
 
 type BoardRow = {
   rank: number;
@@ -32,10 +33,6 @@ type CupPayload = {
   } | null;
   board?: BoardRow[];
 };
-
-function faNum(n: number) {
-  return n.toLocaleString("fa-IR");
-}
 
 export function WeeklyCupClient() {
   const router = useRouter();
@@ -71,14 +68,11 @@ export function WeeklyCupClient() {
   const board = data?.board ?? [];
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-md flex-col gap-4 px-3 pb-24 pt-3">
+    <div className="cup-stage mx-auto flex min-h-full w-full max-w-md flex-col gap-3 px-3 pb-24 pt-3">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="text-[10px] font-black tracking-wide text-coin">کاپ هفتگی</p>
-          <h1 className="font-display text-2xl font-black text-text">کاپ هفتگی دسته</h1>
-        </div>
+        <h1 className="font-display text-xl font-black text-text">کاپ هفته</h1>
         <Link href="/prototype/play" className="text-[11px] font-extrabold text-primary">
-          مرکز دوئل
+          مرکز بازی
         </Link>
       </div>
 
@@ -90,39 +84,17 @@ export function WeeklyCupClient() {
         </p>
       ) : (
         <>
-          <section className="relative overflow-hidden rounded-2xl border border-coin/40 bg-gradient-to-br from-coin/20 via-elevated to-bg p-4">
-            <p className="text-[11px] font-bold text-secondary">دسته این هفته</p>
-            <h2 className="mt-1 font-display text-3xl font-black text-text">
-              {data?.titleFa ?? "—"}
-            </h2>
-            <p className="mt-2 text-[11px] font-bold text-secondary">
-              {data?.weekKey
-                ? data.weekKey.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!)
-                : "—"}{" "}
-              · {faNum(data?.totalPlayers ?? 0)} بازیکن · ریست هفته بعد
-            </p>
+          <section className="cup-hero">
+            <h2 className="cup-hero-title">{data?.titleFa ?? "—"}</h2>
             {data?.me ? (
-              <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-black text-text">
-                <span className="rounded-lg border border-border/50 bg-bg/50 px-2 py-1">
-                  رتبه {data.me.rank != null ? faNum(data.me.rank) : "—"}
-                </span>
-                <span className="rounded-lg border border-border/50 bg-bg/50 px-2 py-1">
-                  {faNum(data.me.correctCount)} درست جمع
-                </span>
-                <span className="rounded-lg border border-border/50 bg-bg/50 px-2 py-1">
-                  بهترین {faNum(data.me.bestCorrect)}
-                </span>
-              </div>
-            ) : (
-              <p className="mt-3 text-[11px] font-bold text-secondary">
-                هنوز تلاشی ثبت نکردی — یک دست ۱۰ سؤالی بزن
+              <p className="cup-hero-standing">
+                رتبه {data.me.rank != null ? faNum(data.me.rank) : "—"}
+                <span aria-hidden> · </span>
+                بهترین {faNum(data.me.bestCorrect)}
               </p>
-            )}
-            <Link
-              href="/prototype/arena?mode=weekly-cup"
-              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-coin px-4 text-sm font-black text-bg"
-            >
-              بازی در کاپ هفته
+            ) : null}
+            <Link href="/prototype/arena?mode=weekly-cup" className="cup-hero-cta">
+              بازی
             </Link>
           </section>
 

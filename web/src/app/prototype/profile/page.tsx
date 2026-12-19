@@ -296,6 +296,7 @@ export default function ProfilePage() {
           status={`امتیاز ${faNum(view.ratingClassic)}`}
           statusColor="#69dda0"
           contactText="ویرایش"
+          contactIconSrc="/icons/edit.png"
           onContactClick={() => {
             setError("");
             setEditOpen(true);

@@ -15,6 +15,7 @@ interface ProfileCardProps {
   status?: string;
   statusColor?: string;
   contactText?: string;
+  contactIconSrc?: string;
   showUserInfo?: boolean;
   onContactClick?: () => void;
   contactHref?: string;
@@ -113,6 +114,7 @@ const ProfileCard = ({
   status = "آنلاین",
   statusColor = "#22c55e",
   contactText = "پیام",
+  contactIconSrc,
   showUserInfo = true,
   onContactClick,
   contactHref,
@@ -438,25 +440,37 @@ const ProfileCard = ({
             {contactText &&
               (contactHref ? (
                 <a
-                  className="profile-card__contact"
+                  className={`profile-card__contact${contactIconSrc ? " is-icon" : ""}`}
                   href={contactHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onContactClick}
                   aria-label={contactText}
                 >
-                  <ProfileCardMailGlyph />
-                  {contactText}
+                  {contactIconSrc ? (
+                    <img src={contactIconSrc} alt="" className="profile-card__contact-icon" />
+                  ) : (
+                    <>
+                      <ProfileCardMailGlyph />
+                      {contactText}
+                    </>
+                  )}
                 </a>
               ) : (
                 <button
                   type="button"
-                  className="profile-card__contact"
+                  className={`profile-card__contact${contactIconSrc ? " is-icon" : ""}`}
                   onClick={onContactClick}
                   aria-label={contactText}
                 >
-                  <ProfileCardMailGlyph />
-                  {contactText}
+                  {contactIconSrc ? (
+                    <img src={contactIconSrc} alt="" className="profile-card__contact-icon" />
+                  ) : (
+                    <>
+                      <ProfileCardMailGlyph />
+                      {contactText}
+                    </>
+                  )}
                 </button>
               ))}
           </div>
