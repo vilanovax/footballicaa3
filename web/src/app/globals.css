@@ -2329,6 +2329,290 @@ html.prefs-reduce-motion .week1-loot li {
   color: #69dda0;
 }
 
+/* —— Mystery (من کی‌ام؟) play stage —— */
+.mystery-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.mystery-score-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.6rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(105, 221, 160, 0.35);
+  background: rgba(105, 221, 160, 0.1);
+  padding: 0.4rem 0.55rem;
+}
+
+.mystery-score-label {
+  font-size: 0.58rem;
+  font-weight: 900;
+  color: rgba(168, 184, 202, 0.9);
+}
+
+.mystery-score-value {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #69dda0;
+  font-variant-numeric: tabular-nums;
+}
+
+.mystery-tip {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgba(168, 184, 202, 0.88);
+}
+
+.mystery-clues {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mystery-clue {
+  border-radius: 1.1rem;
+  padding: 0.75rem 0.85rem;
+}
+
+.mystery-clue.is-live {
+  border: 1.5px solid rgba(105, 221, 160, 0.45);
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(105, 221, 160, 0.18), transparent 55%),
+    rgba(16, 28, 36, 0.92);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.mystery-clue.is-past {
+  border: 1px solid rgba(61, 82, 107, 0.55);
+  background: rgba(10, 16, 24, 0.45);
+  opacity: 0.88;
+}
+
+.mystery-clue-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mystery-clue-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: rgba(105, 221, 160, 0.95);
+}
+
+.mystery-clue.is-past .mystery-clue-meta {
+  color: rgba(168, 184, 202, 0.85);
+  margin-bottom: 0.2rem;
+}
+
+.mystery-clue-base {
+  color: rgba(232, 196, 95, 0.9);
+}
+
+.mystery-clue-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.45;
+  color: #f2f5f3;
+}
+
+.mystery-clue.is-past .mystery-clue-text {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: rgba(210, 220, 230, 0.88);
+}
+
+.mystery-locked-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0;
+  border-radius: 0.85rem;
+  border: 1px dashed rgba(61, 82, 107, 0.75);
+  background: rgba(10, 16, 24, 0.4);
+  padding: 0.45rem 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: rgba(168, 184, 202, 0.9);
+}
+
+.mystery-locked-strip.is-done {
+  border-style: solid;
+  border-color: rgba(105, 221, 160, 0.35);
+  color: rgba(160, 230, 190, 0.95);
+}
+
+.mystery-locked-dot {
+  opacity: 0.55;
+}
+
+.mystery-guess {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border-radius: 1.15rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.65);
+  background: rgba(14, 22, 32, 0.72);
+  padding: 0.8rem 0.85rem 0.85rem;
+}
+
+.mystery-guess-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mystery-guess-label {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: rgba(200, 214, 224, 0.9);
+}
+
+.mystery-earn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: rgba(168, 184, 202, 0.9);
+}
+
+.mystery-earn strong {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #e8c45f;
+  font-variant-numeric: tabular-nums;
+}
+
+.mystery-input {
+  min-height: 2.85rem;
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.85);
+  background: rgba(8, 12, 18, 0.75);
+  padding: 0 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #f2f5f3;
+  outline: none;
+}
+
+.mystery-input:focus {
+  border-color: rgba(105, 221, 160, 0.5);
+  box-shadow: 0 0 0 3px rgba(105, 221, 160, 0.12);
+}
+
+.mystery-hits {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(61, 82, 107, 0.7);
+  background: rgba(28, 41, 58, 0.95);
+  padding: 0;
+  list-style: none;
+}
+
+.mystery-hit {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid rgba(61, 82, 107, 0.45);
+  padding: 0.65rem 0.75rem;
+  text-align: right;
+}
+
+.mystery-hit:last-child {
+  border-bottom: 0;
+}
+
+.mystery-hit:hover,
+.mystery-hit:focus-visible {
+  background: rgba(105, 221, 160, 0.1);
+}
+
+.mystery-hit-name {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #f2f5f3;
+}
+
+.mystery-hit-meta {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: rgba(168, 184, 202, 0.85);
+}
+
+.mystery-penalty {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: rgba(168, 184, 202, 0.82);
+}
+
+.mystery-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mystery-cta-primary {
+  display: inline-flex;
+  min-height: 3rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.mystery-cta-secondary {
+  display: inline-flex;
+  min-height: 2.55rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  border: 1.5px solid rgba(61, 82, 107, 0.75);
+  background: rgba(18, 28, 40, 0.75);
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: rgba(220, 232, 238, 0.92);
+}
+
+.mystery-cta-quiet {
+  display: inline-flex;
+  min-height: 2.1rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: rgba(237, 139, 145, 0.92);
+}
+
 .solo-hub-chips {
   display: flex;
   gap: 0.45rem;

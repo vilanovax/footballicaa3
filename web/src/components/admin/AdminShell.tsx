@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { adminGet, peekAdminCache, prefetchAdminGet } from "@/lib/admin-client";
+import {
+  adminGet,
+  invalidateAdminCache,
+  peekAdminCache,
+  prefetchAdminGet,
+} from "@/lib/admin-client";
 
 type NavItem = { href: string; label: string; exact?: boolean; warm?: string[] };
 type NavGroup = { id: string; label?: string; items: NavItem[] };
@@ -109,6 +114,15 @@ function writeMeCache(user: { displayName: string; phone: string }) {
   }
 }
 
+function clearMeCache() {
+  try {
+    sessionStorage.removeItem(ME_CACHE_KEY);
+  } catch {
+    /* ignore */
+  }
+  invalidateAdminCache(ME_API);
+}
+
 function warmNav(item: NavItem) {
   for (const url of item.warm ?? []) prefetchAdminGet(url);
 }
@@ -119,6 +133,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [adminName, setAdminName] = useState("");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(true);
+  /** True only after /api/admin/me succeeds — never prefetch on a stale soft cache. */
+  const [authed, setAuthed] = useState(false);
   /** Avoid SSR/client nav-active mismatch from usePathname during hydrate. */
   const [navReady, setNavReady] = useState(false);
 
@@ -147,6 +163,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         const data = await adminGet<MeApi>(ME_API, { bust: true });
         if (cancelled) return;
         if (!data.ok || !data.user) {
+          clearMeCache();
+          setAdminName("");
+          setAuthed(false);
           setError(data.error || "دسترسی ادمین نداری");
           setChecking(false);
           return;
@@ -154,6 +173,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         const name = data.user.displayName || data.user.phone || "ادمین";
         setAdminName(name);
         setError("");
+        setAuthed(true);
         writeMeCache({
           displayName: data.user.displayName,
           phone: data.user.phone,
@@ -162,13 +182,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
       } catch (e) {
         if (cancelled) return;
         const status = e && typeof e === "object" && "status" in e ? Number(e.status) : 0;
-        if (status === 401) {
-          try {
-            sessionStorage.removeItem(ME_CACHE_KEY);
-          } catch {
-            /* ignore */
+        if (status === 401 || status === 403) {
+          clearMeCache();
+          setAdminName("");
+          setAuthed(false);
+          setChecking(false);
+          if (status === 401) {
+            router.replace("/prototype/login?next=/admin");
+            return;
           }
-          router.replace("/prototype/login?next=/admin");
+          setError(
+            e instanceof Error && e.message ? e.message : "دسترسی ادمین نداری",
+          );
           return;
         }
         if (!instant) setError("اتصال برقرار نشد");
@@ -180,16 +205,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
-  // Warm likely next pages after shell is ready.
+  // Warm likely next pages only after admin auth is confirmed.
   useEffect(() => {
-    if (checking) return;
+    if (!authed || checking) return;
     const t = window.setTimeout(() => {
       prefetchAdminGet("/api/admin/stats");
       prefetchAdminGet("/api/admin/shop?days=30");
       prefetchAdminGet("/api/admin/users?take=20&skip=0");
     }, 400);
     return () => window.clearTimeout(t);
-  }, [checking]);
+  }, [authed, checking]);
 
   if (error && !adminName) {
     return (

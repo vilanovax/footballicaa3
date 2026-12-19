@@ -229,31 +229,13 @@ function publishClaimable(count: number) {
   }
 }
 
-function ClaimChipRow({
-  mission,
-  busy,
-  onClaim,
-}: {
-  mission: MissionItem;
-  busy: boolean;
-  onClaim: (id: string) => void;
-}) {
+function ClaimListRow({ mission }: { mission: MissionItem }) {
   return (
-    <div className="flex items-center gap-2 border-b border-coin/15 py-1.5 last:border-b-0">
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[12px] font-black leading-tight text-text">
-          {mission.title}
-        </div>
-        <div className="truncate text-[10px] font-bold text-coin">{rewardLine(mission)}</div>
+    <div className="border-b border-coin/15 py-1.5 last:border-b-0">
+      <div className="truncate text-[12px] font-black leading-tight text-text">
+        {mission.title}
       </div>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => onClaim(mission.id)}
-        className="shrink-0 rounded-full border border-coin/45 bg-coin/20 px-2.5 py-1 text-[10px] font-black text-coin disabled:opacity-50"
-      >
-        دریافت
-      </button>
+      <div className="truncate text-[10px] font-bold text-coin">{rewardLine(mission)}</div>
     </div>
   );
 }
@@ -285,6 +267,35 @@ function ClaimVault({
 
   if (items.length === 0) return null;
 
+  // One ready reward: single CTA, no competing row buttons.
+  if (items.length === 1) {
+    const only = items[0]!;
+    return (
+      <section
+        className="flex items-center gap-2 overflow-hidden rounded-2xl border border-coin/45 bg-gradient-to-b from-coin/18 to-coin/[0.04] px-3 py-2.5 shadow-[0_0_20px_rgba(232,196,95,0.12)]"
+        aria-label="جایزه‌های آماده"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[12px] font-black leading-tight text-text">
+            {only.title}
+          </div>
+          <div className="mt-0.5 truncate text-[10px] font-bold text-coin">
+            {rewardLine(only)}
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onClaimOne(only.id)}
+          className="game-btn-gold h-9 shrink-0 px-3 text-[11px] disabled:opacity-60"
+        >
+          دریافت
+        </button>
+      </section>
+    );
+  }
+
+  // Several ready rewards: one «دریافت همه» — list is read-only.
   const preview = expanded ? items : items.slice(0, 2);
   const hidden = Math.max(0, items.length - preview.length);
 
@@ -317,13 +328,13 @@ function ClaimVault({
           onClick={onClaimAll}
           className="game-btn-gold h-9 shrink-0 px-3 text-[11px] disabled:opacity-60"
         >
-          {items.length > 1 ? "دریافت همه" : "دریافت"}
+          دریافت همه
         </button>
       </div>
 
       <div className="max-h-[5.5rem] overflow-y-auto px-3 py-1">
         {preview.map((m) => (
-          <ClaimChipRow key={m.id} mission={m} busy={busy} onClaim={onClaimOne} />
+          <ClaimListRow key={m.id} mission={m} />
         ))}
       </div>
 
@@ -333,7 +344,9 @@ function ClaimVault({
           onClick={() => setExpanded((v) => !v)}
           className="flex w-full items-center justify-center border-t border-coin/20 py-1.5 text-[10px] font-black text-coin/90"
         >
-          {expanded ? "بستن" : (
+          {expanded ? (
+            "بستن"
+          ) : (
             <>
               +
               <FaAmount value={faNum(hidden)} />

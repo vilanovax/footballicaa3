@@ -663,101 +663,118 @@ export default function MysteryClient() {
 
   const canRequestClue =
     puzzle.status === "ACTIVE" && puzzle.cluesRevealed < puzzle.clueCount;
+  const lockedLeft = puzzle.locked.length;
+  const nextLocked = puzzle.locked[0] ?? null;
+  const latestClue =
+    puzzle.clues.length > 0 ? puzzle.clues[puzzle.clues.length - 1]! : null;
+  const olderClues = puzzle.clues.slice(0, -1);
 
   return (
-    <div className="space-y-4 pb-8">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-bold text-primary">من کی هستم؟</p>
-          <h1 className="text-xl font-black text-text">فوتبالیست ناشناس</h1>
+    <div className="mystery-stage space-y-3 pb-8">
+      <header className="mystery-head">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-black text-primary">من کی‌ام؟</p>
+          <h1 className="text-xl font-black leading-tight text-text">فوتبالیست ناشناس</h1>
           <p className="mt-0.5 text-[11px] font-bold text-secondary">
             {puzzle.categoryTitleFa} · معمای {faNum(puzzle.index + 1)} از{" "}
             {faNum(puzzle.total)}
           </p>
         </div>
-        <div className="rounded-xl border border-coin/40 bg-coin/10 px-3 py-2 text-center">
-          <p className="text-[9px] font-bold text-secondary">قابل دریافت</p>
-          <p className="text-2xl font-black text-coin">{faNum(puzzle.potentialScore)}</p>
+        <div className="mystery-score-pill" aria-label={`مجموع مسابقه ${faNum(totalScore)}`}>
+          <span className="mystery-score-label">مجموع</span>
+          <span className="mystery-score-value">{faNum(totalScore)}</span>
         </div>
-      </div>
+      </header>
 
-      <p className="rounded-xl border border-border/40 bg-bg/30 px-3 py-2 text-[11px] font-bold leading-relaxed text-secondary">
-        هدف پیدا کردن فوتبالیست منتخب سیستم است — نه هر کسی که با سرنخ‌ها جور دربیاید. هرچه
-        زودتر بشناسی، امتیاز بیشتر.
-      </p>
+      <p className="mystery-tip">هرچه زودتر بشناسی، امتیاز بیشتر</p>
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
       {message ? <p className="text-xs font-bold text-danger">{message}</p> : null}
 
-      <section className="space-y-2 rounded-2xl border border-border/50 bg-bg/35 p-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[11px] font-black text-secondary">سرنخ‌های کشف‌شده</h2>
-          <span className="text-[11px] font-black text-text">
-            {faNum(puzzle.cluesRevealed)} از {faNum(puzzle.clueCount)}
-          </span>
-        </div>
-        <ol className="space-y-2">
-          {puzzle.clues.map((c) => (
-            <li
-              key={c.order}
-              className="rounded-xl border border-primary/30 bg-primary/8 px-3 py-2"
-            >
-              <div className="mb-0.5 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black text-primary">
-                  {faNum(c.order)}. {c.typeLabelFa}
+      <section className="mystery-clues" aria-label="سرنخ‌ها">
+        {latestClue ? (
+          <article className="mystery-clue is-live">
+            <div className="mystery-clue-meta">
+              <span>
+                سرنخ {faNum(latestClue.order)} · {latestClue.typeLabelFa}
+              </span>
+              <span className="mystery-clue-base">{faNum(latestClue.baseScore)} پایه</span>
+            </div>
+            <p className="mystery-clue-text">{latestClue.textFa}</p>
+          </article>
+        ) : null}
+
+        {olderClues.length > 0 ? (
+          <ul className="mystery-clue-stack">
+            {olderClues.map((c) => (
+              <li key={c.order} className="mystery-clue is-past">
+                <div className="mystery-clue-meta">
+                  <span>
+                    {faNum(c.order)}. {c.typeLabelFa}
+                  </span>
+                </div>
+                <p className="mystery-clue-text">{c.textFa}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {lockedLeft > 0 ? (
+          <p className="mystery-locked-strip">
+            <span dir="ltr" className="num-fa font-black tabular-nums">
+              {faNum(lockedLeft)}
+            </span>
+            <span>سرنخ مانده</span>
+            {nextLocked ? (
+              <>
+                <span className="mystery-locked-dot" aria-hidden>
+                  ·
                 </span>
-                <span className="text-[10px] font-bold text-secondary">
-                  {faNum(c.baseScore)} پایه
-                </span>
-              </div>
-              <p className="text-sm font-black leading-relaxed text-text">{c.textFa}</p>
-            </li>
-          ))}
-          {puzzle.locked.map((l) => (
-            <li
-              key={l.order}
-              className="rounded-xl border border-border/40 bg-bg/50 px-3 py-2 opacity-60"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-secondary">
-                  {faNum(l.order)}. سرنخ قفل‌شده
-                </span>
-                <span className="text-[10px] font-bold text-secondary">
-                  {faNum(l.baseScore)} پایه
-                </span>
-              </div>
-            </li>
-          ))}
-        </ol>
+                <span>بعدی {faNum(nextLocked.baseScore)}</span>
+              </>
+            ) : null}
+          </p>
+        ) : (
+          <p className="mystery-locked-strip is-done">همه سرنخ‌ها باز شد</p>
+        )}
       </section>
 
-      <section className="space-y-2">
-        <label className="block text-[11px] font-black text-secondary">ثبت پاسخ</label>
+      <section className="mystery-guess" aria-label="حدس نام">
+        <div className="mystery-guess-head">
+          <label htmlFor="mystery-guess-input" className="mystery-guess-label">
+            نام فوتبالیست
+          </label>
+          <span className="mystery-earn" aria-label={`قابل دریافت ${faNum(puzzle.potentialScore)}`}>
+            قابل دریافت
+            <strong>{faNum(puzzle.potentialScore)}</strong>
+          </span>
+        </div>
         <input
+          id="mystery-guess-input"
           value={selected ? selected.nameFa : query}
           onChange={(e) => {
             setSelected(null);
             setQuery(e.target.value);
           }}
           placeholder="حداقل ۲ حرف از نام…"
-          className="min-h-11 w-full rounded-xl border border-border/60 bg-bg/60 px-3 text-sm font-bold text-text outline-none focus:border-primary/50"
+          className="mystery-input"
           disabled={busy || puzzle.status !== "ACTIVE"}
         />
         {!selected && hits.length > 0 ? (
-          <ul className="overflow-hidden rounded-xl border border-border/50 bg-elevated/80">
+          <ul className="mystery-hits">
             {hits.map((h) => (
               <li key={h.id}>
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-2 border-b border-border/30 px-3 py-2.5 text-right last:border-0 hover:bg-primary/10"
+                  className="mystery-hit"
                   onClick={() => {
                     setSelected(h);
                     setQuery(h.nameFa);
                     setHits([]);
                   }}
                 >
-                  <span className="text-sm font-black text-text">{h.nameFa}</span>
-                  <span className="text-[10px] font-bold text-secondary">
+                  <span className="mystery-hit-name">{h.nameFa}</span>
+                  <span className="mystery-hit-meta">
                     {[h.nameEn, h.nationalityFa].filter(Boolean).join(" · ")}
                   </span>
                 </button>
@@ -765,18 +782,23 @@ export default function MysteryClient() {
             ))}
           </ul>
         ) : null}
-        <p className="text-[10px] font-bold text-secondary">
-          پاسخ اشتباه: {faNum(puzzle.wrongPenalty)} امتیاز جریمه + باز شدن سرنخ بعدی · اشتباه‌ها:{" "}
-          {faNum(puzzle.wrongGuesses)}
+        <p className="mystery-penalty">
+          اشتباه: −{faNum(puzzle.wrongPenalty)} و سرنخ بعدی
+          {puzzle.wrongGuesses > 0 ? (
+            <>
+              {" "}
+              · {faNum(puzzle.wrongGuesses)} اشتباه
+            </>
+          ) : null}
         </p>
       </section>
 
-      <div className="grid gap-2">
+      <div className="mystery-actions">
         <button
           type="button"
           disabled={busy || !selected || puzzle.status !== "ACTIVE"}
           onClick={() => void submitGuess()}
-          className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center disabled:opacity-50"
+          className="game-btn-emerald mystery-cta-primary disabled:opacity-50"
         >
           ثبت پاسخ
         </button>
@@ -784,23 +806,19 @@ export default function MysteryClient() {
           type="button"
           disabled={busy || !canRequestClue}
           onClick={() => void nextClue()}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border/60 bg-bg/40 text-sm font-black text-text disabled:opacity-50"
+          className="mystery-cta-secondary disabled:opacity-50"
         >
-          دریافت سرنخ بعدی (۲۰ امتیاز کمتر)
+          سرنخ بعدی · −۲۰
         </button>
         <button
           type="button"
           disabled={busy || puzzle.status !== "ACTIVE"}
           onClick={() => void giveUp()}
-          className="inline-flex min-h-10 w-full items-center justify-center text-[11px] font-bold text-danger"
+          className="mystery-cta-quiet disabled:opacity-50"
         >
-          نمایش پاسخ (۰ امتیاز)
+          نمایش پاسخ · ۰ امتیاز
         </button>
       </div>
-
-      <p className="text-center text-[11px] font-bold text-secondary">
-        مجموع مسابقه: {faNum(totalScore)}
-      </p>
     </div>
   );
 }

@@ -146,8 +146,8 @@ function PodiumStep({
           name={player.name}
           avatarKey={player.avatarKey}
           size={isChamp ? "md" : "sm"}
-          className={`mt-0.5 mx-auto !rounded-full ${
-            player.me ? "!border-primary ring-2 ring-primary/40" : ""
+          className={`mt-0.5 mx-auto rounded-full! ${
+            player.me ? "border-primary! ring-2 ring-primary/40" : ""
           }`}
         />
         <div
@@ -213,7 +213,7 @@ function BoardList({
               name={row.name}
               avatarKey={row.avatarKey}
               size="sm"
-              className={`!rounded-full ${row.me ? "!border-primary" : ""}`}
+              className={`rounded-full! ${row.me ? "border-primary!" : ""}`}
               ring={Boolean(row.me)}
             />
             <div className="min-w-0 flex-1">
@@ -690,7 +690,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
               name={me.name}
               avatarKey={me.avatarKey}
               size="sm"
-              className="!rounded-full !border-primary"
+              className="rounded-full! border-primary!"
               ring
             />
             <div className="min-w-0 flex-1">

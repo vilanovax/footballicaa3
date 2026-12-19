@@ -1,0 +1,7 @@
+key,template,categories,difficulty,source,source_url,notes,verified_by,verified_at
+qz-career-ali-daeii-path,CAREER_PATH,"legends,team-melli,iran",EASY,seed/wikipedia,,نمونه راهنما — مسیر فشرده دایی,quizica-guide,
+qz-career-salah-path,CAREER_PATH,"legends,premier-league",EASY,Transfermarkt/Wikipedia,,نمونه مسیر صلاح,quizica-guide,
+qz-career-taremi-path,CAREER_PATH,"iran,team-melli,euro-leagues",MEDIUM,Transfermarkt,,نمونه طارمی — سال‌ها را قبل از publish دوباره چک کنید,quizica-guide,
+qz-career-zidane-path,CAREER_PATH,"legends,la-liga,serie-a",MEDIUM,Wikipedia,,نمونه زیدان,quizica-guide,
+qz-career-maldini-path,CAREER_PATH,"legends,serie-a,club-ac-milan",HARD,Wikipedia,,تک‌باشگاهی عمدی — حداقل ۱ باشگاه مجاز است,quizica-guide,
+qz-career-cruyff-path,CAREER_PATH,"legends,la-liga,euro-leagues",HARD,Wikipedia,,مسیر طولانی برای HARD,quizica-guide,

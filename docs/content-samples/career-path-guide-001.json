@@ -1,0 +1,128 @@
+{
+  "version": 2,
+  "mode": "upsert",
+  "notes": "نمونه Career Path برای تیم محتوا / کوییزیکا. isPublished=false — بعد از dryRun و QA با /api/content/v1/publish منتشر شود. کلیدها با پیشوند qz-career- تا با seed موجود برخورد نکند.",
+  "questions": [
+    {
+      "key": "qz-career-ali-daeii-path",
+      "template": "CAREER_PATH",
+      "categories": ["legends", "team-melli", "iran"],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این مسیر باشگاهی مال کدام اسطوره است؟",
+      "options": ["علی دایی", "کریم باقری", "خداداد عزیزی", "احمدرضا عابدزاده"],
+      "correct": "A",
+      "payload": {
+        "hint": "بمبافکن تاریخ تیم ملی",
+        "clubs": [
+          { "name": "پرسپولیس", "years": "۹۴–۹۶", "flag": "🇮🇷" },
+          { "name": "الریاض", "years": "۹۶–۹۷", "flag": "🇸🇦" },
+          { "name": "بایرن مونیخ", "years": "۹۸–۹۹", "flag": "🇩🇪" },
+          { "name": "هرتابرلین", "years": "۹۹–۰۲", "flag": "🇩🇪" }
+        ]
+      }
+    },
+    {
+      "key": "qz-career-salah-path",
+      "template": "CAREER_PATH",
+      "categories": ["legends", "premier-league"],
+      "difficulty": "EASY",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این مسیر باشگاهی مال کیست؟",
+      "options": ["محمد صلاح", "سادیو مانه", "ریاض محرز", "روبرتو فیرمینو"],
+      "correct": "A",
+      "payload": {
+        "hint": "فرعون مصری آنفیلد",
+        "clubs": [
+          { "name": "بازل", "years": "۱۲–۱۴", "flag": "🇨🇭" },
+          { "name": "چلسی", "years": "۱۴–۱۶", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+          { "name": "آاس رم", "years": "۱۵–۱۷", "flag": "🇮🇹" },
+          { "name": "لیورپول", "years": "۱۷–", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿" }
+        ]
+      }
+    },
+    {
+      "key": "qz-career-taremi-path",
+      "template": "CAREER_PATH",
+      "categories": ["iran", "team-melli", "euro-leagues"],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این مسیر به کدام مهاجم ایرانی می‌رسد؟",
+      "options": ["مهدی طارمی", "سردار آزمون", "کریم انصاری‌فرد", "رضا قوچان‌نژاد"],
+      "correct": "A",
+      "payload": {
+        "hint": "پورتو و اینتر",
+        "clubs": [
+          { "name": "پرسپولیس", "years": "۱۴–۱۸", "flag": "🇮🇷" },
+          { "name": "السد", "years": "۱۸–۱۹", "flag": "🇶🇦" },
+          { "name": "ریو آوه", "years": "۱۹–۲۰", "flag": "🇵🇹" },
+          { "name": "پورتو", "years": "۲۰–۲۴", "flag": "🇵🇹" },
+          { "name": "اینتر میلان", "years": "۲۴–", "flag": "🇮🇹" }
+        ]
+      }
+    },
+    {
+      "key": "qz-career-zidane-path",
+      "template": "CAREER_PATH",
+      "categories": ["legends", "la-liga", "serie-a"],
+      "difficulty": "MEDIUM",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این مسیر اسطوره‌ای مال کیست؟",
+      "options": ["زین‌الدین زیدان", "پاتریک ویرا", "یووی تولام", "داوید ترزگه"],
+      "correct": "A",
+      "payload": {
+        "hint": "گول طلایی جام جهانی ۹۸",
+        "clubs": [
+          { "name": "کن", "years": "۸۸–۹۲", "flag": "🇫🇷" },
+          { "name": "بوردو", "years": "۹۲–۹۶", "flag": "🇫🇷" },
+          { "name": "یوونتوس", "years": "۹۶–۰۱", "flag": "🇮🇹" },
+          { "name": "رئال مادرید", "years": "۰۱–۰۶", "flag": "🇪🇸" }
+        ]
+      }
+    },
+    {
+      "key": "qz-career-maldini-path",
+      "template": "CAREER_PATH",
+      "categories": ["legends", "serie-a", "club-ac-milan"],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این مسیر تقریباً تک‌باشگاهی مال کدام مدافع است؟",
+      "options": ["فرانکو بارزی", "پائولو مالدینی", "آلساندرو نستا", "کافو"],
+      "correct": "B",
+      "payload": {
+        "hint": "یک باشگاه · یک عمر",
+        "clubs": [
+          { "name": "آث میلان", "years": "۸۴–۰۹", "flag": "🇮🇹" }
+        ]
+      }
+    },
+    {
+      "key": "qz-career-cruyff-path",
+      "template": "CAREER_PATH",
+      "categories": ["legends", "la-liga", "euro-leagues"],
+      "difficulty": "HARD",
+      "locale": "fa",
+      "isPublished": false,
+      "prompt": "این مسیر به کدام اسطورهٔ هلندی می‌رسد؟",
+      "options": ["یوهان نفکنس", "یوهان کرویف", "مارکو فان باستن", "رود خولیت"],
+      "correct": "B",
+      "payload": {
+        "hint": "توتال فوتبال و بارسا",
+        "clubs": [
+          { "name": "آژاکس", "years": "۶۴–۷۳", "flag": "🇳🇱" },
+          { "name": "بارسلونا", "years": "۷۳–۷۸", "flag": "🇪🇸" },
+          { "name": "لوس‌آنجلس آزتکس", "years": "۷۹–۸۰", "flag": "🇺🇸" },
+          { "name": "واشینگتن دیپلمتس", "years": "۸۰–۸۱", "flag": "🇺🇸" },
+          { "name": "لِوِرکوزن", "years": "۸۱", "flag": "🇩🇪" },
+          { "name": "آژاکس", "years": "۸۱–۸۳", "flag": "🇳🇱" },
+          { "name": "فاینورد", "years": "۸۳–۸۴", "flag": "🇳🇱" }
+        ]
+      }
+    }
+  ]
+}
