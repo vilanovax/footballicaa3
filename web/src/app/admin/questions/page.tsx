@@ -248,6 +248,7 @@ function questionsUrl(opts: {
   published?: string;
   difficulty?: string;
   template?: string;
+  visual?: string;
   category?: string;
   locale?: string;
 }) {
@@ -261,6 +262,7 @@ function questionsUrl(opts: {
   if (opts.published) params.set("published", opts.published);
   if (opts.difficulty) params.set("difficulty", opts.difficulty);
   if (opts.template) params.set("template", opts.template);
+  if (opts.visual) params.set("visual", opts.visual);
   if (opts.category) params.set("category", opts.category);
   if (opts.locale?.trim()) params.set("locale", opts.locale.trim());
   return `/api/admin/questions?${params}`;
@@ -269,25 +271,56 @@ function questionsUrl(opts: {
 const QUESTIONS_BOOT = "/api/admin/questions?take=20&skip=0&sort=updatedAt&dir=desc";
 const CATS_LITE = "/api/admin/categories?lite=1";
 
+const TEMPLATE_IDS = new Set([
+  "CLASSIC_MCQ",
+  "CAREER_PATH",
+  "HIGHER_LOWER",
+  "MISSING_XI",
+  "VISUAL_ASSET",
+]);
+
+const VISUAL_IDS = new Set(["kit", "logo", "silhouette", "stadium"]);
+
 function AdminQuestionsInner() {
   const searchParams = useSearchParams();
   const initialPublished = searchParams.get("published") ?? "";
-  const bootUrl =
-    initialPublished === "true" || initialPublished === "false"
-      ? `/api/admin/questions?take=20&skip=0&sort=updatedAt&dir=desc&published=${initialPublished}`
-      : QUESTIONS_BOOT;
+  const initialTemplateRaw = searchParams.get("template") ?? "";
+  const initialVisualRaw = searchParams.get("visual") ?? "";
+  const initialVisual = VISUAL_IDS.has(initialVisualRaw) ? initialVisualRaw : "";
+  const initialTemplate = initialVisual
+    ? "VISUAL_ASSET"
+    : TEMPLATE_IDS.has(initialTemplateRaw)
+      ? initialTemplateRaw
+      : "";
+  const wantNew = searchParams.get("new") === "1";
+  const initialQ = (searchParams.get("q") ?? "").trim();
+  const wantEdit = searchParams.get("edit") === "1";
+  const bootUrl = questionsUrl({
+    take: 20,
+    skip: 0,
+    sort: "updatedAt",
+    dir: "desc",
+    q: initialQ || undefined,
+    published:
+      initialPublished === "true" || initialPublished === "false"
+        ? initialPublished
+        : undefined,
+    template: initialTemplate || undefined,
+    visual: initialVisual || undefined,
+  });
   const boot = peekAdminCache<QuestionsRes>(bootUrl);
   const catsBoot = peekAdminCache<CatsRes>(CATS_LITE);
 
   const [rows, setRows] = useState<QRow[]>(boot?.questions ?? []);
   const [cats, setCats] = useState<Cat[]>(catsBoot?.categories ?? []);
   const [total, setTotal] = useState(boot?.total ?? 0);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQ);
   const [published, setPublished] = useState(
     initialPublished === "true" || initialPublished === "false" ? initialPublished : "",
   );
   const [difficulty, setDifficulty] = useState("");
-  const [template, setTemplate] = useState("");
+  const [template, setTemplate] = useState(initialTemplate);
+  const [visual, setVisual] = useState(initialVisual);
   const [category, setCategory] = useState("");
   const [locale, setLocale] = useState("");
   const [sort, setSort] = useState<SortKey>("updatedAt");
@@ -311,11 +344,12 @@ function AdminQuestionsInner() {
     if (published) n += 1;
     if (difficulty) n += 1;
     if (template) n += 1;
+    if (visual) n += 1;
     if (category) n += 1;
     if (locale) n += 1;
     if (debouncedQ.trim()) n += 1;
     return n;
-  }, [published, difficulty, template, category, locale, debouncedQ]);
+  }, [published, difficulty, template, visual, category, locale, debouncedQ]);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -335,10 +369,25 @@ function AdminQuestionsInner() {
     return () => ac.abort();
   }, []);
 
+  useEffect(() => {
+    if (!wantNew) return;
+    setEditingId(null);
+    setForm(emptyForm);
+    setCatsExpanded(false);
+    setShowForm(true);
+  }, [wantNew]);
+
+  useEffect(() => {
+    if (!wantEdit || !initialQ || showForm) return;
+    const match = rows.find((row) => row.key === initialQ) ?? rows[0];
+    if (!match) return;
+    openEdit(match);
+  }, [wantEdit, initialQ, rows, showForm]);
+
   const filterKey = useMemo(
     () =>
-      [debouncedQ, published, difficulty, template, category, locale, sort, dir, pageSize].join("|"),
-    [debouncedQ, published, difficulty, template, category, locale, sort, dir, pageSize],
+      [debouncedQ, published, difficulty, template, visual, category, locale, sort, dir, pageSize].join("|"),
+    [debouncedQ, published, difficulty, template, visual, category, locale, sort, dir, pageSize],
   );
   const prevFilterKey = useRef(filterKey);
   const pageForFetch = prevFilterKey.current !== filterKey ? 1 : page;
@@ -361,6 +410,7 @@ function AdminQuestionsInner() {
       published,
       difficulty,
       template,
+      visual,
       category,
       locale,
     });
@@ -392,7 +442,7 @@ function AdminQuestionsInner() {
     return () => ac.abort();
     // rows.length intentionally omitted — only for soft-loading first paint
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedQ, published, difficulty, template, category, locale, sort, dir, pageForFetch, pageSize]);
+  }, [debouncedQ, published, difficulty, template, visual, category, locale, sort, dir, pageForFetch, pageSize]);
 
   const load = useCallback(async () => {
     const url = questionsUrl({
@@ -404,6 +454,7 @@ function AdminQuestionsInner() {
       published,
       difficulty,
       template,
+      visual,
       category,
       locale,
     });
@@ -411,13 +462,14 @@ function AdminQuestionsInner() {
     const qd = await adminGet<QuestionsRes>(url, { bust: true });
     setRows(qd.questions ?? []);
     setTotal(qd.total ?? 0);
-  }, [debouncedQ, published, difficulty, template, category, locale, sort, dir, page, pageSize]);
+  }, [debouncedQ, published, difficulty, template, visual, category, locale, sort, dir, page, pageSize]);
 
   function clearFilters() {
     setQ("");
     setPublished("");
     setDifficulty("");
     setTemplate("");
+    setVisual("");
     setCategory("");
     setLocale("");
     setSort("updatedAt");
@@ -618,13 +670,33 @@ function AdminQuestionsInner() {
           </AdminSelect>
           <AdminSelect
             value={template}
-            onChange={(e) => setTemplate(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setTemplate(next);
+              if (next !== "VISUAL_ASSET") setVisual("");
+            }}
             aria-label="قالب"
           >
             <option value="">قالب: همه</option>
             <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>
+            <option value="CAREER_PATH">مسیر باشگاهی</option>
             <option value="HIGHER_LOWER">بیشتر/کمتر</option>
+            <option value="MISSING_XI">ترکیب ناقص</option>
+            <option value="VISUAL_ASSET">بصری</option>
           </AdminSelect>
+          {template === "VISUAL_ASSET" ? (
+            <AdminSelect
+              value={visual}
+              onChange={(e) => setVisual(e.target.value)}
+              aria-label="نوع بصری"
+            >
+              <option value="">بصری: همه</option>
+              <option value="kit">کیت</option>
+              <option value="logo">لوگو</option>
+              <option value="silhouette">سایه</option>
+              <option value="stadium">استادیوم</option>
+            </AdminSelect>
+          ) : null}
           <div className="flex gap-1.5">
             <AdminSelect
               value={`${sort}:${dir}`}

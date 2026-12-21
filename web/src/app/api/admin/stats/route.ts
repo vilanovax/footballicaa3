@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { adminErrorResponse, requireAdmin } from "@/lib/admin";
 import { ACTIVE_DUEL_STATUSES } from "@/lib/duel";
+import { getAdminModeInventory } from "@/lib/content-hub";
 
 export async function GET() {
   try {
@@ -15,6 +16,7 @@ export async function GET() {
       missions,
       waitingDuels,
       openReports,
+      inventory,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.question.count(),
@@ -29,6 +31,7 @@ export async function GET() {
       prisma.missionDefinition.count({ where: { isActive: true } }),
       prisma.match.count({ where: { status: "WAITING" } }),
       prisma.questionReport.count({ where: { status: "OPEN" } }),
+      getAdminModeInventory(),
     ]);
 
     return NextResponse.json(
@@ -45,6 +48,8 @@ export async function GET() {
           missions,
           openReports,
         },
+        modes: inventory.modes,
+        sharedClassic: inventory.sharedClassic,
       },
       { headers: { "Cache-Control": "private, max-age=8" } },
     );

@@ -4,11 +4,16 @@ import {
   requireContentApiAuth,
 } from "@/lib/content-api-auth";
 import {
+  patchContentQuestion,
+  type ContentQuestionFix,
+} from "@/lib/content-question-edit";
+import {
   listQuestionReports,
   patchQuestionReport,
   QUESTION_REPORT_REASON_FA,
   QUESTION_REPORT_STATUS_FA,
 } from "@/lib/question-reports";
+import { prisma } from "@/lib/db";
 import { rateLimitOrThrow, securityErrorResponse, userOrIpKey } from "@/lib/security";
 
 function maskPhone(phone: string): string {
@@ -73,8 +78,8 @@ export async function GET(req: Request) {
 }
 
 /**
- * PATCH — mark report REVIEWED / DISMISSED / OPEN; optional unpublish linked question.
- * Body: { id, status, unpublish? }
+ * PATCH — mark report REVIEWED / DISMISSED / OPEN; optional unpublish or question fix.
+ * Body: { id, status, unpublish?, question?: { prompt?, options?, correct?, difficulty? } }
  */
 export async function PATCH(req: Request) {
   try {
@@ -85,15 +90,50 @@ export async function PATCH(req: Request) {
       id?: unknown;
       status?: unknown;
       unpublish?: unknown;
+      question?: ContentQuestionFix;
     } | null;
 
     if (!body || typeof body !== "object") {
       return NextResponse.json({ ok: false, error: "JSON لازم است" }, { status: 400 });
     }
 
+    const reportId = String(body.id ?? "").trim();
+    const nextStatus = String(body.status ?? "").trim();
+    let fixedQuestion = null;
+    if (body.question && typeof body.question === "object") {
+      const existing = await prisma.questionReport.findUnique({
+        where: { id: reportId },
+        select: { question: { select: { key: true } } },
+      });
+      if (!existing) {
+        return NextResponse.json({ ok: false, error: "گزارش پیدا نشد" }, { status: 404 });
+      }
+      fixedQuestion = await patchContentQuestion({
+        ...body.question,
+        key: existing.question.key,
+      });
+    }
+
+    if (!nextStatus && !fixedQuestion && body.unpublish !== true) {
+      return NextResponse.json(
+        { ok: false, error: "status یا اصلاح سؤال لازم است" },
+        { status: 400 },
+      );
+    }
+
+    const current = nextStatus
+      ? null
+      : await prisma.questionReport.findUnique({
+          where: { id: reportId },
+          select: { status: true },
+        });
+    if (!nextStatus && !current) {
+      return NextResponse.json({ ok: false, error: "گزارش پیدا نشد" }, { status: 404 });
+    }
+
     const result = await patchQuestionReport({
-      id: String(body.id ?? ""),
-      status: String(body.status ?? ""),
+      id: reportId,
+      status: nextStatus || current!.status,
       unpublish: body.unpublish === true,
     });
 
@@ -101,6 +141,7 @@ export async function PATCH(req: Request) {
       ok: true,
       actor: { id: actor.id, kind: actor.kind },
       ...result,
+      question: fixedQuestion,
     });
   } catch (error) {
     if (

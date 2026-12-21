@@ -27,10 +27,13 @@
 | `POST` | `/api/content/v1/import` | upsert واقعی |
 | `GET` | `/api/content/v1/export?category=slug&published=false` | دانلود JSON برای retag/QA |
 | `GET` | `/api/content/v1/questions?keyPrefix=qz-cp-&limit=100` | لیست کلیدها برای جلوگیری از تکراری |
+| `GET` | `/api/content/v1/questions?key=QUESTION_KEY` | خواندن کامل یک سؤال برای اصلاح |
+| `PATCH` | `/api/content/v1/questions` | اصلاح متن/گزینه/جواب سؤال گزارش‌شده |
 | `POST` | `/api/content/v1/delete` | حذف سمپل/پیش‌نویس unpublished |
 | `POST` | `/api/content/v1/publish` | انتشار unpublished → playable |
 | `GET` | `/api/content/v1/reports?status=OPEN` | صف گزارش بازیکنان |
-| `PATCH` | `/api/content/v1/reports` | تغییر وضعیت گزارش (+ unpublish اختیاری) |
+| `GET` | `/api/content/v1/reports?status=REVIEWED` | تاریخچه گزارش‌های بررسی‌شده |
+| `PATCH` | `/api/content/v1/reports` | رسیدگی گزارش (+ اصلاح سؤال یا unpublish) |
 
 قوانین این API:
 
@@ -78,10 +81,29 @@ curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
 curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
   "https://game.footballica.ir/api/content/v1/reports?status=OPEN&take=40"
 
-# تأیید بررسی (و در صورت نیاز توقف انتشار سؤال)
+# تاریخچه بررسی‌شده
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  "https://game.footballica.ir/api/content/v1/reports?status=REVIEWED&take=40"
+
+# خواندن سؤال گزارش‌شده
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  "https://game.footballica.ir/api/content/v1/questions?key=QUESTION_KEY"
+
+# اصلاح سؤال غلط، بعد بستن گزارش
 curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
   -H "Content-Type: application/json" \
-  --data '{"id":"REPORT_ID","status":"REVIEWED","unpublish":true}' \
+  --data '{"key":"QUESTION_KEY","prompt":"متن درست؟","options":["الف","ب","ج","د"],"correct":"B"}' \
+  "https://game.footballica.ir/api/content/v1/questions"
+
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"id":"REPORT_ID","status":"REVIEWED"}' \
+  "https://game.footballica.ir/api/content/v1/reports"
+
+# یا اصلاح + بررسی در یک درخواست
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"id":"REPORT_ID","status":"REVIEWED","question":{"correct":"B"}}' \
   "https://game.footballica.ir/api/content/v1/reports"
 ```
 

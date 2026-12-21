@@ -86,6 +86,7 @@ export async function GET(req: Request) {
     const locale = url.searchParams.get("locale");
     const difficulty = url.searchParams.get("difficulty");
     const template = url.searchParams.get("template");
+    const visual = (url.searchParams.get("visual") ?? "").trim();
     const category = url.searchParams.get("category");
     const sortRaw = (url.searchParams.get("sort") ?? "updatedAt").trim();
     const sort = SORT_FIELDS.has(sortRaw) ? sortRaw : "updatedAt";
@@ -100,6 +101,15 @@ export async function GET(req: Request) {
     }
     if (template && template in QuestionTemplate) {
       where.template = template as QuestionTemplate;
+    }
+    if (
+      visual === "kit" ||
+      visual === "logo" ||
+      visual === "silhouette" ||
+      visual === "stadium"
+    ) {
+      where.template = "VISUAL_ASSET";
+      where.payload = { path: ["kind"], equals: visual };
     }
     if (category) {
       where.categories = { some: { category: { slug: category } } };

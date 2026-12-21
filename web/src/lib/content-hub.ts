@@ -1,5 +1,6 @@
 import { Prisma, QuestionTemplate } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { faNum } from "@/lib/fa-num";
 import { getGameConfig, invalidateGameConfigCache } from "@/lib/game-config";
 import { SOLO_MODE_META, type SoloContentMode } from "@/lib/modes";
 import {
@@ -435,4 +436,119 @@ export async function getContentHubOverview() {
     disabledSoloModes: disabled,
     higherLowerEnabled: cfg.higherLowerEnabled,
   };
+}
+
+export type AdminModeInventoryRow = {
+  id: string;
+  titleFa: string;
+  href: string;
+  published: number;
+  total: number;
+  unitFa: string;
+  hint?: string;
+  minPool?: number;
+  enabled: boolean;
+};
+
+const VISION_HINT = "سرعت تا تمرین از همین بانک";
+
+async function safeCount(
+  run: () => Promise<number>,
+): Promise<number> {
+  try {
+    return await run();
+  } catch {
+    return 0;
+  }
+}
+
+/** Published/total content inventory per playable mode, for the admin dashboard. */
+export async function getAdminModeInventory(): Promise<{
+  modes: AdminModeInventoryRow[];
+  sharedClassic: string;
+}> {
+  const disabled = await getDisabledSoloModes();
+  const cfg = await getGameConfig();
+
+  const packRows: AdminModeInventoryRow[] = await Promise.all(
+    CONTENT_PACKS.map(async (pack) => {
+      const [total, published] = await Promise.all([
+        prisma.question.count({ where: packWhere(pack) }),
+        prisma.question.count({
+          where: { ...packWhere(pack), isPublished: true },
+        }),
+      ]);
+      const meta = SOLO_MODE_META[pack.soloMode];
+      return {
+        id: pack.id,
+        titleFa: pack.titleFa,
+        href: pack.visualKind
+          ? `/admin/questions?template=VISUAL_ASSET&visual=${pack.visualKind}`
+          : `/admin/questions?template=${pack.template}`,
+        published,
+        total,
+        unitFa: "سؤال",
+        hint: pack.id === "classic" ? VISION_HINT : pack.note,
+        minPool: meta.minPool,
+        enabled: !isSoloModeDisabled(pack.soloMode, disabled, cfg.higherLowerEnabled),
+      };
+    }),
+  );
+
+  const clubWhere = {
+    template: "CLASSIC_MCQ" as const,
+    categories: { some: { category: { kind: "CLUB" as const, isActive: true } } },
+  };
+
+  const [clubTotal, clubPublished, mysteryTotal, mysteryPublished, xoTotal, xoReady, xoBoards] =
+    await Promise.all([
+      prisma.question.count({ where: clubWhere }),
+      prisma.question.count({ where: { ...clubWhere, isPublished: true } }),
+      safeCount(() => prisma.mysteryPuzzle.count()),
+      safeCount(() => prisma.mysteryPuzzle.count({ where: { isPublished: true } })),
+      safeCount(() => prisma.ticTacToePair.count()),
+      safeCount(() =>
+        prisma.ticTacToePair.count({ where: { answers: { some: {} } } }),
+      ),
+      safeCount(() => prisma.ticTacToe.count({ where: { isPublished: true } })),
+    ]);
+
+  const modes: AdminModeInventoryRow[] = [
+    ...packRows,
+    {
+      id: "clubs",
+      titleFa: "هفت خان باشگاهی",
+      href: "/admin/clubs",
+      published: clubPublished,
+      total: clubTotal,
+      unitFa: "سؤال",
+      hint: "سؤال کلاسیک با دسته باشگاه",
+      minPool: Math.max(1, cfg.clubMinPool || 5),
+      enabled: cfg.clubPathEnabled !== false,
+    },
+    {
+      id: "mystery",
+      titleFa: "من کی هستم؟",
+      href: "/admin/mystery",
+      published: mysteryPublished,
+      total: mysteryTotal,
+      unitFa: "معما",
+      hint: "پازل ۵ سرنخ",
+      minPool: 1,
+      enabled: true,
+    },
+    {
+      id: "xo",
+      titleFa: "جدول XO",
+      href: "/admin/tic-tac-toe",
+      published: xoReady,
+      total: xoTotal,
+      unitFa: "جفت",
+      hint: xoBoards > 0 ? `${faNum(xoBoards)} جدول منتشر` : "هنوز جدول منتشر نیست",
+      minPool: 9,
+      enabled: true,
+    },
+  ];
+
+  return { modes, sharedClassic: VISION_HINT };
 }

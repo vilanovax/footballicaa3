@@ -6,10 +6,13 @@ import {
   AdminBadge,
   AdminError,
   AdminGuide,
+  AdminInput,
   AdminPageHeader,
   AdminPanel,
+  AdminSelect,
   AdminSkeleton,
   AdminSuccess,
+  AdminTextarea,
   faNum,
 } from "@/components/admin/adminUi";
 import {
@@ -52,6 +55,15 @@ const STATUS_FILTERS = [
 
 const OPTION_KEYS = ["A", "B", "C", "D"] as const;
 
+type Draft = {
+  prompt: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctKey: string;
+};
+
 function optionText(
   q: ReportRow["question"],
   key: (typeof OPTION_KEYS)[number],
@@ -62,11 +74,28 @@ function optionText(
   return q.optionD;
 }
 
+function draftFrom(q: ReportRow["question"]): Draft {
+  return {
+    prompt: q.promptFa,
+    optionA: q.optionA,
+    optionB: q.optionB,
+    optionC: q.optionC,
+    optionD: q.optionD,
+    correctKey: (q.correctKey || "A").toUpperCase(),
+  };
+}
+
+function editHref(key: string) {
+  return `/admin/questions?q=${encodeURIComponent(key)}&edit=1`;
+}
+
 type ReportsRes = {
   ok?: boolean;
   error?: string;
   reports?: ReportRow[];
   openCount?: number;
+  reviewedCount?: number;
+  dismissedCount?: number;
   openWrongCount?: number;
   reasonCounts?: Record<string, number>;
 };
@@ -86,6 +115,8 @@ export default function AdminReportsPage() {
   const boot = peekAdminCache<ReportsRes>(reportsUrl("OPEN", "ALL"));
   const [reports, setReports] = useState<ReportRow[]>(boot?.reports ?? []);
   const [openCount, setOpenCount] = useState(boot?.openCount ?? 0);
+  const [reviewedCount, setReviewedCount] = useState(boot?.reviewedCount ?? 0);
+  const [dismissedCount, setDismissedCount] = useState(boot?.dismissedCount ?? 0);
   const [openWrongCount, setOpenWrongCount] = useState(boot?.openWrongCount ?? 0);
   const [reasonCounts, setReasonCounts] = useState<Record<string, number>>(
     boot?.reasonCounts ?? {},
@@ -94,6 +125,8 @@ export default function AdminReportsPage() {
   const [error, setError] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [editingId, setEditingId] = useState("");
+  const [draft, setDraft] = useState<Draft | null>(null);
 
   const load = useCallback(
     async (signal?: AbortSignal, bust = false) => {
@@ -102,6 +135,8 @@ export default function AdminReportsPage() {
       if (cached?.reports && !bust) {
         setReports(cached.reports);
         setOpenCount(cached.openCount ?? 0);
+        setReviewedCount(cached.reviewedCount ?? 0);
+        setDismissedCount(cached.dismissedCount ?? 0);
         setOpenWrongCount(cached.openWrongCount ?? 0);
         setReasonCounts(cached.reasonCounts ?? {});
       }
@@ -114,6 +149,8 @@ export default function AdminReportsPage() {
       }
       setReports(data.reports ?? []);
       setOpenCount(data.openCount ?? 0);
+      setReviewedCount(data.reviewedCount ?? 0);
+      setDismissedCount(data.dismissedCount ?? 0);
       setOpenWrongCount(data.openWrongCount ?? 0);
       setReasonCounts(data.reasonCounts ?? {});
     },
@@ -125,6 +162,8 @@ export default function AdminReportsPage() {
     const url = reportsUrl(filter, reasonFilter);
     if (!peekAdminCache<ReportsRes>(url)?.reports) setLoading(true);
     setError("");
+    setEditingId("");
+    setDraft(null);
     void (async () => {
       try {
         await load(ac.signal);
@@ -158,8 +197,9 @@ export default function AdminReportsPage() {
         return;
       }
       invalidateAdminCache("/api/admin/reports");
+      invalidateAdminCache("/api/admin/stats");
       const parts: string[] = [];
-      if (status === "REVIEWED") parts.push("بررسی شد");
+      if (status === "REVIEWED") parts.push("بررسی شد و در صف بررسی‌شده ماند");
       else if (status === "DISMISSED") parts.push("رد شد");
       else parts.push("دوباره باز شد");
       if (data.unpublished) parts.push("سؤال از انتشار خارج شد");
@@ -170,15 +210,88 @@ export default function AdminReportsPage() {
     }
   }
 
+  async function saveFix(row: ReportRow) {
+    if (!draft) return;
+    setBusyId(row.id);
+    setOkMsg("");
+    setError("");
+    try {
+      const res = await fetch("/api/admin/questions", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: row.question.id,
+          prompt: draft.prompt,
+          optionA: draft.optionA,
+          optionB: draft.optionB,
+          optionC: draft.optionC,
+          optionD: draft.optionD,
+          correctKey: draft.correctKey,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        question?: {
+          prompt: string;
+          optionA: string;
+          optionB: string;
+          optionC: string;
+          optionD: string;
+          correctKey: string;
+        };
+      };
+      if (!res.ok || !data.ok || !data.question) {
+        setError(data.error || "اصلاح سؤال ناموفق");
+        return;
+      }
+      invalidateAdminCache("/api/admin/questions");
+      invalidateAdminCache("/api/admin/reports");
+      setReports((prev) =>
+        prev.map((item) =>
+          item.id === row.id
+            ? {
+                ...item,
+                question: {
+                  ...item.question,
+                  promptFa: data.question!.prompt,
+                  optionA: data.question!.optionA,
+                  optionB: data.question!.optionB,
+                  optionC: data.question!.optionC,
+                  optionD: data.question!.optionD,
+                  correctKey: data.question!.correctKey,
+                },
+              }
+            : item,
+        ),
+      );
+      setEditingId("");
+      setDraft(null);
+      setOkMsg("سؤال اصلاح شد. اگر کار تمام است «تأیید بررسی» را بزن.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  const tabCount = (value: (typeof STATUS_FILTERS)[number]["value"]) => {
+    if (value === "OPEN") return openCount;
+    if (value === "REVIEWED") return reviewedCount;
+    if (value === "DISMISSED") return dismissedCount;
+    return openCount + reviewedCount + dismissedCount;
+  };
+
   return (
     <div className="space-y-3 pb-10">
       <AdminPageHeader
         title="گزارش سؤال"
-        subtitle="صف گزارش بازیکنان برای تیم محتوا — درستی پاسخ، غلط املا، قدیمی بودن"
+        subtitle="صف تیم محتوا: بررسی، اصلاح سؤال غلط، تاریخچه بررسی‌شده"
         action={
           <div className="flex flex-wrap gap-1.5">
             <AdminBadge tone={openCount > 0 ? "warn" : "muted"}>
               {faNum(openCount)} باز
+            </AdminBadge>
+            <AdminBadge tone={reviewedCount > 0 ? "ok" : "muted"}>
+              {faNum(reviewedCount)} بررسی‌شده
             </AdminBadge>
             {openWrongCount > 0 ? (
               <AdminBadge tone="danger">
@@ -190,37 +303,39 @@ export default function AdminReportsPage() {
       />
 
       <AdminGuide
-        summary="پلیرها از داخل کوییز سؤال را گزارش می‌کنند؛ اینجا درستی را چک کن و سؤال را درست کن یا از انتشار خارج کن."
+        defaultOpen={false}
+        summary="گزارش را ببین، سؤال غلط را همین‌جا اصلاح کن، بعد تأیید بررسی کن تا در صف بررسی‌شده بماند."
         steps={[
-          "اول گزارش‌های «پاسخ اشتباه» و «قدیمی» را ببین — اولویت محتوایی همین‌هاست.",
-          "گزینه‌ها و کلید درست را با منبع مقایسه کن؛ اگر اشتباه بود سؤال را در بخش سؤالات اصلاح کن.",
-          "اگر سؤال خطرناک/غلط قطعی است با «تأیید + توقف انتشار» از بازی خارجش کن.",
-          "گزارش‌های بی‌مورد را «رد» کن تا صف تمیز بماند.",
+          "اول گزارش‌های «پاسخ اشتباه» و «قدیمی» را ببین.",
+          "اگر سؤال غلط است «اصلاح سؤال» را بزن و متن یا جواب را درست کن.",
+          "بعد «تأیید بررسی»؛ گزارش از صف باز می‌رود ولی در «بررسی‌شده» می‌ماند.",
+          "گزارش بی‌مورد را «رد» کن. تیم محتوا همین کارها را با Content API هم می‌تواند انجام دهد.",
         ]}
       />
 
       <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/50 bg-[#121c2a] p-1">
-        {STATUS_FILTERS.map((f) => (
-          <button
-            key={f.value}
-            type="button"
-            onClick={() => {
-              setFilter(f.value);
-              setOkMsg("");
-              setError("");
-            }}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-black transition ${
-              filter === f.value
-                ? "bg-primary text-bg"
-                : "text-secondary hover:bg-elevated/40 hover:text-text"
-            }`}
-          >
-            {f.label}
-            {f.value === "OPEN" && openCount > 0 ? (
-              <span className="mr-1 opacity-80">{faNum(openCount)}</span>
-            ) : null}
-          </button>
-        ))}
+        {STATUS_FILTERS.map((f) => {
+          const count = tabCount(f.value);
+          return (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => {
+                setFilter(f.value);
+                setOkMsg("");
+                setError("");
+              }}
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-black transition ${
+                filter === f.value
+                  ? "bg-primary text-bg"
+                  : "text-secondary hover:bg-elevated/40 hover:text-text"
+              }`}
+            >
+              {f.label}
+              {count > 0 ? <span className="mr-1 opacity-80">{faNum(count)}</span> : null}
+            </button>
+          );
+        })}
       </div>
 
       <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/40 bg-[#0f1824]/80 p-1">
@@ -264,13 +379,18 @@ export default function AdminReportsPage() {
         <AdminSkeleton rows={4} />
       ) : reports.length === 0 ? (
         <AdminPanel className="p-4!">
-          <p className="text-sm font-bold text-secondary">گزارشی در این فیلتر نیست.</p>
+          <p className="text-sm font-bold text-secondary">
+            {filter === "REVIEWED"
+              ? "هنوز گزارشی بررسی نشده. بعد از «تأیید بررسی» همین‌جا می‌ماند."
+              : "گزارشی در این فیلتر نیست."}
+          </p>
         </AdminPanel>
       ) : (
         <ul className="space-y-2.5">
           {reports.map((row) => {
             const busy = busyId === row.id;
             const correct = row.question.correctKey?.toUpperCase?.() || row.question.correctKey;
+            const editing = editingId === row.id && draft;
             return (
               <li
                 key={row.id}
@@ -301,13 +421,11 @@ export default function AdminReportsPage() {
                       </AdminBadge>
                       {!row.question.isPublished ? (
                         <AdminBadge tone="danger">غیرمنتشر</AdminBadge>
-                      ) : (
-                        <AdminBadge tone="ok">منتشر</AdminBadge>
-                      )}
+                      ) : null}
                       <AdminBadge tone="muted">{row.question.difficulty}</AdminBadge>
                     </div>
                     <Link
-                      href={`/admin/questions?q=${encodeURIComponent(row.question.key)}`}
+                      href={editHref(row.question.key)}
                       className="shrink-0 font-mono text-[10px] font-bold text-primary/80 hover:text-primary"
                       dir="ltr"
                       title="ویرایش سؤال"
@@ -316,31 +434,120 @@ export default function AdminReportsPage() {
                     </Link>
                   </div>
 
-                  <p className="text-sm font-black leading-snug text-text">
-                    {row.question.promptFa}
-                  </p>
-
-                  <ul className="grid gap-1 sm:grid-cols-2">
-                    {OPTION_KEYS.map((key) => {
-                      const isCorrect = correct === key;
-                      return (
-                        <li
-                          key={key}
-                          className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold ${
-                            isCorrect
-                              ? "border-primary/45 bg-primary/12 text-primary"
-                              : "border-border/40 bg-[#0f1824]/70 text-secondary"
-                          }`}
+                  {editing ? (
+                    <div className="space-y-2 rounded-xl border border-primary/25 bg-[#0f1824]/70 p-2.5">
+                      <label className="block space-y-1">
+                        <span className="text-[10px] font-black text-secondary">متن سؤال</span>
+                        <AdminTextarea
+                          value={draft.prompt}
+                          onChange={(e) => setDraft({ ...draft, prompt: e.target.value })}
+                          rows={2}
+                          aria-label="متن سؤال"
+                        />
+                      </label>
+                      <div className="grid gap-1.5 sm:grid-cols-2">
+                        {OPTION_KEYS.map((key) => {
+                          const field =
+                            key === "A"
+                              ? "optionA"
+                              : key === "B"
+                                ? "optionB"
+                                : key === "C"
+                                  ? "optionC"
+                                  : "optionD";
+                          const isCorrect = draft.correctKey === key;
+                          return (
+                            <label
+                              key={key}
+                              className={`flex items-center gap-1.5 rounded-xl border px-1.5 py-1 ${
+                                isCorrect
+                                  ? "border-primary/45 bg-primary/10"
+                                  : "border-transparent"
+                              }`}
+                            >
+                              <span
+                                className={`w-4 shrink-0 text-center text-[11px] font-black ${
+                                  isCorrect ? "text-primary" : "text-secondary"
+                                }`}
+                              >
+                                {key}
+                              </span>
+                              <AdminInput
+                                value={draft[field]}
+                                onChange={(e) =>
+                                  setDraft({ ...draft, [field]: e.target.value })
+                                }
+                                aria-label={`گزینه ${key}`}
+                                className="min-w-0 flex-1"
+                              />
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <AdminSelect
+                          value={draft.correctKey}
+                          onChange={(e) =>
+                            setDraft({ ...draft, correctKey: e.target.value })
+                          }
+                          aria-label="جواب درست"
+                          className="w-28"
                         >
-                          <span className="ml-1 font-black opacity-70">{key})</span>
-                          {optionText(row.question, key)}
-                          {isCorrect ? (
-                            <span className="mr-1 text-[10px] font-black">· درست</span>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
+                          {OPTION_KEYS.map((key) => (
+                            <option key={key} value={key}>
+                              جواب {key}
+                            </option>
+                          ))}
+                        </AdminSelect>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void saveFix(row)}
+                          className="rounded-lg bg-primary px-2.5 py-1.5 text-[10px] font-black text-bg disabled:opacity-50"
+                        >
+                          ذخیره اصلاح
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setEditingId("");
+                            setDraft(null);
+                          }}
+                          className="rounded-lg border border-border/50 px-2.5 py-1.5 text-[10px] font-black text-secondary"
+                        >
+                          انصراف
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-sm font-black leading-snug text-text">
+                        {row.question.promptFa}
+                      </p>
+                      <ul className="grid gap-1 sm:grid-cols-2">
+                        {OPTION_KEYS.map((key) => {
+                          const isCorrect = correct === key;
+                          return (
+                            <li
+                              key={key}
+                              className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold ${
+                                isCorrect
+                                  ? "border-primary/45 bg-primary/12 text-primary"
+                                  : "border-border/40 bg-[#0f1824]/70 text-secondary"
+                              }`}
+                            >
+                              <span className="ml-1 font-black opacity-70">{key})</span>
+                              {optionText(row.question, key)}
+                              {isCorrect ? (
+                                <span className="mr-1 text-[10px] font-black">· درست</span>
+                              ) : null}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </>
+                  )}
 
                   {row.note ? (
                     <p className="rounded-xl border border-coin/25 bg-coin/8 px-2.5 py-1.5 text-[11px] font-bold text-coin">
@@ -403,11 +610,26 @@ export default function AdminReportsPage() {
                         باز کردن دوباره
                       </button>
                     ) : null}
+                    {!editing ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditingId(row.id);
+                          setDraft(draftFrom(row.question));
+                          setOkMsg("");
+                          setError("");
+                        }}
+                        className="rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-1.5 text-[10px] font-black text-primary"
+                      >
+                        اصلاح سؤال
+                      </button>
+                    ) : null}
                     <Link
-                      href={`/admin/questions?q=${encodeURIComponent(row.question.key)}`}
-                      className="inline-flex items-center rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-1.5 text-[10px] font-black text-primary"
+                      href={editHref(row.question.key)}
+                      className="inline-flex items-center rounded-lg border border-border/50 px-2.5 py-1.5 text-[10px] font-black text-secondary hover:text-primary"
                     >
-                      ویرایش سؤال
+                      ویرایش کامل
                     </Link>
                   </div>
                 </div>

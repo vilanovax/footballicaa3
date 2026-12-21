@@ -5,11 +5,16 @@ import {
   requireContentApiAuth,
 } from "@/lib/content-api-auth";
 import { prisma } from "@/lib/db";
+import {
+  getContentQuestionByKey,
+  patchContentQuestion,
+  type ContentQuestionFix,
+} from "@/lib/content-question-edit";
 import { rateLimitOrThrow, securityErrorResponse, userOrIpKey } from "@/lib/security";
 
 /**
  * GET — list questions for dedupe / status checks.
- * Query: keyPrefix, category, published, template, limit (max 200), cursor (key)
+ * Query: key (full row), keyPrefix, category, published, template, limit (max 200), cursor (key)
  */
 export async function GET(req: Request) {
   try {
@@ -17,6 +22,15 @@ export async function GET(req: Request) {
     rateLimitOrThrow(userOrIpKey("content-v1-questions", req, actor.id), 40, 60_000);
 
     const url = new URL(req.url);
+    const exactKey = (url.searchParams.get("key") ?? "").trim();
+    if (exactKey) {
+      const question = await getContentQuestionByKey(exactKey);
+      return NextResponse.json({
+        ok: true,
+        actor: { id: actor.id, kind: actor.kind },
+        question,
+      });
+    }
     const keyPrefix = (url.searchParams.get("keyPrefix") ?? "").trim();
     const category = (url.searchParams.get("category") ?? "").trim().toLowerCase();
     const publishedRaw = url.searchParams.get("published");
@@ -84,6 +98,40 @@ export async function GET(req: Request) {
         prompt: q.promptFa,
         categories: q.categories.map((c) => c.category.slug),
       })),
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error &&
+      "status" in error &&
+      Number((error as { status: number }).status) < 500
+    ) {
+      return securityErrorResponse(error);
+    }
+    const { body, status } = contentApiErrorResponse(error);
+    return NextResponse.json(body, { status });
+  }
+}
+
+/**
+ * PATCH — fix a question by key (prompt / options / correct / difficulty / categories).
+ * Body: { key, prompt?, options?[4], correct?, difficulty?, categories?, payload?, isPublished? }
+ */
+export async function PATCH(req: Request) {
+  try {
+    const actor = requireContentApiAuth(req);
+    rateLimitOrThrow(userOrIpKey("content-v1-questions-patch", req, actor.id), 40, 60_000);
+
+    const body = (await req.json().catch(() => null)) as ContentQuestionFix | null;
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ ok: false, error: "JSON لازم است" }, { status: 400 });
+    }
+
+    const question = await patchContentQuestion(body);
+    return NextResponse.json({
+      ok: true,
+      actor: { id: actor.id, kind: actor.kind },
+      question,
     });
   } catch (error) {
     if (

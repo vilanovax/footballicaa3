@@ -115,11 +115,28 @@ export async function listQuestionReports(opts: ListQuestionReportsOpts = {}) {
     where.question = { key: { contains: questionKey } };
   }
 
-  const [reports, matchedCount, openCount, openWrongCount, reasonCounts] =
-    await Promise.all([
+  const reasonWhere =
+    statusRaw !== "ALL" && QUESTION_REPORT_STATUSES.has(statusRaw)
+      ? { status: statusRaw }
+      : statusRaw === "ALL"
+        ? {}
+        : { status: "OPEN" };
+
+  const [
+    reports,
+    matchedCount,
+    openCount,
+    reviewedCount,
+    dismissedCount,
+    openWrongCount,
+    reasonCounts,
+  ] = await Promise.all([
       prisma.questionReport.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy:
+          statusRaw === "REVIEWED" || statusRaw === "DISMISSED"
+            ? [{ reviewedAt: "desc" }, { createdAt: "desc" }]
+            : { createdAt: "desc" },
         skip,
         take,
         include: {
@@ -131,18 +148,22 @@ export async function listQuestionReports(opts: ListQuestionReportsOpts = {}) {
       }),
       prisma.questionReport.count({ where }),
       prisma.questionReport.count({ where: { status: "OPEN" } }),
+      prisma.questionReport.count({ where: { status: "REVIEWED" } }),
+      prisma.questionReport.count({ where: { status: "DISMISSED" } }),
       prisma.questionReport.count({
         where: { status: "OPEN", reason: "wrong_answer" },
       }),
       prisma.questionReport.groupBy({
         by: ["reason"],
-        where: { status: "OPEN" },
+        where: reasonWhere,
         _count: { _all: true },
       }),
     ]);
 
   return {
     openCount,
+    reviewedCount,
+    dismissedCount,
     openWrongCount,
     matchedCount,
     skip,

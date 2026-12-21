@@ -13,12 +13,16 @@ export async function GET(req: Request) {
       status: url.searchParams.get("status") ?? "OPEN",
       reason: url.searchParams.get("reason") ?? "ALL",
       take: Number(url.searchParams.get("take") ?? 40),
+      skip: Number(url.searchParams.get("skip") ?? 0),
     });
 
     return NextResponse.json({
       ok: true,
       openCount: data.openCount,
+      reviewedCount: data.reviewedCount,
+      dismissedCount: data.dismissedCount,
       openWrongCount: data.openWrongCount,
+      matchedCount: data.matchedCount,
       reasonCounts: data.reasonCounts,
       reports: data.reports,
     });

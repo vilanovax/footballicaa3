@@ -35,6 +35,15 @@ export async function GET(req: Request) {
             path: "/api/content/v1/questions?keyPrefix=qz-cp-&limit=100",
           },
           {
+            method: "GET",
+            path: "/api/content/v1/questions?key=QUESTION_KEY",
+          },
+          {
+            method: "PATCH",
+            path: "/api/content/v1/questions",
+            body: "{ key, prompt?, options?[4], correct?, difficulty?, categories?, payload?, isPublished? }",
+          },
+          {
             method: "POST",
             path: "/api/content/v1/delete",
             body: "{ keys? , keyPrefix? , dryRun? , confirm: \"DELETE\" }",
@@ -46,12 +55,12 @@ export async function GET(req: Request) {
           },
           {
             method: "GET",
-            path: "/api/content/v1/reports?status=OPEN&reason=ALL&take=40",
+            path: "/api/content/v1/reports?status=OPEN|REVIEWED|DISMISSED|ALL&reason=ALL&take=40",
           },
           {
             method: "PATCH",
             path: "/api/content/v1/reports",
-            body: "{ id, status: OPEN|REVIEWED|DISMISSED, unpublish? }",
+            body: "{ id, status?: OPEN|REVIEWED|DISMISSED, unpublish?, question?: { prompt?, options?, correct? } }",
           },
         ],
         rules: [
@@ -60,7 +69,7 @@ export async function GET(req: Request) {
           `حداکثر ${CONTENT_IMPORT_MAX} سؤال در هر درخواست`,
           "حذف فقط unpublished؛ سؤال publish‌شده با delete پاک نمی‌شود",
           "انتشار با POST /publish و confirm=PUBLISH روی keys/keyPrefix",
-          "صف گزارش بازیکن: GET/PATCH /reports — می‌توان با unpublish سؤال را از بازی خارج کرد",
+          "صف گزارش بازیکن: GET /reports?status=OPEN و تاریخچه REVIEWED؛ PATCH برای رسیدگی، اصلاح سؤال، یا unpublish",
           "حذف گسترده / pack purge فقط از پنل ادمین",
         ],
         importVersion: CONTENT_IMPORT_VERSION,
