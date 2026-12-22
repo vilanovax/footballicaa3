@@ -4218,7 +4218,7 @@ html.prefs-reduce-motion .week1-loot li {
     opacity 0.2s ease;
 }
 .arena-option-fill {
-  min-height: 64px;
+  min-height: 72px;
   border-radius: 20px;
   box-shadow:
     0 6px 0 #0c141e,
@@ -4233,17 +4233,19 @@ html.prefs-reduce-motion .week1-loot li {
 }
 
 .arena-option-playable:focus-visible {
-  outline: 2px solid #91b7ed;
+  outline: 2px solid #8eabc8;
   outline-offset: 2px;
 }
 
-.arena-option-playable:not(:disabled):hover {
-  border-color: #69dda0;
-  filter: brightness(1.06);
-  box-shadow:
-    0 6px 0 #0c141e,
-    0 0 20px rgba(105, 221, 160, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+@media (hover: hover) {
+  .arena-option-playable:not(:disabled):hover {
+    border-color: #6d86a3;
+    filter: brightness(1.04);
+    box-shadow:
+      0 6px 0 #0c141e,
+      0 10px 22px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
 }
 .arena-option:active:not(:disabled) {
   transform: translateY(4px);
@@ -4252,7 +4254,7 @@ html.prefs-reduce-motion .week1-loot li {
 }
 .arena-option-fill:active:not(:disabled) {
   transform: translateY(5px) scale(0.992);
-  border-color: #7ef0b5;
+  border-color: #8eabc8;
 }
 .arena-option.opt-correct {
   background: linear-gradient(180deg, rgba(105, 221, 160, 0.55) 0%, rgba(45, 142, 93, 0.62) 100%);

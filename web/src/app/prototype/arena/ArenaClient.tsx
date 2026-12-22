@@ -3133,9 +3133,10 @@ export function ArenaClient() {
           </div>
         </div>
 
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-2.5">
         <div
           key={index}
-          className="arena-jumbotron animate-q-in relative mb-2.5 shrink-0 px-3.5 py-4 text-center"
+          className="arena-jumbotron animate-q-in relative shrink-0 px-4 py-5 text-center"
         >
           <ReportQuestionButton
             questionId={q.id}
@@ -3143,7 +3144,7 @@ export function ArenaClient() {
             compact
             onOpenChange={setReportOpen}
           />
-          <p className="px-7 text-[17px] font-black leading-[1.75] text-text drop-shadow-sm">{q.prompt}</p>
+          <p className="px-7 text-[19px] font-black leading-[1.75] text-text drop-shadow-sm">{q.prompt}</p>
           {isCareerQ && q.payload?.clubs?.length ? (
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
               {q.payload.clubs.map((club, i) => (
@@ -3273,7 +3274,7 @@ export function ArenaClient() {
                 type="button"
                 disabled={lifelineBusy || lifelines.eliminate < 1}
                 onClick={() => void useLifeline("eliminate")}
-                className="min-h-9 rounded-lg border border-rating/40 bg-rating/10 px-3 py-1.5 text-[12px] font-black text-rating disabled:opacity-40"
+                className="min-h-9 rounded-lg border border-rating/55 bg-rating/15 px-3 py-1.5 text-[13px] font-black text-[#e7f1ff] disabled:opacity-40"
               >
                 حذف ۲ گزینه · {faNum(lifelines.eliminate)}
               </button>
@@ -3281,7 +3282,7 @@ export function ArenaClient() {
                 type="button"
                 disabled={lifelineBusy || lifelines.skip < 1}
                 onClick={() => void useLifeline("skip")}
-                className="min-h-9 rounded-lg border border-coin/40 bg-coin/10 px-3 py-1.5 text-[12px] font-black text-coin disabled:opacity-40"
+                className="min-h-9 rounded-lg border border-coin/45 bg-coin/10 px-3 py-1.5 text-[13px] font-black text-coin disabled:opacity-40"
               >
                 رد سؤال · {faNum(lifelines.skip)}
               </button>
@@ -3291,7 +3292,7 @@ export function ArenaClient() {
 
         <div
           key={`opts-${index}`}
-          className="animate-q-in flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-1"
+          className="animate-q-in flex flex-col gap-2.5 pb-1"
           style={{ animationDelay: "40ms" }}
         >
           {q.options.map((opt, idx) => {
@@ -3306,7 +3307,7 @@ export function ArenaClient() {
                   <span className="hex-badge hex-badge-lg shrink-0 border border-border/40 text-secondary">
                     {LETTERS[idx]}
                   </span>
-                  <span className="flex-1 text-[16px] font-black leading-snug text-secondary line-through">
+                  <span className="flex-1 text-[17px] font-black leading-snug text-secondary line-through">
                     {opt.text}
                   </span>
                 </div>
@@ -3348,7 +3349,7 @@ export function ArenaClient() {
                 >
                   {LETTERS[idx]}
                 </span>
-                <span className="flex-1 text-[16px] font-black leading-snug text-text">{opt.text}</span>
+                <span className="flex-1 text-[17px] font-black leading-snug text-text">{opt.text}</span>
                 {pending ? (
                   <span className="shrink-0 rounded-lg bg-rating/25 px-2 py-1 text-xs font-black text-rating">
                     …
@@ -3367,6 +3368,7 @@ export function ArenaClient() {
               </button>
             );
           })}
+        </div>
         </div>
       </div>
     </div>

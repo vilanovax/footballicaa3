@@ -348,7 +348,7 @@ function ClaimVault({
         </button>
       </div>
 
-      <div className="max-h-[5.5rem] overflow-y-auto px-3 py-1">
+      <div className="px-3 py-1">
         {preview.map((m) => (
           <ClaimListRow key={m.id} mission={m} />
         ))}
