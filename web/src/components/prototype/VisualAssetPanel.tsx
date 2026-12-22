@@ -155,7 +155,7 @@ export function VisualAssetPanel({
         ) : null}
       </div>
       <div
-        className="kit-jersey relative w-[42%] max-w-37 overflow-hidden rounded-2xl border border-coin/35 bg-bg/60 p-2 shadow-[0_0_28px_rgba(232,196,95,0.18)]"
+        className="kit-jersey relative w-[72%] max-w-56 overflow-hidden rounded-[1.4rem] border border-coin/40 bg-[radial-gradient(ellipse_at_50%_20%,rgba(232,196,95,0.16),transparent_55%),linear-gradient(180deg,#163325,#0d1c16)] p-3 shadow-[0_0_28px_rgba(232,196,95,0.18)]"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     </div>

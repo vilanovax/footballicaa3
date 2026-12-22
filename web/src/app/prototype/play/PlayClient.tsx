@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FutureBadge } from "@/components/prototype/ui";
@@ -407,6 +408,25 @@ function KickoffLanes({
 }) {
   const duelLocked = freeSlots <= 0;
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteMounted, setInviteMounted] = useState(false);
+
+  useEffect(() => {
+    setInviteMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!inviteOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setInviteOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [inviteOpen]);
   const inviteRules = INVITE_RULES.filter((r) => {
     if (r.id === "higher-duel" && !higherLowerEnabled) return false;
     if (r.id === "mystery-duel" && !mysteryPlayerDuelEnabled) return false;
@@ -585,20 +605,58 @@ function KickoffLanes({
                   </span>
                 </span>
               </span>
-              <span className="text-[10px] font-black text-primary">
-                {inviteOpen ? "بستن" : "باز کن"}
-              </span>
+              <span className="text-[10px] font-black text-primary">باز کن</span>
             </button>
-            {inviteOpen ? (
-              <div className="play-invite-grid" role="list">
-                {inviteRules.map((rule) => (
-                  <Link key={rule.id} href={rule.href} className="play-invite-chip" role="listitem">
-                    <span className="text-[12px] font-black text-text">{rule.title}</span>
-                    <span className="text-[12px] font-bold text-secondary">{rule.blurb}</span>
-                  </Link>
-                ))}
-              </div>
-            ) : null}
+            {inviteOpen && inviteMounted
+              ? createPortal(
+                  <div className="play-invite-sheet">
+                    <button
+                      type="button"
+                      className="play-invite-backdrop"
+                      aria-label="بستن دعوت"
+                      onClick={() => setInviteOpen(false)}
+                    />
+                    <div
+                      className="play-invite-panel-sheet"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="play-invite-title"
+                    >
+                      <div className="mb-3 flex items-start justify-between gap-3">
+                        <div>
+                          <h2 id="play-invite-title" className="text-base font-black text-text">
+                            دعوت دوست
+                          </h2>
+                          <p className="mt-1 text-[12px] font-bold text-secondary">
+                            مود را قفل کن · مهمان فقط وارد می‌شود
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="rounded-xl border border-border/50 px-2.5 py-1.5 text-[12px] font-black text-secondary"
+                          onClick={() => setInviteOpen(false)}
+                        >
+                          بستن
+                        </button>
+                      </div>
+                      <div className="play-invite-grid" role="list">
+                        {inviteRules.map((rule) => (
+                          <Link
+                            key={rule.id}
+                            href={rule.href}
+                            className="play-invite-chip"
+                            role="listitem"
+                          >
+                            <span className="text-[13px] font-black text-text">{rule.title}</span>
+                            <span className="text-[12px] font-bold text-secondary">{rule.blurb}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>,
+                  document.body,
+                )
+              : null}
           </div>
         ) : null}
       </div>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { QuestionTemplate } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
-import { sanitizeKitSvg } from "@/lib/content";
+import { sanitizeKitSvg, stripKitLetters } from "@/lib/content";
 import { prisma } from "@/lib/db";
 
 /** Lazy visual asset (SVG) for a published VISUAL_ASSET question. */
@@ -34,7 +34,9 @@ export async function GET(
     }
 
     const raw = row.payload as { svg?: unknown; kind?: unknown };
-    const svg = typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : "";
+    const kind = typeof raw.kind === "string" ? raw.kind : "kit";
+    const cleaned = typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : "";
+    const svg = kind === "kit" ? stripKitLetters(cleaned) : cleaned;
     if (!svg) {
       return NextResponse.json({ ok: false, error: "دارایی خالی" }, { status: 404 });
     }
@@ -43,7 +45,7 @@ export async function GET(
       {
         ok: true,
         id: row.id,
-        kind: typeof raw.kind === "string" ? raw.kind : "kit",
+        kind,
         svg,
       },
       {

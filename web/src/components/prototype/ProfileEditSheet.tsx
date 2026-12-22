@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
 import { AVATAR_OPTIONS } from "@/lib/avatars";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { EmeraldButton } from "./ui";
@@ -29,6 +31,11 @@ export function ProfileEditSheet({
   const [displayName, setDisplayName] = useState(initial.displayName);
   const [username, setUsername] = useState(initial.username.replace(/^@/, ""));
   const [avatarKey, setAvatarKey] = useState<string | null>(initial.avatarKey);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -63,9 +70,9 @@ export function ProfileEditSheet({
     return nameOk && !usernameError && !busy;
   }, [displayName, usernameError, busy]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center">
       <button
         type="button"
@@ -78,7 +85,7 @@ export function ProfileEditSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="profile-edit-title"
-        className="relative z-10 flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-border/60 bg-[#101925] shadow-[0_-12px_40px_rgba(0,0,0,0.45)] sm:rounded-3xl"
+        className="relative z-10 flex max-h-[min(88dvh,720px)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-border/60 bg-[#101925] shadow-[0_-12px_40px_rgba(0,0,0,0.45)] sm:rounded-3xl"
       >
         <div className="flex items-center justify-between border-b border-border/45 px-4 py-3">
           <div>
@@ -174,7 +181,9 @@ export function ProfileEditSheet({
                     <img
                       src={opt.src}
                       alt={opt.label}
-                      className="aspect-square w-full object-cover"
+                      loading="eager"
+                      decoding="async"
+                      className="aspect-square w-full bg-[#1a2838] object-cover"
                     />
                     {selected ? (
                       <span className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-primary px-1.5 py-0.5 text-[9px] font-black text-bg">
@@ -187,10 +196,18 @@ export function ProfileEditSheet({
             </div>
           </div>
 
+          <Link
+            href="/prototype/favorite-team?next=/prototype/profile"
+            className="flex min-h-12 items-center justify-between rounded-xl border border-border/55 bg-bg/40 px-3"
+          >
+            <span className="text-[12px] font-black text-text">تیم محبوب</span>
+            <span className="text-[11px] font-black text-primary">انتخاب یا تغییر</span>
+          </Link>
+
           {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
         </div>
 
-        <div className="border-t border-border/45 px-4 py-3">
+        <div className="border-t border-border/45 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <EmeraldButton
             disabled={!canSave}
             onClick={() =>
@@ -206,6 +223,7 @@ export function ProfileEditSheet({
           </EmeraldButton>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

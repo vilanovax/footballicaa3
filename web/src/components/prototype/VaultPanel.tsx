@@ -19,7 +19,7 @@ import { useLivePlayer } from "./LivePlayerContext";
 import { EmeraldButton, GoldButton } from "./ui";
 
 function formatMoney(n: number) {
-  return n.toLocaleString("en-US");
+  return n.toLocaleString("fa-IR");
 }
 
 type VaultPayload = {
@@ -80,7 +80,7 @@ function VaultMeter({
     <div className="vault-meter">
       <VaultDoorArt size="lg" />
       <div className="min-w-0 flex-1">
-        <div className="text-[10px] font-black tracking-wide text-secondary">
+        <div className="text-[12px] font-black text-secondary">
           داخل صندوق
         </div>
         <div className="mt-1 flex items-baseline gap-1.5">
@@ -104,7 +104,7 @@ function VaultMeter({
             }}
           />
         </div>
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] font-bold text-secondary">
+        <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px] font-bold text-[#d5e2ef]">
           <span className="num-fa">{clamped.toLocaleString("fa-IR")}٪ پر</span>
           {typeof wallet === "number" ? (
             <span className="num-fa">جیب {formatMoney(wallet)}</span>
@@ -292,10 +292,10 @@ export function VaultPanel({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[14px] font-black text-text">گاوصندوق</span>
             <span className="vault-level-chip">
-              Lv {tier.level.toLocaleString("fa-IR")} · {tier.nameFa}
+              سطح {tier.level.toLocaleString("fa-IR")} · {tier.nameFa}
             </span>
           </div>
-          <div className="mt-1 text-[11px] font-bold tabular-nums text-secondary">
+          <div className="mt-1 text-[12px] font-bold tabular-nums text-[#d5e2ef]">
             <span className="num-fa" style={{ color: tier.accent }}>
               {formatMoney(stored)}
             </span>
@@ -305,7 +305,7 @@ export function VaultPanel({
             ) : null}
           </div>
           {isFull ? (
-            <p className="mt-1 text-[10px] font-black text-coin">پر · برای ذخیره بیشتر ارتقا بده</p>
+            <p className="mt-1 text-[12px] font-black text-coin">پر · برای ذخیره بیشتر ارتقا بده</p>
           ) : null}
           <div className="vault-meter-bar mt-2">
             <div
@@ -347,17 +347,17 @@ export function VaultPanel({
 
       <div className="relative z-10 mb-3 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-black tracking-wide text-secondary">
-            VAULT
+          <p className="text-[12px] font-black text-secondary">
+            صندوق بردها
           </p>
           <h2 className="text-[15px] font-black text-text">گاوصندوق</h2>
-          <p className="mt-0.5 text-[10px] font-bold text-secondary">
+          <p className="mt-0.5 text-[12px] font-bold text-[#d5e2ef]">
             بردها را اینجا قفل کن
           </p>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="vault-level-chip is-lg">
-            Lv {tier.level.toLocaleString("fa-IR")} · {tier.nameFa}
+            سطح {tier.level.toLocaleString("fa-IR")} · {tier.nameFa}
           </span>
           {startCollapsed ? (
             <button
@@ -416,7 +416,7 @@ export function VaultPanel({
                 <span className="text-[11px] font-black text-text">
                   ارتقا → {nextTier.nameFa}
                 </span>
-                <span className="text-[10px] font-bold text-secondary">جزئیات</span>
+                <span className="text-[12px] font-bold text-[#d5e2ef]">جزئیات</span>
               </button>
             ) : (
               <div className="rounded-xl border border-border/45 bg-bg/35 px-3 py-2.5">

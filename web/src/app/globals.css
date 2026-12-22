@@ -4041,6 +4041,41 @@ html.prefs-reduce-motion .week1-loot li {
   background: rgba(105, 221, 160, 0.12);
 }
 
+.play-invite-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.play-invite-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(2px);
+}
+
+.play-invite-panel-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 390px);
+  max-height: min(88dvh, 640px);
+  overflow-y: auto;
+  border-radius: 1.35rem 1.35rem 0 0;
+  border: 1px solid rgba(145, 183, 237, 0.35);
+  border-bottom: 0;
+  background: #101925;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.play-invite-panel-sheet .play-invite-grid {
+  padding: 0;
+}
+
 .play-carousel {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -6596,6 +6631,159 @@ html.prefs-reduce-motion .week1-loot li {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.missing-pitch {
+  position: relative;
+  height: 256px;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(105, 221, 160, 0.28);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 18%),
+    repeating-linear-gradient(
+      180deg,
+      #1f7a45 0 28px,
+      #1a6b3c 28px 56px
+    );
+  box-shadow: inset 0 0 0 2px rgba(232, 245, 233, 0.18);
+}
+
+.missing-pitch::before {
+  content: "";
+  position: absolute;
+  inset: 10px 16px;
+  border: 1.5px solid rgba(232, 245, 233, 0.35);
+  border-radius: 0.4rem;
+  pointer-events: none;
+}
+
+.missing-pitch::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  border: 1.5px solid rgba(232, 245, 233, 0.35);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.missing-pitch-goal {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 72px;
+  height: 16px;
+  border: 1.5px solid rgba(232, 245, 233, 0.45);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+
+.missing-pitch-row {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 4px;
+  transform: translateY(-50%);
+}
+
+.missing-pitch-player {
+  min-width: 0;
+  max-width: 72px;
+  flex: 1 1 0;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(8, 20, 14, 0.35);
+  background: rgba(8, 18, 14, 0.72);
+  padding: 0.12rem 0.12rem 0.16rem;
+  text-align: center;
+}
+
+.missing-pitch-player.is-blank {
+  border-color: rgba(232, 196, 95, 0.8);
+  background: rgba(232, 196, 95, 0.2);
+  box-shadow: 0 0 12px rgba(232, 196, 95, 0.25);
+}
+
+.missing-pitch-pos {
+  display: block;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: rgba(214, 232, 220, 0.9);
+}
+
+.missing-pitch-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #f4fff8;
+}
+
+.missing-pitch-player.is-blank .missing-pitch-name {
+  color: #f6e7a8;
+}
+
+.penalty-stage {
+  margin: 0 auto 0.7rem;
+  width: min(100%, 240px);
+}
+
+.penalty-goal {
+  position: relative;
+  height: 72px;
+  border: 3px solid rgba(231, 241, 255, 0.85);
+  border-bottom: 0;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background:
+    linear-gradient(rgba(231, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, rgba(231, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 12px 12px,
+    rgba(8, 16, 24, 0.55);
+}
+
+.penalty-shots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.penalty-shot {
+  display: grid;
+  height: 1.7rem;
+  width: 1.7rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 148, 172, 0.45);
+  background: rgba(18, 28, 40, 0.9);
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: rgba(200, 214, 226, 0.9);
+}
+
+.penalty-shot.is-now {
+  border-color: rgba(232, 196, 95, 0.8);
+  color: #f6e7a8;
+}
+
+.penalty-shot.is-goal {
+  border-color: rgba(105, 221, 160, 0.7);
+  background: rgba(105, 221, 160, 0.18);
+  color: #b8f0d0;
+}
+
+.penalty-shot.is-miss {
+  border-color: rgba(237, 139, 145, 0.7);
+  background: rgba(237, 139, 145, 0.16);
+  color: #ffd4d7;
 }
 
 .logo-mark-zoom {

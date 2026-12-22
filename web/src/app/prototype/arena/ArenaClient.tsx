@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { ReportQuestionButton } from "@/components/prototype/ReportQuestionButton";
+import { MissingXiPitch } from "@/components/prototype/MissingXiPitch";
 import { FlameIcon } from "@/components/prototype/GameMarks";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
@@ -3027,7 +3028,7 @@ export function ArenaClient() {
                 </>
               ) : isPenalty ? (
                 <>
-                  <span className="text-[9px] font-bold text-secondary">گل</span>
+                  <span className="text-[9px] font-bold text-secondary">ضربه</span>
                   <span className="font-display text-xl leading-none tabular-nums text-coin">
                     {correctCount.toLocaleString("fa-IR")}
                     <span className="text-[10px] text-coin/70">
@@ -3144,6 +3145,31 @@ export function ArenaClient() {
             compact
             onOpenChange={setReportOpen}
           />
+          {isPenalty ? (
+            <div className="penalty-stage" aria-label="ضربات پنالتی">
+              <div className="penalty-goal" aria-hidden>
+                <span className="penalty-net" />
+              </div>
+              <div className="penalty-shots">
+                {Array.from({ length: liveTotal }).map((_, shot) => {
+                  const ans = answers[shot];
+                  const current = shot === index && !locked;
+                  const state = ans
+                    ? ans.isCorrect
+                      ? "is-goal"
+                      : "is-miss"
+                    : current
+                      ? "is-now"
+                      : "";
+                  return (
+                    <span key={shot} className={`penalty-shot ${state}`.trim()}>
+                      {ans ? (ans.isCorrect ? "گل" : "✕") : (shot + 1).toLocaleString("fa-IR")}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           <p className="px-7 text-[19px] font-black leading-[1.75] text-text drop-shadow-sm">{q.prompt}</p>
           {isCareerQ && q.payload?.clubs?.length ? (
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
@@ -3189,40 +3215,12 @@ export function ArenaClient() {
             </div>
           ) : null}
           {isMissingQ && q.payload?.slots?.length ? (
-            <div className="mt-3">
-              <div className="mb-2 flex items-center justify-center gap-2 text-[10px] font-bold text-secondary">
-                <span className="font-black text-money">{q.payload.teamName}</span>
-                {q.payload.formation ? (
-                  <span className="rounded-md border border-border/50 px-1.5 py-0.5">
-                    {q.payload.formation}
-                  </span>
-                ) : null}
-              </div>
-              <div className="grid grid-cols-4 gap-1">
-                {q.payload.slots.map((slot, i) => {
-                  const blank = slot.name == null || i === q.payload?.blankIndex;
-                  return (
-                    <div
-                      key={`${slot.pos}-${i}`}
-                      className={`rounded-lg border px-1 py-1.5 text-center ${
-                        blank
-                          ? "border-money/50 bg-money/15 shadow-[0_0_12px_rgba(105,221,160,0.15)]"
-                          : "border-border/40 bg-bg/45"
-                      }`}
-                    >
-                      <div className="text-[8px] font-bold text-secondary">{slot.pos}</div>
-                      <div
-                        className={`mt-0.5 truncate text-[10px] font-black ${
-                          blank ? "text-money" : "text-text"
-                        }`}
-                      >
-                        {blank ? "؟" : slot.name}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <MissingXiPitch
+              teamName={q.payload.teamName}
+              formation={q.payload.formation}
+              slots={q.payload.slots}
+              blankIndex={q.payload.blankIndex}
+            />
           ) : null}
           {(isKitQ || isLogoQ || isSilhouetteQ || isStadiumQ) && q.payload ? (
             <VisualAssetPanel questionId={q.id} payload={q.payload} />

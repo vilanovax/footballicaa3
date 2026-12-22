@@ -74,6 +74,11 @@ export function sanitizeKitSvg(raw: string): string {
     .replace(/javascript:/gi, "");
 }
 
+/** Kit shirts keep colors and stripes; printed club initials give the answer away. */
+export function stripKitLetters(svg: string): string {
+  return svg.replace(/<text\b[\s\S]*?<\/text>/gi, "");
+}
+
 export async function findPlayableQuestions(opts: {
   market: ContentMarket;
   locale: string;
@@ -166,6 +171,16 @@ export function primaryCategoryTitle(q: PlayableQuestion) {
   return q.categories[0]?.category.titleFa ?? "عمومی";
 }
 
+/** Kit prompts stay generic; colors, stripes, and club names are the giveaway. */
+export function playPrompt(q: PlayableQuestion) {
+  if (q.template !== "VISUAL_ASSET" || !q.payload || typeof q.payload !== "object") {
+    return q.promptFa;
+  }
+  const kind = (q.payload as { kind?: unknown }).kind;
+  if (kind !== "kit") return q.promptFa;
+  return "این پیراهن مال کدام باشگاه است؟";
+}
+
 /**
  * Client deck question.
  * Never ships `correctKey` — answers are graded only by /answer after submit.
@@ -251,8 +266,9 @@ export function toClientQuestion(
     // Omit inline SVG from deck payloads — client lazy-loads via /api/content/visual/[id].
     // Optionally keep first-question svg when includeSvg is true (warm start).
     const includeSvg = opts?.includeSvg === true;
-    const svg =
-      includeSvg && typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : undefined;
+    const cleaned =
+      includeSvg && typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : "";
+    const svg = cleaned ? (kind === "kit" ? stripKitLetters(cleaned) : cleaned) : undefined;
     payload = {
       kind,
       season: typeof raw.season === "string" ? raw.season : undefined,
@@ -288,7 +304,7 @@ export function toClientQuestion(
     index,
     id: q.id,
     // Editorial slugs can leak the answer (e.g. "…-36-goals") — never ship to clients.
-    prompt: q.promptFa,
+    prompt: playPrompt(q),
     category: primaryCategoryTitle(q),
     difficulty: q.difficulty,
     template: q.template,
