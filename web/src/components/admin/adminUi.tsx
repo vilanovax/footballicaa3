@@ -5,6 +5,7 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
+  type LiHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -227,13 +228,15 @@ export function AdminListItem({
   children,
   first,
   className = "",
+  ...props
 }: {
   children: ReactNode;
   first?: boolean;
   className?: string;
-}) {
+} & LiHTMLAttributes<HTMLLIElement>) {
   return (
     <li
+      {...props}
       className={`flex flex-wrap items-center gap-3 px-3 py-3 ${
         first ? "" : "border-t border-border/35"
       } ${className}`}
