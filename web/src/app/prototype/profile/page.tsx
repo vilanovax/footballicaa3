@@ -237,6 +237,7 @@ export default function ProfilePage() {
           coin?: number;
           fan?: number;
           money?: number;
+          favoriteClubSlug?: string | null;
         };
       };
       if (!res.ok || !data.ok || !data.user) {
@@ -256,6 +257,7 @@ export default function ProfilePage() {
         coin: data.user!.coin ?? prev?.coin ?? 0,
         fan: data.user!.fan ?? prev?.fan ?? 0,
         money: data.user!.money ?? prev?.money ?? 0,
+        favoriteClubSlug: data.user!.favoriteClubSlug ?? prev?.favoriteClubSlug ?? null,
       }));
       setEditOpen(false);
       setToast("پروفایل ذخیره شد");
