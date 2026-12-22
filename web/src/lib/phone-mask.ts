@@ -20,7 +20,10 @@ export function isTestDisplayName(name: string | null | undefined) {
   if (!name) return true;
   const n = name.trim();
   if (isPlaceholderDisplayName(n)) return true;
-  if (/اسموک|اسموک\s*تست|smoke\s*test|test\s*user|کاربر\s*تست/iu.test(n)) return true;
+  if (/اسموک|smoke\s*test|test\s*user|کاربر\s*تست/iu.test(n)) return true;
+  if (/تست/u.test(n)) return true;
+  if (/^کیوای(\s|$)/u.test(n)) return true;
+  if (/\bqa\b/i.test(n)) return true;
   if (/^بازیکن\s*0+\d*$/u.test(n)) return true;
   return false;
 }

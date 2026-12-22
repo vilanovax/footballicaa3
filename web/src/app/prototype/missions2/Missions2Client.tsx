@@ -242,7 +242,7 @@ function ClaimListRow({ mission }: { mission: MissionItem }) {
       <div className="truncate text-[12px] font-black leading-tight text-text">
         {mission.title}
       </div>
-      <div className="truncate text-[10px] font-bold text-coin">{rewardLine(mission)}</div>
+      <div className="truncate text-[12px] font-bold text-coin">{rewardLine(mission)}</div>
     </div>
   );
 }
@@ -286,7 +286,7 @@ function ClaimVault({
           <div className="truncate text-[12px] font-black leading-tight text-text">
             {only.title}
           </div>
-          <div className="mt-0.5 truncate text-[10px] font-bold text-coin">
+          <div className="mt-0.5 truncate text-[12px] font-bold text-coin">
             {rewardLine(only)}
           </div>
         </div>
@@ -318,7 +318,7 @@ function ClaimVault({
             <span className="ms-1">جایزه آماده</span>
           </div>
           <div
-            className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[10px] font-bold text-secondary"
+            className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] font-bold text-secondary"
             aria-label={
               totals.coin > 0
                 ? `مجموع ${faNum(totals.xp)} تجربه و ${faNum(totals.coin)} سکه`
@@ -406,7 +406,7 @@ function ActiveRow({
             {badge!.label}
           </span>
         ) : null}
-        <span className="mt-0.5 shrink-0 rounded-md bg-bg/70 px-1.5 py-0.5 text-[10px] font-black text-secondary">
+        <span className="mt-0.5 shrink-0 rounded-md bg-bg/70 px-2 py-1 text-[12px] font-black text-text">
           <FaAmount value={faNum(mission.progress)} />
           <span className="mx-0.5">از</span>
           <FaAmount value={faNum(mission.target)} />
@@ -414,9 +414,9 @@ function ActiveRow({
       </div>
 
       {showHint ? (
-        <p className="mt-1 truncate text-[10px] font-bold text-secondary/85">{mission.hint}</p>
+        <p className="mt-1 truncate text-[12px] font-bold text-secondary">{mission.hint}</p>
       ) : rem > 0 && rem <= 3 && mission.progress > 0 ? (
-        <p className="mt-1 truncate text-[10px] font-bold text-primary">
+        <p className="mt-1 truncate text-[12px] font-bold text-primary">
           فقط <FaAmount value={faNum(rem)} /> تا تکمیل
         </p>
       ) : null}
@@ -435,11 +435,11 @@ function ActiveRow({
       ) : null}
 
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[10px] font-bold text-secondary">
+        <span className="min-w-0 truncate text-[12px] font-bold text-secondary">
           {rewardLine(mission)}
         </span>
         <span
-          className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[10px] font-black ${
+          className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-[12px] font-black ${
             loudPlay
               ? "bg-primary/20 text-primary"
               : "border border-border/55 bg-elevated/50 text-text"
@@ -649,7 +649,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
               setShowAllActive(false);
             }}
             className={`min-h-11 rounded-lg text-sm font-black ${
-              tab === "starter" ? "bg-rating text-bg" : "text-secondary"
+              tab === "starter" ? "bg-primary text-bg" : "text-secondary"
             }`}
           >
             شروع
@@ -703,7 +703,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
       </div>
 
       {resetLabel ? (
-        <p className="px-0.5 text-[10px] font-bold text-secondary">{resetLabel}</p>
+        <p className="px-0.5 text-[12px] font-bold text-secondary">{resetLabel}</p>
       ) : null}
 
       <ClaimVault
@@ -715,7 +715,7 @@ export default function Missions2Client({ initial }: { initial: MissionsBootstra
 
       <section className="space-y-1.5" aria-label="مأموریت‌های فعال">
         {active.length > 0 ? (
-          <h2 className="px-0.5 text-[10px] font-black tracking-wide text-secondary">
+          <h2 className="px-0.5 text-[12px] font-black tracking-wide text-secondary">
             نزدیک‌ترین‌ها
           </h2>
         ) : null}

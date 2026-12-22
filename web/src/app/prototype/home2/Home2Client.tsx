@@ -1183,7 +1183,7 @@ function LobbyExtras({
             </div>
           </div>
           <div className="text-[11px] font-black text-text">مأموریت</div>
-          <div className="mt-0.5 text-[9px] font-bold tabular-nums text-secondary">
+          <div className="mt-0.5 text-[11px] font-bold tabular-nums text-secondary">
             {mission ? `${faNum(mission.progress)} از ${faNum(mission.target)}` : "—"}
           </div>
         </Link>
@@ -1270,10 +1270,13 @@ type Week1Payload = {
 function Week1SummaryCard({
   summary,
   busy,
+  quiet,
   onClaim,
 }: {
   summary: Week1Payload;
   busy: boolean;
+  /** A play CTA is already the filled button. Week-one claim stays outline. */
+  quiet: boolean;
   onClaim: () => void;
 }) {
   const { reward } = summary;
@@ -1307,7 +1310,11 @@ function Week1SummaryCard({
         type="button"
         disabled={busy}
         onClick={onClaim}
-        className="game-btn-gold week1-teaser-cta"
+        className={
+          quiet
+            ? "week1-teaser-cta shrink-0 rounded-xl border border-coin/40 px-3 text-[12px] font-black text-coin disabled:opacity-50"
+            : "game-btn-gold week1-teaser-cta"
+        }
       >
         {busy ? "…" : "دریافت"}
       </button>
@@ -1829,6 +1836,8 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         : yourTurn;
   const hasDuels = shownDuels.length > 0;
   const showStarter = Boolean(initial.starter && !hasDuels && preview !== "wait");
+  const dailyPlayOpen = !showStarter && !hasDuels && !daily?.completed;
+  const quietRewards = !mineReady || showStarter || hasDuels || dailyPlayOpen;
 
   const claimable = useMemo(
     () => (missionsReady ? pickClaimableMission(missions) : null),
@@ -1864,7 +1873,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         retention={retention}
         busy={retentionBusy}
         flash={showComeback || streakCelebrate ? null : retentionFlash}
-        quietCheckIn={shownDuels.some((d) => d.phase === "turn")}
+        quietCheckIn={quietRewards}
         onCheckIn={() => void postRetention("checkin")}
       />
       {showComeback && comeback ? (
@@ -1932,6 +1941,7 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         <Week1SummaryCard
           summary={week1}
           busy={week1Busy}
+          quiet={quietRewards}
           onClaim={() => void claimWeek1()}
         />
       ) : null}

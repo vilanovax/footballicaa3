@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { createPortal } from "react-dom";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import {
   AdminBadge,
   AdminButton,
@@ -8,7 +17,6 @@ import {
   AdminError,
   AdminInput,
   AdminLabel,
-  AdminList,
   AdminListItem,
   AdminPageHeader,
   AdminPagination,
@@ -58,6 +66,183 @@ function downloadBlob(filename: string, blob: Blob) {
 type CatsRes = { ok?: boolean; error?: string; categories?: Cat[] };
 const CATS_URL = "/api/admin/categories";
 
+type RowMenuItem = {
+  key: string;
+  label: string;
+  disabled?: boolean;
+  tone?: "default" | "primary";
+  onSelect: () => void;
+};
+
+function RowActionsMenu({
+  open,
+  disabled,
+  label,
+  items,
+  onOpenChange,
+}: {
+  open: boolean;
+  disabled?: boolean;
+  label: string;
+  items: RowMenuItem[];
+  onOpenChange: (open: boolean) => void;
+}) {
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
+  const [mounted, setMounted] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const focusedRef = useRef(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const place = useCallback(() => {
+    const btn = btnRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const menuW = 168;
+    const menuH = menuRef.current?.offsetHeight || 120;
+    const gap = 6;
+    const pad = 8;
+    let left = rect.right - menuW;
+    if (left < pad) left = pad;
+    if (left + menuW > window.innerWidth - pad) {
+      left = Math.max(pad, window.innerWidth - menuW - pad);
+    }
+    const below = rect.bottom + gap;
+    const top =
+      below + menuH > window.innerHeight - pad && rect.top - gap - menuH > pad
+        ? rect.top - gap - menuH
+        : below;
+    setPos((prev) =>
+      prev && prev.top === top && prev.left === left ? prev : { top, left },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    place();
+    const onDoc = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (btnRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      onOpenChangeRef.current(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      onOpenChangeRef.current(false);
+      btnRef.current?.focus();
+    };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, place]);
+
+  useEffect(() => {
+    if (!open) {
+      focusedRef.current = false;
+      return;
+    }
+    if (!pos) return;
+    place();
+    if (focusedRef.current) return;
+    focusedRef.current = true;
+    menuRef.current
+      ?.querySelector<HTMLButtonElement>("[role='menuitem']:not(:disabled)")
+      ?.focus();
+  }, [open, pos, place]);
+
+  function onMenuKey(e: KeyboardEvent<HTMLDivElement>) {
+    const nodes = Array.from(
+      menuRef.current?.querySelectorAll<HTMLButtonElement>(
+        "[role='menuitem']:not(:disabled)",
+      ) ?? [],
+    );
+    if (!nodes.length) return;
+    const index = nodes.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      nodes[(index + 1) % nodes.length]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      nodes[(index - 1 + nodes.length) % nodes.length]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      nodes[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      nodes[nodes.length - 1]?.focus();
+    }
+  }
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => onOpenChange(!open)}
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-base font-black leading-none transition disabled:opacity-50 ${
+          open
+            ? "border-primary/50 bg-primary/15 text-primary"
+            : "border-border/50 text-secondary hover:border-primary/40 hover:text-primary"
+        }`}
+      >
+        <span aria-hidden>⋮</span>
+      </button>
+      {mounted && open && pos
+        ? createPortal(
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label={label}
+              onKeyDown={onMenuKey}
+              style={{ top: pos.top, left: pos.left }}
+              className="fixed z-[80] w-[10.5rem] overflow-hidden rounded-xl border border-border/60 bg-[#152032] py-1 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+            >
+              {items.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="menuitem"
+                  disabled={item.disabled}
+                  onClick={() => {
+                    onOpenChange(false);
+                    item.onSelect();
+                  }}
+                  className={`flex w-full px-3 py-2 text-right text-[12px] font-black transition disabled:opacity-50 ${
+                    item.tone === "primary"
+                      ? "text-primary hover:bg-primary/10"
+                      : "text-text hover:bg-white/5"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
+  );
+}
+
 export default function AdminCategoriesPage() {
   const boot = peekAdminCache<CatsRes>(CATS_URL);
   const [rows, setRows] = useState<Cat[]>(boot?.categories ?? []);
@@ -78,6 +263,7 @@ export default function AdminCategoriesPage() {
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState<Cat | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [menuId, setMenuId] = useState<string | null>(null);
 
   const load = useCallback(async (opts?: { soft?: boolean }) => {
     const has = Boolean(peekAdminCache<CatsRes>(CATS_URL)?.categories?.length);
@@ -288,6 +474,10 @@ export default function AdminCategoriesPage() {
     (statusFilter ? 1 : 0) +
     (scopeFilter ? 1 : 0);
 
+  useEffect(() => {
+    setMenuId(null);
+  }, [page, pageSize, debouncedQ, statusFilter, scopeFilter, sort, dir]);
+
   return (
     <div className="space-y-3 pb-8">
       <AdminPageHeader
@@ -392,32 +582,32 @@ export default function AdminCategoriesPage() {
         </AdminPanel>
       ) : null}
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="space-y-2 rounded-2xl border border-border/50 bg-[#121c2a] p-2.5">
         <AdminInput
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="جستجو: عنوان · slug"
+          placeholder="جستجو در عنوان یا slug"
           aria-label="جستجو"
         />
-        <AdminSelect
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as "" | "active" | "inactive")}
-          aria-label="وضعیت"
-        >
-          <option value="">وضعیت: همه</option>
-          <option value="active">فعال</option>
-          <option value="inactive">غیرفعال</option>
-        </AdminSelect>
-        <AdminSelect
-          value={scopeFilter}
-          onChange={(e) => setScopeFilter(e.target.value)}
-          aria-label="scope"
-        >
-          <option value="">scope: همه</option>
-          <option value="GLOBAL">GLOBAL</option>
-          <option value="IRAN_ONLY">IRAN_ONLY</option>
-        </AdminSelect>
-        <div className="flex gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 md:grid-cols-3">
+          <AdminSelect
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as "" | "active" | "inactive")}
+            aria-label="وضعیت"
+          >
+            <option value="">وضعیت: همه</option>
+            <option value="active">فعال</option>
+            <option value="inactive">خاموش</option>
+          </AdminSelect>
+          <AdminSelect
+            value={scopeFilter}
+            onChange={(e) => setScopeFilter(e.target.value)}
+            aria-label="scope"
+          >
+            <option value="">scope: همه</option>
+            <option value="GLOBAL">GLOBAL</option>
+            <option value="IRAN_ONLY">IRAN_ONLY</option>
+          </AdminSelect>
           <AdminSelect
             value={`${sort}:${dir}`}
             onChange={(e) => {
@@ -426,28 +616,60 @@ export default function AdminCategoriesPage() {
               setDir(d);
             }}
             aria-label="مرتب‌سازی"
-            className="min-w-0 flex-1"
+            className="col-span-2 md:col-span-1"
           >
             <option value="sortOrder:asc">ترتیب ↑</option>
             <option value="sortOrder:desc">ترتیب ↓</option>
             <option value="titleFa:asc">عنوان ↑</option>
             <option value="titleFa:desc">عنوان ↓</option>
-            <option value="questionLinks:desc">سؤال ↓</option>
-            <option value="questionLinks:asc">سؤال ↑</option>
+            <option value="questionLinks:desc">بیشترین سؤال</option>
+            <option value="questionLinks:asc">کمترین سؤال</option>
             <option value="slug:asc">slug ↑</option>
             <option value="scope:asc">scope</option>
             <option value="isActive:desc">وضعیت</option>
           </AdminSelect>
-          {activeFilters > 0 ? (
+        </div>
+        {activeFilters > 0 ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {debouncedQ.trim() ? (
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                className="inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] font-black text-primary"
+              >
+                جستجو: {debouncedQ.trim()}
+                <span aria-hidden>×</span>
+              </button>
+            ) : null}
+            {statusFilter ? (
+              <button
+                type="button"
+                onClick={() => setStatusFilter("")}
+                className="inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] font-black text-primary"
+              >
+                {statusFilter === "active" ? "فعال" : "خاموش"}
+                <span aria-hidden>×</span>
+              </button>
+            ) : null}
+            {scopeFilter ? (
+              <button
+                type="button"
+                onClick={() => setScopeFilter("")}
+                className="inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] font-black text-primary"
+              >
+                {scopeFilter}
+                <span aria-hidden>×</span>
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={clearFilters}
-              className="shrink-0 rounded-xl px-2 text-[10px] font-black text-secondary hover:text-primary"
+              className="rounded-lg px-2 py-0.5 text-[10px] font-black text-secondary hover:text-primary"
             >
-              پاک
+              پاک کردن فیلترها
             </button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
 
       {editing ? (
@@ -552,79 +774,95 @@ export default function AdminCategoriesPage() {
       {loading && rows.length === 0 ? (
         <AdminSkeleton rows={5} />
       ) : (
-        <AdminList>
-          {pageRows.map((c, idx) => (
-            <AdminListItem
-              key={c.id}
-              first={idx === 0}
-              className={`items-center ${c.isActive ? "" : "opacity-60"}`}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="truncate text-sm font-black text-text">{c.titleFa}</span>
-                  <AdminBadge tone={c.scope === "IRAN_ONLY" ? "warn" : "info"}>
-                    {c.scope}
-                  </AdminBadge>
-                  <AdminBadge tone={c.isActive ? "ok" : "muted"}>
-                    {c.isActive ? "فعال" : "خاموش"}
-                  </AdminBadge>
+        <div className="overflow-hidden rounded-2xl border border-border/50 bg-[#121c2a]">
+          <div className="hidden items-center gap-3 border-b border-border/40 bg-[#152032] px-3 py-2 text-[10px] font-black text-secondary md:flex">
+            <div className="min-w-0 flex-1">دسته</div>
+            <div className="w-[5.4rem] text-center">سؤال</div>
+            <div className="w-12 text-center">عملیات</div>
+          </div>
+          <ul>
+            {pageRows.map((c, idx) => (
+              <AdminListItem
+                key={c.id}
+                first={idx === 0}
+                className={`items-center gap-3 ${c.isActive ? "" : "opacity-70"}`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-sm font-black text-text">{c.titleFa}</span>
+                    <AdminBadge tone={c.scope === "IRAN_ONLY" ? "warn" : "info"}>
+                      {c.scope}
+                    </AdminBadge>
+                    <AdminBadge tone={c.isActive ? "ok" : "muted"}>
+                      {c.isActive ? "فعال" : "خاموش"}
+                    </AdminBadge>
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] font-bold text-secondary" dir="ltr">
+                    {c.slug}
+                    {c.titleEn ? ` · ${c.titleEn}` : ""}
+                    <span className="mx-1 opacity-40">·</span>
+                    {c.allowedLocales.join(",")}
+                  </p>
                 </div>
-                <p className="mt-0.5 text-[10px] font-bold text-secondary" dir="ltr">
-                  {c.slug}
-                  {c.titleEn ? ` · ${c.titleEn}` : ""}
-                  <span className="mx-1 opacity-40">·</span>
-                  {faNum(c.questionLinks)} سؤال
-                  <span className="mx-1 opacity-40">·</span>
-                  {c.allowedLocales.join(",")}
-                </p>
-              </div>
-              <div className="flex shrink-0 gap-1">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setEditing(c);
-                    setShowCreate(false);
-                    setOkMsg("");
-                  }}
-                  className="rounded-lg border border-border/50 px-2 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
-                >
-                  ویرایش
-                </button>
-                <button
-                  type="button"
-                  disabled={busy && busyId === c.id}
-                  onClick={() =>
-                    void patch(
-                      c.id,
-                      { isActive: !c.isActive },
-                      c.isActive ? "خاموش شد" : "روشن شد",
-                    )
-                  }
-                  className={`rounded-lg px-2 py-1 text-[10px] font-black transition disabled:opacity-50 ${
-                    c.isActive
-                      ? "bg-primary/15 text-primary hover:bg-primary/25"
-                      : "bg-elevated text-secondary hover:text-text"
+                <Link
+                  href={`/admin/questions?category=${encodeURIComponent(c.slug)}`}
+                  title={`سؤال‌های ${c.titleFa}`}
+                  className={`flex w-[5.4rem] shrink-0 flex-col items-center rounded-xl px-2 py-1.5 transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    c.questionLinks === 0 ? "bg-danger/10" : "bg-[#0f1824]"
                   }`}
                 >
-                  {c.isActive ? "خاموش" : "روشن"}
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void backup(c.slug)}
-                  title="بک‌آپ دسته"
-                  className="rounded-lg border border-border/50 px-2 py-1 text-[10px] font-black text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
-                >
-                  بک‌آپ
-                </button>
-              </div>
-            </AdminListItem>
-          ))}
-          {!loading && pageRows.length === 0 ? (
-            <AdminEmpty>دسته‌ای پیدا نشد</AdminEmpty>
-          ) : null}
-        </AdminList>
+                  <span
+                    className={`text-[22px] font-black tabular-nums leading-none ${
+                      c.questionLinks === 0 ? "text-danger" : "text-text"
+                    }`}
+                  >
+                    {faNum(c.questionLinks)}
+                  </span>
+                  <span className="mt-0.5 text-[10px] font-black text-secondary">سؤال</span>
+                </Link>
+                <div className="flex w-12 shrink-0 justify-center">
+                  <RowActionsMenu
+                    open={menuId === c.id}
+                    disabled={busy}
+                    label={`عملیات ${c.titleFa}`}
+                    onOpenChange={(next) => setMenuId(next ? c.id : null)}
+                    items={[
+                      {
+                        key: "edit",
+                        label: "ویرایش",
+                        onSelect: () => {
+                          setEditing(c);
+                          setShowCreate(false);
+                          setOkMsg("");
+                        },
+                      },
+                      {
+                        key: "toggle",
+                        label: c.isActive ? "خاموش" : "روشن",
+                        tone: c.isActive ? "primary" : "default",
+                        disabled: busy && busyId === c.id,
+                        onSelect: () =>
+                          void patch(
+                            c.id,
+                            { isActive: !c.isActive },
+                            c.isActive ? "خاموش شد" : "روشن شد",
+                          ),
+                      },
+                      {
+                        key: "backup",
+                        label: "بک‌آپ",
+                        onSelect: () => void backup(c.slug),
+                      },
+                    ]}
+                  />
+                </div>
+              </AdminListItem>
+            ))}
+            {!loading && pageRows.length === 0 ? (
+              <AdminEmpty>دسته‌ای پیدا نشد</AdminEmpty>
+            ) : null}
+          </ul>
+        </div>
       )}
 
       <AdminPagination

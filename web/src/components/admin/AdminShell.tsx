@@ -35,6 +35,7 @@ const NAV_GROUPS: NavGroup[] = [
         label: "سؤالات",
         warm: [
           "/api/admin/questions?take=20&skip=0&sort=updatedAt&dir=desc",
+          "/api/admin/questions/stats",
           "/api/admin/categories?lite=1",
         ],
       },

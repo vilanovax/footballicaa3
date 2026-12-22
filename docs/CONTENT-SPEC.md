@@ -34,6 +34,8 @@
 | `GET` | `/api/content/v1/reports?status=OPEN` | صف گزارش بازیکنان |
 | `GET` | `/api/content/v1/reports?status=REVIEWED` | تاریخچه گزارش‌های بررسی‌شده |
 | `PATCH` | `/api/content/v1/reports` | رسیدگی گزارش (+ اصلاح سؤال یا unpublish) |
+| `GET` | `/api/content/v1/stats` | آمار بانک و همه دسته‌ها: تعداد، پیش‌نویس، گزارش باز، تاریخ ساخت و به‌روزرسانی |
+| `GET` | `/api/content/v1/stats?category=iran` | همان آمار برای یک دسته |
 
 قوانین این API:
 
@@ -105,7 +107,17 @@ curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{"id":"REPORT_ID","status":"REVIEWED","question":{"correct":"B"}}' \
   "https://game.footballica.ir/api/content/v1/reports"
+
+# آمار بانک و دسته‌ها
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  "https://game.footballica.ir/api/content/v1/stats"
+
+# آمار یک دسته
+curl -sS -H "Authorization: Bearer $CONTENT_TOKEN" \
+  "https://game.footballica.ir/api/content/v1/stats?category=iran"
 ```
+
+`GET /stats` برای هر دسته و کل بانک این‌ها را می‌دهد: `total`، `published`، `draft`، `openReports`، تعداد ساخته یا ویرایش‌شده در ۷ و ۳۰ روز اخیر، و تاریخ‌های `oldestCreatedAt`، `newestCreatedAt`، `oldestUpdatedAt`، `newestUpdatedAt`. تفکیک سختی، قالب و زبان هم هست. `active=1` فقط دسته‌های فعال را برمی‌گرداند. یک سؤال می‌تواند چند دسته داشته باشد، پس جمع دسته‌ها با کل بانک یکی نیست.
 
 وضعیت‌ها: `OPEN` · `REVIEWED` · `DISMISSED`  
 دلایل: `wrong_answer` · `typo` · `outdated` · `unclear` · `offensive` · `duplicate` · `other`

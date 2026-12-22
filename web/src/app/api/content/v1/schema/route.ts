@@ -39,6 +39,10 @@ export async function GET(req: Request) {
             path: "/api/content/v1/questions?key=QUESTION_KEY",
           },
           {
+            method: "GET",
+            path: "/api/content/v1/stats?category=slug&active=1",
+          },
+          {
             method: "PATCH",
             path: "/api/content/v1/questions",
             body: "{ key, prompt?, options?[4], correct?, difficulty?, categories?, payload?, isPublished? }",
@@ -70,6 +74,7 @@ export async function GET(req: Request) {
           "حذف فقط unpublished؛ سؤال publish‌شده با delete پاک نمی‌شود",
           "انتشار با POST /publish و confirm=PUBLISH روی keys/keyPrefix",
           "صف گزارش بازیکن: GET /reports?status=OPEN و تاریخچه REVIEWED؛ PATCH برای رسیدگی، اصلاح سؤال، یا unpublish",
+          "آمار بانک و دسته‌ها: GET /stats — تعداد، پیش‌نویس، گزارش باز، تاریخ ساخت و آخرین به‌روزرسانی",
           "حذف گسترده / pack purge فقط از پنل ادمین",
         ],
         importVersion: CONTENT_IMPORT_VERSION,

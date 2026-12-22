@@ -5,6 +5,10 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useSearchParams } from "next/navigation";
 import { adminGet, invalidateAdminCache, peekAdminCache } from "@/lib/admin-client";
 import {
+  QuestionBankStats,
+  type QuestionBankStatsData,
+} from "@/components/admin/QuestionBankStats";
+import {
   AdminBadge,
   AdminButton,
   AdminEmpty,
@@ -90,6 +94,29 @@ const DIFFICULTY_FA: Record<(typeof DIFFICULTIES)[number], string> = {
   EXPERT: "حرفه‌ای",
   LEGENDARY: "افسانه‌ای",
 };
+
+const TEMPLATE_FA: Record<string, string> = {
+  CLASSIC_MCQ: "چهارگزینه‌ای",
+  CAREER_PATH: "مسیر باشگاهی",
+  HIGHER_LOWER: "بیشتر یا کمتر",
+  MISSING_XI: "ترکیب ناقص",
+  VISUAL_ASSET: "بصری",
+};
+
+const VISUAL_FA: Record<string, string> = {
+  kit: "کیت",
+  logo: "لوگو",
+  silhouette: "سایه",
+  stadium: "استادیوم",
+};
+
+function categoryLabel(row: QRow) {
+  return row.categories.map((c) => c.titleFa).join(" · ") || "بدون دسته";
+}
+
+function answerLabel(row: QRow) {
+  return row.template === "HIGHER_LOWER" ? "بیشتر یا کمتر" : `جواب ${row.correctKey}`;
+}
 
 function HigherQuestionFields({
   form,
@@ -270,6 +297,9 @@ function questionsUrl(opts: {
 
 const QUESTIONS_BOOT = "/api/admin/questions?take=20&skip=0&sort=updatedAt&dir=desc";
 const CATS_LITE = "/api/admin/categories?lite=1";
+const STATS_URL = "/api/admin/questions/stats";
+
+type StatsRes = QuestionBankStatsData & { ok?: boolean; error?: string };
 
 const TEMPLATE_IDS = new Set([
   "CLASSIC_MCQ",
@@ -294,6 +324,7 @@ function AdminQuestionsInner() {
       : "";
   const wantNew = searchParams.get("new") === "1";
   const initialQ = (searchParams.get("q") ?? "").trim();
+  const initialCategory = (searchParams.get("category") ?? "").trim();
   const wantEdit = searchParams.get("edit") === "1";
   const bootUrl = questionsUrl({
     take: 20,
@@ -307,13 +338,19 @@ function AdminQuestionsInner() {
         : undefined,
     template: initialTemplate || undefined,
     visual: initialVisual || undefined,
+    category: initialCategory || undefined,
   });
   const boot = peekAdminCache<QuestionsRes>(bootUrl);
   const catsBoot = peekAdminCache<CatsRes>(CATS_LITE);
+  const statsBoot = peekAdminCache<StatsRes>(STATS_URL);
 
   const [rows, setRows] = useState<QRow[]>(boot?.questions ?? []);
   const [cats, setCats] = useState<Cat[]>(catsBoot?.categories ?? []);
   const [total, setTotal] = useState(boot?.total ?? 0);
+  const [bankStats, setBankStats] = useState<QuestionBankStatsData | null>(
+    statsBoot?.ok ? statsBoot : null,
+  );
+  const [statsLoading, setStatsLoading] = useState(!statsBoot?.ok);
   const [q, setQ] = useState(initialQ);
   const [published, setPublished] = useState(
     initialPublished === "true" || initialPublished === "false" ? initialPublished : "",
@@ -321,7 +358,7 @@ function AdminQuestionsInner() {
   const [difficulty, setDifficulty] = useState("");
   const [template, setTemplate] = useState(initialTemplate);
   const [visual, setVisual] = useState(initialVisual);
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(initialCategory);
   const [locale, setLocale] = useState("");
   const [sort, setSort] = useState<SortKey>("updatedAt");
   const [dir, setDir] = useState<"asc" | "desc">("desc");
@@ -343,8 +380,8 @@ function AdminQuestionsInner() {
     let n = 0;
     if (published) n += 1;
     if (difficulty) n += 1;
-    if (template) n += 1;
     if (visual) n += 1;
+    else if (template) n += 1;
     if (category) n += 1;
     if (locale) n += 1;
     if (debouncedQ.trim()) n += 1;
@@ -368,6 +405,30 @@ function AdminQuestionsInner() {
     })();
     return () => ac.abort();
   }, []);
+
+  const loadStats = useCallback(async (signal?: AbortSignal, bust = false) => {
+    const cached = peekAdminCache<StatsRes>(STATS_URL);
+    if (cached?.ok) setBankStats(cached);
+    else if (!cached) setStatsLoading(true);
+    try {
+      const data = await adminGet<StatsRes>(STATS_URL, {
+        signal,
+        bust: bust || Boolean(cached),
+      });
+      if (signal?.aborted) return;
+      if (data.ok) setBankStats(data);
+    } catch {
+      /* bank table stays usable if stats fail */
+    } finally {
+      if (!signal?.aborted) setStatsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    void loadStats(ac.signal);
+    return () => ac.abort();
+  }, [loadStats]);
 
   useEffect(() => {
     if (!wantNew) return;
@@ -555,7 +616,7 @@ function AdminQuestionsInner() {
       }
       invalidateAdminCache("/api/admin/questions");
       setShowForm(false);
-      await load();
+      await Promise.all([load(), loadStats(undefined, true)]);
     } catch {
       setError("خطای شبکه");
     } finally {
@@ -577,7 +638,7 @@ function AdminQuestionsInner() {
         return;
       }
       invalidateAdminCache("/api/admin/questions");
-      await load();
+      await Promise.all([load(), loadStats(undefined, true)]);
     } finally {
       setBusy(false);
     }
@@ -593,8 +654,38 @@ function AdminQuestionsInner() {
   }
 
   const rowPad = density === "compact" ? "py-2" : "py-3";
-  const promptClamp = density === "compact" ? "line-clamp-1" : "line-clamp-2";
+  const promptClamp = density === "compact" ? "line-clamp-2" : "line-clamp-3";
   const visibleCats = catsExpanded ? cats : cats.slice(0, 8);
+  const categoryTitle = cats.find((c) => c.slug === category)?.titleFa ?? category;
+  const filterChips = [
+    debouncedQ.trim() ? { id: "q", label: `جستجو: ${debouncedQ.trim()}`, clear: () => setQ("") } : null,
+    published === "true"
+      ? { id: "published", label: "منتشر", clear: () => setPublished("") }
+      : published === "false"
+        ? { id: "published", label: "پیش‌نویس", clear: () => setPublished("") }
+        : null,
+    difficulty
+      ? {
+          id: "difficulty",
+          label: DIFFICULTY_FA[difficulty as (typeof DIFFICULTIES)[number]] ?? difficulty,
+          clear: () => setDifficulty(""),
+        }
+      : null,
+    category ? { id: "category", label: categoryTitle, clear: () => setCategory("") } : null,
+    template && !visual
+      ? { id: "template", label: TEMPLATE_FA[template] ?? template, clear: () => setTemplate("") }
+      : null,
+    visual
+      ? {
+          id: "visual",
+          label: VISUAL_FA[visual] ?? visual,
+          clear: () => {
+            setVisual("");
+            setTemplate("");
+          },
+        }
+      : null,
+  ].filter((chip): chip is { id: string; label: string; clear: () => void } => Boolean(chip));
 
   return (
     <div className="space-y-3 pb-8">
@@ -626,78 +717,102 @@ function AdminQuestionsInner() {
         }
       />
 
+      <QuestionBankStats
+        stats={bankStats}
+        loading={statsLoading}
+        published={published}
+        difficulty={difficulty}
+        template={template}
+        visual={visual}
+        onPublished={setPublished}
+        onDifficulty={setDifficulty}
+        onTemplate={(value) => {
+          setTemplate(value);
+          setVisual("");
+        }}
+        onVisual={(value) => {
+          setTemplate(value ? "VISUAL_ASSET" : "");
+          setVisual(value);
+        }}
+        onShowAll={() => {
+          setPublished("");
+          setDifficulty("");
+          setTemplate("");
+          setVisual("");
+        }}
+      />
+
       {!showForm ? (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="space-y-2 rounded-2xl border border-border/50 bg-[#121c2a] p-2.5">
           <AdminInput
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="جستجو: key · متن"
-            className="sm:col-span-2 xl:col-span-1"
+            placeholder="جستجو در متن سؤال یا key"
             aria-label="جستجو"
           />
-          <AdminSelect
-            value={published}
-            onChange={(e) => setPublished(e.target.value)}
-            aria-label="وضعیت"
-          >
-            <option value="">وضعیت: همه</option>
-            <option value="true">منتشر</option>
-            <option value="false">پیش‌نویس</option>
-          </AdminSelect>
-          <AdminSelect
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value)}
-            aria-label="سختی"
-          >
-            <option value="">سختی: همه</option>
-            {DIFFICULTIES.map((d) => (
-              <option key={d} value={d}>
-                {DIFFICULTY_FA[d]}
-              </option>
-            ))}
-          </AdminSelect>
-          <AdminSelect
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            aria-label="دسته"
-          >
-            <option value="">دسته: همه</option>
-            {cats.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.titleFa}
-              </option>
-            ))}
-          </AdminSelect>
-          <AdminSelect
-            value={template}
-            onChange={(e) => {
-              const next = e.target.value;
-              setTemplate(next);
-              if (next !== "VISUAL_ASSET") setVisual("");
-            }}
-            aria-label="قالب"
-          >
-            <option value="">قالب: همه</option>
-            <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>
-            <option value="CAREER_PATH">مسیر باشگاهی</option>
-            <option value="HIGHER_LOWER">بیشتر/کمتر</option>
-            <option value="MISSING_XI">ترکیب ناقص</option>
-            <option value="VISUAL_ASSET">بصری</option>
-          </AdminSelect>
-          {template === "VISUAL_ASSET" ? (
+          <div className="grid grid-cols-2 gap-1.5 md:grid-cols-3 xl:grid-cols-5">
             <AdminSelect
-              value={visual}
-              onChange={(e) => setVisual(e.target.value)}
-              aria-label="نوع بصری"
+              value={published}
+              onChange={(e) => setPublished(e.target.value)}
+              aria-label="وضعیت"
             >
-              <option value="">بصری: همه</option>
-              <option value="kit">کیت</option>
-              <option value="logo">لوگو</option>
-              <option value="silhouette">سایه</option>
-              <option value="stadium">استادیوم</option>
+              <option value="">وضعیت: همه</option>
+              <option value="true">منتشر</option>
+              <option value="false">پیش‌نویس</option>
             </AdminSelect>
-          ) : null}
-          <div className="flex gap-1.5">
+            <AdminSelect
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value)}
+              aria-label="سختی"
+            >
+              <option value="">سختی: همه</option>
+              {DIFFICULTIES.map((d) => (
+                <option key={d} value={d}>
+                  {DIFFICULTY_FA[d]}
+                </option>
+              ))}
+            </AdminSelect>
+            <AdminSelect
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              aria-label="دسته"
+            >
+              <option value="">دسته: همه</option>
+              {cats.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.titleFa}
+                </option>
+              ))}
+            </AdminSelect>
+            <AdminSelect
+              value={template}
+              onChange={(e) => {
+                const next = e.target.value;
+                setTemplate(next);
+                if (next !== "VISUAL_ASSET") setVisual("");
+              }}
+              aria-label="قالب"
+            >
+              <option value="">قالب: همه</option>
+              <option value="CLASSIC_MCQ">چهارگزینه‌ای</option>
+              <option value="CAREER_PATH">مسیر باشگاهی</option>
+              <option value="HIGHER_LOWER">بیشتر/کمتر</option>
+              <option value="MISSING_XI">ترکیب ناقص</option>
+              <option value="VISUAL_ASSET">بصری</option>
+            </AdminSelect>
+            {template === "VISUAL_ASSET" ? (
+              <AdminSelect
+                value={visual}
+                onChange={(e) => setVisual(e.target.value)}
+                aria-label="نوع بصری"
+              >
+                <option value="">بصری: همه</option>
+                <option value="kit">کیت</option>
+                <option value="logo">لوگو</option>
+                <option value="silhouette">سایه</option>
+                <option value="stadium">استادیوم</option>
+              </AdminSelect>
+            ) : null}
             <AdminSelect
               value={`${sort}:${dir}`}
               onChange={(e) => {
@@ -706,7 +821,6 @@ function AdminQuestionsInner() {
                 setDir(d);
               }}
               aria-label="مرتب‌سازی"
-              className="min-w-0 flex-1"
             >
               {SORT_OPTIONS.flatMap((o) => [
                 <option key={`${o.value}:desc`} value={`${o.value}:desc`}>
@@ -717,16 +831,30 @@ function AdminQuestionsInner() {
                 </option>,
               ])}
             </AdminSelect>
-            {activeFilterCount > 0 ? (
+          </div>
+          {filterChips.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {filterChips.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={chip.clear}
+                  className="inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] font-black text-primary transition hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                >
+                  {chip.label}
+                  <span aria-hidden>×</span>
+                  <span className="sr-only">حذف فیلتر</span>
+                </button>
+              ))}
               <button
                 type="button"
                 onClick={clearFilters}
-                className="shrink-0 rounded-xl px-2 text-[10px] font-black text-secondary hover:text-primary"
+                className="rounded-lg px-2 py-0.5 text-[10px] font-black text-secondary hover:text-primary"
               >
-                پاک
+                پاک کردن فیلترها
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -915,58 +1043,50 @@ function AdminQuestionsInner() {
       {/* Desktop table */}
       <div className="hidden overflow-hidden rounded-2xl border border-border/50 bg-[#121c2a] md:block">
         <div
-          className={`grid grid-cols-[minmax(0,1.6fr)_7rem_6.5rem_minmax(0,0.9fr)_5.5rem_9.5rem] gap-2 border-b border-border/40 bg-[#152032] px-3 text-[10px] font-black text-secondary ${rowPad}`}
+          className={`grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border/40 bg-[#152032] px-3 text-[10px] font-black text-secondary ${rowPad}`}
         >
           <div>سؤال</div>
-          <div>وضعیت</div>
-          <div>سختی</div>
-          <div>دسته</div>
-          <div>به‌روز</div>
           <div className="text-left">عملیات</div>
         </div>
         {rows.map((row) => (
           <div
             key={row.id}
-            className={`grid grid-cols-[minmax(0,1.6fr)_7rem_6.5rem_minmax(0,0.9fr)_5.5rem_9.5rem] items-center gap-2 border-t border-border/30 px-3 transition hover:bg-elevated/25 ${rowPad} ${
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border/30 px-3 transition hover:bg-elevated/25 ${rowPad} ${
               loading ? "opacity-60" : ""
             }`}
           >
             <div className="min-w-0">
-              <p className={`${promptClamp} text-sm font-black text-text`}>{row.prompt}</p>
-              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-secondary">
-                <span dir="ltr" className="truncate">
+              <p className={`${promptClamp} text-sm font-black leading-6 text-text`} title={row.prompt}>
+                {row.prompt}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold text-secondary">
+                <AdminBadge tone={row.isPublished ? "ok" : "muted"}>
+                  {row.isPublished ? "منتشر" : "پیش‌نویس"}
+                </AdminBadge>
+                <AdminBadge tone={DIFFICULTY_TONE[row.difficulty] ?? "muted"}>
+                  {DIFFICULTY_FA[row.difficulty as (typeof DIFFICULTIES)[number]] ?? row.difficulty}
+                </AdminBadge>
+                <span className="max-w-full" title={categoryLabel(row)}>
+                  {categoryLabel(row)}
+                </span>
+                <span aria-hidden>·</span>
+                <span dir="ltr" className="break-all" title={row.key}>
                   {row.key}
                 </span>
-                <span>·</span>
-                <span>
-                  {row.template === "HIGHER_LOWER" ? "بیشتر/کمتر" : `جواب ${row.correctKey}`}
-                </span>
-                <span>·</span>
+                <span aria-hidden>·</span>
+                <span>{answerLabel(row)}</span>
+                <span aria-hidden>·</span>
                 <span dir="ltr">{row.locale}</span>
+                <span aria-hidden>·</span>
+                <span>{formatRelativeFa(row.updatedAt)}</span>
               </div>
             </div>
-            <div>
-              <AdminBadge tone={row.isPublished ? "ok" : "muted"}>
-                {row.isPublished ? "منتشر" : "پیش‌نویس"}
-              </AdminBadge>
-            </div>
-            <div>
-              <AdminBadge tone={DIFFICULTY_TONE[row.difficulty] ?? "muted"}>
-                {DIFFICULTY_FA[row.difficulty as (typeof DIFFICULTIES)[number]] ?? row.difficulty}
-              </AdminBadge>
-            </div>
-            <div className="truncate text-[11px] font-bold text-secondary">
-              {row.categories.map((c) => c.titleFa).join(" · ") || "—"}
-            </div>
-            <div className="text-[10px] font-bold text-secondary">
-              {formatRelativeFa(row.updatedAt)}
-            </div>
-            <div className="flex justify-end gap-1.5">
+            <div className="flex shrink-0 gap-1">
               <AdminButton
                 variant="ghost"
                 disabled={busy}
                 onClick={() => openEdit(row)}
-                className="px-2.5 py-1 text-[11px]"
+                className="px-2.5! py-1! text-[11px]"
               >
                 ویرایش
               </AdminButton>
@@ -974,7 +1094,7 @@ function AdminQuestionsInner() {
                 variant="soft"
                 disabled={busy}
                 onClick={() => void togglePublish(row)}
-                className="px-2.5 py-1 text-[11px]"
+                className="px-2.5! py-1! text-[11px]"
               >
                 {row.isPublished ? "برداشتن" : "انتشار"}
               </AdminButton>
@@ -1002,22 +1122,23 @@ function AdminQuestionsInner() {
                 <AdminBadge tone={DIFFICULTY_TONE[row.difficulty] ?? "muted"}>
                   {DIFFICULTY_FA[row.difficulty as (typeof DIFFICULTIES)[number]] ?? row.difficulty}
                 </AdminBadge>
-                <span className="truncate text-[10px] font-bold text-secondary" dir="ltr">
-                  {row.key}
-                </span>
+                <span className="text-[10px] font-bold text-secondary">{formatRelativeFa(row.updatedAt)}</span>
               </div>
-              <p className={`mt-1 text-sm font-black text-text ${promptClamp}`}>{row.prompt}</p>
+              <p className="mt-1.5 line-clamp-3 text-sm font-black leading-6 text-text" title={row.prompt}>
+                {row.prompt}
+              </p>
+              <p className="mt-1 break-all text-[10px] font-bold text-secondary" dir="ltr" title={row.key}>
+                {row.key}
+              </p>
               <p className="mt-1 text-[10px] font-bold text-secondary">
-                {row.categories.map((c) => c.titleFa).join(" · ") || "بدون دسته"} ·{" "}
-                {row.template === "HIGHER_LOWER" ? "بیشتر/کمتر" : `جواب ${row.correctKey}`} ·{" "}
-                {formatRelativeFa(row.updatedAt)}
+                {categoryLabel(row)} · {answerLabel(row)} · <span dir="ltr">{row.locale}</span>
               </p>
               <div className="mt-2 flex gap-2">
                 <AdminButton
                   variant="ghost"
                   disabled={busy}
                   onClick={() => openEdit(row)}
-                  className="px-3 py-1.5 text-xs"
+                  className="px-3! py-1.5! text-xs"
                 >
                   ویرایش
                 </AdminButton>
@@ -1025,7 +1146,7 @@ function AdminQuestionsInner() {
                   variant="soft"
                   disabled={busy}
                   onClick={() => void togglePublish(row)}
-                  className="px-3 py-1.5 text-xs"
+                  className="px-3! py-1.5! text-xs"
                 >
                   {row.isPublished ? "برداشتن" : "انتشار"}
                 </AdminButton>
