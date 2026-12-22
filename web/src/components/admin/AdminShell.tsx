@@ -58,6 +58,11 @@ const NAV_GROUPS: NavGroup[] = [
         ],
       },
       { href: "/admin/clubs", label: "هفت خان باشگاهی", warm: ["/api/admin/clubs"] },
+      {
+        href: "/admin/favorite-teams",
+        label: "تیم محبوب",
+        warm: ["/api/admin/favorite-teams"],
+      },
     ],
   },
   {

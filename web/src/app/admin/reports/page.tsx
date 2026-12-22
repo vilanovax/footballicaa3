@@ -19,7 +19,7 @@ import {
   QUESTION_REPORT_REASON_FA,
   QUESTION_REPORT_REASONS,
   QUESTION_REPORT_STATUS_FA,
-} from "@/lib/question-reports";
+} from "@/lib/question-report-reasons";
 import { adminGet, invalidateAdminCache, peekAdminCache } from "@/lib/admin-client";
 
 type ReportRow = {

@@ -8,6 +8,13 @@ import { leagueFromRating } from "@/lib/league";
 import { isPlaceholderDisplayName, maskPhone } from "@/lib/phone-mask";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
 import { getGameConfig } from "@/lib/game-config";
+import {
+  assertFavoriteSlugsAllowed,
+  favoriteSlugsFromUser,
+  resolveFavoriteTeamTitles,
+  sanitizeFavoriteSlug,
+  uniqueFavoriteSlugs,
+} from "@/lib/favorite-teams";
 
 function sanitizeDisplayName(raw: string) {
   return raw.replace(/\s+/g, " ").trim().slice(0, 24);
@@ -72,8 +79,10 @@ export async function GET() {
   const clubBadges = await listPlayerClubBadges(user.id);
   const profile = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { favoriteClubSlug: true },
+    select: { favoriteClubSlug: true, favoriteClubSlugs: true },
   });
+  const favoriteClubSlugs = favoriteSlugsFromUser(profile ?? {});
+  const favoriteTeams = await resolveFavoriteTeamTitles(favoriteClubSlugs);
 
   return NextResponse.json({
     ok: true,
@@ -95,7 +104,9 @@ export async function GET() {
       soloBestScore: user.soloBestScore,
       league: leagueFromRating(user.ratingClassic),
       needsOnboarding: isPlaceholderDisplayName(user.displayName),
-      favoriteClubSlug: profile?.favoriteClubSlug ?? null,
+      favoriteClubSlug: favoriteClubSlugs[0] ?? profile?.favoriteClubSlug ?? null,
+      favoriteClubSlugs,
+      favoriteTeams,
     },
     categoryStats,
     clubBadges,
@@ -113,6 +124,7 @@ export async function PATCH(req: Request) {
     username?: unknown;
     avatarKey?: unknown;
     favoriteClubSlug?: unknown;
+    favoriteClubSlugs?: unknown;
   };
   try {
     body = (await req.json()) as typeof body;
@@ -125,6 +137,7 @@ export async function PATCH(req: Request) {
     username?: string | null;
     avatarKey?: string | null;
     favoriteClubSlug?: string | null;
+    favoriteClubSlugs?: string[];
   } = {};
 
   if (typeof body.displayName === "string") {
@@ -166,28 +179,29 @@ export async function PATCH(req: Request) {
     data.avatarKey = body.avatarKey;
   }
 
-  if (body.favoriteClubSlug === null || body.favoriteClubSlug === "") {
+  if (body.favoriteClubSlugs !== undefined) {
+    const slugs = uniqueFavoriteSlugs(body.favoriteClubSlugs);
+    const allowed = await assertFavoriteSlugsAllowed(slugs);
+    if (!allowed.ok) {
+      return NextResponse.json({ ok: false, error: allowed.error }, { status: 400 });
+    }
+    data.favoriteClubSlugs = slugs;
+    data.favoriteClubSlug = slugs[0] ?? null;
+  } else if (body.favoriteClubSlug === null || body.favoriteClubSlug === "") {
     data.favoriteClubSlug = null;
+    data.favoriteClubSlugs = [];
   } else if (typeof body.favoriteClubSlug === "string") {
-    const slug = body.favoriteClubSlug
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9._-]/g, "")
-      .slice(0, 64);
+    const slug = sanitizeFavoriteSlug(body.favoriteClubSlug);
     if (!slug) {
       data.favoriteClubSlug = null;
+      data.favoriteClubSlugs = [];
     } else {
-      const club = await prisma.category.findFirst({
-        where: { slug, kind: "CLUB", isActive: true },
-        select: { slug: true },
-      });
-      // Allow curated onboarding picks even if Club Path row is not seeded yet.
-      const { POPULAR_FAVORITE_TEAMS } = await import("@/lib/onboarding-constants");
-      const curated = POPULAR_FAVORITE_TEAMS.some((t) => t.slug === slug);
-      if (!club && !curated) {
-        return NextResponse.json({ ok: false, error: "باشگاه نامعتبر" }, { status: 400 });
+      const allowed = await assertFavoriteSlugsAllowed([slug]);
+      if (!allowed.ok) {
+        return NextResponse.json({ ok: false, error: allowed.error }, { status: 400 });
       }
       data.favoriteClubSlug = slug;
+      data.favoriteClubSlugs = [slug];
     }
   }
 
@@ -225,8 +239,11 @@ export async function PATCH(req: Request) {
         ratingClassic: true,
         soloBestScore: true,
         favoriteClubSlug: true,
+        favoriteClubSlugs: true,
       },
     });
+    const savedSlugs = favoriteSlugsFromUser(updated);
+    const favoriteTeams = await resolveFavoriteTeamTitles(savedSlugs);
 
     if (markComplete) {
       const { recordProductEvent } = await import("@/lib/product-events");
@@ -237,7 +254,7 @@ export async function PATCH(req: Request) {
       });
     }
 
-    if (data.favoriteClubSlug) {
+    if (data.favoriteClubSlugs && data.favoriteClubSlugs.length > 0) {
       const { bumpMissions, invalidateMissionsListCache } = await import("@/lib/missions");
       invalidateMissionsListCache(user.id);
       await bumpMissions(user.id, { favoriteClub: 1 });
@@ -247,6 +264,9 @@ export async function PATCH(req: Request) {
       ok: true,
       user: {
         ...updated,
+        favoriteClubSlug: savedSlugs[0] ?? null,
+        favoriteClubSlugs: savedSlugs,
+        favoriteTeams,
         league: leagueFromRating(updated.ratingClassic),
         needsOnboarding: isPlaceholderDisplayName(updated.displayName),
       },

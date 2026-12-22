@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FlagIcon } from "@/components/prototype/GameMarks";
-import { QUESTION_REPORT_REASONS } from "@/lib/question-reports";
+import { QUESTION_REPORT_REASONS } from "@/lib/question-report-reasons";
 
 type ReportQuestionButtonProps = {
   questionId: string | null | undefined;

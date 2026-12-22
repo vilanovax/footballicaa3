@@ -95,6 +95,8 @@ export default function ProfilePage() {
           fan: number;
           money: number;
           favoriteClubSlug?: string | null;
+          favoriteClubSlugs?: string[];
+          favoriteTeams?: Array<{ slug: string; titleFa: string }>;
         };
         categoryStats?: CategoryStat[];
         clubBadges?: ClubBadge[];
@@ -128,19 +130,17 @@ export default function ProfilePage() {
       });
       setCategoryStats(Array.isArray(data.categoryStats) ? data.categoryStats : []);
       setClubBadges(Array.isArray(data.clubBadges) ? data.clubBadges : []);
-      const slug = u.favoriteClubSlug ?? null;
-      const popular = slug
-        ? POPULAR_FAVORITE_TEAMS.find((t) => t.slug === slug)?.titleFa
-        : null;
-      setFavoriteClubTitle(popular ?? null);
-      if (slug && !popular) {
-        void fetch("/api/clubs?market=IR&locale=fa", { cache: "no-store" })
-          .then((clubRes) => clubRes.json())
-          .then((clubData: { clubs?: Array<{ slug: string; titleFa: string }> }) => {
-            const title = clubData.clubs?.find((c) => c.slug === slug)?.titleFa;
-            if (title) setFavoriteClubTitle(title);
-          })
-          .catch(() => undefined);
+      const titles = (u.favoriteTeams ?? [])
+        .map((team) => team.titleFa)
+        .filter(Boolean);
+      if (titles.length > 0) {
+        setFavoriteClubTitle(titles.join("، "));
+      } else {
+        const slug = u.favoriteClubSlug ?? null;
+        const popular = slug
+          ? POPULAR_FAVORITE_TEAMS.find((t) => t.slug === slug)?.titleFa
+          : null;
+        setFavoriteClubTitle(popular ?? null);
       }
       setError("");
     } catch {
@@ -369,7 +369,7 @@ export default function ProfilePage() {
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] font-black text-text">تیم محبوب</p>
-            <p className="truncate text-[12px] font-bold text-secondary">
+            <p className="text-[12px] font-bold leading-relaxed text-secondary">
               {view.favoriteClubSlug
                 ? (favoriteClubTitle ?? "تیم انتخاب‌شده")
                 : "هنوز تیمی انتخاب نشده"}

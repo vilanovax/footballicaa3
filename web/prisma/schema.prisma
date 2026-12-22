@@ -97,8 +97,10 @@ model User {
   demoCompletedAt        DateTime?
   /** Identity onboarding finished (name/avatar/team). */
   onboardingCompletedAt  DateTime?
-  /** Optional favorite club category slug (Club Path). */
+  /** Optional favorite club category slug (Club Path). First selected team. */
   favoriteClubSlug       String?
+  /** All selected favorite teams, in the player's pick order. */
+  favoriteClubSlugs      String[]  @default([])
   /** First completed official match (solo/duel/daily). */
   firstOfficialMatchAt   DateTime?
   /** Entry A/B sticky variant: play_first | otp_first */
@@ -862,6 +864,19 @@ model MissionDefinition {
   moneyReward Int
   isActive    Boolean  @default(true)
   progress    UserMission[]
+}
+
+/** Admin-managed teams shown on the favorite-team picker. */
+model FavoriteTeamPick {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  titleFa   String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
 }
 
 model UserMission {

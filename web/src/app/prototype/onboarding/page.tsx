@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BrandLogo } from "@/components/prototype/BrandLogo";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { EmeraldButton, DarkButton } from "@/components/prototype/ui";
+import { FavoriteTeamPicker } from "@/components/prototype/FavoriteTeamPicker";
 import {
   useLivePlayer,
   type LivePlayer,
@@ -50,7 +51,7 @@ function OnboardingForm() {
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [avatarKey, setAvatarKey] = useState<string | null>(null);
-  const [favoriteClubSlug, setFavoriteClubSlug] = useState<string | null>(null);
+  const [favoriteClubSlugs, setFavoriteClubSlugs] = useState<string[]>([]);
   const [clubOptions, setClubOptions] = useState<
     Array<{ slug: string; titleFa: string }>
   >(() => POPULAR_FAVORITE_TEAMS.map((t) => ({ ...t })));
@@ -75,26 +76,13 @@ function OnboardingForm() {
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch("/api/clubs?market=IR&locale=fa", { cache: "no-store" });
+        const res = await fetch("/api/favorite-teams", { cache: "no-store" });
         const data = (await res.json()) as {
           ok?: boolean;
-          clubs?: Array<{ slug: string; titleFa: string }>;
+          teams?: Array<{ slug: string; titleFa: string }>;
         };
-        if (cancelled || !res.ok || !data.ok || !data.clubs?.length) return;
-        const bySlug = new Map(data.clubs.map((c) => [c.slug, c.titleFa]));
-        const merged: Array<{ slug: string; titleFa: string }> = [];
-        for (const pop of POPULAR_FAVORITE_TEAMS) {
-          merged.push({
-            slug: pop.slug,
-            titleFa: bySlug.get(pop.slug) ?? pop.titleFa,
-          });
-        }
-        for (const c of data.clubs) {
-          if (merged.some((m) => m.slug === c.slug)) continue;
-          if (merged.length >= 12) break;
-          merged.push({ slug: c.slug, titleFa: c.titleFa });
-        }
-        setClubOptions(merged);
+        if (cancelled || !res.ok || !data.ok || !data.teams?.length) return;
+        setClubOptions(data.teams);
       } catch {
         /* keep curated list */
       }
@@ -115,7 +103,7 @@ function OnboardingForm() {
     name: string;
     username: string;
     avatarKey: string | null;
-    favoriteClubSlug: string | null;
+    favoriteClubSlugs: string[];
   }) {
     setBusy(true);
     setError("");
@@ -127,7 +115,7 @@ function OnboardingForm() {
           displayName: opts.name,
           username: opts.username,
           avatarKey: opts.avatarKey,
-          favoriteClubSlug: opts.favoriteClubSlug,
+          favoriteClubSlugs: opts.favoriteClubSlugs,
         }),
       });
       const data = (await res.json()) as {
@@ -207,7 +195,7 @@ function OnboardingForm() {
       name,
       username: username.trim(),
       avatarKey,
-      favoriteClubSlug: skipTeam ? null : favoriteClubSlug,
+      favoriteClubSlugs: skipTeam ? [] : favoriteClubSlugs,
     });
   }
 
@@ -365,35 +353,25 @@ function OnboardingForm() {
         ) : (
           <>
             <h1 className="mt-1 font-display text-2xl font-black text-text">
-              طرفدار کدوم تیمی؟
+              طرفدار کدوم تیم‌هایی؟
             </h1>
             <p className="mt-2 text-[12px] font-bold leading-relaxed text-secondary">
-              اختیاریه — بعداً برای مسیر باشگاه و چالش‌های هواداری استفاده می‌شه.
+              اختیاریه — می‌تونی چند تیم انتخاب کنی. بعداً برای مسیر باشگاه و چالش‌های هواداری استفاده می‌شه.
             </p>
 
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              {clubOptions.map((club) => {
-                const selected = favoriteClubSlug === club.slug;
-                return (
-                  <button
-                    key={club.slug}
-                    type="button"
-                    onClick={() =>
-                      setFavoriteClubSlug((prev) =>
-                        prev === club.slug ? null : club.slug,
-                      )
-                    }
-                    className={`min-h-12 rounded-xl border px-3 text-sm font-black transition ${
-                      selected
-                        ? "border-primary/70 bg-primary/15 text-primary"
-                        : "border-border/60 bg-bg/50 text-text"
-                    }`}
-                  >
-                    {club.titleFa}
-                  </button>
-                );
-              })}
-            </div>
+            <FavoriteTeamPicker
+              options={clubOptions}
+              selected={favoriteClubSlugs}
+              onToggle={(slug) =>
+                setFavoriteClubSlugs((prev) =>
+                  prev.includes(slug)
+                    ? prev.filter((item) => item !== slug)
+                    : prev.length >= 10
+                      ? prev
+                      : [...prev, slug],
+                )
+              }
+            />
 
             {error ? (
               <p className="mt-3 text-[12px] font-bold text-danger" role="alert">
