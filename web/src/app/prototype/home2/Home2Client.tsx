@@ -17,6 +17,7 @@ import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum, NUM_FA_CLASS } from "@/lib/fa-num";
 import { CoinIcon, LootGlyph, XpIcon, showsLootLabel } from "@/components/prototype/CurrencyIcon";
 import { DuelIcon, SoloIcon } from "@/components/prototype/ModeIcon";
+import { FlameIcon, StarIcon } from "@/components/prototype/GameMarks";
 import { trackProductEvent } from "@/lib/track-event";
 
 type HomeMission = {
@@ -329,10 +330,10 @@ function ClaimRow({
 
   return (
     <div className="flex items-center gap-2 border-t border-border/40 px-3 py-2">
-      <span className="text-coin">★</span>
+      <StarIcon className="h-4 w-4 text-coin" />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[11px] font-black text-text">جایزه آماده</div>
-        <div className="text-[10px] font-bold text-secondary">
+        <div className="truncate text-[13px] font-black text-text">جایزه آماده</div>
+        <div className="text-[12px] font-bold text-secondary">
           {error ? (
             <span className="text-danger">{error}</span>
           ) : (
@@ -508,10 +509,9 @@ type StreakCelebrate = {
 /** Post-claim celebration — mirrors comeback energy for daily login streak. */
 function StreakCheckInModal({
   streak,
-  streakBest,
   reward,
   onDismiss,
-}: StreakCelebrate & { onDismiss: () => void }) {
+}: Omit<StreakCelebrate, "streakBest"> & { onDismiss: () => void }) {
   const dismissRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
   const weekDay = Math.max(1, Math.min(7, streak || 1));
@@ -556,16 +556,20 @@ function StreakCheckInModal({
         aria-labelledby="streak-title"
       >
         <div className="streak-flame" aria-hidden>
-          🔥
+          <FlameIcon />
         </div>
-        <p className="streak-kicker">استریک ورود</p>
         <h2 id="streak-title" className="streak-title">
           <span className="streak-day-num">
             <FaAmount value={faNum(streak)} />
           </span>
           <span className="streak-title-rest">روز پشت‌سرهم</span>
         </h2>
-        <p className="streak-lead">جایزهٔ امروز ثبت شد</p>
+        <p className="streak-lead">
+          <span className="streak-lead-mark" aria-hidden>
+            ✓
+          </span>
+          <span>جایزهٔ امروز ثبت شد</span>
+        </p>
 
         <ol className="streak-week" aria-label={`روز ${faNum(weekDay)} از ۷`}>
           {Array.from({ length: 7 }, (_, i) => {
@@ -598,19 +602,12 @@ function StreakCheckInModal({
               <span className="streak-loot-value">
                 <FaAmount value={faNum(item.value)} />
               </span>
-              {showsLootLabel(item.kind) ? (
+              {item.kind === "fan" ? (
                 <span className="streak-loot-label">{item.label}</span>
               ) : null}
             </li>
           ))}
         </ul>
-
-        {streakBest > 0 ? (
-          <p className="streak-best">
-            {streak >= streakBest && streak > 1 ? "رکورد جدید · " : "رکورد "}
-            <FaAmount value={faNum(streakBest)} /> روز
-          </p>
-        ) : null}
 
         <button
           ref={dismissRef}
@@ -648,9 +645,7 @@ function RetentionStrip({
     return (
       <section className="space-y-1.5" aria-label="ورود روزانه">
         <div className="flex items-center gap-2 rounded-xl border border-border/45 bg-bg/35 px-3 py-1.5">
-          <span className="text-sm" aria-hidden>
-            🔥
-          </span>
+          <FlameIcon className="h-4 w-4" />
           <span className="text-[12px] font-black text-text">استریک ورود</span>
           <FaAmount value={faNum(streak)} />
           <span className="text-[11px] font-bold text-secondary">روز</span>
@@ -667,7 +662,7 @@ function RetentionStrip({
     <section className="space-y-1.5" aria-label="ورود روزانه">
       <div className="flex items-center gap-2 rounded-2xl border border-border/55 bg-linear-to-l from-elevated/80 to-bg/40 px-3 py-2">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-fan/40 bg-fan/10 text-sm font-black text-fan">
-          🔥
+          <FlameIcon className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-1 text-[12px] font-black text-text">
@@ -777,8 +772,8 @@ function DailyHero({
         </span>
       </div>
       <div className="relative z-10 mb-3 flex items-center gap-3.5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-coin/55 bg-linear-to-b from-[#3d3420] to-[#1a2230] text-2xl shadow-[0_0_22px_rgba(232,196,95,0.28)]">
-          ★
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-coin/55 bg-linear-to-b from-[#3d3420] to-[#1a2230] text-coin shadow-[0_0_22px_rgba(232,196,95,0.28)]">
+          <StarIcon className="h-7 w-7" />
         </div>
         <div className="min-w-0">
           <div className="text-lg font-black leading-tight text-text">{title}</div>
@@ -981,8 +976,8 @@ function DuelRow({ duel }: { duel: LiveTurn }) {
       className="flex min-h-11 items-center gap-2 rounded-xl border border-border/55 bg-elevated/35 px-2.5 py-2"
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[11px] font-black text-text">{duelModeLabel(duel)}</span>
-        <span className="block truncate text-[10px] font-bold text-secondary">
+        <span className="block truncate text-[13px] font-black text-text">{duelModeLabel(duel)}</span>
+        <span className="block truncate text-[12px] font-bold text-secondary">
           {duel.phase === "closed" ? (
             "مهلت به پایان رسید"
           ) : (
@@ -996,7 +991,7 @@ function DuelRow({ duel }: { duel: LiveTurn }) {
       </span>
       {duel.timeLeft ? (
         <span
-          className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-black ${
+          className={`inline-flex shrink-0 items-center gap-1 text-[12px] font-black ${
             urgent ? "text-danger" : "text-secondary"
           }`}
         >
@@ -1116,10 +1111,10 @@ function LobbyExtras({
   return (
     <section className="overflow-hidden rounded-[20px] border border-border/55 bg-linear-to-b from-[#1c2a3c]/90 to-[#121c28]/95 shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
       <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
-        <span className="text-[10px] font-black tracking-wide text-secondary">بازی‌ها</span>
+        <span className="text-[12px] font-black tracking-wide text-secondary">بازی‌ها</span>
         <Link
           href="/prototype/rankings2"
-          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1.5 text-[10px] font-extrabold text-rating"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1.5 text-[12px] font-extrabold text-rating"
         >
           <span>رتبه</span>
           <FaAmount value={faNum(rating)} />
@@ -1135,8 +1130,8 @@ function LobbyExtras({
           <div className="mx-auto mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-primary/35 bg-primary/10">
             <SoloIcon className="home-mode-icon" />
           </div>
-          <div className="text-[11px] font-black text-text">سولو</div>
-          <div className="mt-0.5 text-[9px] font-bold text-secondary">تمرین موضوعی</div>
+          <div className="text-[13px] font-black text-text">سولو</div>
+          <div className="mt-0.5 text-[12px] font-bold leading-snug text-secondary">تمرین موضوعی</div>
         </Link>
 
         {showDailyCompact ? (
@@ -1147,13 +1142,13 @@ function LobbyExtras({
             }`}
           >
             <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-coin/35 bg-coin/10 text-coin">
-              ★
+              <StarIcon className="h-4 w-4" />
             </div>
-            <div className="text-[11px] font-black text-text">
+            <div className="text-[13px] font-black text-text">
               {dailyDone ? "چالش" : modeChip(dailyMode)}
             </div>
             <div
-              className={`mt-0.5 text-[9px] font-bold ${
+              className={`mt-0.5 text-[12px] font-bold leading-snug ${
                 dailyDone ? "text-secondary" : dailyUrgent ? "text-danger" : "text-coin"
               }`}
             >
@@ -1168,8 +1163,8 @@ function LobbyExtras({
             <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-primary/35 bg-primary/10 text-primary">
               ?
             </div>
-            <div className="text-[11px] font-black text-text">من کی‌ام؟</div>
-            <div className="mt-0.5 text-[9px] font-bold text-secondary">معما با سرنخ</div>
+            <div className="text-[13px] font-black text-text">من کی‌ام؟</div>
+            <div className="mt-0.5 text-[12px] font-bold leading-snug text-secondary">معما با سرنخ</div>
           </Link>
         )}
 
@@ -1182,8 +1177,8 @@ function LobbyExtras({
               <div className="h-full rounded-full bg-xp" style={{ width: `${pct}%` }} />
             </div>
           </div>
-          <div className="text-[11px] font-black text-text">مأموریت</div>
-          <div className="mt-0.5 text-[11px] font-bold tabular-nums text-secondary">
+          <div className="text-[13px] font-black text-text">مأموریت</div>
+          <div className="mt-0.5 text-[13px] font-black tabular-nums text-text">
             {mission ? `${faNum(mission.progress)} از ${faNum(mission.target)}` : "—"}
           </div>
         </Link>
@@ -1197,8 +1192,8 @@ function LobbyExtras({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/35 bg-primary/10 text-[12px] font-black text-primary">
             ?
           </span>
-          <span className="flex-1 text-[11px] font-black text-text">من کی‌ام؟</span>
-          <span className="text-[10px] font-bold text-secondary">معما با سرنخ ←</span>
+          <span className="flex-1 text-[13px] font-black text-text">من کی‌ام؟</span>
+          <span className="text-[12px] font-bold text-secondary">معما با سرنخ ←</span>
         </Link>
       ) : null}
 
@@ -1224,7 +1219,7 @@ function EmptyDuelsInvite({ emphasize }: { emphasize: boolean }) {
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-black text-text">دوئل بازی نداری</span>
-          <span className="block text-[11px] font-bold text-secondary">یک حریف پیدا کن و مسابقه را شروع کن</span>
+          <span className="block text-[12px] font-bold text-secondary">یک حریف پیدا کن و مسابقه را شروع کن</span>
         </span>
       </div>
       <span
@@ -1289,7 +1284,7 @@ function Week1SummaryCard({
   return (
     <section className="week1-teaser" aria-label="پاداش هفته اول">
       <div className="week1-teaser-emblem" aria-hidden>
-        ★
+        <StarIcon className="h-5 w-5" />
       </div>
       <div className="week1-teaser-body">
         <p className="week1-teaser-title">پاداش آماده‌ست</p>
@@ -1372,7 +1367,7 @@ function Week1CelebrateModal({
         aria-labelledby="week1-title"
       >
         <div className="week1-badge" aria-hidden>
-          ★
+          <StarIcon className="h-6 w-6" />
         </div>
         <h2 id="week1-title" className="week1-title">
           غنیمت هفته
@@ -1888,7 +1883,6 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
       {streakCelebrate && !showComeback ? (
         <StreakCheckInModal
           streak={streakCelebrate.streak}
-          streakBest={streakCelebrate.streakBest}
           reward={streakCelebrate.reward}
           onDismiss={() => setStreakCelebrate(null)}
         />

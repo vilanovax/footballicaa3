@@ -116,6 +116,33 @@ function Crown() {
   );
 }
 
+function stepHeightForRank(rank: number) {
+  if (rank === 1) return 84;
+  if (rank === 2) return 56;
+  return 44;
+}
+
+function EmptyPodiumStep({ rank, stepH }: { rank: number; stepH: number }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-end opacity-60">
+      <div className="mb-1.5 flex flex-col items-center">
+        <div className="h-3.5" />
+        <div className="mt-0.5 h-10 w-10 rounded-full border border-dashed border-border/70 bg-bg/35" />
+        <div className="mt-1 text-[12px] font-black text-secondary">خالی</div>
+        <div className="h-[14px]" />
+      </div>
+      <div
+        className="flex w-full flex-col items-center justify-start rounded-t-xl border border-b-0 border-dashed border-border/60 bg-bg/25 pt-1.5"
+        style={{ height: stepH }}
+      >
+        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-bg/50 text-[10px] font-black tabular-nums text-secondary">
+          {faNum(rank)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function PodiumStep({
   player,
   board,
@@ -152,13 +179,13 @@ function PodiumStep({
           }`}
         />
         <div
-          className={`mt-1 max-w-18 truncate text-center font-black text-text ${
-            isChamp ? "text-[11px]" : "text-[10px]"
+          className={`mt-1 max-w-20 truncate text-center font-black text-text ${
+            isChamp ? "text-[13px]" : "text-[12px]"
           }`}
         >
           {player.me ? "تو" : player.name}
         </div>
-        <div className={`tabular-nums font-black text-[10px] ${valueTone}`}>
+        <div className={`tabular-nums font-black text-[12px] ${valueTone}`}>
           {faNum(value)}
         </div>
       </div>
@@ -468,8 +495,12 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
     board === "rating" && meMeta ? nextLeagueGap(meMeta.rating) : null;
   const leaguePct = leagueGap?.pct ?? 100;
 
-  const podiumVisual = [podium[1], podium[0], podium[2]].filter(Boolean) as BoardRow[];
-  const stepHeights = [56, 84, 44];
+  const podiumSlots: Array<BoardRow | null> = [
+    podium[1] ?? null,
+    podium[0] ?? null,
+    podium[2] ?? null,
+  ];
+  const podiumSlotRanks = [2, 1, 3] as const;
   const showPodiumPrizes = board === "rating" || isWeeklyBoard(board);
 
   const selectBoard = (id: Board) => {
@@ -519,6 +550,9 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={icon} alt="" aria-hidden className="rank-board-tab-icon" />
+              <span className="rank-board-tab-label">
+                {id === "rating" ? "رنکد" : id === "special" ? "ویژه" : "تجربه"}
+              </span>
             </button>
           ))}
         </div>
@@ -546,14 +580,14 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       ) : null}
 
       {isWeeklyBoard(board) ? (
-        <p className="text-center text-[10px] font-bold text-secondary">{resetHint}</p>
+        <p className="text-center text-[12px] font-bold text-secondary">{resetHint}</p>
       ) : null}
 
       {error ? <p className="text-xs font-bold text-danger">{error}</p> : null}
 
       {showPodiumPrizes ? (
         <div className="rounded-xl border border-coin/35 bg-coin/10 px-3 py-2 text-center">
-          <p className="text-[10px] font-black text-coin">جایزه پایان هفته · سکو ۱ تا ۳</p>
+          <p className="text-[12px] font-black text-coin">جایزه پایان هفته · سکو ۱ تا ۳</p>
           <p
             className="mt-0.5 inline-flex items-center justify-center gap-1 text-[11px] font-bold tabular-nums text-text"
             aria-label={`سکه ${faNum(podiumCoins[0] ?? 100)}، ${faNum(podiumCoins[1] ?? 60)}، ${faNum(podiumCoins[2] ?? 40)}`}
@@ -562,7 +596,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             {faNum(podiumCoins[2] ?? 40)}
             <CoinIcon />
           </p>
-          <p className="mt-1 text-[9px] font-bold text-secondary">
+          <p className="mt-1 text-[11px] font-bold text-secondary">
             دوشنبه نیمه‌شب تهران خودکار واریز می‌شود
           </p>
         </div>
@@ -574,15 +608,21 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
       >
         <div className="pointer-events-none h-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,196,95,0.22),transparent_70%)]" />
         <div className="-mt-6 grid grid-cols-3 items-end gap-2 px-3">
-          {podiumVisual.length > 0 ? (
-            podiumVisual.map((player, i) => (
-              <PodiumStep
-                key={`${player.name}-${player.displayRank}-${i}`}
-                player={player}
-                board={board}
-                stepH={stepHeights[i] ?? 44}
-              />
-            ))
+          {podium[0] ? (
+            podiumSlots.map((player, i) => {
+              const slotRank = podiumSlotRanks[i] ?? 3;
+              const stepH = stepHeightForRank(player?.displayRank ?? slotRank);
+              return player ? (
+                <PodiumStep
+                  key={`${player.name}-${player.displayRank}-${i}`}
+                  player={player}
+                  board={board}
+                  stepH={stepH}
+                />
+              ) : (
+                <EmptyPodiumStep key={`empty-${slotRank}`} rank={slotRank} stepH={stepH} />
+              );
+            })
           ) : (
             <p className="col-span-3 mb-6 text-center text-xs font-bold text-secondary">
               هنوز بازیکنی در جدول نیست
@@ -701,11 +741,11 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
             <div className="min-w-0 flex-1">
               <p className="truncate text-[12px] font-black text-text">تو</p>
               {gapToNext > 0 ? (
-                <p className="text-[10px] font-bold text-secondary">
+                <p className="text-[12px] font-bold text-secondary">
                   {faNum(gapToNext)} تا نفر بالاتر
                 </p>
               ) : (
-                <p className="text-[10px] font-bold text-secondary">{me.league}</p>
+                <p className="text-[12px] font-bold text-secondary">{me.league}</p>
               )}
             </div>
             <p className="shrink-0 text-[13px] font-black tabular-nums text-primary">

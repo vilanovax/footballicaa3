@@ -401,12 +401,12 @@ function ActiveRow({
         <h3 className="min-w-0 flex-1 text-[12px] font-black leading-snug text-text">{title}</h3>
         {showBadge ? (
           <span
-            className={`mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 text-[9px] font-black ${badge!.className}`}
+            className={`mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 text-[11px] font-black ${badge!.className}`}
           >
             {badge!.label}
           </span>
         ) : null}
-        <span className="mt-0.5 shrink-0 rounded-md bg-bg/70 px-2 py-1 text-[12px] font-black text-text">
+        <span className="mt-0.5 shrink-0 rounded-md bg-bg/70 px-2 py-1 text-[13px] font-black text-text">
           <FaAmount value={faNum(mission.progress)} />
           <span className="mx-0.5">از</span>
           <FaAmount value={faNum(mission.target)} />

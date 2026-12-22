@@ -159,7 +159,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
 
       {showChrome ? (
         <header
-          className={`relative z-20 max-w-full shrink-0 overflow-x-hidden border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3.5 pt-3 ${
+          className={`relative z-20 max-w-full shrink-0 overflow-x-hidden border-b border-border/50 bg-linear-to-b from-[#0E1722] via-[#132030]/92 to-transparent px-3 pt-3 ${
             isSettings ? "pb-2" : "pb-2.5"
           }`}
         >
@@ -198,10 +198,10 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
           </div>
 
           {showHudStrip ? (
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <div className="hud-identity-row flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <Link
                 href="/prototype/profile"
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5"
                 aria-label={
                   showIdentity
                     ? `پروفایل ${player.displayName} · سطح ${faNum(player.level)} · ${player.leagueFa}`

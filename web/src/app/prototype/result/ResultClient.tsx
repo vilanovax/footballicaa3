@@ -1300,7 +1300,7 @@ export function ResultClient() {
                 {
                   key: "money",
                   label: "پول",
-                  icon: "$",
+                  icon: "money",
                   value: shownMoney,
                   tone: "text-money",
                   border: "border-money/50",

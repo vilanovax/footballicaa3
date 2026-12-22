@@ -264,6 +264,13 @@ button {
   background: #0a1018;
 }
 
+@media (max-width: 439px) {
+  .phone-shell {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
 @media (min-width: 440px) {
   .phone-shell {
     border-radius: 36px;
@@ -460,14 +467,10 @@ button {
 }
 
 .currency-icon.is-money {
-  display: grid;
-  place-items: center;
-  width: 0.92rem;
-  height: 0.92rem;
-  font-size: 0.92rem;
-  font-weight: 900;
-  line-height: 1;
-  color: currentColor;
+  display: block;
+  width: 1.18rem;
+  height: 0.82rem;
+  flex-shrink: 0;
 }
 
 .currency-icon.is-fan {
@@ -481,9 +484,8 @@ button {
 }
 
 .hud-money-icon {
-  width: 0.88rem;
-  height: 0.88rem;
-  font-size: 0.92rem;
+  width: 1.22rem;
+  height: 0.84rem;
 }
 
 .hud-fan-icon {
@@ -549,9 +551,8 @@ button {
 }
 
 .loot-glyph.is-money {
-  width: 1.15rem;
-  height: 1.15rem;
-  font-size: 1.12rem;
+  width: 1.42rem;
+  height: 0.98rem;
 }
 
 .loot-glyph.is-fan {
@@ -659,21 +660,30 @@ button {
   }
 }
 
+.game-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
 .streak-flame {
   display: grid;
   place-items: center;
-  margin: 0 auto 0.15rem;
-  width: 3.1rem;
-  height: 3.1rem;
-  border-radius: 1rem;
+  margin: 0 auto 0.2rem;
+  width: 4.35rem;
+  height: 4.35rem;
+  border-radius: 1.25rem;
   border: 1px solid rgba(255, 160, 80, 0.45);
   background:
     radial-gradient(circle at 50% 30%, rgba(255, 200, 100, 0.35), transparent 65%),
     rgba(8, 14, 18, 0.65);
-  font-size: 1.55rem;
   line-height: 1;
-  box-shadow: 0 0 22px rgba(255, 140, 66, 0.28);
+  box-shadow: 0 0 26px rgba(255, 140, 66, 0.32);
   animation: streakFlamePop 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.streak-flame .game-mark {
+  width: 2.35rem;
+  height: 2.35rem;
 }
 
 @keyframes streakFlamePop {
@@ -690,21 +700,13 @@ button {
   }
 }
 
-.streak-kicker {
-  margin: 0.45rem 0 0;
-  font-size: 0.7rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: #ffb06a;
-}
-
 .streak-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
   gap: 0.4rem;
-  margin: 0.25rem 0 0;
+  margin: 0.55rem 0 0;
   font-size: 1.05rem;
   font-weight: 900;
   line-height: 1;
@@ -737,10 +739,46 @@ button {
 }
 
 .streak-lead {
-  margin: 0.5rem 0 0;
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: rgba(180, 220, 200, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  margin: 0.7rem auto 0;
+  padding: 0.28rem 0.72rem 0.28rem 0.34rem;
+  border-radius: 999px;
+  border: 1px solid rgba(105, 221, 160, 0.5);
+  background:
+    linear-gradient(180deg, rgba(105, 221, 160, 0.2), rgba(105, 221, 160, 0.08));
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #d4ffe6;
+  box-shadow: 0 0 16px rgba(105, 221, 160, 0.16);
+  animation: streakLeadIn 380ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.streak-lead-mark {
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: #69dda0;
+  color: #0b1410;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 0 10px rgba(105, 221, 160, 0.45);
+}
+
+@keyframes streakLeadIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .streak-week {
@@ -863,13 +901,6 @@ button {
   color: rgba(190, 210, 200, 0.78);
 }
 
-.streak-best {
-  margin: 0.65rem 0 0;
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: rgba(168, 184, 202, 0.88);
-}
-
 .streak-cta {
   width: 100%;
   margin-top: 0.9rem;
@@ -880,6 +911,7 @@ button {
   .streak-card,
   .streak-flame,
   .streak-day-num,
+  .streak-lead,
   .streak-loot li,
   .streak-week-day.is-current .streak-week-orb {
     animation: none;
@@ -893,6 +925,7 @@ button {
 html.prefs-reduce-motion .streak-card,
 html.prefs-reduce-motion .streak-flame,
 html.prefs-reduce-motion .streak-day-num,
+html.prefs-reduce-motion .streak-lead,
 html.prefs-reduce-motion .streak-loot li,
 html.prefs-reduce-motion .streak-week-day.is-current .streak-week-orb {
   animation: none !important;
@@ -1930,16 +1963,17 @@ html.prefs-reduce-motion .week1-loot li {
 
 .play-lane-chevron {
   display: grid;
-  height: 1.65rem;
-  width: 1.65rem;
+  height: 1.9rem;
+  width: 1.9rem;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(105, 221, 160, 0.3);
-  background: rgba(105, 221, 160, 0.1);
-  font-size: 0.72rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(126, 240, 181, 0.78);
+  background: rgba(105, 221, 160, 0.32);
+  font-size: 1rem;
   font-weight: 900;
-  color: #69dda0;
+  color: #e7fff2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .play-capacity-inline {
@@ -1955,10 +1989,10 @@ html.prefs-reduce-motion .week1-loot li {
   border-radius: 999px;
   border: 1px solid rgba(61, 82, 107, 0.65);
   background: rgba(18, 28, 40, 0.55);
-  padding: 0.18rem 0.5rem;
-  font-size: 0.58rem;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  color: rgba(168, 184, 202, 0.92);
+  color: #c5d2e0;
   white-space: nowrap;
 }
 
@@ -1976,17 +2010,31 @@ html.prefs-reduce-motion .week1-loot li {
 .play-special-tile {
   display: flex;
   min-height: 3.4rem;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.15rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
   border-radius: 0.95rem;
   border: 1px solid rgba(145, 183, 237, 0.32);
   background:
     radial-gradient(circle at 0% 0%, rgba(145, 183, 237, 0.12), transparent 55%),
     rgba(18, 28, 40, 0.85);
-  padding: 0.55rem 0.7rem;
+  padding: 0.5rem 0.6rem;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: filter 0.12s ease;
+}
+
+.play-special-icon {
+  display: grid;
+  height: 1.85rem;
+  width: 1.85rem;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.play-special-icon .mode-icon {
+  width: 1.7rem;
+  height: 1.7rem;
 }
 
 .play-special-tile.is-ranked {
@@ -4180,6 +4228,15 @@ html.prefs-reduce-motion .week1-loot li {
 .arena-option-playable:not(:disabled) {
   animation: optionIdleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+.arena-option-playable:focus {
+  outline: none;
+}
+
+.arena-option-playable:focus-visible {
+  outline: 2px solid #91b7ed;
+  outline-offset: 2px;
+}
+
 .arena-option-playable:not(:disabled):hover {
   border-color: #69dda0;
   filter: brightness(1.06);
@@ -4224,6 +4281,50 @@ html.prefs-reduce-motion .week1-loot li {
 /* —— In-quiz question report —— */
 .report-q {
   width: 100%;
+}
+
+.report-q.is-compact {
+  width: 100%;
+}
+
+.report-q.is-compact:not(.is-open):not(.has-msg) {
+  height: 0;
+}
+
+.report-q.is-compact.has-msg {
+  margin-top: 0.55rem;
+}
+
+.report-q-flag {
+  position: absolute;
+  top: 0.55rem;
+  inset-inline-end: 0.55rem;
+  z-index: 2;
+  display: grid;
+  height: 2.15rem;
+  width: 2.15rem;
+  place-items: center;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(237, 139, 145, 0.42);
+  background: rgba(18, 28, 40, 0.82);
+  color: #f0b4b8;
+}
+
+.report-q-flag.is-open,
+.report-q-flag:hover {
+  border-color: rgba(237, 139, 145, 0.7);
+  background: rgba(237, 139, 145, 0.18);
+  color: #ffd4d7;
+}
+
+.report-q-flag.is-sent {
+  border-color: rgba(105, 221, 160, 0.4);
+  background: rgba(105, 221, 160, 0.12);
+  color: rgba(160, 230, 190, 0.95);
+}
+
+.report-q.is-compact.is-open {
+  margin-top: 0.7rem;
 }
 
 .report-q-bar {
@@ -5207,9 +5308,8 @@ html.prefs-reduce-motion .week1-loot li {
 }
 
 .result-loot-icon.is-art .currency-icon.is-money {
-  width: 1.55rem;
-  height: 1.55rem;
-  font-size: 1.35rem;
+  width: 1.7rem;
+  height: 1.18rem;
 }
 
 .result-loot-icon.is-art .currency-icon.is-fan {
@@ -5653,6 +5753,22 @@ html.prefs-reduce-motion .week1-loot li {
   background: linear-gradient(180deg, #243448 0%, #162130 100%);
   border: 1px solid #35465a;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.hud-wallet .hud-wallet-amount {
+  font-size: 1.0625rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+@media (max-width: 389px) {
+  .hud-identity-row > a {
+    flex-basis: 100%;
+  }
+
+  .hud-identity-row .hud-wallet {
+    margin-inline-start: auto;
+  }
 }
 
 .brand-logo {
@@ -7455,12 +7571,20 @@ html.prefs-reduce-motion .cat-power-fill {
 
 .rank-board-tab {
   display: grid;
-  min-height: 2.85rem;
-  min-width: 3.1rem;
+  min-height: 3.15rem;
+  min-width: 3.35rem;
   place-items: center;
+  gap: 0.05rem;
   border-radius: 0.55rem;
-  padding: 0.2rem 0.4rem;
+  padding: 0.18rem 0.35rem 0.22rem;
   opacity: 0.72;
+}
+
+.rank-board-tab-label {
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #d5e2ef;
 }
 
 .rank-board-tab.is-on {

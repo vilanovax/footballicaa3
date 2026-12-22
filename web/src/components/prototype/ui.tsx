@@ -156,7 +156,7 @@ export function WalletPills({
 
   return (
     <div className="contents">
-      <div className="hud-pill flex shrink-0 items-center gap-1 rounded-full px-1 py-0.5">
+      <div className="hud-pill hud-wallet flex shrink-0 items-center gap-0.5 rounded-full px-1 py-0.5">
         {WALLET.map((item) => {
           const selected = open === item.id;
           return (
@@ -166,18 +166,18 @@ export function WalletPills({
               aria-pressed={selected}
               aria-label={`${item.label} ${faNum(amounts[item.id])}. ${item.hint}`}
               onClick={() => setOpen(selected ? null : item.id)}
-              className={`flex min-h-8 min-w-0 items-center gap-0.5 rounded-full px-0.5 text-[12px] font-black ${item.amountClass} ${
+              className={`flex min-h-9 min-w-0 items-center gap-0.5 rounded-full px-0.5 font-black ${item.amountClass} ${
                 selected ? "bg-bg/70" : ""
               }`}
             >
               {item.icon}
-              <span className="num-fa">{faNum(amounts[item.id])}</span>
+              <span className="num-fa hud-wallet-amount">{faNum(amounts[item.id])}</span>
             </button>
           );
         })}
       </div>
       {active ? (
-        <p className="basis-full px-0.5 text-[10px] font-bold leading-snug text-secondary">
+        <p className="basis-full px-0.5 text-[12px] font-bold leading-snug text-secondary">
           <span className="text-text">{active.label}.</span> {active.hint}
         </p>
       ) : null}

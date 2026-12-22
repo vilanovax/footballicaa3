@@ -29,12 +29,17 @@ export function XpIcon({ className = "" }: IconProps) {
 
 export function MoneyIcon({ className = "" }: IconProps) {
   return (
-    <span
+    <svg
       aria-hidden
+      viewBox="0 0 32 22"
       className={`currency-icon is-money ${className}`}
     >
-      $
-    </span>
+      <rect x="1" y="2" width="30" height="18" rx="3.2" fill="#69dda0" />
+      <rect x="3.4" y="4.3" width="25.2" height="13.4" rx="2" fill="#143326" />
+      <circle cx="16" cy="11" r="4.1" fill="#69dda0" />
+      <circle cx="7.2" cy="11" r="1.15" fill="#9af0c2" />
+      <circle cx="24.8" cy="11" r="1.15" fill="#9af0c2" />
+    </svg>
   );
 }
 

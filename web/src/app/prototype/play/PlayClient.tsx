@@ -13,6 +13,7 @@ import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { demoPlayer, laterModes } from "@/lib/prototype-data";
 import type { PlayBootstrap } from "@/lib/player-bootstrap";
 import { DuelIcon, RankIcon, SoloIcon, TacticIcon } from "@/components/prototype/ModeIcon";
+import { InviteIcon } from "@/components/prototype/GameMarks";
 
 type DuelItem = {
   matchId: string;
@@ -291,7 +292,7 @@ function ResumeStrip({ turns }: { turns: DuelItem[] }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-black text-text">{mode}</span>
-        <span className="mt-0.5 block truncate text-[10px] font-bold text-secondary">
+        <span className="mt-0.5 block truncate text-[12px] font-bold text-secondary">
           {waitingOpp ? "در انتظار پیدا شدن حریف" : primary.opponentName}
           <span className="mx-1 text-border">·</span>
           <span className={`inline-flex items-center gap-1 ${urgent ? "text-danger" : ""}`}>
@@ -332,7 +333,7 @@ function ActiveMatchesInbox({
     <section aria-label="بازی‌های فعال" className="play-inbox space-y-2">
       <div className="flex items-baseline justify-between px-0.5">
         <h2 className="font-display text-sm font-black text-text">بازی‌های باز</h2>
-        <p className="text-[10px] font-bold text-secondary">
+        <p className="text-[12px] font-bold text-secondary">
           {list.length.toLocaleString("fa-IR")} فعال
         </p>
       </div>
@@ -358,7 +359,7 @@ function ActiveMatchesInbox({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-black ${
+                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-black ${
                         status === "turn"
                           ? "bg-danger/20 text-danger"
                           : "bg-rating/15 text-rating"
@@ -370,7 +371,7 @@ function ActiveMatchesInbox({
                       {duelModeLabel(d)}
                     </span>
                   </div>
-                  <div className="mt-0.5 truncate text-[10px] font-bold text-secondary">
+                  <div className="mt-0.5 truncate text-[12px] font-bold text-secondary">
                     {isWaitingOpponent(d.opponentName)
                       ? "در انتظار پیدا شدن حریف"
                       : d.opponentName}
@@ -424,7 +425,7 @@ function KickoffLanes({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[13px] font-black text-text">کاپ هفته</span>
-          <span className="block text-[10px] font-bold text-secondary">
+          <span className="block text-[12px] font-bold text-secondary">
             جدول هفته · بهترین تلاشت می‌ماند
           </span>
         </span>
@@ -448,7 +449,7 @@ function KickoffLanes({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">سولو</div>
-            <div className="text-[11px] font-bold text-secondary">بدون حریف · رکورد شخصی</div>
+            <div className="text-[13px] font-bold text-secondary">بدون حریف · رکورد شخصی</div>
           </div>
           <span className="play-lane-chevron" aria-hidden>
             ←
@@ -468,7 +469,7 @@ function KickoffLanes({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">با حریف</div>
-            <div className="text-[11px] font-bold text-secondary">
+            <div className="text-[13px] font-bold text-secondary">
               {duelLocked ? "ظرفیت پر · اول یک دوئل ببند" : "۱۰ سؤال · صف عمومی"}
             </div>
           </div>
@@ -492,7 +493,7 @@ function KickoffLanes({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">تاکتیک</div>
-            <div className="text-[11px] font-bold text-secondary">
+            <div className="text-[13px] font-bold text-secondary">
               {duelLocked ? "ظرفیت پر" : "انتخاب دسته · گل هر راند"}
             </div>
           </div>
@@ -516,7 +517,7 @@ function KickoffLanes({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-text">رتبه‌ای</div>
-            <div className="text-[11px] font-bold text-secondary">
+            <div className="text-[13px] font-bold text-secondary">
               {duelLocked ? "ظرفیت پر" : "کلاسیک · تأثیر روی رتبه"}
             </div>
           </div>
@@ -539,8 +540,13 @@ function KickoffLanes({
               if (duelLocked) e.preventDefault();
             }}
           >
-            <span className="text-[12px] font-black text-text">دربی دسته</span>
-            <span className="text-[10px] font-bold text-secondary">یک دسته قفل</span>
+            <span className="play-special-icon" aria-hidden>
+              <DuelIcon />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[12px] font-black text-text">دربی دسته</span>
+              <span className="block text-[12px] font-bold text-secondary">یک دسته قفل</span>
+            </span>
           </Link>
           <Link
             href="/prototype/arena?mode=tactical-ranked"
@@ -550,8 +556,13 @@ function KickoffLanes({
               if (duelLocked) e.preventDefault();
             }}
           >
-            <span className="text-[12px] font-black text-text">تاکتیک رنکد</span>
-            <span className="text-[10px] font-bold text-secondary">رتبه · گل هر راند</span>
+            <span className="play-special-icon" aria-hidden>
+              <TacticIcon />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[12px] font-black text-text">تاکتیک رنکد</span>
+              <span className="block text-[12px] font-bold text-secondary">رتبه · گل هر راند</span>
+            </span>
           </Link>
         </div>
 
@@ -563,10 +574,15 @@ function KickoffLanes({
               aria-expanded={inviteOpen}
               onClick={() => setInviteOpen((v) => !v)}
             >
-              <span>
-                <span className="block text-[12px] font-black text-text">دعوت دوست</span>
-                <span className="block text-[10px] font-bold text-secondary">
-                  {inviteOpen ? "مود را قفل کن · مهمان فقط join" : "میزبان مود را انتخاب می‌کند"}
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="play-special-icon text-rating" aria-hidden>
+                  <InviteIcon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[12px] font-black text-text">دعوت دوست</span>
+                  <span className="block text-[12px] font-bold text-secondary">
+                    {inviteOpen ? "مود را قفل کن · مهمان فقط join" : "میزبان مود را انتخاب می‌کند"}
+                  </span>
                 </span>
               </span>
               <span className="text-[10px] font-black text-primary">
@@ -578,7 +594,7 @@ function KickoffLanes({
                 {inviteRules.map((rule) => (
                   <Link key={rule.id} href={rule.href} className="play-invite-chip" role="listitem">
                     <span className="text-[12px] font-black text-text">{rule.title}</span>
-                    <span className="text-[10px] font-bold text-secondary">{rule.blurb}</span>
+                    <span className="text-[12px] font-bold text-secondary">{rule.blurb}</span>
                   </Link>
                 ))}
               </div>
@@ -614,7 +630,7 @@ function SpotlightModes({
     <section aria-label="چالش‌های سریع" className="space-y-2">
       <div className="flex items-baseline justify-between px-0.5">
         <h2 className="font-display text-sm font-black text-text">چالش‌های سریع</h2>
-        <p className="text-[10px] font-bold text-secondary">یک ضربه · بدون دوئل</p>
+        <p className="text-[12px] font-bold text-secondary">یک ضربه · بدون دوئل</p>
       </div>
 
       <div className="play-challenge-grid">
@@ -624,7 +640,7 @@ function SpotlightModes({
               <ModeGlyph id={m.icon} className="h-5 w-5" />
             </span>
             <span className="mt-1.5 text-[12px] font-black text-text">{m.title}</span>
-            <span className="text-[10px] font-bold leading-tight text-secondary">{m.blurb}</span>
+            <span className="text-[12px] font-bold leading-tight text-secondary">{m.blurb}</span>
           </Link>
         ))}
       </div>
@@ -643,7 +659,7 @@ function SpotlightModes({
                 <ModeGlyph id={m.icon} className="h-4 w-4" />
               </span>
               <span className="mt-2 text-[12px] font-black text-text">{m.title}</span>
-              <span className="text-[10px] font-bold text-secondary">{m.blurb}</span>
+              <span className="text-[12px] font-bold text-secondary">{m.blurb}</span>
             </Link>
           ))}
         </div>
@@ -670,7 +686,7 @@ function LobbyFooter() {
           {laterModes.map((mode) => (
             <div key={mode.id} className="play-locked-tile">
               <div className="text-[11px] font-black text-secondary">{mode.title}</div>
-              <div className="text-[10px] font-bold text-secondary/80">{mode.subtitle}</div>
+              <div className="text-[12px] font-bold text-secondary">{mode.subtitle}</div>
             </div>
           ))}
         </div>

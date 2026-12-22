@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { ReportQuestionButton } from "@/components/prototype/ReportQuestionButton";
+import { FlameIcon } from "@/components/prototype/GameMarks";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
 import { readPlayerPrefs } from "@/lib/player-prefs";
@@ -2922,7 +2923,7 @@ export function ArenaClient() {
 
   return (
     <div
-      className={`relative flex h-full min-h-0 flex-1 flex-col overflow-hidden ${shake ? "animate-shake" : ""}`}
+      className={`relative flex h-full min-h-0 flex-1 flex-col overflow-y-auto ${shake ? "animate-shake" : ""}`}
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.05]"
@@ -2978,13 +2979,17 @@ export function ArenaClient() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="arena-live-dot" aria-hidden />
-                <span className="text-[10px] font-black tracking-wide text-danger">زنده</span>
+                {isDuel ? (
+                  <>
+                    <span className="arena-live-dot" aria-hidden />
+                    <span className="text-[11px] font-black tracking-wide text-danger">زنده</span>
+                  </>
+                ) : null}
                 <span className={`rounded-md border px-1.5 py-0.5 ${modeMeta.accent}`}>
-                  <span className="text-[9px] font-black">{modeMeta.titleEn}</span>
+                  <span className="text-[11px] font-black">{modeMeta.titleFa}</span>
                 </span>
               </div>
-              <div className="mt-0.5 truncate text-[11px] font-extrabold text-secondary">
+              <div className="mt-0.5 truncate text-[12px] font-extrabold text-secondary">
                 <span className="text-text">
                   {isSpeed || isStreak || isMarathon
                     ? `سؤال ${(index + 1).toLocaleString("fa-IR")}${
@@ -3015,8 +3020,9 @@ export function ArenaClient() {
               {isHigher || isStreak ? (
                 <>
                   <span className="text-[9px] font-bold text-secondary">زنجیره</span>
-                  <span className="font-display text-xl leading-none tabular-nums text-danger">
-                    🔥{streak.toLocaleString("fa-IR")}
+                  <span className="inline-flex items-center gap-0.5 font-display text-xl leading-none tabular-nums text-danger">
+                    <FlameIcon className="h-4 w-4" />
+                    {streak.toLocaleString("fa-IR")}
                   </span>
                 </>
               ) : isPenalty ? (
@@ -3051,8 +3057,15 @@ export function ArenaClient() {
                 </>
               ) : (
                 <>
-                  <span className="text-[9px] font-bold text-secondary">
-                    {streak >= 2 ? `🔥${streak.toLocaleString("fa-IR")}` : "امتیاز"}
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-secondary">
+                    {streak >= 2 ? (
+                      <>
+                        <FlameIcon className="h-3 w-3" />
+                        {streak.toLocaleString("fa-IR")}
+                      </>
+                    ) : (
+                      "امتیاز"
+                    )}
                   </span>
                   <span className="font-display text-xl leading-none tabular-nums text-coin">
                     {score.toLocaleString("fa-IR")}
@@ -3124,7 +3137,13 @@ export function ArenaClient() {
           key={index}
           className="arena-jumbotron animate-q-in relative mb-2.5 shrink-0 px-3.5 py-4 text-center"
         >
-          <p className="text-[17px] font-black leading-[1.75] text-text drop-shadow-sm">{q.prompt}</p>
+          <ReportQuestionButton
+            questionId={q.id}
+            resetKey={`${q.id}-${index}`}
+            compact
+            onOpenChange={setReportOpen}
+          />
+          <p className="px-7 text-[17px] font-black leading-[1.75] text-text drop-shadow-sm">{q.prompt}</p>
           {isCareerQ && q.payload?.clubs?.length ? (
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
               {q.payload.clubs.map((club, i) => (
@@ -3254,7 +3273,7 @@ export function ArenaClient() {
                 type="button"
                 disabled={lifelineBusy || lifelines.eliminate < 1}
                 onClick={() => void useLifeline("eliminate")}
-                className="rounded-lg border border-rating/40 bg-rating/10 px-2.5 py-1.5 text-[10px] font-black text-rating disabled:opacity-40"
+                className="min-h-9 rounded-lg border border-rating/40 bg-rating/10 px-3 py-1.5 text-[12px] font-black text-rating disabled:opacity-40"
               >
                 حذف ۲ گزینه · {faNum(lifelines.eliminate)}
               </button>
@@ -3262,23 +3281,17 @@ export function ArenaClient() {
                 type="button"
                 disabled={lifelineBusy || lifelines.skip < 1}
                 onClick={() => void useLifeline("skip")}
-                className="rounded-lg border border-coin/40 bg-coin/10 px-2.5 py-1.5 text-[10px] font-black text-coin disabled:opacity-40"
+                className="min-h-9 rounded-lg border border-coin/40 bg-coin/10 px-3 py-1.5 text-[12px] font-black text-coin disabled:opacity-40"
               >
                 رد سؤال · {faNum(lifelines.skip)}
               </button>
             </div>
           ) : null}
-          <ReportQuestionButton
-            questionId={q.id}
-            resetKey={`${q.id}-${index}`}
-            className="mt-2"
-            onOpenChange={setReportOpen}
-          />
         </div>
 
         <div
           key={`opts-${index}`}
-          className="animate-q-in flex min-h-0 flex-1 flex-col gap-2"
+          className="animate-q-in flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-1"
           style={{ animationDelay: "40ms" }}
         >
           {q.options.map((opt, idx) => {
@@ -3287,7 +3300,7 @@ export function ArenaClient() {
               return (
                 <div
                   key={opt.key}
-                  className="arena-option arena-option-fill flex w-full flex-1 items-center gap-3 px-3.5 py-3 text-right opacity-35"
+                  className="arena-option arena-option-fill flex w-full items-center gap-3 px-3.5 py-3 text-right opacity-35"
                   aria-hidden
                 >
                   <span className="hex-badge hex-badge-lg shrink-0 border border-border/40 text-secondary">
@@ -3319,7 +3332,7 @@ export function ArenaClient() {
                 type="button"
                 disabled={locked}
                 onClick={() => void resolveAnswer(idx)}
-                className={`${cls} flex w-full flex-1 items-center gap-3 px-3.5 py-3 text-right`}
+                className={`${cls} flex w-full items-center gap-3 px-3.5 py-3 text-right`}
                 style={!locked ? { animationDelay: `${idx * 60}ms` } : undefined}
               >
                 <span

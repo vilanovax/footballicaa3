@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FlagIcon } from "@/components/prototype/GameMarks";
 import { QUESTION_REPORT_REASONS } from "@/lib/question-reports";
 
 type ReportQuestionButtonProps = {
@@ -10,6 +11,8 @@ type ReportQuestionButtonProps = {
   className?: string;
   /** Pause arena timer while the report sheet is open. */
   onOpenChange?: (open: boolean) => void;
+  /** Corner flag on the question card; the sheet still opens in flow. */
+  compact?: boolean;
 };
 
 /**
@@ -21,6 +24,7 @@ export function ReportQuestionButton({
   resetKey,
   className = "",
   onOpenChange,
+  compact = false,
 }: ReportQuestionButtonProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -78,13 +82,18 @@ export function ReportQuestionButton({
 
   const pickedMeta = QUESTION_REPORT_REASONS.find((r) => r.id === picked);
 
+  const triggerLabel = sent ? "گزارش شد" : open ? "بستن گزارش" : "گزارش سؤال";
+
   return (
-    <div className={`report-q ${className}`.trim()}>
+    <div
+      className={`report-q${compact ? " is-compact" : ""}${open ? " is-open" : ""}${sent ? " is-sent" : ""}${msg ? " has-msg" : ""} ${className}`.trim()}
+    >
       <div className="report-q-bar">
         <button
           type="button"
-          className={`report-q-trigger${open ? " is-open" : ""}${sent ? " is-sent" : ""}`}
+          className={`${compact ? "report-q-flag" : "report-q-trigger"}${open ? " is-open" : ""}${sent ? " is-sent" : ""}`}
           aria-expanded={open}
+          aria-label={triggerLabel}
           disabled={sent}
           onClick={() => {
             if (sent) return;
@@ -92,7 +101,19 @@ export function ReportQuestionButton({
             setPanelOpen(!open);
           }}
         >
-          {sent ? "گزارش شد" : open ? "بستن" : "گزارش سؤال"}
+          {compact ? (
+            sent ? (
+              "✓"
+            ) : (
+              <FlagIcon className="h-4 w-4" />
+            )
+          ) : sent ? (
+            "گزارش شد"
+          ) : open ? (
+            "بستن"
+          ) : (
+            "گزارش سؤال"
+          )}
         </button>
         {msg ? (
           <span
