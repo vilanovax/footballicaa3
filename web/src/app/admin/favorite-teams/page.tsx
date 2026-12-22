@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   AdminBadge,
   AdminButton,
@@ -52,6 +52,29 @@ function MoveArrow({ dir }: { dir: "up" | "down" }) {
   );
 }
 
+function GripIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" className="block" fill="currentColor">
+      <circle cx="5" cy="4" r="1.15" />
+      <circle cx="11" cy="4" r="1.15" />
+      <circle cx="5" cy="8" r="1.15" />
+      <circle cx="11" cy="8" r="1.15" />
+      <circle cx="5" cy="12" r="1.15" />
+      <circle cx="11" cy="12" r="1.15" />
+    </svg>
+  );
+}
+
+function placeTeam(list: Team[], fromId: string, toId: string) {
+  const from = list.findIndex((team) => team.id === fromId);
+  const to = list.findIndex((team) => team.id === toId);
+  if (from < 0 || to < 0 || from === to) return list;
+  const next = [...list];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved!);
+  return next;
+}
+
 function normalizeName(value: string) {
   return value
     .trim()
@@ -74,6 +97,12 @@ export default function AdminFavoriteTeamsPage() {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const dragIdRef = useRef<string | null>(null);
+  const overIdRef = useRef<string | null>(null);
+  const teamsRef = useRef(teams);
+  teamsRef.current = teams;
 
   const load = useCallback(async () => {
     try {
@@ -99,6 +128,28 @@ export default function AdminFavoriteTeamsPage() {
     const timer = window.setTimeout(() => setOk(""), 3500);
     return () => window.clearTimeout(timer);
   }, [ok]);
+
+  useEffect(() => {
+    if (!dragId) return;
+    function onMove(event: PointerEvent) {
+      if (!dragIdRef.current) return;
+      const next = rowIdFromPoint(event.clientX, event.clientY);
+      if (!next || next === overIdRef.current) return;
+      overIdRef.current = next;
+      setOverId(next);
+    }
+    function onUp() {
+      void onGripPointerUp();
+    }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [dragId]);
 
   useEffect(() => {
     if (!editingId) return;
@@ -175,6 +226,69 @@ export default function AdminFavoriteTeamsPage() {
     }
     const saved = await patchTeam(team.id, { titleFa: next }, "نام تیم به‌روز شد");
     if (saved) setEditingId(null);
+  }
+
+  function clearDrag() {
+    dragIdRef.current = null;
+    overIdRef.current = null;
+    setDragId(null);
+    setOverId(null);
+  }
+
+  function rowIdFromPoint(x: number, y: number) {
+    const node = document.elementFromPoint(x, y);
+    const row = node instanceof Element ? node.closest("[data-team-id]") : null;
+    return row?.getAttribute("data-team-id") ?? null;
+  }
+
+  function onGripPointerDown(event: ReactPointerEvent<HTMLButtonElement>, id: string) {
+    if (filtered || busyId || adding || editingId) return;
+    event.preventDefault();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* capture is optional; window listeners finish the drag */
+    }
+    dragIdRef.current = id;
+    overIdRef.current = id;
+    setDragId(id);
+    setOverId(id);
+  }
+
+  function onGripPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!dragIdRef.current) return;
+    const next = rowIdFromPoint(event.clientX, event.clientY);
+    if (!next || next === overIdRef.current) return;
+    overIdRef.current = next;
+    setOverId(next);
+  }
+
+  async function onGripPointerUp() {
+    const fromId = dragIdRef.current;
+    const toId = overIdRef.current;
+    clearDrag();
+    if (!fromId || !toId || fromId === toId || busyId) return;
+    const current = teamsRef.current;
+    const next = placeTeam(current, fromId, toId);
+    if (next === current) return;
+    const moveTo = next.findIndex((team) => team.id === fromId);
+    const title = current.find((team) => team.id === fromId)?.titleFa ?? "تیم";
+    setTeams(next);
+    setBusyId(fromId);
+    setError("");
+    setOk("");
+    try {
+      await mutate(API, {
+        method: "PATCH",
+        body: JSON.stringify({ id: fromId, moveTo }),
+      });
+      setOk(`«${title}» به جایگاه ${faNum(moveTo + 1)} رفت`);
+    } catch (err) {
+      setTeams(current);
+      setError(err instanceof Error ? err.message : "ترتیب ذخیره نشد");
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function removeTeam(team: Team) {
@@ -289,7 +403,7 @@ export default function AdminFavoriteTeamsPage() {
           </div>
         </div>
         <p className="px-0.5 text-[11px] font-bold leading-relaxed text-secondary">
-          ترتیب فهرست، ترتیب نمایش به بازیکن است. مخفی کردن، تیم را از انتخاب بازیکن برمی‌دارد.
+          ردیف را از دستگیره بکشید تا ترتیب نمایش به بازیکن عوض شود. فلش‌ها یک پله جابه‌جا می‌کنند. مخفی کردن، تیم را از انتخاب بازیکن برمی‌دارد.
           {filtered ? " برای جابه‌جایی ترتیب، جستجو و فیلتر را پاک کنید." : ""}
         </p>
       </div>
@@ -307,11 +421,29 @@ export default function AdminFavoriteTeamsPage() {
             return (
               <AdminListItem
                 key={team.id}
+                data-team-id={team.id}
                 first={team.id === visible[0]?.team.id}
                 className={`items-start gap-x-3 gap-y-2 py-2.5 transition hover:bg-white/[0.02] sm:items-center ${
                   busy ? "bg-primary/[0.04]" : ""
+                } ${dragId === team.id ? "bg-primary/10" : ""} ${
+                  overId === team.id && dragId && dragId !== team.id ? "bg-primary/[0.07] ring-1 ring-inset ring-primary/35" : ""
                 }`}
               >
+                <button
+                  type="button"
+                  disabled={!canReorder}
+                  aria-label={`جابه‌جایی ${team.titleFa}`}
+                  title={`جابه‌جایی ${team.titleFa}`}
+                  onPointerDown={(event) => onGripPointerDown(event, team.id)}
+                  onPointerMove={onGripPointerMove}
+                  onPointerUp={() => void onGripPointerUp()}
+                  onPointerCancel={clearDrag}
+                  className={`${rowBtn} min-w-8 touch-none border-border/50 px-0 text-secondary hover:border-primary/40 hover:text-primary ${
+                    canReorder ? "cursor-grab active:cursor-grabbing" : ""
+                  }`}
+                >
+                  <GripIcon />
+                </button>
                 <div className="flex h-8 w-7 shrink-0 items-center justify-center text-sm font-black tabular-nums text-secondary">
                   {faNum(index + 1)}
                 </div>
