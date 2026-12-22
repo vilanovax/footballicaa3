@@ -1427,7 +1427,7 @@ export async function joinOpenDuel(opts: {
   if (mystery) {
     const cfg = await loadGameConfig();
     if (!cfg.mysteryPlayerDuelEnabled) {
-      throw Object.assign(new Error("دوئل «من کی هستم؟» الان خاموش است"), { status: 403 });
+      throw Object.assign(new Error("دوئل «من کی‌ام؟» الان خاموش است"), { status: 403 });
     }
   }
   const candidates = await prisma.match.findMany({

@@ -169,7 +169,7 @@ export function mysteryDailyRotation(): DailyRotation {
     // DailyAttempt.template is required; mystery uses its own match hand.
     template: "CLASSIC_MCQ",
     mode: "mystery",
-    titleFa: "چالش امروز · من کی هستم؟",
+    titleFa: "چالش امروز · من کی‌ام؟",
     titleEn: "DAILY · MYSTERY",
     blurbFa: "۳ معما · سرنخ‌ها را باز کن و بازیکن را حدس بزن",
     questionCount: MYSTERY_PUZZLES_DAILY,

@@ -714,7 +714,7 @@ async function main() {
     },
     {
       code: "daily_mystery_1",
-      titleFa: "یک «من کی هستم؟» کامل کن",
+      titleFa: "یک «من کی‌ام؟» کامل کن",
       period: "daily",
       metric: "mystery_match",
       metricValue: 0,

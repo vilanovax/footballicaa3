@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Mystery Player («من کی هستم؟») smoke:
+ * Mystery Player («من کی‌ام؟») smoke:
  *  1) economy flags
  *  2) start solo match → first clue only
  *  3) search footballers (FA + alias)
@@ -675,7 +675,7 @@ async function main() {
         where: { code: "daily_mystery_1" },
         create: {
           code: "daily_mystery_1",
-          titleFa: "یک «من کی هستم؟» کامل کن",
+          titleFa: "یک «من کی‌ام؟» کامل کن",
           period: "daily",
           metric: "mystery_match",
           metricValue: 0,
@@ -687,7 +687,7 @@ async function main() {
         },
         update: {
           metric: "mystery_match",
-          titleFa: "یک «من کی هستم؟» کامل کن",
+          titleFa: "یک «من کی‌ام؟» کامل کن",
           isActive: true,
         },
       });

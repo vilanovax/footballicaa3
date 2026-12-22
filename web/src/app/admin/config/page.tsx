@@ -990,7 +990,7 @@ export default function AdminConfigPage() {
                 <ToggleCard
                   checked={Boolean(config.mysteryPlayerSoloEnabled)}
                   dirty={dirtyKeys.has("mysteryPlayerSoloEnabled")}
-                  title="من کی هستم؟ · سولو"
+                  title="من کی‌ام؟ · سولو"
                   subtitle="خاموش = مود از لیست سولو پنهان و API رد می‌شود"
                   tone="primary"
                   onChange={(v) => setConfig({ ...config, mysteryPlayerSoloEnabled: v })}
@@ -1005,7 +1005,7 @@ export default function AdminConfigPage() {
                 />
                 <div className="max-w-xs">
                   <NumField
-                    label="جریمه پاسخ اشتباه (من کی هستم؟)"
+                    label="جریمه پاسخ اشتباه (من کی‌ام؟)"
                     value={config.mysteryWrongPenalty ?? 5}
                     dirty={dirtyKeys.has("mysteryWrongPenalty")}
                     min={0}

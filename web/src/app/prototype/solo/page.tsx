@@ -206,7 +206,7 @@ const MODE_TILES: ModeTile[] = [
   {
     id: "mystery",
     href: "/prototype/mystery",
-    title: "من کی هستم؟",
+    title: "من کی‌ام؟",
     blurb: "سرنخ تدریجی",
     tone: "solo-mode-xp",
     icon: "mystery",

@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     if (mystery) {
       if (kind !== "FRIENDLY_DUEL" && kind !== "RANKED_DUEL") {
         return NextResponse.json(
-          { ok: false, error: "نوع دوئل من کی هستم؟ نامعتبر است" },
+          { ok: false, error: "نوع دوئل من کی‌ام؟ نامعتبر است" },
           { status: 400 },
         );
       }

@@ -528,7 +528,7 @@ export async function getAdminModeInventory(): Promise<{
     },
     {
       id: "mystery",
-      titleFa: "من کی هستم؟",
+      titleFa: "من کی‌ام؟",
       href: "/admin/mystery",
       published: mysteryPublished,
       total: mysteryTotal,

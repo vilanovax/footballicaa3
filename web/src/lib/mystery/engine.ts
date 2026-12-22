@@ -43,7 +43,7 @@ function pickRandom<T>(arr: T[], n: number): T[] {
 export async function assertMysterySoloEnabled() {
   const config = await getGameConfig();
   if (!config.mysteryPlayerSoloEnabled) {
-    throw Object.assign(new Error("مود «من کی هستم؟» الان خاموش است"), { status: 403 });
+    throw Object.assign(new Error("مود «من کی‌ام؟» الان خاموش است"), { status: 403 });
   }
   return config;
 }
@@ -51,7 +51,7 @@ export async function assertMysterySoloEnabled() {
 export async function assertMysteryDuelEnabled() {
   const config = await getGameConfig();
   if (!config.mysteryPlayerDuelEnabled) {
-    throw Object.assign(new Error("دوئل «من کی هستم؟» الان خاموش است"), { status: 403 });
+    throw Object.assign(new Error("دوئل «من کی‌ام؟» الان خاموش است"), { status: 403 });
   }
   return config;
 }

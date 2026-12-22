@@ -384,7 +384,7 @@ model GameConfig {
   ticTacToeEnabled          Boolean  @default(false)
   /** Solo Higher or Lower. Off hides the mode and rejects new runs. */
   higherLowerEnabled        Boolean  @default(true)
-  /** Mystery Player («من کی هستم؟») solo classic. */
+  /** Mystery Player («من کی‌ام؟») solo classic. */
   mysteryPlayerSoloEnabled  Boolean  @default(true)
   /** Mystery Player duel — keep off until duel engine ships. */
   /** Async sequential mystery duel (shared puzzles, independent seats). */

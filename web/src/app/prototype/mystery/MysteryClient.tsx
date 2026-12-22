@@ -450,7 +450,7 @@ export default function MysteryClient() {
   if (needsExplicitStart && !matchId && !loading) {
     return (
       <div className="space-y-4 pb-6">
-        <p className="text-[11px] font-bold text-primary">من کی هستم؟</p>
+        <p className="text-[11px] font-bold text-primary">من کی‌ام؟</p>
         <h1 className="text-2xl font-black text-text">فوتبالیست ناشناس</h1>
         <p className="text-[12px] font-bold leading-relaxed text-secondary">
           با سرنخ‌های تدریجی هویت بازیکن را حدس بزن. بازی فقط وقتی شروع می‌شود که سوت بزنی —
@@ -516,11 +516,11 @@ export default function MysteryClient() {
           : "پایان دوئل";
     const modeLabel = finished.duel
       ? finished.ranked
-        ? "من کی هستم؟ · رتبه‌ای"
-        : "من کی هستم؟ · دوئل"
+        ? "من کی‌ام؟ · رتبه‌ای"
+        : "من کی‌ام؟ · دوئل"
       : wantDaily || search.get("daily") === "1"
-        ? "من کی هستم؟ · چالش امروز"
-        : "من کی هستم؟";
+        ? "من کی‌ام؟ · چالش امروز"
+        : "من کی‌ام؟";
     const replayHref = finished.duel
       ? finished.ranked
         ? "/prototype/mystery?ranked=1"

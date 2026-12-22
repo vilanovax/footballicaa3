@@ -421,7 +421,7 @@ export default function AdminMysteryPage() {
   if (loading) {
     return (
       <div className="space-y-3">
-        <AdminPageHeader title="من کی هستم؟" subtitle="ساخت معما" />
+        <AdminPageHeader title="من کی‌ام؟" subtitle="ساخت معما" />
         <AdminSkeleton rows={4} />
       </div>
     );
@@ -430,7 +430,7 @@ export default function AdminMysteryPage() {
   return (
     <div className="space-y-3 pb-8">
       <AdminPageHeader
-        title="من کی هستم؟"
+        title="من کی‌ام؟"
         subtitle="فوتبالیست · ۵ سرنخ · انتشار"
         action={
           <div className="flex flex-wrap gap-1.5">

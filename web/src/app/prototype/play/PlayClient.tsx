@@ -230,7 +230,7 @@ function duelModeLabel(d: DuelItem) {
   if (tactical) return "تاکتیک";
   if (rival) return "دربی دسته";
   if (higher) return "بیشتر/کمتر";
-  if (mystery) return "من کی هستم؟";
+  if (mystery) return "من کی‌ام؟";
   if (ranked) return "رتبه‌ای";
   return "کلاسیک";
 }
@@ -264,7 +264,7 @@ const INVITE_RULES: { id: InviteRule; title: string; blurb: string; href: string
   },
   {
     id: "mystery-duel",
-    title: "من کی هستم؟",
+    title: "من کی‌ام؟",
     blurb: "۵ معما · صندلی مستقل",
     href: "/prototype/mystery?duel=1&private=1",
   },

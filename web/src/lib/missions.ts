@@ -318,7 +318,7 @@ function metricHint(metric: string, metricValue: number) {
     case "solo_score_ge":
       return "";
     case "mystery_match":
-      return "من کی هستم؟ کامل";
+      return "من کی‌ام؟ کامل";
     case "tactical_match":
       return "";
     case "category_correct":

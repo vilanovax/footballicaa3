@@ -47,7 +47,7 @@ const NAV_GROUPS: NavGroup[] = [
     id: "modes",
     label: "مودها",
     items: [
-      { href: "/admin/mystery", label: "من کی هستم؟" },
+      { href: "/admin/mystery", label: "من کی‌ام؟" },
       {
         href: "/admin/tic-tac-toe",
         label: "جدول XO",
