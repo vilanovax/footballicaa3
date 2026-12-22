@@ -103,7 +103,7 @@ export function ProfileEditSheet({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+        <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <div className="flex items-center gap-3 rounded-2xl border border-border/45 bg-bg/35 p-3">
             <PlayerAvatar name={displayName || "ف"} avatarKey={avatarKey} size="lg" />
             <div className="min-w-0 flex-1">
