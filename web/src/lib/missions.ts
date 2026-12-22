@@ -344,7 +344,7 @@ function metricHint(metric: string, metricValue: number) {
     case "duel_match":
       return "دوئل دوستانه یا رتبه‌ای";
     case "favorite_club":
-      return "از پروفایل یا آنبورد";
+      return "تیم محبوبت را انتخاب کن";
     case "return_day":
       return "روز بعد از ثبت‌نام برگرد";
     default:

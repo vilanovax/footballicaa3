@@ -4325,8 +4325,21 @@ html.prefs-reduce-motion .week1-loot li {
   color: rgba(160, 230, 190, 0.95);
 }
 
-.report-q.is-compact.is-open {
-  margin-top: 0.7rem;
+.report-q-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.report-q-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(2px);
 }
 
 .report-q-bar {
@@ -4377,20 +4390,26 @@ html.prefs-reduce-motion .week1-loot li {
 }
 
 .report-q-panel {
-  margin-top: 0.55rem;
-  border-radius: 0.95rem;
+  position: relative;
+  z-index: 1;
+  width: min(100%, 390px);
+  max-height: min(88dvh, 640px);
+  overflow-y: auto;
+  border-radius: 1.35rem 1.35rem 0 0;
   border: 1px solid rgba(237, 139, 145, 0.28);
+  border-bottom: 0;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(237, 139, 145, 0.12), transparent 55%),
-    rgba(10, 16, 24, 0.88);
-  padding: 0.7rem 0.65rem 0.75rem;
-  animation: reportPanelIn 160ms ease-out;
+    #101925;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+  animation: reportPanelIn 180ms ease-out;
 }
 
 @keyframes reportPanelIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -4398,27 +4417,56 @@ html.prefs-reduce-motion .week1-loot li {
   }
 }
 
+.report-q-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.report-q-sheet-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #e7f1ff;
+}
+
+.report-q-sheet-close {
+  flex-shrink: 0;
+  min-height: 2.25rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(120, 148, 172, 0.4);
+  background: rgba(18, 28, 40, 0.75);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: rgba(200, 214, 226, 0.92);
+}
+
 .report-q-lead {
-  margin: 0 0 0.5rem;
-  text-align: center;
-  font-size: 0.68rem;
+  margin: 0.3rem 0 0;
+  text-align: start;
+  font-size: 0.78rem;
   font-weight: 800;
+  line-height: 1.55;
   color: rgba(200, 214, 226, 0.88);
 }
 
 .report-q-reasons {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem;
+  justify-content: flex-start;
+  gap: 0.45rem;
 }
 
 .report-q-reason {
-  border-radius: 0.65rem;
+  min-height: 2.5rem;
+  border-radius: 0.75rem;
   border: 1px solid rgba(120, 148, 172, 0.35);
   background: rgba(18, 28, 40, 0.9);
-  padding: 0.35rem 0.55rem;
-  font-size: 0.62rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.82rem;
   font-weight: 900;
   color: rgba(200, 214, 226, 0.9);
   transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
@@ -4443,22 +4491,22 @@ html.prefs-reduce-motion .week1-loot li {
 .report-q-note {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  margin-top: 0.55rem;
-  font-size: 0.62rem;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: rgba(168, 196, 214, 0.85);
 }
 
 .report-q-note textarea {
   width: 100%;
-  resize: vertical;
-  min-height: 2.6rem;
-  border-radius: 0.7rem;
+  resize: none;
+  min-height: 4.4rem;
+  border-radius: 0.75rem;
   border: 1px solid rgba(105, 140, 170, 0.35);
   background: rgba(8, 14, 22, 0.85);
-  padding: 0.45rem 0.55rem;
-  font-size: 0.68rem;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: rgba(230, 238, 246, 0.95);
   outline: none;
@@ -4468,22 +4516,28 @@ html.prefs-reduce-motion .week1-loot li {
   border-color: rgba(105, 221, 160, 0.45);
 }
 
+.report-q-panel .report-q-msg {
+  display: block;
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+}
+
 .report-q-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: stretch;
-  gap: 0.4rem;
-  margin-top: 0.6rem;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
 }
 
 .report-q-cancel,
 .report-q-send {
   flex: 1 1 0;
-  min-height: 2.15rem;
-  border-radius: 0.7rem;
-  padding: 0.4rem 0.65rem;
-  font-size: 0.68rem;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.86rem;
   font-weight: 900;
 }
 
@@ -4501,6 +4555,12 @@ html.prefs-reduce-motion .week1-loot li {
 
 .report-q-send:disabled {
   opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-q-panel {
+    animation: none;
+  }
 }
 
 @keyframes optionIdleIn {

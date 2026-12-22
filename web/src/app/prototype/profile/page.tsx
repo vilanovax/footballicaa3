@@ -15,6 +15,7 @@ import {
 import ProfileCard from "@/components/farsify/profile-card";
 import { avatarSrcResolved } from "@/lib/avatars";
 import { sampleShowcaseBadges } from "@/lib/badges";
+import { POPULAR_FAVORITE_TEAMS } from "@/lib/onboarding-constants";
 import { leagueFromRating, leagueLabelFa } from "@/lib/league";
 import { faNum, faPercent, faRatio } from "@/lib/fa-num";
 import { DEFAULT_XP_PER_LEVEL, xpToNextLevel } from "@/lib/vault";
@@ -35,6 +36,7 @@ type ProfileUser = {
   coin: number;
   fan: number;
   money: number;
+  favoriteClubSlug: string | null;
 };
 
 type CategoryStat = {
@@ -71,6 +73,7 @@ export default function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
+  const [favoriteClubTitle, setFavoriteClubTitle] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -91,6 +94,7 @@ export default function ProfilePage() {
           coin: number;
           fan: number;
           money: number;
+          favoriteClubSlug?: string | null;
         };
         categoryStats?: CategoryStat[];
         clubBadges?: ClubBadge[];
@@ -120,9 +124,24 @@ export default function ProfilePage() {
         coin: u.coin,
         fan: u.fan,
         money: u.money,
+        favoriteClubSlug: u.favoriteClubSlug ?? null,
       });
       setCategoryStats(Array.isArray(data.categoryStats) ? data.categoryStats : []);
       setClubBadges(Array.isArray(data.clubBadges) ? data.clubBadges : []);
+      const slug = u.favoriteClubSlug ?? null;
+      const popular = slug
+        ? POPULAR_FAVORITE_TEAMS.find((t) => t.slug === slug)?.titleFa
+        : null;
+      setFavoriteClubTitle(popular ?? null);
+      if (slug && !popular) {
+        void fetch("/api/clubs?market=IR&locale=fa", { cache: "no-store" })
+          .then((clubRes) => clubRes.json())
+          .then((clubData: { clubs?: Array<{ slug: string; titleFa: string }> }) => {
+            const title = clubData.clubs?.find((c) => c.slug === slug)?.titleFa;
+            if (title) setFavoriteClubTitle(title);
+          })
+          .catch(() => undefined);
+      }
       setError("");
     } catch {
       setError("اتصال برقرار نشد");
@@ -340,6 +359,28 @@ export default function ProfilePage() {
       ) : null}
 
       <VaultPanel startCollapsed />
+
+      <section
+        aria-label="تیم محبوب"
+        className="rounded-2xl border border-border/55 bg-bg/40 px-3 py-2.5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-black text-text">تیم محبوب</p>
+            <p className="truncate text-[12px] font-bold text-secondary">
+              {view.favoriteClubSlug
+                ? (favoriteClubTitle ?? "تیم انتخاب‌شده")
+                : "هنوز تیمی انتخاب نشده"}
+            </p>
+          </div>
+          <Link
+            href="/prototype/favorite-team?next=/prototype/profile"
+            className="shrink-0 rounded-full border border-primary/45 bg-primary/20 px-3 py-1.5 text-[11px] font-black text-primary"
+          >
+            {view.favoriteClubSlug ? "تغییر" : "انتخاب تیم"}
+          </Link>
+        </div>
+      </section>
 
       <section
         aria-label="کارنامه و سطح"

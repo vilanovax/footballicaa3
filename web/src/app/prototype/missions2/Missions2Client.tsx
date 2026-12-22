@@ -82,7 +82,10 @@ const METRIC_PLAY: Record<string, { href: string; label: string }> = {
   category_correct: { href: "/prototype/arena?mode=solo", label: "سولو" },
   category_round_win: { href: "/prototype/arena?mode=tactical", label: "دوئل تاکتیک" },
   duel_match: { href: "/prototype/play", label: "دوئل" },
-  favorite_club: { href: "/prototype/onboarding?next=/prototype/missions2", label: "انتخاب تیم" },
+  favorite_club: {
+    href: "/prototype/favorite-team?next=/prototype/missions2",
+    label: "انتخاب تیم",
+  },
   return_day: { href: "/prototype/home2", label: "خانه" },
 };
 

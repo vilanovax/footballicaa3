@@ -70,6 +70,10 @@ export async function GET() {
   });
 
   const clubBadges = await listPlayerClubBadges(user.id);
+  const profile = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { favoriteClubSlug: true },
+  });
 
   return NextResponse.json({
     ok: true,
@@ -91,6 +95,7 @@ export async function GET() {
       soloBestScore: user.soloBestScore,
       league: leagueFromRating(user.ratingClassic),
       needsOnboarding: isPlaceholderDisplayName(user.displayName),
+      favoriteClubSlug: profile?.favoriteClubSlug ?? null,
     },
     categoryStats,
     clubBadges,
@@ -219,6 +224,7 @@ export async function PATCH(req: Request) {
         money: true,
         ratingClassic: true,
         soloBestScore: true,
+        favoriteClubSlug: true,
       },
     });
 

@@ -1529,7 +1529,7 @@ function StarterHome({
           </Link>
         ) : (
           <Link
-            href="/prototype/onboarding?next=/prototype/home2"
+            href="/prototype/favorite-team?next=/prototype/home2"
             className="mt-3 block text-center text-[11px] font-bold text-secondary"
           >
             انتخاب تیم محبوب (اختیاری)
