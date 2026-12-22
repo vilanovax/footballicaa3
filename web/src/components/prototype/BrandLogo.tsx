@@ -15,7 +15,8 @@ type BrandLogoProps = {
   priority?: boolean;
   /**
    * Show build version chip beside the mark.
-   * Default: only after mount in non-production (avoids hydration mismatch).
+   * Default: after mount in every environment, including production.
+   * Pass `false` to hide it (login).
    */
   showVersion?: boolean;
 };
@@ -41,17 +42,9 @@ export function BrandLogo({
     : `/brand/footballica-wordmark-md.png?v=${bust}`;
   const intrinsic = useLg ? { w: 286, h: 96 } : { w: 215, h: 72 };
 
-  const [devChip, setDevChip] = useState(false);
+  const [versionChipOn, setVersionChipOn] = useState(false);
   useEffect(() => {
-    if (showVersion === false) {
-      setDevChip(false);
-      return;
-    }
-    if (showVersion === true) {
-      setDevChip(true);
-      return;
-    }
-    setDevChip(process.env.NODE_ENV !== "production");
+    setVersionChipOn(showVersion !== false);
   }, [showVersion]);
 
   const mark = (
@@ -72,7 +65,7 @@ export function BrandLogo({
     </span>
   );
 
-  const versionChip = devChip ? (
+  const versionChip = versionChipOn ? (
     <span
       className={`brand-build ${NUM_FA_CLASS}`}
       title={`نسخه بیلد ${APP_VERSION}`}
@@ -95,7 +88,7 @@ export function BrandLogo({
     <Link
       href={href}
       className="inline-flex min-h-11 items-center"
-      aria-label={devChip ? `فوتبالیکا — خانه — نسخه ${APP_VERSION}` : "فوتبالیکا — خانه"}
+      aria-label={versionChipOn ? `فوتبالیکا — خانه — نسخه ${APP_VERSION}` : "فوتبالیکا — خانه"}
     >
       {cluster}
     </Link>

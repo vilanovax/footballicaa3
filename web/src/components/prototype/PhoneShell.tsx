@@ -168,7 +168,7 @@ function PhoneShellChrome({ children }: { children: ReactNode }) {
               showHudStrip ? "mb-2" : ""
             }`}
           >
-            <div className="min-w-0 flex-1 overflow-hidden">
+            <div className="min-w-0 flex-1 overflow-visible">
               <BrandLogo href="/prototype/home2" height={30} />
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
