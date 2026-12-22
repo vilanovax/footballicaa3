@@ -2668,7 +2668,7 @@ export function ArenaClient() {
             ];
 
     return (
-      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-y-auto">
         {kickFlash ? <div className="arena-kick-flash pointer-events-none absolute inset-0 z-40" /> : null}
 
         <div
@@ -2817,7 +2817,7 @@ export function ArenaClient() {
             </div>
           </div>
 
-          <div className="mt-auto shrink-0 space-y-1.5 pt-3">
+          <div className="mt-3 shrink-0 space-y-1.5">
             {deckError ? (
               <p
                 role="alert"

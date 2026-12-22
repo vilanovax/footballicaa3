@@ -566,13 +566,6 @@ function SoloPickerInner() {
             ))}
           </div>
         </div>
-
-        <Link
-          href={startHref()}
-          className="game-btn-emerald mt-3.5 inline-flex min-h-12 w-full items-center justify-center text-[15px]"
-        >
-          شروع سولو کلاسیک
-        </Link>
       </section>
 
       <section aria-label="مودهای سولو" className="solo-challenge-deck space-y-2.5">
