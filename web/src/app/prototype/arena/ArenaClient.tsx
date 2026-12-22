@@ -39,7 +39,6 @@ const TIME_PER_Q = 15;
 /** Brief hold after server grades — long enough to read, short enough for rhythm. */
 const ANSWER_REVEAL_MS = 650;
 const LETTERS = ["الف", "ب", "ج", "د"];
-const KEY_BY_INDEX = ["A", "B", "C", "D"] as const;
 
 type Phase = "rules" | "pick" | "playing" | "roundResult" | "exit" | "grid";
 
@@ -146,9 +145,10 @@ function TacticCatGlyph({ slug }: { slug: string }) {
   );
 }
 
-function indexOfKey(key: string) {
-  const i = KEY_BY_INDEX.indexOf(key as (typeof KEY_BY_INDEX)[number]);
-  return i >= 0 ? i : -1;
+/** Options keep their bank key after shuffle; the on-screen slot is not that key. */
+function indexOfKey(key: string, options: { key: string }[]) {
+  const want = key.toUpperCase();
+  return options.findIndex((opt) => opt.key.toUpperCase() === want);
 }
 
 export function ArenaClient() {
@@ -1494,7 +1494,8 @@ export function ArenaClient() {
     setCorrectIdx(null);
     setDeckError("");
 
-    const selectedKey = selectedIdx < 0 ? "TIMEOUT" : KEY_BY_INDEX[selectedIdx];
+    const selectedKey =
+      selectedIdx < 0 ? "TIMEOUT" : (q.options[selectedIdx]?.key ?? "").toUpperCase();
     const questionIndex = isTactical ? (q.serverIndex ?? q.index ?? index) : index;
     const isLastDeckQuestion = index + 1 >= deck.length;
     let isCorrect = false;
@@ -1533,7 +1534,7 @@ export function ArenaClient() {
     let nextLives = lives;
     if (localCorrect) {
       isCorrect = selectedKey !== "TIMEOUT" && selectedKey === localCorrect;
-      gradedCorrectIdx = indexOfKey(localCorrect);
+      gradedCorrectIdx = indexOfKey(localCorrect, q.options);
       setCorrectIdx(gradedCorrectIdx);
       paintedInstant = true;
 
@@ -1839,7 +1840,7 @@ export function ArenaClient() {
           }
         } else {
           isCorrect = Boolean(typed.isCorrect);
-          gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+          gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey, q.options) : null;
           if (typeof typed.score === "number") {
             runningScore = typed.score;
             setScore(typed.score);
@@ -1912,7 +1913,7 @@ export function ArenaClient() {
           return;
         }
         isCorrect = Boolean(typed.isCorrect);
-        gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+        gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey, q.options) : null;
         if (typeof typed.score === "number") {
           runningScore = typed.score;
           setScore(typed.score);
@@ -1996,7 +1997,7 @@ export function ArenaClient() {
         } else {
           if (!paintedInstant) {
             isCorrect = Boolean(typed.isCorrect);
-            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey, q.options) : null;
           }
           if (typeof typed.score === "number") {
             runningScore = typed.score;
@@ -2035,7 +2036,7 @@ export function ArenaClient() {
             }
           } else {
             isCorrect = Boolean(typed.isCorrect);
-            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey) : null;
+            gradedCorrectIdx = typed.correctKey ? indexOfKey(typed.correctKey, q.options) : null;
           }
         } else {
           void fetchJsonWithTimeout("/api/content/grade", {
