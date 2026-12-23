@@ -74,9 +74,13 @@ export function sanitizeKitSvg(raw: string): string {
     .replace(/javascript:/gi, "");
 }
 
-/** Kit shirts keep colors and stripes; printed club initials give the answer away. */
+/** Kit shirts and logo marks keep shape and color; printed initials give the answer away. */
 export function stripKitLetters(svg: string): string {
   return svg.replace(/<text\b[\s\S]*?<\/text>/gi, "");
+}
+
+export function stripVisualLetters(kind: string, svg: string): string {
+  return kind === "kit" || kind === "logo" ? stripKitLetters(svg) : svg;
 }
 
 export async function findPlayableQuestions(opts: {
@@ -171,14 +175,15 @@ export function primaryCategoryTitle(q: PlayableQuestion) {
   return q.categories[0]?.category.titleFa ?? "عمومی";
 }
 
-/** Kit prompts stay generic; colors, stripes, and club names are the giveaway. */
+/** Kit and logo prompts stay generic; colors, stripes, and club names are the giveaway. */
 export function playPrompt(q: PlayableQuestion) {
   if (q.template !== "VISUAL_ASSET" || !q.payload || typeof q.payload !== "object") {
     return q.promptFa;
   }
   const kind = (q.payload as { kind?: unknown }).kind;
-  if (kind !== "kit") return q.promptFa;
-  return "این پیراهن مال کدام باشگاه است؟";
+  if (kind === "kit") return "این پیراهن مال کدام باشگاه است؟";
+  if (kind === "logo") return "این لوگو مال کدام باشگاه است؟";
+  return q.promptFa;
 }
 
 /**
@@ -268,7 +273,7 @@ export function toClientQuestion(
     const includeSvg = opts?.includeSvg === true;
     const cleaned =
       includeSvg && typeof raw.svg === "string" ? sanitizeKitSvg(raw.svg) : "";
-    const svg = cleaned ? (kind === "kit" ? stripKitLetters(cleaned) : cleaned) : undefined;
+    const svg = cleaned ? stripVisualLetters(kind, cleaned) : undefined;
     payload = {
       kind,
       season: typeof raw.season === "string" ? raw.season : undefined,
