@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { faNum } from "@/lib/fa-num";
+import { InviteCodeTicket } from "@/components/prototype/InviteCodeTicket";
 import { CoinIcon, MoneyIcon, XpIcon } from "@/components/prototype/CurrencyIcon";
 import type {
   ClientMysteryPuzzleView,
@@ -40,6 +41,8 @@ export default function MysteryClient() {
   const wantDaily = search.get("daily") === "1";
 
   const [matchId, setMatchId] = useState<string | null>(resumeId);
+  const [inviteCode, setInviteCode] = useState("");
+  const [inviteHold, setInviteHold] = useState(false);
   const [duel, setDuel] = useState(wantDuel);
   const [ranked, setRanked] = useState(wantRanked);
   const [puzzle, setPuzzle] = useState<ClientMysteryPuzzleView | null>(null);
@@ -80,6 +83,8 @@ export default function MysteryClient() {
           won?: boolean | null;
           draw?: boolean;
           kind?: string;
+          isPrivate?: boolean;
+          inviteCode?: string | null;
         };
         if (res.status === 401) {
           router.push(
@@ -93,6 +98,15 @@ export default function MysteryClient() {
         setRanked(data.kind === "RANKED_DUEL");
         setPuzzle(data.puzzle ?? null);
         setTotalScore(data.totalScore ?? 0);
+        if (data.isPrivate && data.inviteCode) {
+          setInviteCode(data.inviteCode);
+          const untouched =
+            (data.puzzle?.index ?? 0) === 0 &&
+            (data.totalScore ?? 0) === 0 &&
+            (data.puzzle?.cluesRevealed ?? 1) <= 1 &&
+            (data.puzzle?.wrongGuesses ?? 0) === 0;
+          if (untouched) setInviteHold(true);
+        }
         if (data.waitingForOpponent) {
           router.replace(`/prototype/waiting?matchId=${data.matchId ?? resumeId}`);
           return;
@@ -197,6 +211,8 @@ export default function MysteryClient() {
             ok?: boolean;
             error?: string;
             matchId?: string;
+            inviteCode?: string | null;
+            isPrivate?: boolean;
           };
           if (res.status === 401) {
             router.push(`/prototype/login?next=${encodeURIComponent(loginNext)}`);
@@ -206,13 +222,19 @@ export default function MysteryClient() {
             throw new Error(data.error || "شروع دوئل ناموفق");
           }
           createdMatchId = data.matchId;
+          if (wantPrivate && data.inviteCode) {
+            setInviteCode(data.inviteCode);
+            setInviteHold(true);
+          }
         }
 
         setDuel(true);
         setRanked(wantRanked);
         setMatchId(createdMatchId);
         router.replace(
-          `/prototype/mystery?matchId=${createdMatchId}${wantRanked ? "&ranked=1" : ""}`,
+          `/prototype/mystery?matchId=${createdMatchId}${wantRanked ? "&ranked=1" : ""}${
+            wantPrivate ? "&private=1" : ""
+          }`,
         );
         const stateRes = await fetch(
           `/api/mystery/state?matchId=${encodeURIComponent(createdMatchId)}`,
@@ -223,6 +245,8 @@ export default function MysteryClient() {
           puzzle?: ClientMysteryPuzzleView | null;
           totalScore?: number;
           waitingForOpponent?: boolean;
+          isPrivate?: boolean;
+          inviteCode?: string | null;
         };
         if (!stateRes.ok || !stateData.ok) {
           throw new Error(stateData.error || "بارگذاری معما ناموفق");
@@ -230,6 +254,10 @@ export default function MysteryClient() {
         if (stateData.waitingForOpponent) {
           router.replace(`/prototype/waiting?matchId=${createdMatchId}`);
           return;
+        }
+        if (stateData.isPrivate && stateData.inviteCode) {
+          setInviteCode(stateData.inviteCode);
+          if (wantPrivate) setInviteHold(true);
         }
         setPuzzle(stateData.puzzle ?? null);
         setTotalScore(stateData.totalScore ?? 0);
@@ -498,6 +526,26 @@ export default function MysteryClient() {
     );
   }
 
+  if (inviteHold && inviteCode) {
+    return (
+      <div className="space-y-4 pb-6">
+        <p className="text-[11px] font-black text-coin">دعوت دوست</p>
+        <h1 className="text-2xl font-black text-text">کد را برای دوستت بفرست</h1>
+        <p className="text-[12px] font-bold leading-relaxed text-secondary">
+          دوستت با همین کد وارد می‌شود. بعد از کپی، بازی را شروع کن.
+        </p>
+        <InviteCodeTicket code={inviteCode} />
+        <button
+          type="button"
+          onClick={() => setInviteHold(false)}
+          className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center"
+        >
+          شروع بازی
+        </button>
+      </div>
+    );
+  }
+
   if (waitingOpp) {
     return (
       <div className="space-y-3 py-8 text-center">
@@ -698,6 +746,10 @@ export default function MysteryClient() {
           <span className="mystery-score-value">{faNum(totalScore)}</span>
         </div>
       </header>
+
+      {inviteCode ? (
+        <InviteCodeTicket compact code={inviteCode} />
+      ) : null}
 
       <p className="mystery-tip">هرچه زودتر بشناسی، امتیاز بیشتر</p>
 

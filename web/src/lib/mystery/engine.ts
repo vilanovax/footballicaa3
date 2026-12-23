@@ -272,6 +272,8 @@ type OwnedContext = {
     status: string;
     ruleVersion: string;
     questionCount: number;
+    isPrivate: boolean;
+    inviteCode: string | null;
   };
   hand: MysteryHand;
   player: MatchPlayer;
@@ -308,6 +310,8 @@ async function getOwnedHand(matchId: string, userId: string): Promise<OwnedConte
       status: match.status,
       ruleVersion: match.ruleVersion,
       questionCount: match.questionCount,
+      isPrivate: match.isPrivate,
+      inviteCode: match.inviteCode,
     },
     hand: match.mysteryHand,
     player,
@@ -350,6 +354,8 @@ export async function getMysteryState(opts: { matchId: string; userId: string })
     matchId: match.id,
     kind: match.kind,
     matchStatus: match.status,
+    isPrivate: match.isPrivate,
+    inviteCode: match.isPrivate ? match.inviteCode : null,
     duel,
     seat: player.seat,
     seatFinished: player.finished || progress.status === "COMPLETED",

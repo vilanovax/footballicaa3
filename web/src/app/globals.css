@@ -5585,6 +5585,45 @@ html.prefs-reduce-motion .week1-loot li {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
+.invite-code-strip {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(232, 196, 95, 0.38);
+  background: rgba(232, 196, 95, 0.08);
+  padding: 0.4rem 0.65rem;
+  text-align: start;
+}
+
+.invite-code-strip-label {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 900;
+  color: #e8c45f;
+}
+
+.invite-code-strip-code {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #f4f7fb;
+  user-select: text;
+}
+
+.invite-code-strip-action {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 900;
+  color: #69dda0;
+}
+
 .waiting-bot-bar {
   display: flex;
   align-items: center;
@@ -6635,8 +6674,13 @@ html.prefs-reduce-motion .week1-loot li {
 
 .missing-pitch {
   position: relative;
-  height: 256px;
+  display: flex;
+  min-height: 228px;
+  flex-direction: column-reverse;
+  justify-content: space-evenly;
+  gap: 5px;
   overflow: hidden;
+  padding: 12px 8px 14px;
   border-radius: 1.1rem;
   border: 1px solid rgba(105, 221, 160, 0.28);
   background:
@@ -6683,23 +6727,21 @@ html.prefs-reduce-motion .week1-loot li {
 }
 
 .missing-pitch-row {
-  position: absolute;
-  left: 10px;
-  right: 10px;
+  position: relative;
+  z-index: 1;
   display: flex;
+  align-items: flex-start;
   justify-content: space-evenly;
-  gap: 4px;
-  transform: translateY(-50%);
+  gap: 3px;
 }
 
 .missing-pitch-player {
   min-width: 0;
-  max-width: 72px;
   flex: 1 1 0;
   border-radius: 0.65rem;
   border: 1px solid rgba(8, 20, 14, 0.35);
   background: rgba(8, 18, 14, 0.72);
-  padding: 0.12rem 0.12rem 0.16rem;
+  padding: 0.14rem 0.16rem 0.18rem;
   text-align: center;
 }
 
@@ -6719,13 +6761,27 @@ html.prefs-reduce-motion .week1-loot li {
 
 .missing-pitch-name {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
   font-size: 11px;
   font-weight: 900;
   line-height: 1.2;
   color: #f4fff8;
+}
+
+.missing-pitch-row.is-dense {
+  gap: 2px;
+}
+
+.missing-pitch-row.is-dense .missing-pitch-player {
+  padding: 0.12rem 0.08rem 0.16rem;
+}
+
+.missing-pitch-row.is-dense .missing-pitch-name {
+  font-size: 10px;
+  line-height: 1.15;
 }
 
 .missing-pitch-player.is-blank .missing-pitch-name {

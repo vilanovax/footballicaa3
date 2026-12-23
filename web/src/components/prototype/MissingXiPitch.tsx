@@ -73,7 +73,7 @@ export function MissingXiPitch({
     .filter((band) => band.length > 0);
 
   return (
-    <div className="mt-3">
+    <div className="mt-2">
       <div className="mb-2 flex items-center justify-center gap-2 text-[12px] font-bold text-secondary">
         {teamName ? <span className="font-black text-money">{teamName}</span> : null}
         {formation ? (
@@ -85,10 +85,7 @@ export function MissingXiPitch({
         {bands.map((band, bandIndex) => (
           <div
             key={bandIndex}
-            className="missing-pitch-row"
-            style={{
-              top: `${82 - bandIndex * (66 / Math.max(bands.length - 1, 1))}%`,
-            }}
+            className={`missing-pitch-row${band.length >= 5 ? " is-dense" : ""}`}
           >
             {band.map(({ slot, index }) => {
               const blank = slot.name == null || index === blankIndex;
@@ -98,7 +95,9 @@ export function MissingXiPitch({
                   className={`missing-pitch-player${blank ? " is-blank" : ""}`}
                 >
                   <span className="missing-pitch-pos">{slot.pos}</span>
-                  <span className="missing-pitch-name">{blank ? "؟" : slot.name}</span>
+                  <span className="missing-pitch-name" dir="auto" title={blank ? undefined : slot.name ?? undefined}>
+                    {blank ? "؟" : slot.name}
+                  </span>
                 </div>
               );
             })}

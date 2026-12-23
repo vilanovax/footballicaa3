@@ -7,6 +7,7 @@ import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
 import { ReportQuestionButton } from "@/components/prototype/ReportQuestionButton";
 import { MissingXiPitch } from "@/components/prototype/MissingXiPitch";
+import { InviteCodeTicket } from "@/components/prototype/InviteCodeTicket";
 import { FlameIcon } from "@/components/prototype/GameMarks";
 import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { faNum } from "@/lib/fa-num";
@@ -40,7 +41,7 @@ const TIME_PER_Q = 15;
 const ANSWER_REVEAL_MS = 650;
 const LETTERS = ["الف", "ب", "ج", "د"];
 
-type Phase = "rules" | "pick" | "playing" | "roundResult" | "exit" | "grid";
+type Phase = "rules" | "invite" | "pick" | "playing" | "roundResult" | "exit" | "grid";
 
 type TacticRoundResult = {
   next: "pick" | "wait" | "done" | "play";
@@ -516,6 +517,9 @@ export function ArenaClient() {
 
   const [deck, setDeck] = useState<ArenaQuestion[]>([]);
   const [matchId, setMatchId] = useState<string | null>(null);
+  const [inviteCode, setInviteCode] = useState("");
+  const inviteBeginRef = useRef<(() => void) | null>(null);
+  const inviteClearedRef = useRef(false);
   const [deckError, setDeckError] = useState("");
   const [deckLoading, setDeckLoading] = useState(false);
   const [secondsPerQ, setSecondsPerQ] = useState(TIME_PER_Q);
@@ -588,6 +592,9 @@ export function ArenaClient() {
     if (!opts?.keepDeck) {
       setDeck([]);
       setMatchId(null);
+      setInviteCode("");
+      inviteBeginRef.current = null;
+      inviteClearedRef.current = false;
       setTotalQ(Q_COUNT);
       setSecondsPerQ(TIME_PER_Q);
       setTimerMode("question");
@@ -761,6 +768,17 @@ export function ArenaClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingMatchId, mode, isDuel, isTactical, isCategoryRival]);
 
+  function continueFromInvite() {
+    inviteClearedRef.current = true;
+    const begin = inviteBeginRef.current;
+    inviteBeginRef.current = null;
+    if (begin) {
+      begin();
+      return;
+    }
+    void startMatch();
+  }
+
   async function startMatch() {
     setDeckError("");
     setDeckLoading(true);
@@ -775,6 +793,7 @@ export function ArenaClient() {
       let startIndex = 0;
       let startScore = 0;
       let startCorrect = 0;
+      let hostInviteCode = "";
 
       if (isDaily) {
         const res = await fetch("/api/daily/start", {
@@ -943,7 +962,9 @@ export function ArenaClient() {
           categoryTitle?: string;
           waitingForOpponent?: boolean;
           canPlay?: boolean;
-          match?: { status?: string };
+          match?: { status?: string; inviteCode?: string | null; isPrivate?: boolean };
+          inviteCode?: string | null;
+          isPrivate?: boolean;
           score?: number;
           correctCount?: number;
         };
@@ -960,6 +981,12 @@ export function ArenaClient() {
         const land = (payload: TacticPayload) => {
           const id = payload.matchId || existingMatchId;
           if (id) setMatchId(id);
+          const privateMatch = Boolean(payload.isPrivate || payload.match?.isPrivate || wantPrivate);
+          const code = payload.inviteCode || payload.match?.inviteCode || "";
+          if (privateMatch && code) {
+            hostInviteCode = code;
+            setInviteCode(code);
+          }
           if (payload.roundLabel) setRoundLabel(payload.roundLabel);
           else if (payload.categoryTitle) setRoundLabel(`دربی · ${payload.categoryTitle}`);
           if (payload.step === "pick" || (payload.offers?.length && !payload.questions?.length)) {
@@ -1080,6 +1107,7 @@ export function ArenaClient() {
             step?: string;
             grid?: GridView | null;
             myTurns?: { isCorrect: boolean | null; answeredAt: string | null }[];
+            match?: { status?: string; inviteCode?: string | null; isPrivate?: boolean };
           };
 
           if (res.status === 401) {
@@ -1117,6 +1145,10 @@ export function ArenaClient() {
             setDeckError(data.error || "بارگذاری دوئل ناموفق");
             return;
           } else if ((data.step === "grid" || data.step === "wait") && data.grid) {
+            if (data.match?.isPrivate && data.match.inviteCode) {
+              hostInviteCode = data.match.inviteCode;
+              setInviteCode(data.match.inviteCode);
+            }
             setMatchId(existingMatchId);
             setGridView(data.grid);
             showGrid = true;
@@ -1129,6 +1161,10 @@ export function ArenaClient() {
           } else {
             setMatchId(existingMatchId);
             setDeck(data.questions);
+            if (data.match?.isPrivate && data.match.inviteCode) {
+              hostInviteCode = data.match.inviteCode;
+              setInviteCode(data.match.inviteCode);
+            }
             startIndex = data.nextIndex ?? 0;
             startScore = typeof data.score === "number" ? data.score : 0;
             startCorrect = (data.myTurns ?? []).filter((t) => t.isCorrect).length;
@@ -1204,6 +1240,7 @@ export function ArenaClient() {
               questions?: ArenaQuestion[];
               secondsPerQuestion?: number;
               questionCount?: number;
+              isPrivate?: boolean;
             };
             if (res.status === 401) {
               router.push("/prototype/login");
@@ -1215,6 +1252,10 @@ export function ArenaClient() {
             }
             setMatchId(data.matchId);
             setDeck(data.questions);
+            if (privateInvite && data.inviteCode) {
+              hostInviteCode = data.inviteCode;
+              setInviteCode(data.inviteCode);
+            }
             if (typeof data.questionCount === "number") setTotalQ(data.questionCount);
             const secs = data.secondsPerQuestion ?? (isHigherDuel ? 0 : TIME_PER_Q);
             setSecondsPerQ(secs);
@@ -1248,29 +1289,45 @@ export function ArenaClient() {
         setDeck(data.questions);
       }
 
-      if (showGrid) {
-        setPhase("grid");
-        return;
-      }
-      if ((isTactical || isCategoryRival) && !openPick && !tacticalReady) return;
-      if (openPick) {
-        setPhase("pick");
-        return;
-      }
+      const beginPlay = () => {
+        if (showGrid) {
+          setPhase("grid");
+          return;
+        }
+        if ((isTactical || isCategoryRival) && !openPick && !tacticalReady) return;
+        if (openPick) {
+          setPhase("pick");
+          return;
+        }
 
-      setKickFlash(true);
-      const kickGen = actionGenRef.current;
-      window.setTimeout(() => {
-        if (kickGen !== actionGenRef.current) return;
-        setKickFlash(false);
-        setPhase("playing");
-        setIndex(startIndex);
-        setScore(startScore);
-        setCorrectCount(startCorrect);
-        setStreak(0);
-        setAnswers([]);
-        clearAnswerPaint();
-      }, 280);
+        setKickFlash(true);
+        const kickGen = actionGenRef.current;
+        window.setTimeout(() => {
+          if (kickGen !== actionGenRef.current) return;
+          setKickFlash(false);
+          setPhase("playing");
+          setIndex(startIndex);
+          setScore(startScore);
+          setCorrectCount(startCorrect);
+          setStreak(0);
+          setAnswers([]);
+          clearAnswerPaint();
+        }, 280);
+      };
+
+      if (
+        wantPrivate &&
+        hostInviteCode &&
+        startIndex === 0 &&
+        !showGrid &&
+        !inviteClearedRef.current
+      ) {
+        setInviteCode(hostInviteCode);
+        inviteBeginRef.current = beginPlay;
+        setPhase("invite");
+        return;
+      }
+      beginPlay();
     } catch {
       setDeckError("اتصال به سرور برقرار نشد");
     } finally {
@@ -2431,6 +2488,56 @@ export function ArenaClient() {
     );
   }
 
+  if (phase === "invite") {
+    return (
+      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3">
+          <div className="mb-3 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => router.push("/prototype/play")}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-bg/80 text-sm font-black text-secondary active:scale-95"
+              aria-label="بازگشت"
+            >
+              ✕
+            </button>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-black text-coin">دعوت دوست</p>
+              <h1 className="font-display text-[26px] font-black leading-none text-text">
+                کد را برای دوستت بفرست
+              </h1>
+            </div>
+          </div>
+
+          <p className="mb-3 text-[12px] font-bold leading-relaxed text-secondary">
+            دوستت با همین کد وارد می‌شود. بعد از کپی، بازی را شروع کن.
+          </p>
+
+          <InviteCodeTicket code={inviteCode} />
+
+          {deckError ? (
+            <p
+              role="alert"
+              className="mt-3 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-center text-[12px] font-black text-danger"
+            >
+              {deckError}
+            </p>
+          ) : null}
+
+          <div className="mt-auto pt-4">
+            <EmeraldButton
+              onClick={() => continueFromInvite()}
+              className="home-cta-pulse inline-flex min-h-13 w-full items-center justify-center gap-2 text-base"
+            >
+              <PlayIcon />
+              شروع بازی
+            </EmeraldButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (phase === "pick") {
     const hotSlug = offers.reduce<{ slug: string; rate: number } | null>((best, offer) => {
       if (offer.attemptCount < 3) return best;
@@ -2472,6 +2579,10 @@ export function ArenaClient() {
                     : "لمس کارت = شروع راند · برد راند یک گل"}
               </p>
             </div>
+
+            {inviteCode ? (
+              <InviteCodeTicket compact code={inviteCode} />
+            ) : null}
 
             {roundBanner ? (
               <p className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-center text-xs font-black text-primary animate-fade-pop">
@@ -3101,6 +3212,10 @@ export function ArenaClient() {
               </div>
             )}
           </div>
+
+          {inviteCode ? (
+            <InviteCodeTicket compact code={inviteCode} />
+          ) : null}
 
           {!isHigher ? (
           <div className="mb-1.5 h-2 w-full overflow-hidden rounded-full bg-bg/90 shadow-inner">
