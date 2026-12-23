@@ -9,7 +9,11 @@ export {
   type QuestionReportReasonId,
 } from "@/lib/question-report-reasons";
 
-import { QUESTION_REPORT_REASONS, QUESTION_REPORT_REASON_IDS } from "@/lib/question-report-reasons";
+import {
+  QUESTION_REPORT_REASONS,
+  QUESTION_REPORT_REASON_IDS,
+  QUESTION_REPORT_STATUSES,
+} from "@/lib/question-report-reasons";
 
 const reportQuestionSelect = {
   id: true,
