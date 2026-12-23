@@ -11,7 +11,11 @@ import { periodKeyFor } from "@/lib/missions";
 import { soloRewards, loadBalanceConfig } from "@/lib/balance";
 import { getGameConfig } from "@/lib/game-config";
 import { startMysterySolo } from "@/lib/mystery/engine";
-import { MYSTERY_DAILY_RULE, MYSTERY_PUZZLES_DAILY } from "@/lib/mystery/types";
+import {
+  isMysteryDailyRule,
+  MYSTERY_DAILY_RULE,
+  MYSTERY_PUZZLES_DAILY,
+} from "@/lib/mystery/types";
 
 export type DailyRotation = {
   template: QuestionTemplate;
@@ -257,12 +261,95 @@ async function dailyRotationNow(dayKey: string): Promise<DailyRotation> {
   };
 }
 
+function dailyDoneError() {
+  return Object.assign(new Error("چالش امروز را تمام کردی · فردا برگرد"), {
+    status: 409,
+    code: "DAILY_DONE",
+  });
+}
+
+async function loadDailyMatch(userId: string, matchId: string) {
+  return prisma.match.findUnique({
+    where: { id: matchId },
+    include: {
+      turns: { where: { seat: 0 }, orderBy: { questionIndex: "asc" } },
+      players: { where: { userId, seat: 0 } },
+      mysteryHand: true,
+    },
+  });
+}
+
+function canResumeDailyMatch(
+  match: Awaited<ReturnType<typeof loadDailyMatch>>,
+  rotationMode: string,
+) {
+  if (!match || match.status !== "PLAYING") return false;
+  if (rotationMode === "mystery") return Boolean(match.mysteryHand);
+  return match.turns.length > 0;
+}
+
+/** A started daily stays one attempt even if its match can no longer be resumed. */
+async function closeStuckDailyAttempt(
+  userId: string,
+  attempt: { id: string; matchId: string | null; score: number; correctCount: number },
+) {
+  const match = attempt.matchId ? await loadDailyMatch(userId, attempt.matchId) : null;
+  if (match?.status === "PLAYING") {
+    try {
+      if (isMysteryDailyRule(match.ruleVersion) || match.mysteryHand) {
+        const { finishOpenMysterySolo } = await import("@/lib/mystery/engine");
+        await finishOpenMysterySolo({ matchId: match.id, userId });
+      } else {
+        const { finishSoloMatch } = await import("@/lib/solo-finish");
+        await finishSoloMatch({ userId, matchId: match.id });
+      }
+    } catch {
+      /* Closing the attempt below still blocks a second run. */
+    }
+  }
+
+  const fresh = await prisma.dailyAttempt.findUnique({ where: { id: attempt.id } });
+  if (fresh?.status === "COMPLETED") return fresh;
+
+  const score = match?.players[0]?.score ?? attempt.score ?? 0;
+  const correctCount = match
+    ? match.turns.filter((turn) => turn.isCorrect).length
+    : (attempt.correctCount ?? 0);
+  if (attempt.matchId) {
+    await completeDailyAttempt({
+      userId,
+      matchId: attempt.matchId,
+      score,
+      correctCount,
+    });
+  }
+
+  const again = await prisma.dailyAttempt.findUnique({ where: { id: attempt.id } });
+  if (again?.status === "COMPLETED") return again;
+  return prisma.dailyAttempt.update({
+    where: { id: attempt.id },
+    data: {
+      status: "COMPLETED",
+      score,
+      correctCount,
+      completedAt: new Date(),
+    },
+  });
+}
+
 export async function getDailyStatus(userId: string) {
   const dayKey = tehranDayKey();
   const rotation = await dailyRotationNow(dayKey);
-  const attempt = await prisma.dailyAttempt.findUnique({
+  let attempt = await prisma.dailyAttempt.findUnique({
     where: { userId_dayKey: { userId, dayKey } },
   });
+
+  if (attempt?.status === "PLAYING") {
+    const match = attempt.matchId ? await loadDailyMatch(userId, attempt.matchId) : null;
+    if (!canResumeDailyMatch(match, rotation.mode)) {
+      attempt = await closeStuckDailyAttempt(userId, attempt);
+    }
+  }
 
   return {
     dayKey,
@@ -311,41 +398,26 @@ export async function startDailyChallenge(
   });
 
   if (existing?.status === "COMPLETED") {
-    throw Object.assign(new Error("چالش امروز را تمام کردی · فردا برگرد"), {
-      status: 409,
-      code: "DAILY_DONE",
-    });
+    throw dailyDoneError();
   }
 
-  if (existing?.status === "PLAYING" && existing.matchId) {
-    const match = await prisma.match.findUnique({
-      where: { id: existing.matchId },
-      include: {
-        turns: { where: { seat: 0 }, orderBy: { questionIndex: "asc" } },
-        players: { where: { userId, seat: 0 } },
-        mysteryHand: true,
-      },
-    });
-    if (
-      rotation.mode === "mystery" &&
-      match &&
-      match.status === "PLAYING" &&
-      match.mysteryHand
-    ) {
-      return {
-        resumed: true as const,
-        dayKey,
-        rotation,
-        matchId: match.id,
-        questionCount: match.questionCount,
-        secondsPerQuestion: 0,
-        nextIndex: 0,
-        score: match.players[0]?.score ?? 0,
-        questions: [] as ReturnType<typeof toClientQuestion>[],
-        playPath: `/prototype/mystery?matchId=${match.id}&daily=1`,
-      };
-    }
-    if (match && match.status === "PLAYING" && match.turns.length) {
+  if (existing?.status === "PLAYING") {
+    const match = existing.matchId ? await loadDailyMatch(userId, existing.matchId) : null;
+    if (canResumeDailyMatch(match, rotation.mode) && match) {
+      if (rotation.mode === "mystery") {
+        return {
+          resumed: true as const,
+          dayKey,
+          rotation,
+          matchId: match.id,
+          questionCount: match.questionCount,
+          secondsPerQuestion: 0,
+          nextIndex: 0,
+          score: match.players[0]?.score ?? 0,
+          questions: [] as ReturnType<typeof toClientQuestion>[],
+          playPath: `/prototype/mystery?matchId=${match.id}&daily=1`,
+        };
+      }
       const playable = await loadQuestionsByIds(match.turns.map((t) => t.questionId));
       const answered = match.turns.filter((t) => t.answeredAt).length;
       return {
@@ -363,6 +435,8 @@ export async function startDailyChallenge(
         playPath: null as string | null,
       };
     }
+    await closeStuckDailyAttempt(userId, existing);
+    throw dailyDoneError();
   }
 
   if (rotation.mode === "mystery") {
@@ -520,14 +594,20 @@ export async function completeDailyAttempt(opts: {
   });
 }
 
-/** Daily loot uses solo formula + flat bonus. */
+/**
+ * Daily loot is the solo formula plus a flat bonus, paid only after at least
+ * one correct answer. Fans stay a ranked-duel reward.
+ */
 export async function dailyRewardBundle(correctCount: number) {
+  if (correctCount <= 0) {
+    return { xp: 0, coin: 0, money: 0, fan: 0 };
+  }
   const balance = await loadBalanceConfig();
   const base = soloRewards(correctCount, balance);
   return {
     xp: base.xp + 30,
     coin: base.coin + 8,
     money: base.money + 50,
-    fan: 8,
+    fan: 0,
   };
 }

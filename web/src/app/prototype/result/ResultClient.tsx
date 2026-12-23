@@ -113,6 +113,41 @@ type MissionChip = {
   claimed: boolean;
 };
 
+type ServerMatchResult = {
+  ok?: boolean;
+  error?: string;
+  matchId?: string;
+  kind?: string;
+  status?: string;
+  mode?: string;
+  club?: boolean;
+  categorySlug?: string | null;
+  clubTitleFa?: string | null;
+  score?: number;
+  correctCount?: number;
+  total?: number;
+  rewards?: { xp?: number; coin?: number; money?: number; fan?: number } | null;
+  recordUpdated?: boolean;
+  best?: number | null;
+  elo?: { before: number; delta: number; after: number } | null;
+  clubPath?: {
+    khan: number;
+    correctCount: number;
+    attemptCount: number;
+    wrongCount: number;
+    maxWrongs?: number;
+    livesLeft?: number;
+    clearedKhans: number;
+    currentKhan: number;
+    completed: boolean;
+    clearedThisRun: boolean;
+    clubTitleFa?: string | null;
+    newlyUnlocked: { code: string; titleFa: string; khan: number }[];
+    prizeBadge?: { code: string; titleFa: string; khan: number } | null;
+    nextBadge?: { code: string; titleFa: string; khan: number } | null;
+  } | null;
+};
+
 type DuelResultState = {
   ok?: boolean;
   match?: { status: string; kind: string; isBotMatch: boolean; ruleVersion?: string };
@@ -138,39 +173,19 @@ type DuelResultState = {
 export function ResultClient() {
   const params = useSearchParams();
   const { player: livePlayer, refresh: refreshLivePlayer } = useLivePlayer();
-  const mode = params.get("mode") ?? "solo";
   const matchId = params.get("matchId");
-  const clubMode = params.get("club") === "1";
-  const clubSlug = params.get("cat");
-  const clubTitleParam = params.get("clubTitle");
-  const scoreRaw = params.get("score");
-  const correctRaw = params.get("correct");
-  const totalRaw = params.get("total");
-  // Never invent demo totals — empty /result must not look like a finished match.
-  const orphanResult = !matchId && scoreRaw == null && correctRaw == null;
-  const scoreParam = scoreRaw != null && Number.isFinite(Number(scoreRaw)) ? Number(scoreRaw) : 0;
-  const correctParam =
-    correctRaw != null && Number.isFinite(Number(correctRaw)) ? Number(correctRaw) : 0;
-  const bestParam = params.get("best");
-  const newRecordParam = params.get("newRecord") === "1";
-  const total =
-    totalRaw != null && Number.isFinite(Number(totalRaw)) ? Number(totalRaw) : 0;
-  const eloBeforeParam = params.get("eloBefore");
-  const eloDeltaParam = params.get("eloDelta");
-  const eloAfterParam = params.get("eloAfter");
-  const rxp = params.get("rxp");
-  const rcoin = params.get("rcoin");
-  const rmoney = params.get("rmoney");
-  const rfan = params.get("rfan");
-  const queryRewards =
-    rxp != null || rcoin != null || rmoney != null || rfan != null
-      ? {
-          xp: Number(rxp) || 0,
-          coin: Number(rcoin) || 0,
-          money: Number(rmoney) || 0,
-          fan: Number(rfan) || 0,
-        }
-      : null;
+  // Score, accuracy, and loot come from the finished match, never from the URL.
+  const orphanResult = !matchId;
+
+  const [board, setBoard] = useState<ServerMatchResult | null>(null);
+  const [resultError, setResultError] = useState<string | null>(null);
+  const mode = board?.mode ?? "solo";
+  const clubMode = Boolean(board?.club);
+  const clubSlug = board?.categorySlug ?? null;
+  const clubTitleParam = board?.clubTitleFa ?? null;
+  const bestParam = board?.best != null ? String(board.best) : null;
+  const newRecordParam = Boolean(board?.recordUpdated);
+  const total = typeof board?.total === "number" ? board.total : 0;
 
   const [duel, setDuel] = useState<DuelResultState | null>(null);
   const [missionChips, setMissionChips] = useState<MissionChip[]>([]);
@@ -179,7 +194,7 @@ export function ResultClient() {
     coin: number;
     money: number;
     fan: number;
-  } | null>(queryRewards);
+  } | null>(null);
   const [clubUnlocks, setClubUnlocks] = useState<
     { code: string; titleFa: string; khan: number }[]
   >([]);
@@ -215,100 +230,75 @@ export function ResultClient() {
   }, [refreshLivePlayer, matchId]);
 
   useEffect(() => {
-    if (queryRewards || !matchId) return;
-    try {
-      const raw = sessionStorage.getItem(`footballica:soloRewards:${matchId}`);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as {
-        xp?: number;
-        coin?: number;
-        money?: number;
-        fan?: number;
-      };
-      setServerRewards({
-        xp: Number(parsed.xp) || 0,
-        coin: Number(parsed.coin) || 0,
-        money: Number(parsed.money) || 0,
-        fan: Number(parsed.fan) || 0,
+    if (!matchId) return;
+    let cancelled = false;
+    const applyClub = (cp: NonNullable<ServerMatchResult["clubPath"]>) => {
+      const maxWrongs = Math.max(1, cp.maxWrongs ?? 3);
+      const wrong = cp.wrongCount;
+      setClubLifetime({
+        correct: cp.correctCount,
+        attempt: cp.attemptCount,
+        wrong,
+        maxWrongs,
+        livesLeft:
+          typeof cp.livesLeft === "number"
+            ? cp.livesLeft
+            : Math.max(0, maxWrongs - wrong),
+        clearedKhans: cp.clearedKhans,
+        currentKhan: cp.currentKhan,
+        completed: cp.completed,
+        clearedThisRun: cp.clearedThisRun,
+        khan: cp.khan,
+        clubTitleFa: cp.clubTitleFa ?? null,
+        prizeBadge: cp.prizeBadge ?? null,
+        nextBadge: cp.nextBadge ?? null,
       });
-    } catch {
-      /* ignore */
-    }
-  }, [matchId, queryRewards]);
-
-  useEffect(() => {
-    // Solo-like modes: real rewards from /api/solo/complete (never invent 50/7/130).
-    const soloLike =
-      mode === "solo" ||
-      clubMode ||
-      mode === "daily" ||
-      mode === "career" ||
-      mode === "higher" ||
-      mode === "missing" ||
-      mode === "kit" ||
-      mode === "logo" ||
-      mode === "silhouette" ||
-      mode === "stadium" ||
-      mode === "speed" ||
-      mode === "survival" ||
-      mode === "streak" ||
-      mode === "marathon" ||
-      mode === "penalty" ||
-      mode === "practice" ||
-      mode === "weekly-cup";
-    if (!matchId || !soloLike) return;
-    const id = window.setTimeout(() => {
-      void (async () => {
-        try {
-          const { res, data } = await completeSoloMatchClient(matchId);
-          if (!res.ok || !data.ok) return;
-          if (data.rewards && typeof data.rewards === "object") {
-            setServerRewards({
-              xp: Number(data.rewards.xp) || 0,
-              coin: Number(data.rewards.coin) || 0,
-              money: Number(data.rewards.money) || 0,
-              fan: Number(data.rewards.fan) || 0,
-            });
-          } else if (data.alreadyDone) {
-            // Keep query/session seed if /answer already granted; don't flash zeros.
-            setServerRewards((prev) => prev ?? { xp: 0, coin: 0, money: 0, fan: 0 });
-          }
-          if (clubMode && data.clubPath) {
-            const cp = data.clubPath;
-            const maxWrongs = Math.max(1, cp.maxWrongs ?? 3);
-            const wrong = cp.wrongCount;
-            setClubLifetime({
-              correct: cp.correctCount,
-              attempt: cp.attemptCount,
-              wrong,
-              maxWrongs,
-              livesLeft:
-                typeof cp.livesLeft === "number"
-                  ? cp.livesLeft
-                  : Math.max(0, maxWrongs - wrong),
-              clearedKhans: cp.clearedKhans,
-              currentKhan: cp.currentKhan,
-              completed: cp.completed,
-              clearedThisRun: cp.clearedThisRun,
-              khan: cp.khan,
-              clubTitleFa: cp.clubTitleFa ?? null,
-              prizeBadge: cp.prizeBadge ?? null,
-              nextBadge: cp.nextBadge ?? null,
-            });
-            setClubUnlocks(cp.newlyUnlocked ?? []);
-          }
-        } catch {
-          /* ignore */
+      setClubUnlocks(cp.newlyUnlocked ?? []);
+    };
+    void (async () => {
+      try {
+        const read = async () => {
+          const res = await fetch(
+            `/api/match/result?matchId=${encodeURIComponent(matchId)}`,
+          );
+          const data = (await res.json().catch(() => ({}))) as ServerMatchResult;
+          return { res, data };
+        };
+        let { res, data } = await read();
+        if (res.ok && data.ok && data.kind === "SOLO" && data.status === "PLAYING") {
+          await completeSoloMatchClient(matchId);
+          ({ res, data } = await read());
         }
-      })();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, [clubMode, matchId, mode]);
+        if (cancelled) return;
+        if (!res.ok || !data.ok) {
+          setResultError(data.error || "نتیجه خوانده نشد");
+          return;
+        }
+        setBoard(data);
+        setResultError(null);
+        if (data.rewards && typeof data.rewards === "object") {
+          setServerRewards({
+            xp: Number(data.rewards.xp) || 0,
+            coin: Number(data.rewards.coin) || 0,
+            money: Number(data.rewards.money) || 0,
+            fan: Number(data.rewards.fan) || 0,
+          });
+        } else {
+          setServerRewards({ xp: 0, coin: 0, money: 0, fan: 0 });
+        }
+        if (data.clubPath) applyClub(data.clubPath);
+      } catch {
+        if (!cancelled) setResultError("اتصال به سرور برقرار نشد");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [matchId]);
 
-  // Solo / content / vision matches are MatchKind.SOLO — /api/duel/[id] 404s them.
-  // Query params already carry score/correct/total for those modes.
+  // Opponent, waiting state, and tactical rounds still come from the duel snapshot.
   useEffect(() => {
-    if (!matchId || (!ranked && !friendly && !tactical)) return;
+    if (!matchId) return;
     const id = window.setTimeout(() => {
       void (async () => {
         try {
@@ -317,12 +307,12 @@ export function ResultClient() {
           const data = (await res.json()) as DuelResultState;
           if (data.ok) setDuel(data);
         } catch {
-          /* keep query params */
+          /* result numbers already come from /api/match/result */
         }
       })();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [matchId, ranked, friendly, tactical]);
+  }, [matchId]);
 
   useEffect(() => {
     if (!tactical || !matchId) return;
@@ -397,9 +387,8 @@ export function ResultClient() {
   const solo =
     mode === "solo" || contentMode || visionMode || (!ranked && !friendly && !daily);
 
-  const score = typeof duel?.score === "number" ? duel.score : scoreParam;
-  const correct =
-    typeof duel?.correctCount === "number" ? duel.correctCount : correctParam;
+  const score = typeof board?.score === "number" ? board.score : 0;
+  const correct = typeof board?.correctCount === "number" ? board.correctCount : 0;
   const duelCompleted = duel?.match?.status === "COMPLETED";
   const waitingFriendly =
     !duelCompleted &&
@@ -423,9 +412,9 @@ export function ResultClient() {
 
   const outcome: Outcome = duelOutcome ?? (solo || daily ? "solo" : "pending");
 
-  const eloBefore = duel?.elo?.before ?? (eloBeforeParam ? Number(eloBeforeParam) : null);
-  const eloDelta = duel?.elo?.delta ?? (eloDeltaParam ? Number(eloDeltaParam) : null);
-  const eloAfter = duel?.elo?.after ?? (eloAfterParam ? Number(eloAfterParam) : null);
+  const eloBefore = board?.elo?.before ?? duel?.elo?.before ?? null;
+  const eloDelta = board?.elo?.delta ?? duel?.elo?.delta ?? null;
+  const eloAfter = board?.elo?.after ?? duel?.elo?.after ?? null;
 
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
   const starFill = accuracy >= 80 ? 3 : accuracy >= 50 ? 2 : accuracy > 0 ? 1 : 0;
@@ -434,10 +423,7 @@ export function ResultClient() {
     bestParam != null && Number.isFinite(Number(bestParam))
       ? Number(bestParam)
       : 0;
-  const beatRecord =
-    mode === "solo" &&
-    !clubMode &&
-    (newRecordParam || (bestParam != null && score > priorBest));
+  const beatRecord = mode === "solo" && !clubMode && newRecordParam;
   // Banner number = new personal best when celebrating; else current stored best.
   const record = beatRecord
     ? Math.max(score, liveBest)
@@ -782,6 +768,48 @@ export function ResultClient() {
           ? `بج «${clubPrizeLabel}» هنوز مال تو نیست`
           : "جان‌ها تمام شد — سیو روی همین خان می‌ماند"
         : null;
+
+  if (matchId && !board && !resultError) {
+    return (
+      <div className="rounded-2xl border border-border/60 bg-bg/50 px-4 py-6 text-center text-sm font-bold text-secondary">
+        در حال آماده‌سازی نتیجه…
+      </div>
+    );
+  }
+
+  if (board && board.kind === "SOLO" && board.status !== "COMPLETED") {
+    return (
+      <div className="space-y-3 pb-2 text-center">
+        <section className="rounded-2xl border border-border/55 bg-bg/40 px-4 py-8">
+          <p className="text-[11px] font-black text-secondary">سوت پایان</p>
+          <h2 className="mt-2 font-display text-xl font-black text-text">بازی هنوز تمام نشده</h2>
+          <p className="mt-2 text-[12px] font-bold leading-relaxed text-secondary">
+            نتیجه بعد از پایان مسابقه از روی سرور خوانده می‌شود.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  if (matchId && resultError) {
+    return (
+      <div className="space-y-3 pb-2 text-center">
+        <section className="rounded-2xl border border-border/55 bg-bg/40 px-4 py-8">
+          <p className="text-[11px] font-black text-secondary">سوت پایان</p>
+          <h2 className="mt-2 font-display text-xl font-black text-text">نتیجه پیدا نشد</h2>
+          <p className="mt-2 text-[12px] font-bold leading-relaxed text-secondary">{resultError}</p>
+          <div className="mt-5 flex flex-col gap-2">
+            <Link
+              href="/prototype/play"
+              className="game-btn-emerald inline-flex min-h-12 w-full items-center justify-center"
+            >
+              مرکز بازی
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   if (orphanResult) {
     return (

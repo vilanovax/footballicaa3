@@ -9,6 +9,7 @@ import {
   type RewardBundle,
 } from "@/lib/balance";
 import { resolveDuelEconomyFlags } from "@/lib/reward-policy";
+import { storeSeatRewards } from "@/lib/match-rewards";
 import {
   isBotTierId,
   pickBotTierKnobs,
@@ -268,6 +269,7 @@ async function finalizeClassicDuelTx(
         money: { increment: seatRewards.money },
       },
     });
+    await storeSeatRewards(tx, p.id, seatRewards);
   }
 
   if (ranked) {
@@ -307,14 +309,18 @@ async function finalizeClassicDuelTx(
           },
         },
       });
+      const fanA = rankedFanForOutcome(pair.outcomeA, balance);
+      const fanB = rankedFanForOutcome((1 - pair.outcomeA) as 0 | 0.5 | 1, balance);
       await tx.matchPlayer.update({
         where: { id: a.id },
-        data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
+        data: { ratingBefore: ratingA, ratingDelta: pair.deltaA, rewardFan: fanA },
       });
       await tx.matchPlayer.update({
         where: { id: b.id },
-        data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
+        data: { ratingBefore: ratingB, ratingDelta: pair.deltaB, rewardFan: fanB },
       });
+      if (a.userId === opts.actorUserId && rewards) rewards = { ...rewards, fan: fanA };
+      if (b.userId === opts.actorUserId && rewards) rewards = { ...rewards, fan: fanB };
       if (a.userId === opts.actorUserId) {
         elo = {
           before: ratingA,
@@ -1683,6 +1689,7 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
           money: { increment: hostRewards.money },
         },
       });
+      await storeSeatRewards(tx, host.id, hostRewards);
       if (higherSudden && hostCorrect > 0) {
         await tx.user.updateMany({
           where: { id: host.userId, higherBestStreak: { lt: hostCorrect } },

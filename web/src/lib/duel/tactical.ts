@@ -8,6 +8,7 @@ import {
   type RewardBundle,
 } from "@/lib/balance";
 import { resolveDuelEconomyFlags } from "@/lib/reward-policy";
+import { storeSeatRewards } from "@/lib/match-rewards";
 import { applyEloPair } from "@/lib/elo";
 import {
   isBotTierId,
@@ -439,6 +440,7 @@ async function finishTacticalMatch(
           money: { increment: seatRewards.money },
         },
       });
+      await storeSeatRewards(db, player.id, seatRewards);
       if (!actorUserId || player.userId === actorUserId) rewards = seatRewards;
     }
   }
@@ -482,14 +484,18 @@ async function finishTacticalMatch(
           },
         },
       });
+      const fanA = rankedFanForOutcome(pair.outcomeA, balance);
+      const fanB = rankedFanForOutcome((1 - pair.outcomeA) as 0 | 0.5 | 1, balance);
       await db.matchPlayer.update({
         where: { id: a.id },
-        data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
+        data: { ratingBefore: ratingA, ratingDelta: pair.deltaA, rewardFan: fanA },
       });
       await db.matchPlayer.update({
         where: { id: b.id },
-        data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
+        data: { ratingBefore: ratingB, ratingDelta: pair.deltaB, rewardFan: fanB },
       });
+      if (actorUserId === a.userId && rewards) rewards = { ...rewards, fan: fanA };
+      if (actorUserId === b.userId && rewards) rewards = { ...rewards, fan: fanB };
       if (actorUserId === a.userId) {
         elo = {
           before: ratingA,

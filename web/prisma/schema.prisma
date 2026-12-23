@@ -658,6 +658,11 @@ model MatchPlayer {
   /** Ranked Elo snapshot at match complete (null for Friendly / unfinished). */
   ratingBefore Int?
   ratingDelta  Int?
+  /** Exact loot granted for this seat. Null on matches finished before this snapshot existed. */
+  rewardXp    Int?
+  rewardCoin  Int?
+  rewardMoney Int?
+  rewardFan   Int?
 
   @@unique([matchId, seat])
   @@index([userId, finished])

@@ -23,10 +23,23 @@ import { isHigherSuddenRule } from "@/lib/modes";
 import { getGameConfig } from "@/lib/game-config";
 import { ensureWeeklyCupWeek, isWeeklyCupRule } from "@/lib/weekly-cup";
 import { isPracticeRule, isVisionRule } from "@/lib/vision";
+import { storeSeatRewards } from "@/lib/match-rewards";
 import { TtlCache } from "@/lib/ttl-cache";
 
 /** Granted solo rewards by matchId — Result page may hit alreadyDone after /answer. */
 const grantedSoloRewards = new TtlCache<RewardBundle>(5 * 60_000, 2000);
+const grantedSoloRecord = new TtlCache<{
+  updated: boolean;
+  best: number;
+}>(5 * 60_000, 2000);
+
+export function peekGrantedSoloRewards(matchId: string) {
+  return grantedSoloRewards.get(matchId) ?? null;
+}
+
+export function peekGrantedSoloRecord(matchId: string) {
+  return grantedSoloRecord.get(matchId) ?? null;
+}
 
 export type SoloFinishResult = {
   alreadyDone: boolean;
@@ -67,7 +80,7 @@ async function clubPathForFinishedMatch(opts: {
 }
 
 
-async function computeSoloDisplayRewards(opts: {
+export async function computeSoloDisplayRewards(opts: {
   rule: string;
   correctCount: number;
   categorySlug: string | null;
@@ -177,6 +190,7 @@ export async function finishSoloMatch(opts: {
       where: { id: player.id },
       data: { finished: true },
     });
+    await storeSeatRewards(tx, player.id, isPractice ? zeroRewards : rewards);
     if (!isPractice) {
       await tx.user.update({
         where: { id: opts.userId },
@@ -224,6 +238,7 @@ export async function finishSoloMatch(opts: {
 
   if (isPractice) {
     grantedSoloRewards.set(opts.matchId, zeroRewards);
+    grantedSoloRecord.set(opts.matchId, { updated: false, best: 0 });
     return {
       alreadyDone: false,
       score: player.score,
@@ -285,9 +300,17 @@ export async function finishSoloMatch(opts: {
         ...rewards,
         coin: rewards.coin + balance.soloRecordCoinBonus,
       };
+      await storeSeatRewards(prisma, player.id, rewards);
     }
   } else if (isHigherSuddenRule(rule)) {
     record = await updateHigherBestStreak(opts.userId, correctCount);
+  }
+
+  if (record) {
+    grantedSoloRecord.set(opts.matchId, {
+      updated: Boolean(record.updated),
+      best: record.soloBestScore ?? record.higherBestStreak ?? 0,
+    });
   }
 
   let cupSlugEvents: Record<string, number> | undefined;
@@ -400,6 +423,7 @@ export async function finishSoloMatch(opts: {
   await syncUserLevel(opts.userId);
 
   grantedSoloRewards.set(opts.matchId, rewards);
+  await storeSeatRewards(prisma, player.id, rewards);
 
   return {
     alreadyDone: false,

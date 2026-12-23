@@ -1,5 +1,6 @@
 import type { MatchPlayer, MysteryHand, MysteryPuzzle, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { storeSeatRewards } from "@/lib/match-rewards";
 import { getGameConfig } from "@/lib/game-config";
 import { duelSeatRewards, loadBalanceConfig, soloRewards } from "@/lib/balance";
 import { resolveDuelEconomyFlags } from "@/lib/reward-policy";
@@ -665,6 +666,33 @@ async function finishMysterySeat(opts: {
   });
 }
 
+/** Close a still-playing solo mystery run so a daily attempt cannot be restarted. */
+export async function finishOpenMysterySolo(opts: { matchId: string; userId: string }) {
+  let ctx: OwnedContext;
+  try {
+    ctx = await getOwnedHand(opts.matchId, opts.userId);
+  } catch {
+    return null;
+  }
+  if (ctx.duel || ctx.match.status !== "PLAYING") return null;
+
+  const progress: MysterySeatProgress = {
+    ...ctx.progress,
+    status: "COMPLETED",
+    totalScore: ctx.progress.states.reduce((sum, state) => sum + state.score, 0),
+  };
+  const solvedCount = progress.states.filter((state) => state.status === "SOLVED").length;
+  return finishMysterySolo({
+    matchId: ctx.match.id,
+    userId: opts.userId,
+    hand: ctx.hand,
+    progress,
+    playerId: ctx.player.id,
+    solvedCount,
+    ruleVersion: ctx.match.ruleVersion,
+  });
+}
+
 async function finishMysterySolo(opts: {
   matchId: string;
   userId: string;
@@ -694,7 +722,7 @@ async function finishMysterySolo(opts: {
 
   const rewardUnits = Math.max(opts.solvedCount, Math.round(totalScore / 100));
   const rewards = isDaily
-    ? await (await import("@/lib/daily")).dailyRewardBundle(rewardUnits)
+    ? await (await import("@/lib/daily")).dailyRewardBundle(opts.solvedCount)
     : soloRewards(rewardUnits, await loadBalanceConfig());
 
   await prisma.$transaction(
@@ -716,6 +744,7 @@ async function finishMysterySolo(opts: {
         where: { id: opts.playerId },
         data: { score: totalScore, finished: true },
       });
+      await storeSeatRewards(tx, opts.playerId, rewards);
       await tx.user.update({
         where: { id: opts.userId },
         data: {
@@ -915,6 +944,7 @@ export async function settleMysteryDuel(opts: {
             money: { increment: rewards.money },
           },
         });
+        await storeSeatRewards(tx, p.id, rewards);
       }
       paid = nextPaid;
     },
@@ -1030,11 +1060,19 @@ async function applyMysteryRankedElo(
   await prisma.$transaction(async (tx) => {
     await tx.matchPlayer.update({
       where: { id: a.id },
-      data: { ratingBefore: ratingA, ratingDelta: pair.deltaA },
+      data: {
+        ratingBefore: ratingA,
+        ratingDelta: pair.deltaA,
+        rewardFan: rankedFanForOutcome(pair.outcomeA, balance),
+      },
     });
     await tx.matchPlayer.update({
       where: { id: b.id },
-      data: { ratingBefore: ratingB, ratingDelta: pair.deltaB },
+      data: {
+        ratingBefore: ratingB,
+        ratingDelta: pair.deltaB,
+        rewardFan: rankedFanForOutcome((1 - pair.outcomeA) as 0 | 0.5 | 1, balance),
+      },
     });
     await tx.user.update({
       where: { id: a.userId! },
