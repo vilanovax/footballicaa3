@@ -165,6 +165,7 @@ export function ArenaClient() {
   const meRating = livePlayer?.ratingClassic ?? 1000;
   const meBest = livePlayer?.soloBestScore ?? 0;
   const meHigherBest = livePlayer?.higherBestStreak ?? 0;
+  const [modeBest, setModeBest] = useState<number | null>(null);
   const answerInFlightRef = useRef(false);
   const actionGenRef = useRef(0);
   const isTactical = mode === "tactical" || mode === "tactical-ranked";
@@ -346,7 +347,7 @@ export function ArenaClient() {
         titleEn: "بیشتر یا کمتر",
         titleFa: "بیشتر یا کمتر",
         accent: "text-fan border-fan/50 bg-fan/15",
-        badge: "آمار کارت اول معلوم است · یک غلط بازی را تمام می‌کند",
+        badge: "هر کارت جدا · تا ۱۲ مقایسه یا اولین غلط",
         kickCta: "سوت شروع · کارت ۱",
         exitNote: "خروج الان = زنجیره تا همین‌جا ثبت می‌شود",
       };
@@ -767,6 +768,107 @@ export function ArenaClient() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingMatchId, mode, isDuel, isTactical, isCategoryRival]);
+
+  useEffect(() => {
+    if (!isSolo || isDaily || isWeeklyCup || isHigherSolo || clubPath) {
+      setModeBest(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(
+          `/api/solo/record?mode=${encodeURIComponent(soloApiMode)}`,
+        );
+        const data = (await res.json()) as { ok?: boolean; best?: number };
+        if (!cancelled && res.ok && data.ok && typeof data.best === "number") {
+          setModeBest(data.best);
+        }
+      } catch {
+        /* kickoff can fall back to the classic record only for classic */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isSolo, isDaily, isWeeklyCup, isHigherSolo, clubPath, soloApiMode]);
+
+  /** Solo refresh keeps the same match instead of dropping back to kickoff. */
+  useEffect(() => {
+    if (!existingMatchId) return;
+    if (!isSolo || isDaily || isWeeklyCup || isDuel) return;
+    let cancelled = false;
+    const runId = runIdRef.current;
+    void (async () => {
+      try {
+        const res = await fetch(
+          `/api/solo/resume?matchId=${encodeURIComponent(existingMatchId)}`,
+        );
+        const data = (await res.json()) as {
+          ok?: boolean;
+          completed?: boolean;
+          matchId?: string;
+          score?: number;
+          questions?: ArenaQuestion[];
+          secondsPerQuestion?: number;
+          questionCount?: number;
+          timerMode?: "question" | "session";
+          sessionSeconds?: number | null;
+          sessionLeft?: number | null;
+          lives?: number | null;
+          maxLives?: number | null;
+          nextIndex?: number;
+          correctCount?: number;
+          clubPath?: boolean;
+          clubKhan?: number | null;
+          lifelines?: { skip?: number; eliminate?: number; extraLife?: number };
+        };
+        if (cancelled || runId !== runIdRef.current) return;
+        if (res.status === 401) {
+          router.push("/prototype/login");
+          return;
+        }
+        if (!res.ok || !data.ok || !data.matchId) return;
+        if (data.completed) {
+          router.replace(
+            `/prototype/result?mode=${mode}&matchId=${data.matchId}&score=${data.score ?? 0}`,
+          );
+          return;
+        }
+        if (!data.questions?.length) return;
+        setMatchId(data.matchId);
+        setDeck(data.questions);
+        const secs = data.secondsPerQuestion ?? TIME_PER_Q;
+        setSecondsPerQ(secs);
+        setTotalQ(data.questionCount ?? data.questions.length);
+        setTimerMode(data.timerMode === "session" ? "session" : "question");
+        if (typeof data.sessionSeconds === "number") setSessionSeconds(data.sessionSeconds);
+        if (typeof data.sessionLeft === "number") setSessionLeft(data.sessionLeft);
+        if (typeof data.lives === "number") setLives(data.lives);
+        if (typeof data.maxLives === "number") setMaxLives(data.maxLives);
+        if (data.clubPath) setClubPath(true);
+        if (typeof data.clubKhan === "number") setClubKhan(data.clubKhan);
+        if (data.lifelines) {
+          setLifelines({
+            skip: data.lifelines.skip ?? 0,
+            eliminate: data.lifelines.eliminate ?? 0,
+            extraLife: data.lifelines.extraLife ?? 0,
+          });
+        }
+        setIndex(data.nextIndex ?? 0);
+        setScore(data.score ?? 0);
+        setCorrectCount(data.correctCount ?? 0);
+        setTimeLeft(data.timerMode === "session" ? 0 : secs);
+        setPhase("playing");
+      } catch {
+        /* kickoff stays available if resume fails */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existingMatchId, mode, isSolo, isDaily, isWeeklyCup, isDuel]);
 
   function continueFromInvite() {
     inviteClearedRef.current = true;
@@ -1439,7 +1541,7 @@ export function ArenaClient() {
     setLocked(true);
     const finalScore = score;
     const finalCorrect = correctCount;
-    const priorBest = meBest;
+    const priorBest = isHigher ? meHigherBest : (modeBest ?? (soloApiMode === "classic" ? meBest : 0));
     const newRecord = Boolean(isSolo && !clubPath && finalScore > priorBest);
     // Navigate first — rewards finalize in background (idempotent + single-flight).
     if (matchId) {
@@ -2246,7 +2348,7 @@ export function ArenaClient() {
           return;
         }
         {
-          const priorBest = meBest;
+          const priorBest = isHigher ? meHigherBest : (modeBest ?? (soloApiMode === "classic" ? meBest : 0));
           const finalScore = isTactical ? tacticalGoals : runningScore;
           const newRecord =
             soloNewRecord || (Boolean(isSolo) && !clubPath && finalScore > priorBest);
@@ -2701,10 +2803,13 @@ export function ArenaClient() {
         ? `رتبه ${faNum(meRating)}`
         : isDaily
           ? "تلاش آزاد"
-          : isHigher
+            : isHigher
             ? `بهترین ${faNum(meHigherBest)}`
-            : `بهترین ${faNum(meBest)}`;
+            : `بهترین ${faNum(modeBest ?? (soloApiMode === "classic" && !clubPath ? meBest : 0))}`;
     const secsPerQ = secondsPerQ > 0 ? secondsPerQ : isCareer ? 12 : TIME_PER_Q;
+    const shownRecord = isHigher
+      ? meHigherBest
+      : (modeBest ?? (soloApiMode === "classic" && !clubPath ? meBest : 0));
     const ruleChips = isCategoryRival
       ? [
           { k: "pick", t: "۳ پیشنهاد", s: "یک دسته قفل" },
@@ -2737,8 +2842,8 @@ export function ArenaClient() {
             ]
           : isHigher
             ? [
-                { k: "q", t: "تا اولین غلط", s: "بدون زمان" },
-                { k: "mode", t: "بیشتر یا کمتر", s: "آمار کارت اول معلوم است" },
+                { k: "q", t: "تا ۱۲ مقایسه", s: "یا اولین غلط" },
+                { k: "mode", t: "هر کارت جدا", s: "آمار کارت اول معلوم است" },
                 { k: "goal", t: "رکورد", s: faNum(meHigherBest) },
               ]
           : [
@@ -2750,7 +2855,7 @@ export function ArenaClient() {
                     : isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
                     ? 8
                     : isSpeed
-                        ? 0
+                        ? 60
                         : isMarathon
                           ? 90
                           : isPenalty
@@ -2758,7 +2863,7 @@ export function ArenaClient() {
                             : Q_COUNT,
                 )} ${isSpeed ? "ثانیه" : "سؤال"}`,
                 s: isSpeed
-                  ? "هرچه بیشتر"
+                  ? "بدون زمان جدا برای هر سؤال"
                   : isSurvival
                     ? "۳ جان"
                     : isStreak
@@ -2777,7 +2882,7 @@ export function ArenaClient() {
               {
                 k: "goal",
                 t: isSolo ? "رکورد" : "امتیاز",
-                s: isSolo ? faNum(meBest) : "ثبت در کارنامه",
+                s: isSolo ? faNum(shownRecord) : "ثبت در کارنامه",
               },
             ];
 
@@ -2824,12 +2929,17 @@ export function ArenaClient() {
                     ? "border-coin/45 bg-coin/10 text-coin"
                     : "border-primary/40 bg-primary/10 text-primary"
               }`}
-              title={isHigher ? "بدون زمان" : "زمان هر سؤال"}
+              title={isHigher ? "بدون زمان" : isSpeed ? "زمان کل دور" : "زمان هر سؤال"}
             >
               {isHigher ? (
                 <>
                   <div className="text-base font-black leading-none">∞</div>
                   <div className="mt-0.5 text-[8px] font-bold text-secondary">بدون زمان</div>
+                </>
+              ) : isSpeed ? (
+                <>
+                  <div className="num-fa text-base font-black leading-none">{faNum(60)}</div>
+                  <div className="mt-0.5 text-[8px] font-bold text-secondary">ثانیه کل</div>
                 </>
               ) : (
                 <>
