@@ -1347,7 +1347,7 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
       ruleVersion: match.ruleVersion,
       questionCount: match.questionCount,
       deadlineAt: match.deadlineAt,
-      isBotMatch: false,
+      isBotMatch: match.isBotMatch,
       isPrivate: match.isPrivate,
       inviteCode: match.inviteCode,
       createdAt: match.createdAt,

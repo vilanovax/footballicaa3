@@ -10,6 +10,8 @@ import {
 } from "@/lib/auth";
 import { isValidAvatarKey, pickSampleAvatarKey } from "@/lib/avatars";
 import { getGameConfig } from "@/lib/game-config";
+import { allowDevOtp, isProductionRuntime } from "@/lib/env";
+import { consumeOtpChallenge } from "@/lib/otp-challenge";
 import { claimWelcomeReward } from "@/lib/onboarding";
 import { ENTRY_AB_COOKIE, isEntryAbVariant } from "@/lib/entry-ab";
 import {
@@ -60,7 +62,17 @@ export async function POST(req: Request) {
 
     const config = await getGameConfig();
 
-    if (otp !== config.otpDevCode) {
+    if (!allowDevOtp()) {
+      return NextResponse.json(
+        { ok: false, error: "ارسال پیامک هنوز فعال نیست" },
+        { status: 503 },
+      );
+    }
+
+    const issuedOk = await consumeOtpChallenge(phone, otp);
+    // Local smoke scripts still post the shared test code without reading the hint.
+    const sharedTestOk = !isProductionRuntime() && otp === config.otpDevCode;
+    if (!issuedOk && !sharedTestOk) {
       return NextResponse.json({ ok: false, error: "کد نادرست است" }, { status: 401 });
     }
 

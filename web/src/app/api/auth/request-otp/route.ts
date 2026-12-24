@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
 import { isValidIranMobile, normalizePhone } from "@/lib/auth";
-import { allowOtpHint } from "@/lib/env";
+import { allowDevOtp, allowOtpHint } from "@/lib/env";
+import { issueOtpChallenge, newOtpCode } from "@/lib/otp-challenge";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -32,7 +32,16 @@ export async function POST(req: Request) {
       );
     }
 
-    // Ship: SMS not wired yet. Hint only when ALLOW_OTP_HINT / non-production.
+    if (!allowDevOtp()) {
+      return NextResponse.json(
+        { ok: false, error: "ارسال پیامک هنوز فعال نیست" },
+        { status: 503 },
+      );
+    }
+
+    const code = newOtpCode();
+    await issueOtpChallenge(phone, code);
+
     const payload: {
       ok: true;
       phone: string;
@@ -45,8 +54,7 @@ export async function POST(req: Request) {
     };
 
     if (allowOtpHint()) {
-      const config = await prisma.gameConfig.findUnique({ where: { id: "default" } });
-      payload.otpHint = config?.otpDevCode ?? "123456";
+      payload.otpHint = code;
     }
 
     return NextResponse.json(payload);

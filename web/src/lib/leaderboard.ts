@@ -455,6 +455,7 @@ export async function getLeaderboard(opts: {
     league: string;
     name: string;
     avatarKey: string | null;
+    hiddenFromPublic?: boolean;
   } | null = null;
   let above: LeaderboardAbove | null = null;
   let around: LeaderboardNeighbor[] = [];
@@ -491,17 +492,19 @@ export async function getLeaderboard(opts: {
 
       const rank = eligible ? denseRankAmong(score, publicScores) : 0;
 
+      const hiddenFromPublic = isTestDisplayName(viewer.displayName);
       me = {
-        rank,
+        rank: hiddenFromPublic ? 0 : rank,
         rating: viewer.ratingClassic,
         xp: viewer.xp,
         streak,
         league: leagueFromRating(viewer.ratingClassic),
         name: viewer.displayName,
         avatarKey: viewer.avatarKey,
+        hiddenFromPublic,
       };
 
-      if (eligible && rank > 0) {
+      if (!hiddenFromPublic && eligible && rank > 0) {
         above = closestAbove(rankedPublic, score);
         const viewerEntry: RankedEntry = onPublic ?? {
           rank,

@@ -26,6 +26,7 @@ import {
   peekGrantedSoloRecord,
   peekGrantedSoloRewards,
 } from "@/lib/solo-finish";
+import { soloModeBest } from "@/lib/solo-record";
 import { isWeeklyCupRule } from "@/lib/weekly-cup";
 
 export type MatchResultMode =
@@ -218,16 +219,8 @@ export async function loadMatchResult(opts: {
   }
 
   const cachedRecord = peekGrantedSoloRecord(match.id);
-  const user = await prisma.user.findUnique({
-    where: { id: opts.userId },
-    select: { soloBestScore: true, higherBestStreak: true },
-  });
-  const higher = isHigherSuddenRule(rule) && match.kind === "SOLO";
-  const best = higher
-    ? (user?.higherBestStreak ?? null)
-    : match.kind === "SOLO"
-      ? (user?.soloBestScore ?? null)
-      : null;
+  const best =
+    match.kind === "SOLO" ? await soloModeBest(opts.userId, rule) : null;
 
   let clubPath: MatchResultPayload["clubPath"] = null;
   let clubTitleFa: string | null = null;

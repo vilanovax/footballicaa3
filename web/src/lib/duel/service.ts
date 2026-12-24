@@ -1134,7 +1134,7 @@ export async function getDuelPlayState(opts: { matchId: string; userId: string }
       ruleVersion: match.ruleVersion,
       questionCount: match.questionCount,
       deadlineAt: match.deadlineAt,
-      isBotMatch: false,
+      isBotMatch: match.isBotMatch,
       isPrivate: match.isPrivate,
       inviteCode: match.inviteCode,
       createdAt: match.createdAt,

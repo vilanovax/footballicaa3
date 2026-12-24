@@ -899,3 +899,12 @@ model UserMission {
   @@unique([userId, missionId, periodKey])
   @@index([userId, periodKey])
 }
+
+/** One issued login code per phone. The raw code never stays in this row. */
+model OtpChallenge {
+  phone     String   @id
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+}
