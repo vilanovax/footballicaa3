@@ -187,7 +187,7 @@ async function bumpClassicDuelMissions(matchId: string, kind: MatchKind) {
     });
     const won = ranked && p.score === topScore && humans.some((o) => o.score < topScore);
     await bumpMissions(p.userId, {
-      classicMatch: ranked ? 0 : 1,
+      classicMatch: 0,
       rankedMatch: ranked ? 1 : 0,
       rankedWin: won ? 1 : 0,
       duelMatch: 1,
@@ -942,7 +942,7 @@ export async function submitDuelAnswer(opts: {
         ? await categoryRivalMissionEvents(opts.matchId, p.seat)
         : {};
       const bumped = await bumpMissions(p.userId, {
-        classicMatch: ranked ? 0 : 1,
+        classicMatch: 0,
         rankedMatch: ranked ? 1 : 0,
         rankedWin: won ? 1 : 0,
         duelMatch: 1,
@@ -1715,7 +1715,7 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
       ? await categoryRivalMissionEvents(match.id, 0)
       : {};
     await bumpMissions(host.userId, {
-      classicMatch: 1,
+      classicMatch: 0,
       duelMatch: 1,
       correctAnswers: hostCorrect,
       ...categoryEvents,

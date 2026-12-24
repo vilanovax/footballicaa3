@@ -455,13 +455,21 @@ export function ResultClient() {
         ? "برد رنکد"
         : tactical
           ? "برد تاکتیک"
-          : "برد دوستانه"
+          : categoryRival
+            ? "برد دربی"
+            : higherDuel
+              ? "برد بیشتر/کمتر"
+              : "برد دوستانه"
       : outcome === "loss"
         ? ranked
           ? "باخت رنکد"
           : tactical
             ? "باخت تاکتیک"
-            : "باخت دوستانه"
+            : categoryRival
+              ? "باخت دربی"
+              : higherDuel
+                ? "باخت بیشتر/کمتر"
+                : "باخت دوستانه"
         : outcome === "draw"
           ? "مساوی"
           : waitingFriendly
@@ -510,8 +518,14 @@ export function ResultClient() {
         ? "تاکتیک"
         : ranked
           ? "رنکد"
-          : friendly
-            ? "دوستانه"
+          : weeklyCup
+            ? "کاپ هفتگی"
+            : categoryRival
+              ? "دربی دسته"
+              : higherDuel
+                ? "بیشتر/کمتر"
+                : friendly
+                  ? "دوستانه"
         : career
           ? "مسیر باشگاهی"
           : higher
@@ -1428,7 +1442,11 @@ export function ResultClient() {
             </p>
           ) : friendly && duelCompleted ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">
-              دوستانه · بدون رتبه
+              {categoryRival
+                ? "دربی دسته · بدون رتبه"
+                : higherDuel
+                  ? "بیشتر/کمتر · بدون رتبه"
+                  : "دوستانه · بدون رتبه"}
             </p>
           ) : clubMode && clubFailed ? (
             <p className="mt-2 text-center text-[10px] font-bold text-secondary">

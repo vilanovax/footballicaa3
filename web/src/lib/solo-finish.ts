@@ -292,7 +292,7 @@ export async function finishSoloMatch(opts: {
   const isCup = isWeeklyCupRule(rule);
   const balance = await loadBalanceConfig();
 
-  if ((isClassic && !isDaily) || isCup) {
+  if (isClassic && !isDaily && !isCup) {
     record = await updateSoloBestScore(opts.userId, player.score);
     // Skill gate: Solo coin is low by default; new personal record unlocks a bonus.
     if (record?.updated && balance.soloRecordCoinBonus > 0 && !isPractice) {
@@ -392,7 +392,7 @@ export async function finishSoloMatch(opts: {
   }
 
   const bumped = await bumpMissions(opts.userId, {
-    classicMatch: (isClassic && !isDaily) || isCup ? 1 : 0,
+    classicMatch: (isClassic && !isDaily && !isCup) || isCup ? 1 : 0,
     careerMatch: isCareer && !isDaily ? 1 : 0,
     higherMatch: isHigher && !isDaily ? 1 : 0,
     missingMatch: isMissing && !isDaily ? 1 : 0,

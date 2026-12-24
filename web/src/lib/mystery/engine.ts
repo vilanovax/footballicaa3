@@ -4,7 +4,7 @@ import { storeSeatRewards } from "@/lib/match-rewards";
 import { getGameConfig } from "@/lib/game-config";
 import { duelSeatRewards, loadBalanceConfig, soloRewards } from "@/lib/balance";
 import { resolveDuelEconomyFlags } from "@/lib/reward-policy";
-import { bumpMissions, syncUserLevel, updateSoloBestScore } from "@/lib/missions";
+import { bumpMissions, syncUserLevel } from "@/lib/missions";
 import { nextStatus } from "@/lib/duel/transitions";
 import { parseClues, clueTypeLabel } from "./clues";
 import { mysteryTables } from "./db";
@@ -342,10 +342,12 @@ export async function getMysteryState(opts: { matchId: string; userId: string })
       : null;
 
   const revealOpp = match.status === "COMPLETED";
-  const oppName =
+  const oppBaseName =
     opponent?.user?.displayName?.trim() ||
     opponent?.botPersona?.displayName?.trim() ||
     "حریف";
+  const oppName =
+    opponent?.isBot && !opponent.user ? `${oppBaseName} · تمرینی` : oppBaseName;
   const oppAvatar =
     opponent?.user?.avatarKey ?? opponent?.botPersona?.avatarKey ?? null;
   const draw =
@@ -774,9 +776,9 @@ async function finishMysterySolo(opts: {
   }
 
   await syncUserLevel(opts.userId);
-  const record = isDaily ? null : await updateSoloBestScore(opts.userId, totalScore);
+  const record = null;
   const missionsTouched = await bumpMissions(opts.userId, {
-    classicMatch: isDaily ? 0 : 1,
+    classicMatch: 0,
     contentModeMatch: isDaily ? 0 : 1,
     mysteryMatch: isDaily ? 0 : 1,
     dailyChallenge: isDaily ? 1 : 0,
@@ -973,7 +975,7 @@ export async function settleMysteryDuel(opts: {
       paid.length >= 2 &&
       row.score > (paid.find((p) => p.playerId !== row.playerId)?.score ?? -1);
     await bumpMissions(row.userId, {
-      classicMatch: 1,
+      classicMatch: 0,
       contentModeMatch: 1,
       mysteryMatch: 1,
       rankedMatch: opts.ranked ? 1 : 0,
@@ -1014,11 +1016,11 @@ async function resolveMysteryOpponentName(playerId: string | null) {
       botPersona: { select: { displayName: true } },
     },
   });
-  return (
+  const name =
     row?.user?.displayName?.trim() ||
     row?.botPersona?.displayName?.trim() ||
-    "حریف"
-  );
+    "حریف";
+  return row?.botPersona && !row.user ? `${name} · تمرینی` : name;
 }
 
 async function countCompletedMysteryRanked(userId: string) {

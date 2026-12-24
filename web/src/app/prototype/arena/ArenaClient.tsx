@@ -16,6 +16,7 @@ import { completeSoloMatchClient } from "@/lib/solo-complete-client";
 import { GridHandPanel, type GridView } from "@/components/prototype/GridHandPanel";
 import { TacticFolderPick } from "@/components/prototype/TacticFolderPick";
 import { BadgeMedal } from "@/components/prototype/BadgeMedal";
+import { parseVisionMode, VISION_MODE_META } from "@/lib/vision";
 
 /** `"folder"` = Farsify experiment; `"list"` = previous card list (rollback). */
 const TACTIC_PICK_UI: "list" | "folder" = "list";
@@ -552,6 +553,7 @@ export function ArenaClient() {
   const [offers, setOffers] = useState<TacticalOffer[]>([]);
   const [roundLabel, setRoundLabel] = useState("انتخاب دسته");
   const [roundBanner, setRoundBanner] = useState("");
+  const [gridOn, setGridOn] = useState(false);
   const [pickBusy, setPickBusy] = useState(false);
   const [roundResult, setRoundResult] = useState<TacticRoundResult | null>(null);
   const runIdRef = useRef(0);
@@ -589,6 +591,8 @@ export function ArenaClient() {
     setStreak(0);
     setAnswers([]);
     setRoundResult(null);
+    setRoundBanner("");
+    setRoundLabel("انتخاب دسته");
     setGridView(null);
     if (!opts?.keepDeck) {
       setDeck([]);
@@ -666,6 +670,43 @@ export function ArenaClient() {
       cancelled = true;
     };
   }, [catParam]);
+
+  useEffect(() => {
+    const vision = parseVisionMode(mode);
+    if (!vision) return;
+    const meta = VISION_MODE_META[vision];
+    setTotalQ(meta.questionCount);
+    setTimerMode(meta.timerMode);
+    setSecondsPerQ(meta.timerMode === "session" ? 0 : meta.defaultSeconds);
+    if (typeof meta.sessionSeconds === "number") {
+      setSessionSeconds(meta.sessionSeconds);
+      setSessionLeft(meta.sessionSeconds);
+    }
+    if (typeof meta.lives === "number") {
+      setLives(meta.lives);
+      setMaxLives(meta.lives);
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    if (mode !== "ranked" && mode !== "friendly") {
+      setGridOn(false);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/economy");
+        const data = (await res.json()) as { ticTacToeEnabled?: boolean };
+        if (!cancelled) setGridOn(Boolean(data.ticTacToeEnabled));
+      } catch {
+        if (!cancelled) setGridOn(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [mode]);
 
   // Mode / lobby filters changed → drop paint from the previous run.
   // Do NOT depend on matchId: startMatch may replace the URL mid-run.
@@ -770,7 +811,7 @@ export function ArenaClient() {
   }, [existingMatchId, mode, isDuel, isTactical, isCategoryRival]);
 
   useEffect(() => {
-    if (!isSolo || isDaily || isWeeklyCup || isHigherSolo || clubPath) {
+    if (!isSolo || isDaily || isHigherSolo || clubPath) {
       setModeBest(null);
       return;
     }
@@ -778,7 +819,7 @@ export function ArenaClient() {
     void (async () => {
       try {
         const res = await fetch(
-          `/api/solo/record?mode=${encodeURIComponent(soloApiMode)}`,
+          `/api/solo/record?mode=${encodeURIComponent(isWeeklyCup ? "weekly-cup" : soloApiMode)}`,
         );
         const data = (await res.json()) as { ok?: boolean; best?: number };
         if (!cancelled && res.ok && data.ok && typeof data.best === "number") {
@@ -868,7 +909,7 @@ export function ArenaClient() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [existingMatchId, mode, isSolo, isDaily, isWeeklyCup, isDuel]);
+  }, [existingMatchId, mode, isSolo, isDaily, isWeeklyCup, isDuel, soloApiMode]);
 
   function continueFromInvite() {
     inviteClearedRef.current = true;
@@ -1544,7 +1585,9 @@ export function ArenaClient() {
     setLocked(true);
     const finalScore = score;
     const finalCorrect = correctCount;
-    const priorBest = isHigher ? meHigherBest : (modeBest ?? (soloApiMode === "classic" ? meBest : 0));
+    const priorBest = isHigher
+      ? meHigherBest
+      : (modeBest ?? (soloApiMode === "classic" && !isWeeklyCup ? meBest : 0));
     const newRecord = Boolean(isSolo && !clubPath && finalScore > priorBest);
     // Navigate first — rewards finalize in background (idempotent + single-flight).
     if (matchId) {
@@ -2351,7 +2394,9 @@ export function ArenaClient() {
           return;
         }
         {
-          const priorBest = isHigher ? meHigherBest : (modeBest ?? (soloApiMode === "classic" ? meBest : 0));
+          const priorBest = isHigher
+            ? meHigherBest
+            : (modeBest ?? (soloApiMode === "classic" && !isWeeklyCup ? meBest : 0));
           const finalScore = isTactical ? tacticalGoals : runningScore;
           const newRecord =
             soloNewRecord || (Boolean(isSolo) && !clubPath && finalScore > priorBest);
@@ -2808,11 +2853,20 @@ export function ArenaClient() {
           ? "تلاش آزاد"
             : isHigher
             ? `بهترین ${faNum(meHigherBest)}`
-            : `بهترین ${faNum(modeBest ?? (soloApiMode === "classic" && !clubPath ? meBest : 0))}`;
-    const secsPerQ = secondsPerQ > 0 ? secondsPerQ : isCareer ? 12 : TIME_PER_Q;
+            : `بهترین ${faNum(modeBest ?? (soloApiMode === "classic" && !clubPath && !isWeeklyCup ? meBest : 0))}`;
+    const visionMeta = parseVisionMode(mode) ? VISION_MODE_META[parseVisionMode(mode)!] : null;
+    const secsPerQ = visionMeta
+      ? visionMeta.timerMode === "session"
+        ? visionMeta.sessionSeconds ?? 60
+        : visionMeta.defaultSeconds
+      : secondsPerQ > 0
+        ? secondsPerQ
+        : isCareer
+          ? 12
+          : TIME_PER_Q;
     const shownRecord = isHigher
       ? meHigherBest
-      : (modeBest ?? (soloApiMode === "classic" && !clubPath ? meBest : 0));
+      : (modeBest ?? (soloApiMode === "classic" && !clubPath && !isWeeklyCup ? meBest : 0));
     const ruleChips = isCategoryRival
       ? [
           { k: "pick", t: "۳ پیشنهاد", s: "یک دسته قفل" },
@@ -2834,7 +2888,9 @@ export function ArenaClient() {
         : isDuel
           ? [
               { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(secsPerQ)}ث هر کدام` },
-              { k: "hide", t: "حریف مخفی", s: "تا سوت پایان" },
+              gridOn
+                ? { k: "grid", t: "دوز بعد از سؤال", s: "رتبه بعد از دوز" }
+                : { k: "hide", t: "حریف مخفی", s: "تا سوت پایان" },
               { k: "pts", t: "درست +۱۰۰", s: "فوری برای تو" },
             ]
         : isDaily
@@ -2855,24 +2911,20 @@ export function ArenaClient() {
                 t: `${faNum(
                   clubPath
                     ? totalQ || Q_COUNT
-                    : isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
-                    ? 8
-                    : isSpeed
-                        ? 60
-                        : isMarathon
-                          ? 90
-                          : isPenalty
-                            ? 5
-                            : Q_COUNT,
-                )} ${isSpeed ? "ثانیه" : "سؤال"}`,
+                    : visionMeta
+                      ? visionMeta.questionCount
+                      : isKit || isLogo || isSilhouette || isStadium || isMissing || isCareer
+                        ? 8
+                        : Q_COUNT,
+                )} سؤال`,
                 s: isSpeed
-                  ? "بدون زمان جدا برای هر سؤال"
+                  ? `${faNum(visionMeta?.sessionSeconds ?? 60)} ثانیه کل · بدون زمان جدا`
                   : isSurvival
-                    ? "۳ جان"
+                    ? `${faNum(secsPerQ)}ث · ۳ جان`
                     : isStreak
-                      ? "یک اشتباه = پایان"
+                      ? `${faNum(secsPerQ)}ث · یک اشتباه = پایان`
                       : isPractice
-                        ? "بدون جایزه"
+                        ? `${faNum(secsPerQ)}ث · بدون جایزه`
                         : clubPath
                           ? `${faNum(secsPerQ)}ث / سؤال · ${faNum(maxLives || 3)} جان`
                           : `${faNum(secsPerQ)}ث / سؤال`,
@@ -2941,7 +2993,7 @@ export function ArenaClient() {
                 </>
               ) : isSpeed ? (
                 <>
-                  <div className="num-fa text-base font-black leading-none">{faNum(60)}</div>
+                  <div className="num-fa text-base font-black leading-none">{faNum(secsPerQ)}</div>
                   <div className="mt-0.5 text-[8px] font-bold text-secondary">ثانیه کل</div>
                 </>
               ) : (
@@ -3007,7 +3059,9 @@ export function ArenaClient() {
                   : isHigherDuel
                     ? modeMeta.badge
                     : isDuel
-                      ? "جواب خودت فوری · امتیاز حریف مخفی"
+                      ? gridOn
+                        ? "جواب خودت فوری · بعد از سؤال‌ها دوز · رتبه بعد از دوز"
+                        : "جواب خودت فوری · امتیاز حریف مخفی"
                       : modeMeta.badge}
               </p>
 
@@ -3141,8 +3195,15 @@ export function ArenaClient() {
   if (!q) {
     return (
       <div className="flex h-full flex-1 flex-col items-center justify-center gap-3 p-5 text-center">
-        <p className="text-sm font-bold text-danger">{deckError || "دک سؤال خالی است"}</p>
-        <EmeraldButton onClick={() => setPhase("rules")}>بازگشت به قوانین</EmeraldButton>
+        <p className={`text-sm font-bold ${deckError ? "text-danger" : "text-secondary"}`}>
+          {deckError ||
+            (isTactical || isCategoryRival
+              ? "در حال آماده‌سازی راند…"
+              : "دک سؤال خالی است")}
+        </p>
+        {deckError || !(isTactical || isCategoryRival) ? (
+          <EmeraldButton onClick={() => setPhase("rules")}>بازگشت به قوانین</EmeraldButton>
+        ) : null}
       </div>
     );
   }
@@ -3226,7 +3287,9 @@ export function ArenaClient() {
                     : `سؤال ${(index + 1).toLocaleString("fa-IR")} از ${liveTotal.toLocaleString("fa-IR")}`}
                 </span>
                 <span className="mx-1 text-border">·</span>
-                <span className="text-primary">{q.category}</span>
+                <span className="text-primary">
+                  {isTactical || isCategoryRival ? roundLabel : q.category}
+                </span>
               </div>
             </div>
 

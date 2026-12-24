@@ -309,6 +309,8 @@ function metricHint(metric: string, metricValue: number) {
   }
 
   switch (metric) {
+    case "classic_match":
+      return "سولو کلاسیک یا کاپ هفته";
     case "ranked_match":
       return "دوئل رتبه‌ای معتبر";
     case "ranked_win":

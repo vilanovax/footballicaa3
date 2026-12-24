@@ -12,9 +12,8 @@ export async function soloModeBest(userId: string, ruleVersion: string) {
   }
 
   const classic =
-    ruleVersion.startsWith("classic") ||
-    ruleVersion.includes("classic") ||
-    ruleVersion.startsWith("weekly");
+    (ruleVersion.startsWith("classic") || ruleVersion.includes("classic")) &&
+    !ruleVersion.startsWith("weekly");
   if (classic && !ruleVersion.startsWith("classic-club")) {
     const user = await prisma.user.findUnique({
       where: { id: userId },

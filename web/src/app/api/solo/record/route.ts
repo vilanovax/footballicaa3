@@ -15,8 +15,13 @@ export async function GET(req: Request) {
     rateLimitOrThrow(userOrIpKey("solo-record", req, user.id), 40, 60_000);
 
     const url = new URL(req.url);
-    const mode = parseSoloMode(url.searchParams.get("mode"));
+    const rawMode = url.searchParams.get("mode");
     const club = url.searchParams.get("club") === "1";
+    if (rawMode === "weekly-cup") {
+      const best = await soloModeBest(user.id, "weekly-cup-v1");
+      return NextResponse.json({ ok: true, mode: "weekly-cup", best });
+    }
+    const mode = parseSoloMode(rawMode);
     const ruleVersion = club ? "classic-club" : SOLO_MODE_META[mode].ruleVersion;
     const best = club
       ? 0

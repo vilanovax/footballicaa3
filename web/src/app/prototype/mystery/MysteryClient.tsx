@@ -69,6 +69,16 @@ export default function MysteryClient() {
     setLoading(true);
     setError("");
     setWaitingOpp(false);
+    setFinished(null);
+    setReveal(null);
+    setPuzzle(null);
+    setMessage("");
+    setQuery("");
+    setHits([]);
+    setSearched(false);
+    setSelected(null);
+    setInviteHold(false);
+    setTotalScore(0);
     try {
       if (resumeId) {
         const res = await fetch(`/api/mystery/state?matchId=${encodeURIComponent(resumeId)}`);
@@ -578,11 +588,14 @@ export default function MysteryClient() {
       : wantDaily || search.get("daily") === "1"
         ? "من کی‌ام؟ · چالش امروز"
         : "من کی‌ام؟";
+    const dailyRun = wantDaily || search.get("daily") === "1";
     const replayHref = finished.duel
       ? finished.ranked
         ? "/prototype/mystery?ranked=1"
         : "/prototype/mystery?duel=1"
-      : "/prototype/mystery";
+      : dailyRun
+        ? "/prototype/mystery"
+        : "/prototype/mystery";
     return (
       <div className="space-y-4 pb-6">
         <p className="text-[11px] font-bold text-primary">{modeLabel}</p>
@@ -652,7 +665,9 @@ export default function MysteryClient() {
             setMatchId(null);
           }}
         >
-          بازی دوباره
+          {wantDaily || search.get("daily") === "1"
+            ? "تمرین آزاد · تلاش رسمی نیست"
+            : "بازی دوباره"}
         </Link>
         <Link
           href={finished.duel ? "/prototype/play" : "/prototype/solo"}

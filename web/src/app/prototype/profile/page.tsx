@@ -421,7 +421,7 @@ export default function ProfilePage() {
             <div className="text-[13px] font-black tabular-nums leading-none text-coin">
               {faNum(view.soloBestScore)}
             </div>
-            <div className="mt-1 text-[9px] font-bold text-secondary">بهترین سولو</div>
+            <div className="mt-1 text-[9px] font-bold text-secondary">بهترین کلاسیک</div>
           </div>
         </div>
       </section>

@@ -927,7 +927,7 @@ async function missionsAfterComplete(matchId: string, actorUserId: string) {
       player.score === topScore &&
       players.some((o) => !o.isBot && o.seat !== player.seat && o.score < topScore);
     const bumped = await bumpMissions(player.userId, {
-      classicMatch: ranked ? 0 : 1,
+      classicMatch: 0,
       rankedMatch: ranked ? 1 : 0,
       rankedWin: won ? 1 : 0,
       tacticalMatch: 1,
@@ -1311,7 +1311,13 @@ export async function getTacticalPlayState(opts: { matchId: string; userId: stri
     where: { matchId: match.id, seat: me.seat },
     orderBy: { questionIndex: "asc" },
   });
-  const correctCount = myTurns.filter((t) => t.isCorrect).length;
+  const { from: roundFrom, to: roundTo } = roundSpan(tactic.roundIndex);
+  const correctCount = myTurns.filter(
+    (t) =>
+      t.isCorrect &&
+      t.questionIndex >= roundFrom &&
+      t.questionIndex < roundTo,
+  ).length;
   const goals = { you: me.score, opp: match.players.find((p) => p.seat !== me.seat)?.score ?? 0 };
 
   const scoredRounds =

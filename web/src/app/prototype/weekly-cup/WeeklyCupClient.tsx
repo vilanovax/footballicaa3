@@ -90,7 +90,7 @@ export function WeeklyCupClient() {
               <p className="cup-hero-standing">
                 رتبه {data.me.rank != null ? faNum(data.me.rank) : "—"}
                 <span aria-hidden> · </span>
-                بهترین {faNum(data.me.bestCorrect)}
+                بهترین {faNum(data.me.bestCorrect)} درست
               </p>
             ) : null}
             <Link href="/prototype/arena?mode=weekly-cup" className="cup-hero-cta">
@@ -140,11 +140,11 @@ export function WeeklyCupClient() {
                         {row.me ? " · تو" : ""}
                       </div>
                       <div className="text-[10px] font-bold text-secondary">
-                        بهترین {faNum(row.bestCorrect)} · {faNum(row.attemptCount)} تلاش
+                        بهترین {faNum(row.bestCorrect)} درست · {faNum(row.attemptCount)} تلاش
                       </div>
                     </div>
                     <span className="num-fa text-sm font-black text-coin">
-                      {faNum(row.correctCount)}
+                      {faNum(row.correctCount)} درست
                     </span>
                   </li>
                 ))}
