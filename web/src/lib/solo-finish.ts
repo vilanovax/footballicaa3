@@ -22,6 +22,7 @@ import {
 import { isHigherSuddenRule } from "@/lib/modes";
 import { getGameConfig } from "@/lib/game-config";
 import { ensureWeeklyCupWeek, isWeeklyCupRule } from "@/lib/weekly-cup";
+import { recordAnsweredCategoryStats } from "@/lib/category-stats";
 import { isPracticeRule, isVisionRule } from "@/lib/vision";
 import { storeSeatRewards } from "@/lib/match-rewards";
 import { TtlCache } from "@/lib/ttl-cache";
@@ -321,27 +322,6 @@ export async function finishSoloMatch(opts: {
   if (isCup && correctCount > 0) {
     const week = await ensureWeeklyCupWeek();
     cupSlugEvents = { [week.categorySlug]: correctCount };
-    const category = await prisma.category.findUnique({
-      where: { slug: week.categorySlug },
-      select: { id: true },
-    });
-    if (category) {
-      await prisma.playerCategoryStat.upsert({
-        where: {
-          userId_categoryId: { userId: opts.userId, categoryId: category.id },
-        },
-        create: {
-          userId: opts.userId,
-          categoryId: category.id,
-          attemptCount: match.questionCount,
-          correctCount,
-        },
-        update: {
-          attemptCount: { increment: match.questionCount },
-          correctCount: { increment: correctCount },
-        },
-      });
-    }
   }
 
   let clubPath: SoloFinishResult["clubPath"] = null;
@@ -358,37 +338,14 @@ export async function finishSoloMatch(opts: {
       khan,
       maxWrongs,
     });
-  } else if (
-    isClassic &&
-    !isDaily &&
-    !isCup &&
-    match.categorySlug &&
-    correctCount + answeredCount > 0
-  ) {
-    // Generic classic category filter — keep lifetime stats warm for hub medals.
-    const category = await prisma.category.findUnique({
-      where: { slug: match.categorySlug },
-      select: { id: true, kind: true },
+  } else if (!isClub && answeredCount > 0) {
+    // Credit the categories of the questions actually answered, including
+    // unfiltered solo, speed, and the other single-player modes.
+    await recordAnsweredCategoryStats({
+      userId: opts.userId,
+      matchId: opts.matchId,
+      seat: 0,
     });
-    if (category && category.kind !== "CLUB") {
-      await prisma.playerCategoryStat.upsert({
-        where: {
-          userId_categoryId: { userId: opts.userId, categoryId: category.id },
-        },
-        create: {
-          userId: opts.userId,
-          categoryId: category.id,
-          attemptCount: answeredCount,
-          correctCount,
-          roundsPlayed: 1,
-        },
-        update: {
-          attemptCount: { increment: answeredCount },
-          correctCount: { increment: correctCount },
-          roundsPlayed: { increment: 1 },
-        },
-      });
-    }
   }
 
   const bumped = await bumpMissions(opts.userId, {

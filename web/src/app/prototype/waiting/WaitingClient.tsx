@@ -167,7 +167,7 @@ export function WaitingClient() {
         return;
       }
       router.replace(
-        `/prototype/result?mode=${playMode}&matchId=${matchId}&score=${data.score ?? 0}&total=${tactical ? 30 : 10}`,
+        `/prototype/result?mode=${playMode}&matchId=${matchId}`,
       );
       return;
     }
@@ -242,6 +242,7 @@ export function WaitingClient() {
     (isFriendly || isRankedTactical) &&
     iAmHost &&
     !seat1Taken &&
+    !state?.match?.isPrivate &&
     state?.match?.status === "WAITING" &&
     (Boolean(state?.waitingForOpponent) || tacticalMatch || rivalMatch);
   const botPending =
@@ -253,6 +254,7 @@ export function WaitingClient() {
     opponent && opponent.displayName && !opponent.displayName.includes("ناشناس"),
   );
   const isScanning =
+    !state?.match?.isPrivate &&
     !opponentReady &&
     (searching || canFillBot || (typeof etaLocal === "number" && etaLocal >= 0));
   const scanIntense =
@@ -393,7 +395,7 @@ export function WaitingClient() {
             return;
           }
           router.replace(
-            `/prototype/result?mode=friendly&matchId=${matchId}&score=${st.score ?? 0}&total=10`,
+            `/prototype/result?mode=friendly&matchId=${matchId}`,
           );
           return;
         }
@@ -432,7 +434,7 @@ export function WaitingClient() {
         return;
       }
       router.push(
-        `/prototype/result?mode=${arenaMode}&matchId=${matchId}&score=${data.hostScore ?? state?.score ?? 0}&total=${tactical ? 30 : 10}`,
+        `/prototype/result?mode=${arenaMode}&matchId=${matchId}`,
       );
     } catch {
       setError("خطای شبکه");
@@ -638,7 +640,9 @@ export function WaitingClient() {
                       ? "متصل شد"
                       : isScanning
                         ? searchLine
-                        : "جستجو…"}
+                        : state?.match?.isPrivate
+                          ? "منتظر دوست"
+                          : "جستجو…"}
               </p>
             </div>
           </div>

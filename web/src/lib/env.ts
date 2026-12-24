@@ -5,19 +5,16 @@ export function isProductionRuntime() {
 }
 
 /**
- * Dev OTP hint may leave the server only when explicitly allowed.
- * Production never leaks otpDevCode via API responses.
+ * Dev OTP hint may leave the server only outside production.
+ * A closed production test may still accept an issued code, but the code
+ * must never be returned to the browser or shown on the login page.
  */
 export function allowOtpHint() {
-  if (isProductionRuntime() && !allowDevOtp()) return false;
+  if (isProductionRuntime()) return false;
   const flag = process.env.ALLOW_OTP_HINT?.trim().toLowerCase();
   if (flag === "0" || flag === "false" || flag === "off") return false;
   // Default on in development so local Ship stays usable without SMS.
-  if (!isProductionRuntime()) {
-    return flag !== undefined ? flag === "1" || flag === "true" || flag === "on" : true;
-  }
-  // Closed production test: hint only when the operator explicitly keeps test login open.
-  return allowDevOtp();
+  return flag !== undefined ? flag === "1" || flag === "true" || flag === "on" : true;
 }
 
 /**

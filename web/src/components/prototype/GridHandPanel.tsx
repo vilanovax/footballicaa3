@@ -82,7 +82,7 @@ export function GridHandPanel({
         }
         if (data.match?.status === "COMPLETED" || data.step === "done") {
           router.replace(
-            `/prototype/result?mode=${mode}&matchId=${matchId}&score=${data.score ?? 0}&total=10`,
+            `/prototype/result?mode=${mode}&matchId=${matchId}`,
           );
           return;
         }
@@ -90,7 +90,7 @@ export function GridHandPanel({
           setGrid(data.grid);
           if (data.grid.status === "SCORED") {
             router.replace(
-              `/prototype/result?mode=${mode}&matchId=${matchId}&score=${data.score ?? 0}&total=10`,
+              `/prototype/result?mode=${mode}&matchId=${matchId}`,
             );
           }
         }
@@ -141,7 +141,7 @@ export function GridHandPanel({
       if (data.grid) setGrid(data.grid);
       if (data.completed || data.grid?.status === "SCORED") {
         router.push(
-          `/prototype/result?mode=${mode}&matchId=${matchId}&score=${data.score ?? 0}&total=10`,
+          `/prototype/result?mode=${mode}&matchId=${matchId}`,
         );
       }
     } catch {

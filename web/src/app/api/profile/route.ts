@@ -56,7 +56,6 @@ export async function GET() {
       category: { select: { id: true, slug: true, titleFa: true, sortOrder: true } },
     },
     orderBy: [{ roundsWon: "desc" }, { correctCount: "desc" }, { updatedAt: "desc" }],
-    take: 12,
   });
 
   const categoryStats = categoryRows.map((row) => {

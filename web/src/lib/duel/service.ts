@@ -163,6 +163,8 @@ export async function finalizeClassicDuel(matchId: string, actorUserId: string) 
     }),
   );
   if (settled.completed) {
+    const { recordClassicDuelCategoryStats } = await import("@/lib/category-stats");
+    await recordClassicDuelCategoryStats(matchId, match.ruleVersion);
     await bumpClassicDuelMissions(matchId, match.kind);
     const { recordProductEvent } = await import("@/lib/product-events");
     await recordProductEvent({
@@ -918,6 +920,8 @@ export async function submitDuelAnswer(opts: {
 
   let missionsTouched: string[] = [];
   if (result.completed) {
+    const { recordClassicDuelCategoryStats } = await import("@/lib/category-stats");
+    await recordClassicDuelCategoryStats(opts.matchId, match.ruleVersion);
     const players = await prisma.matchPlayer.findMany({
       where: { matchId: opts.matchId },
     });
@@ -1710,6 +1714,8 @@ export async function fillFriendlyBot(opts: { matchId: string; hostUserId: strin
   }
 
   if (host.userId) {
+    const { recordClassicDuelCategoryStats } = await import("@/lib/category-stats");
+    await recordClassicDuelCategoryStats(match.id, match.ruleVersion);
     const rival = isCategoryRivalRule(match.ruleVersion);
     const categoryEvents = rival
       ? await categoryRivalMissionEvents(match.id, 0)

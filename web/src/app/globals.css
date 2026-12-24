@@ -6675,6 +6675,23 @@ html.prefs-reduce-motion .week1-loot li {
   height: auto;
 }
 
+.silhouette-frame {
+  background: #2c4158;
+}
+
+.silhouette-frame svg rect {
+  fill: #2c4158 !important;
+}
+
+.silhouette-frame svg ellipse,
+.silhouette-frame svg path,
+.silhouette-frame svg circle,
+.silhouette-frame svg polygon,
+.silhouette-frame svg line {
+  fill: #f4f7fb !important;
+  stroke: #f4f7fb;
+}
+
 .missing-pitch {
   position: relative;
   display: flex;

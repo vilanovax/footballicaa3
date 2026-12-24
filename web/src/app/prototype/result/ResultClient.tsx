@@ -179,7 +179,7 @@ export function ResultClient() {
 
   const [board, setBoard] = useState<ServerMatchResult | null>(null);
   const [resultError, setResultError] = useState<string | null>(null);
-  const mode = board?.mode ?? "solo";
+  const mode = board?.mode ?? params.get("mode") ?? "solo";
   const clubMode = Boolean(board?.club);
   const clubSlug = board?.categorySlug ?? null;
   const clubTitleParam = board?.clubTitleFa ?? null;
@@ -309,7 +309,11 @@ export function ResultClient() {
 
   // Opponent, waiting state, and tactical rounds still come from the duel snapshot.
   useEffect(() => {
-    if (!matchId) return;
+    if (!matchId || !board) return;
+    if (board.kind === "SOLO") {
+      setDuel(null);
+      return;
+    }
     const id = window.setTimeout(() => {
       void (async () => {
         try {
@@ -326,7 +330,7 @@ export function ResultClient() {
       })();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [matchId]);
+  }, [matchId, board]);
 
   useEffect(() => {
     if (!tactical || !matchId) return;

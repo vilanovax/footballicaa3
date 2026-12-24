@@ -89,6 +89,7 @@ export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
           firstOfficialMatchAt: true,
           onboardingCompletedAt: true,
           favoriteClubSlug: true,
+          favoriteClubSlugs: true,
           displayName: true,
         },
       }),
@@ -107,7 +108,8 @@ export async function loadHomeBootstrap(): Promise<HomeBootstrap> {
     retention: retention ? { ok: true, ...retention } : null,
     starter,
     hasProfile,
-    favoriteClubSlug: profile?.favoriteClubSlug ?? null,
+    favoriteClubSlug:
+      profile?.favoriteClubSlugs?.[0] ?? profile?.favoriteClubSlug ?? null,
   };
 }
 

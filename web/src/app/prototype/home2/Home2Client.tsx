@@ -1457,7 +1457,7 @@ function StarterHome({
       .map((m) => ({
         id: m.code,
         label: m.title,
-        done: m.claimed,
+        done: m.done,
       })),
   ];
   const remainingStarter = starterMissions.filter((m) => !m.claimed);

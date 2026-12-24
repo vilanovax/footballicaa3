@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DarkButton, EmeraldButton } from "@/components/prototype/ui";
 import { PlayerAvatar } from "@/components/prototype/PlayerAvatar";
@@ -168,6 +169,11 @@ export function ArenaClient() {
   const meHigherBest = livePlayer?.higherBestStreak ?? 0;
   const [modeBest, setModeBest] = useState<number | null>(null);
   const [catTitleFa, setCatTitleFa] = useState<string | null>(null);
+  const [dailyGate, setDailyGate] = useState<{
+    ready: boolean;
+    completed: boolean;
+    matchId: string | null;
+  }>({ ready: false, completed: false, matchId: null });
   const answerInFlightRef = useRef(false);
   const actionGenRef = useRef(0);
   const isTactical = mode === "tactical" || mode === "tactical-ranked";
@@ -630,6 +636,37 @@ export function ArenaClient() {
     setHiddenKeys([]);
   }, [index]);
 
+  useEffect(() => {
+    if (!isDaily) {
+      setDailyGate({ ready: true, completed: false, matchId: null });
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/daily", { cache: "no-store" });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          completed?: boolean;
+          attempt?: { matchId?: string | null } | null;
+        };
+        if (cancelled) return;
+        setDailyGate({
+          ready: true,
+          completed: Boolean(res.ok && data.ok && data.completed),
+          matchId: data.attempt?.matchId ?? null,
+        });
+      } catch {
+        if (!cancelled) {
+          setDailyGate({ ready: true, completed: false, matchId: null });
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isDaily]);
+
   // Prefetch prize badge + Persian club title for Club Path kickoff (before /solo/start).
   useEffect(() => {
     if (!catParam?.startsWith("club-")) {
@@ -823,9 +860,7 @@ export function ArenaClient() {
         if (!res.ok || !data.ok) return;
         if (data.match?.status === "COMPLETED" || data.step === "done") {
           router.replace(
-            `/prototype/result?mode=${mode}&matchId=${existingMatchId}&score=${data.score ?? 0}&total=${
-              isTactical ? 30 : 10
-            }`,
+            `/prototype/result?mode=${mode}&matchId=${existingMatchId}`,
           );
           return;
         }
@@ -906,7 +941,7 @@ export function ArenaClient() {
         if (!res.ok || !data.ok || !data.matchId) return;
         if (data.completed) {
           router.replace(
-            `/prototype/result?mode=${mode}&matchId=${data.matchId}&score=${data.score ?? 0}`,
+            `/prototype/result?mode=${mode}&matchId=${data.matchId}`,
           );
           return;
         }
@@ -957,6 +992,10 @@ export function ArenaClient() {
   }
 
   async function startMatch() {
+    if (isDaily && dailyGate.completed) {
+      setDeckError("چالش امروز را تمام کردی · فردا برگرد");
+      return;
+    }
     setDeckError("");
     setDeckLoading(true);
     invalidatePendingActions();
@@ -1156,8 +1195,6 @@ export function ArenaClient() {
             : "tactical";
         const duelRule = isCategoryRival ? "category-rival" : "tactical";
         const duelKindPick = isTacticalRanked ? "RANKED_DUEL" : "FRIENDLY_DUEL";
-        const resultTotal = isCategoryRival ? 10 : 30;
-
         const land = (payload: TacticPayload) => {
           const id = payload.matchId || existingMatchId;
           if (id) setMatchId(id);
@@ -1215,7 +1252,7 @@ export function ArenaClient() {
             return;
           } else if (data.match?.status === "COMPLETED" || data.step === "done") {
             router.replace(
-              `/prototype/result?mode=${arenaMode}&matchId=${existingMatchId}&score=${data.score ?? 0}&total=${resultTotal}`,
+              `/prototype/result?mode=${arenaMode}&matchId=${existingMatchId}`,
             );
             return;
           } else if (data.step === "wait" || data.waitingForOpponent || !data.canPlay) {
@@ -1516,8 +1553,8 @@ export function ArenaClient() {
   }
 
   function finish(
-    finalScore: number,
-    finalCorrect: number,
+    _finalScore: number,
+    _finalCorrect: number,
     opts?: {
       waitingForOpponent?: boolean;
       matchId?: string | null;
@@ -1536,55 +1573,24 @@ export function ArenaClient() {
       router.push(`/prototype/waiting?matchId=${opts.matchId}`);
       return;
     }
-    const qs = new URLSearchParams({
-      mode,
-      score: String(finalScore),
-      correct: String(finalCorrect),
-      total: String(
-        isHigher
-          ? Math.max(1, answers.length + 1, finalCorrect)
-          : isTactical
-          ? 30
-          : isCategoryRival
-            ? 10
-            : isVision
-              ? Math.max(finalCorrect, answers.length, index + 1)
-              : deck.length || totalQ || Q_COUNT,
-      ),
-    });
-    if (typeof opts?.best === "number") qs.set("best", String(opts.best));
-    if (opts?.newRecord) qs.set("newRecord", "1");
+    const qs = new URLSearchParams({ mode });
     if (opts?.matchId) qs.set("matchId", opts.matchId);
-    if (typeof opts?.eloBefore === "number") qs.set("eloBefore", String(opts.eloBefore));
-    if (typeof opts?.eloDelta === "number") qs.set("eloDelta", String(opts.eloDelta));
-    if (typeof opts?.eloAfter === "number") qs.set("eloAfter", String(opts.eloAfter));
-    // Pass exact granted loot so Result matches the header (record bonus included).
-    if (opts?.rewards && typeof opts.rewards === "object") {
+    // Keep granted loot in session storage; the result page reads the finished match.
+    if (opts?.rewards && typeof opts.rewards === "object" && opts.matchId) {
       const r = opts.rewards;
-      if (typeof r.xp === "number") qs.set("rxp", String(r.xp));
-      if (typeof r.coin === "number") qs.set("rcoin", String(r.coin));
-      if (typeof r.money === "number") qs.set("rmoney", String(r.money));
-      if (typeof r.fan === "number") qs.set("rfan", String(r.fan));
-      if (opts.matchId) {
-        try {
-          sessionStorage.setItem(
-            `footballica:soloRewards:${opts.matchId}`,
-            JSON.stringify({
-              xp: Number(r.xp) || 0,
-              coin: Number(r.coin) || 0,
-              money: Number(r.money) || 0,
-              fan: Number(r.fan) || 0,
-            }),
-          );
-        } catch {
-          /* ignore */
-        }
+      try {
+        sessionStorage.setItem(
+          `footballica:soloRewards:${opts.matchId}`,
+          JSON.stringify({
+            xp: Number(r.xp) || 0,
+            coin: Number(r.coin) || 0,
+            money: Number(r.money) || 0,
+            fan: Number(r.fan) || 0,
+          }),
+        );
+      } catch {
+        /* ignore */
       }
-    }
-    if (clubPath) {
-      qs.set("club", "1");
-      if (catParam) qs.set("cat", catParam);
-      if (clubTitleFa) qs.set("clubTitle", clubTitleFa);
     }
     router.push(`/prototype/result?${qs.toString()}`);
   }
@@ -3147,15 +3153,35 @@ export function ArenaClient() {
               </p>
             ) : null}
             {isDaily ? (
-              <button
-                type="button"
-                onClick={() => void startMatch()}
-                disabled={deckLoading}
-                className="game-btn-gold home-cta-pulse inline-flex min-h-13 w-full items-center justify-center gap-2 text-base disabled:opacity-60"
-              >
-                <PlayIcon />
-                {deckLoading ? "در حال بارگذاری…" : modeMeta.kickCta}
-              </button>
+              dailyGate.completed ? (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="game-btn-gold inline-flex min-h-13 w-full items-center justify-center gap-2 text-base opacity-60"
+                  >
+                    چالش امروز انجام شد
+                  </button>
+                  {dailyGate.matchId ? (
+                    <Link
+                      href={`/prototype/result?mode=daily&matchId=${dailyGate.matchId}`}
+                      className="inline-flex min-h-11 w-full items-center justify-center text-[12px] font-black text-coin"
+                    >
+                      دیدن نتیجهٔ امروز
+                    </Link>
+                  ) : null}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void startMatch()}
+                  disabled={deckLoading || !dailyGate.ready}
+                  className="game-btn-gold home-cta-pulse inline-flex min-h-13 w-full items-center justify-center gap-2 text-base disabled:opacity-60"
+                >
+                  <PlayIcon />
+                  {deckLoading || !dailyGate.ready ? "در حال بارگذاری…" : modeMeta.kickCta}
+                </button>
+              )
             ) : (
               <EmeraldButton
                 onClick={() => void startMatch()}
