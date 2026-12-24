@@ -167,6 +167,7 @@ export function ArenaClient() {
   const meBest = livePlayer?.soloBestScore ?? 0;
   const meHigherBest = livePlayer?.higherBestStreak ?? 0;
   const [modeBest, setModeBest] = useState<number | null>(null);
+  const [catTitleFa, setCatTitleFa] = useState<string | null>(null);
   const answerInFlightRef = useRef(false);
   const actionGenRef = useRef(0);
   const isTactical = mode === "tactical" || mode === "tactical-ranked";
@@ -297,8 +298,8 @@ export function ArenaClient() {
         titleFa: "دوئل رتبه‌ای",
         accent: "text-rating border-rating/50 bg-rating/15",
         badge: "تأثیر روی رتبه",
-        kickCta: "سوت شروع · برو سؤال ۱",
-        exitNote: "خروج الان = بدون پاداش و بدون ثبت رتبه",
+        kickCta: existingMatchId ? "ادامه · از همان سؤال" : "سوت شروع · برو سؤال ۱",
+        exitNote: "خروج موقت · نوبت می‌ماند و از خانه ادامه می‌دهی",
       };
     }
     if (mode === "friendly") {
@@ -309,8 +310,8 @@ export function ArenaClient() {
         badge: wantPrivate
           ? "کد دعوت · بدون صف عمومی"
           : "بدون رتبه · حریف واقعی یا تمرینی",
-        kickCta: "سوت شروع · برو سؤال ۱",
-        exitNote: "خروج الان = دوئل ثبت نمی‌شود",
+        kickCta: existingMatchId ? "ادامه · از همان سؤال" : "سوت شروع · برو سؤال ۱",
+        exitNote: "خروج موقت · پیشرفت می‌ماند و از خانه ادامه می‌دهی",
       };
     }
     if (mode === "daily") {
@@ -463,8 +464,16 @@ export function ArenaClient() {
         exitNote: "تمرین · خروج بدون جریمه اقتصادی",
       };
     }
-    const catLabel = catParam ? ` · ${catParam}` : "";
-    const diffLabel = diffParam ? ` · ${diffParam}` : "";
+    const diffFa =
+      diffParam === "EASY"
+        ? "آسان"
+        : diffParam === "MEDIUM"
+          ? "متوسط"
+          : diffParam === "HARD"
+            ? "سخت"
+            : "";
+    const catLabel = catTitleFa ? ` · ${catTitleFa}` : catParam ? " · دسته" : "";
+    const diffLabel = diffFa ? ` · ${diffFa}` : "";
     if (clubPath) {
       const prize =
         clubBadge?.titleFa?.split("·").pop()?.trim() ||
@@ -485,7 +494,7 @@ export function ArenaClient() {
       titleFa: "سولو کلاسیک",
       accent: "text-primary border-primary/50 bg-primary/15",
       badge: `بانک آنلاین · رکورد${catLabel}${diffLabel}`,
-      kickCta: "سوت شروع · برو سؤال ۱",
+      kickCta: existingMatchId ? "ادامه · از همان سؤال" : "سوت شروع · برو سؤال ۱",
       exitNote: "خروج الان = بدون پاداش و بدون ثبت رکورد",
     };
   }, [
@@ -515,6 +524,8 @@ export function ArenaClient() {
     clubTitleFa,
     catParam,
     diffParam,
+    catTitleFa,
+    existingMatchId,
   ]);
 
   const [deck, setDeck] = useState<ArenaQuestion[]>([]);
@@ -687,6 +698,29 @@ export function ArenaClient() {
       setMaxLives(meta.lives);
     }
   }, [mode]);
+
+  useEffect(() => {
+    if (!catParam) {
+      setCatTitleFa(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/content/categories?market=IR&locale=fa&includeClubs=1");
+        const data = (await res.json()) as {
+          categories?: { slug: string; titleFa: string }[];
+        };
+        const title = data.categories?.find((c) => c.slug === catParam)?.titleFa ?? null;
+        if (!cancelled) setCatTitleFa(title);
+      } catch {
+        if (!cancelled) setCatTitleFa(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [catParam]);
 
   useEffect(() => {
     if (mode !== "ranked" && mode !== "friendly") {
@@ -2889,7 +2923,9 @@ export function ArenaClient() {
           ? [
               { k: "q", t: `${faNum(Q_COUNT)} سؤال`, s: `${faNum(secsPerQ)}ث هر کدام` },
               gridOn
-                ? { k: "grid", t: "دوز بعد از سؤال", s: "رتبه بعد از دوز" }
+                ? mode === "ranked"
+                  ? { k: "grid", t: "دوز بعد از سؤال", s: "رتبه بعد از دوز" }
+                  : { k: "grid", t: "دوز فقط با حریف واقعی", s: "بدون رتبه" }
                 : { k: "hide", t: "حریف مخفی", s: "تا سوت پایان" },
               { k: "pts", t: "درست +۱۰۰", s: "فوری برای تو" },
             ]
@@ -3060,7 +3096,9 @@ export function ArenaClient() {
                     ? modeMeta.badge
                     : isDuel
                       ? gridOn
-                        ? "جواب خودت فوری · بعد از سؤال‌ها دوز · رتبه بعد از دوز"
+                        ? mode === "ranked"
+                          ? "جواب خودت فوری · بعد از سؤال‌ها دوز · رتبه بعد از دوز"
+                          : "بدون رتبه · دوز فقط وقتی هر دو طرف انسان باشند"
                         : "جواب خودت فوری · امتیاز حریف مخفی"
                       : modeMeta.badge}
               </p>
@@ -3228,7 +3266,7 @@ export function ArenaClient() {
 
       {floatText ? (
         <div
-          className={`animate-float-score pointer-events-none absolute left-1/2 top-[28%] z-30 -translate-x-1/2 whitespace-nowrap text-3xl font-black ${
+          className={`animate-float-score pointer-events-none absolute left-1/2 top-[28%] z-30 w-[min(18rem,calc(100%-1.5rem))] -translate-x-1/2 text-center text-2xl font-black leading-tight ${
             floatText === "غلط" || floatText.startsWith("جان") || floatText.includes("شکست")
               ? "text-danger drop-shadow-[0_0_18px_rgba(237,139,145,0.75)]"
               : "text-primary drop-shadow-[0_0_18px_rgba(105,221,160,0.8)]"

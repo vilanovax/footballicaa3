@@ -517,7 +517,7 @@ export function WaitingClient() {
           <div className="flex items-center gap-1.5">
             <span className="arena-live-dot" aria-hidden />
             <span className="text-[10px] font-black text-rating">
-              {gridHandOpen ? "GRID LIVE" : "LOBBY LIVE"}
+              {gridHandOpen ? "جدول زنده" : "لابی زنده"}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -552,7 +552,7 @@ export function WaitingClient() {
           </h1>
           <p className="mt-1 text-[11px] font-bold text-secondary">
             {gridHandOpen
-              ? "دست TicTacToe همین مسابقه · برگرد به آرنا برای دیدن جدول"
+              ? "دست دوز همین مسابقه · برگرد به آرنا برای دیدن جدول"
               : state?.match?.isPrivate
                 ? "کد دعوت را برای دوستت بفرست"
                 : canFillBot

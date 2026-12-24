@@ -225,6 +225,17 @@ export function ResultClient() {
     (tactical && mode !== "tactical-ranked");
 
   useEffect(() => {
+    // A new match must not inherit the previous duel board, rewards, or club strip.
+    setBoard(null);
+    setDuel(null);
+    setResultError(null);
+    setMissionChips([]);
+    setServerRewards(null);
+    setClubUnlocks([]);
+    setClubLifetime(null);
+  }, [matchId]);
+
+  useEffect(() => {
     // Pull fresh wallet / soloBestScore after finishSoloMatch writes.
     void refreshLivePlayer();
   }, [refreshLivePlayer, matchId]);
@@ -303,9 +314,12 @@ export function ResultClient() {
       void (async () => {
         try {
           const res = await fetch(`/api/duel/${matchId}`);
-          if (!res.ok) return;
-          const data = (await res.json()) as DuelResultState;
-          if (data.ok) setDuel(data);
+          const data = (await res.json().catch(() => ({}))) as DuelResultState;
+          if (!res.ok || !data.ok) {
+            setDuel(null);
+            return;
+          }
+          setDuel(data);
         } catch {
           /* result numbers already come from /api/match/result */
         }
@@ -745,7 +759,11 @@ export function ResultClient() {
               ? "text-coin"
               : "text-primary";
 
-  const showDuelBoard = duelCompleted && typeof oppScore === "number";
+  const showDuelBoard =
+    board?.kind !== "SOLO" &&
+    Boolean(duel) &&
+    duelCompleted &&
+    typeof oppScore === "number";
   const stampClass = clubCleared
     ? "result-stamp result-stamp-win"
     : clubFailed

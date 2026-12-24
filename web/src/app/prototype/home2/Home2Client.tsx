@@ -1132,7 +1132,7 @@ function LobbyExtras({
           href="/prototype/rankings2"
           className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1.5 text-[12px] font-extrabold text-rating"
         >
-          <span>رتبه</span>
+          <span>امتیاز</span>
           <FaAmount value={faNum(rating)} />
           <span>{league}</span>
         </Link>
@@ -1770,9 +1770,9 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
   }, [refreshMissions]);
 
   useEffect(() => {
-    // Soft refresh after SSR paint; immediate fetch when no server data.
+    // Turn state must match the hub as soon as home opens.
+    void refreshMine();
     const id = window.setTimeout(() => {
-      void refreshMine();
       if (!initial.retention) void refreshRetention();
       if (!initial.daily) {
         void (async () => {
@@ -1787,7 +1787,16 @@ export default function Home2Client({ initial }: { initial: HomeBootstrap }) {
         })();
       }
     }, hasServerMine ? 12_000 : 0);
-    return () => window.clearTimeout(id);
+    const onFocus = () => {
+      void refreshMine();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
   }, [hasServerMine, initial.daily, initial.retention, refreshMine, refreshRetention]);
 
   async function postRetention(action: "checkin" | "comeback") {

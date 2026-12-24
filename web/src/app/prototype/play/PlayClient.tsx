@@ -76,7 +76,7 @@ const SPOTLIGHT_MODES: SpecialMode[] = [
   {
     href: "/prototype/arena?mode=penalty",
     title: "پنالتی",
-    blurb: "۵ ضربه · ۸۰ث",
+    blurb: "۵ ضربه · ۸ث هر شوت",
     tone: "play-spot-fan",
     icon: "scale",
   },
@@ -791,7 +791,7 @@ export default function PlayClient({ initial }: { initial: PlayBootstrap }) {
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch("/api/duel/mine");
+      const res = await fetch("/api/duel/mine", { cache: "no-store" });
       const data = (await res.json()) as MinePayload;
       if (res.status === 401) {
         router.push("/prototype/login");
@@ -812,13 +812,18 @@ export default function PlayClient({ initial }: { initial: PlayBootstrap }) {
   }, [router]);
 
   useEffect(() => {
-    // SSR already painted — soft refresh later; otherwise fetch immediately.
-    const delay = seeded ? 12_000 : 0;
-    const id = window.setTimeout(() => {
+    // SSR can be older than the last move. Refresh immediately and on return.
+    void refresh();
+    const onFocus = () => {
       void refresh();
-    }, delay);
-    return () => window.clearTimeout(id);
-  }, [refresh, seeded]);
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [refresh]);
 
   const yourTurns = (mine?.items ?? [])
     .filter((d) => d.yourTurn)

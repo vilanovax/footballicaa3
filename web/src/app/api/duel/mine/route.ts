@@ -14,7 +14,7 @@ export async function GET() {
     const data = await listMyDuels(user.id);
     return NextResponse.json(
       { ok: true, ...data },
-      { headers: { "Cache-Control": "private, max-age=5, stale-while-revalidate=15" } },
+      { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
     if (isDbUnreachable(error)) {

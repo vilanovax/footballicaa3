@@ -670,7 +670,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           </p>
         ) : hiddenFromPublic ? (
           <p className="mb-3 text-center text-[11px] font-bold text-secondary">
-            این حساب در جدول عمومی نیست
+            این حساب در جدول عمومی نیست. عدد خانه امتیاز لیگ است، نه جایگاه جدول.
           </p>
         ) : me && me.displayRank > 0 ? (
           <div className="mb-3 flex items-center justify-between gap-2">
