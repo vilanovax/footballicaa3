@@ -426,7 +426,10 @@ export function VaultPanel({
                       ارتقا → {nextTier.nameFa}
                     </div>
                     <p className="mt-0.5 text-[10px] font-bold leading-snug text-secondary">
-                      هزینه ارتقا از جیب کسر می‌شود
+                      هزینه {formatMoney(nextTier.upgradeCost)}
+                      {wallet < nextTier.upgradeCost
+                        ? ` · ${formatMoney(nextTier.upgradeCost - wallet)} کم داری`
+                        : " · موجودی کافی است"}
                     </p>
                   </div>
                   {!isFull && !canUpgrade ? (
@@ -456,7 +459,7 @@ export function VaultPanel({
                     <UpgradeMark />
                     {canUpgrade
                       ? `ارتقا به ${nextTier.nameFa}`
-                      : "هنوز برای ارتقا کافی نیست"}
+                      : `${formatMoney(Math.max(0, nextTier.upgradeCost - wallet))} تا ارتقا`}
                   </span>
                 </GoldButton>
               </div>

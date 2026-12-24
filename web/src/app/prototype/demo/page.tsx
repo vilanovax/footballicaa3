@@ -192,7 +192,7 @@ function DemoQuiz() {
           </h1>
 
           <div className="mt-4 flex flex-col gap-2">
-            {q?.options.map((opt) => {
+            {q?.options.map((opt, idx) => {
               const isPicked = picked === opt.key;
               const showCorrect = flash && flash.correctKey === opt.key;
               const showWrong = flash && isPicked && !flash.isCorrect;
@@ -209,7 +209,7 @@ function DemoQuiz() {
                   className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 text-start text-sm font-black text-text transition ${edge}`}
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-bg/80 text-[11px] text-primary">
-                    {opt.key === "A" ? "الف" : opt.key === "B" ? "ب" : opt.key === "C" ? "ج" : "د"}
+                    {["الف", "ب", "ج", "د"][idx] ?? "د"}
                   </span>
                   <span className="leading-snug">{opt.text}</span>
                 </button>

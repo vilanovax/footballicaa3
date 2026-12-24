@@ -1074,6 +1074,7 @@ export function ResultClient() {
                   />
                   <div className="mt-1 truncate text-[10px] font-bold text-secondary">
                     {opponent?.displayName ?? "حریف"}
+                    {duel?.match?.isBotMatch ? " · تمرینی" : ""}
                   </div>
                   <div className="result-duel-score mt-1 text-text">{faNum(oppScore)}</div>
                 </div>

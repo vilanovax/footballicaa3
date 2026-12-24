@@ -178,31 +178,35 @@ export async function finishSoloMatch(opts: {
   });
 
   let didComplete = false;
-  await prisma.$transaction(async (tx) => {
-    const marked = await tx.match.updateMany({
-      where: { id: match.id, status: "PLAYING" },
-      data: { status: "COMPLETED" },
-    });
-    if (marked.count === 0) return;
-    didComplete = true;
-
-    await tx.matchPlayer.update({
-      where: { id: player.id },
-      data: { finished: true },
-    });
-    await storeSeatRewards(tx, player.id, isPractice ? zeroRewards : rewards);
-    if (!isPractice) {
-      await tx.user.update({
-        where: { id: opts.userId },
-        data: {
-          xp: { increment: rewards.xp },
-          coin: { increment: rewards.coin },
-          money: { increment: rewards.money },
-          ...(rewards.fan > 0 ? { fan: { increment: rewards.fan } } : {}),
-        },
+  // Remote Postgres round-trips can exceed Prisma's 5s interactive default.
+  await prisma.$transaction(
+    async (tx) => {
+      const marked = await tx.match.updateMany({
+        where: { id: match.id, status: "PLAYING" },
+        data: { status: "COMPLETED" },
       });
-    }
-  });
+      if (marked.count === 0) return;
+      didComplete = true;
+
+      await tx.matchPlayer.update({
+        where: { id: player.id },
+        data: { finished: true },
+      });
+      await storeSeatRewards(tx, player.id, isPractice ? zeroRewards : rewards);
+      if (!isPractice) {
+        await tx.user.update({
+          where: { id: opts.userId },
+          data: {
+            xp: { increment: rewards.xp },
+            coin: { increment: rewards.coin },
+            money: { increment: rewards.money },
+            ...(rewards.fan > 0 ? { fan: { increment: rewards.fan } } : {}),
+          },
+        });
+      }
+    },
+    { maxWait: 15_000, timeout: 20_000 },
+  );
 
   // Lost the complete race — another request already finalized side-effects.
   if (!didComplete) {

@@ -307,7 +307,7 @@ export function ArenaClient() {
         accent: "text-coin border-coin/50 bg-coin/15",
         badge: wantPrivate
           ? "کد دعوت · بدون صف عمومی"
-          : "بدون رتبه · حریف آنلاین",
+          : "بدون رتبه · حریف واقعی یا تمرینی",
         kickCta: "سوت شروع · برو سؤال ۱",
         exitNote: "خروج الان = دوئل ثبت نمی‌شود",
       };
@@ -1019,6 +1019,9 @@ export function ArenaClient() {
           return;
         }
         setMatchId(data.matchId);
+        const resumeQs = new URLSearchParams(params.toString());
+        resumeQs.set("matchId", data.matchId);
+        router.replace(`/prototype/arena?${resumeQs.toString()}`);
         setDeck(data.questions);
         const secs = data.secondsPerQuestion ?? TIME_PER_Q;
         setSecondsPerQ(secs);

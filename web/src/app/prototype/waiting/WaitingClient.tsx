@@ -81,13 +81,14 @@ const SEARCH_GHOSTS = [
 ] as const;
 
 const SEARCH_STATUS = [
-  "اسکن آنلاین‌ها…",
-  "چک سطح هم‌تراز…",
-  "صندلی آزاد پیدا شد…",
+  "دنبال حریف…",
+  "اگر کسی نیامد، حریف تمرینی می‌آید",
+  "صندلی در حال پر شدن…",
   "در حال اتصال…",
-  "هم‌تیمی در صف…",
+  "حریف در صف…",
   "تقریباً آماده‌ست…",
 ] as const;
+const SHOW_SECOND_ACCOUNT = process.env.NODE_ENV !== "production";
 
 function SeatRadar({
   compact = false,
@@ -261,13 +262,13 @@ export function WaitingClient() {
   const etaLabel =
     typeof etaLocal === "number" && etaLocal > 0
       ? etaLocal > 30
-        ? "جستجو در سرورها…"
+        ? "اگر حریف واقعی نیاید، حریف تمرینی می‌نشیند"
         : etaLocal > 12
-          ? "چند بازیکن نزدیک‌اند…"
+          ? "هنوز منتظر حریف واقعی…"
           : "حریف در حال پیوستن…"
       : searching
         ? "در حال قفل صندلی…"
-        : "در صف آنلاین…";
+        : "در صف حریف…";
   const clock = useMemo(
     () => hoursLeftParts(state?.match?.deadlineAt, nowMs),
     [state?.match?.deadlineAt, nowMs],
@@ -560,7 +561,7 @@ export function WaitingClient() {
                       ? "در صف… اگر کسی نیامد حریف پیدا می‌شود"
                       : "حریف پیدا نشد؟ همین حالا جستجوی سریع بزن"
                     : botPending
-                      ? "سیستم بین بازیکن‌های آنلاین می‌گردد"
+                      ? "اگر حریف واقعی نیاید، یک حریف تمرینی می‌نشیند"
                       : "اگر حوصله‌ات سر رفت، جستجو را سریع‌تر کن"
                   : tacticalMatch
                     ? "برد راند = ۱ گل · مساوی = ۰"
@@ -617,7 +618,7 @@ export function WaitingClient() {
               )}
               <p className="waiting-ghost-name max-w-full truncate px-1 text-[11px] font-black text-text">
                 {opponentReady
-                  ? opponent!.displayName
+                  ? `${opponent!.displayName}${state?.match?.isBotMatch ? " · تمرینی" : ""}`
                   : isScanning
                     ? ghost.name
                     : "صندلی خالی"}
@@ -767,12 +768,12 @@ export function WaitingClient() {
               </p>
               <p className="mt-0.5 text-[10px] font-bold text-secondary">
                 {isRankedTactical
-                  ? "یک بازیکن آنلاین برای همین مچ پیدا می‌شود"
+                  ? "اگر حریف واقعی پیدا نشود، یک حریف تمرینی می‌آید"
                   : tacticalMatch
                     ? "حریف راند را جواب می‌دهد و نوبت انتخاب بعدی می‌آید"
                     : botPending
                       ? "اگر حوصله‌ات سر رفت، جستجو را سریع‌تر کن"
-                      : "سیستم بین بازیکن‌های آنلاین می‌گردد"}
+                      : "اگر حریف واقعی پیدا نشود، یک حریف تمرینی می‌نشیند"}
               </p>
             </div>
             <EmeraldButton
@@ -808,13 +809,15 @@ export function WaitingClient() {
           >
             لغو دوئل
           </button>
-          <button
-            type="button"
-            onClick={() => setShowJoin((v) => !v)}
-            className="text-[12px] font-bold text-primary"
-          >
-            {showJoin ? "بستن دعوت" : "اکانت دوم"}
-          </button>
+          {SHOW_SECOND_ACCOUNT ? (
+            <button
+              type="button"
+              onClick={() => setShowJoin((v) => !v)}
+              className="text-[12px] font-bold text-primary"
+            >
+              {showJoin ? "بستن دعوت" : "اکانت دوم"}
+            </button>
+          ) : null}
         </div>
 
         {showJoin ? (

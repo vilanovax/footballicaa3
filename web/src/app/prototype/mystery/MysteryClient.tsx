@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { faNum } from "@/lib/fa-num";
 import { InviteCodeTicket } from "@/components/prototype/InviteCodeTicket";
+import { useLivePlayer } from "@/components/prototype/LivePlayerContext";
 import { CoinIcon, MoneyIcon, XpIcon } from "@/components/prototype/CurrencyIcon";
 import type {
   ClientMysteryPuzzleView,
@@ -33,6 +34,7 @@ type FinishPayload = {
 
 export default function MysteryClient() {
   const router = useRouter();
+  const { refresh: refreshLivePlayer } = useLivePlayer();
   const search = useSearchParams();
   const resumeId = search.get("matchId");
   const wantDuel = search.get("duel") === "1";
@@ -56,6 +58,7 @@ export default function MysteryClient() {
   const [message, setMessage] = useState("");
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [searched, setSearched] = useState(false);
   const [selected, setSelected] = useState<SearchHit | null>(null);
   const [reveal, setReveal] = useState<MysteryRevealPayload | null>(null);
   const [finished, setFinished] = useState<FinishPayload | null>(null);
@@ -112,6 +115,7 @@ export default function MysteryClient() {
           return;
         }
         if (data.finished) {
+          void refreshLivePlayer();
           setFinished({
             totalScore: data.totalScore ?? 0,
             opponentScore: data.opponentScore ?? null,
@@ -301,6 +305,7 @@ export default function MysteryClient() {
     if (searchTimer.current) clearTimeout(searchTimer.current);
     if (query.trim().length < 2) {
       setHits([]);
+      setSearched(false);
       return;
     }
     searchTimer.current = setTimeout(() => {
@@ -313,7 +318,10 @@ export default function MysteryClient() {
             ok?: boolean;
             results?: SearchHit[];
           };
-          if (res.ok && data.ok) setHits(data.results ?? []);
+          if (res.ok && data.ok) {
+            setHits(data.results ?? []);
+            setSearched(true);
+          }
         } catch {
           /* ignore */
         }
@@ -452,6 +460,7 @@ export default function MysteryClient() {
         return;
       }
       if (data.matchDone) {
+        void refreshLivePlayer();
         setFinished({
           totalScore: data.totalScore ?? totalScore,
           solvedCount: data.solvedCount,
@@ -825,6 +834,9 @@ export default function MysteryClient() {
           className="mystery-input"
           disabled={busy || puzzle.status !== "ACTIVE"}
         />
+        {!selected && searched && query.trim().length >= 2 && hits.length === 0 ? (
+          <p className="mystery-penalty">نامی با این عبارت پیدا نشد.</p>
+        ) : null}
         {!selected && hits.length > 0 ? (
           <ul className="mystery-hits">
             {hits.map((h) => (

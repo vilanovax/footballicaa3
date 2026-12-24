@@ -166,9 +166,7 @@ function LoginForm() {
         return;
       }
       setOtpHint(
-        IS_DEV && typeof data.otpHint === "string" && data.otpHint
-          ? data.otpHint
-          : null,
+        typeof data.otpHint === "string" && data.otpHint ? data.otpHint : null,
       );
       setOtp("");
       setStep("otp");
@@ -431,7 +429,7 @@ function LoginForm() {
                 dir="ltr"
                 autoFocus
                 aria-describedby={
-                  IS_DEV && otpHint ? "login-otp-dev" : "login-otp-help"
+                  otpHint ? "login-otp-dev" : "login-otp-help"
                 }
               />
 
@@ -441,7 +439,7 @@ function LoginForm() {
                 </p>
               ) : null}
 
-              {IS_DEV && otpHint ? (
+              {otpHint ? (
                 <button
                   type="button"
                   id="login-otp-dev"
@@ -511,7 +509,15 @@ function LoginForm() {
       </div>
 
       <p className="login-foot">
-        با ادامه، قوانین استفاده و حریم خصوصی را می‌پذیری
+        با ادامه،{" "}
+        <Link href="/prototype/terms" className="underline decoration-primary/50 underline-offset-2">
+          قوانین استفاده
+        </Link>{" "}
+        و{" "}
+        <Link href="/prototype/privacy" className="underline decoration-primary/50 underline-offset-2">
+          حریم خصوصی
+        </Link>{" "}
+        را می‌پذیری
         {IS_DEV ? (
           <span className="sr-only" title={APP_VERSION}>
             {" "}

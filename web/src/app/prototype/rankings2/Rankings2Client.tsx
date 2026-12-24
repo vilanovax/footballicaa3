@@ -309,6 +309,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
     league: string;
     name: string;
     avatarKey?: string | null;
+    hiddenFromPublic?: boolean;
   } | null>(() =>
     initial.data?.me
       ? {
@@ -361,6 +362,7 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
           league: string;
           name: string;
           avatarKey?: string | null;
+          hiddenFromPublic?: boolean;
         } | null;
       };
       if (res.status === 401) {
@@ -446,8 +448,12 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
   const publicTopValue = podium[0] ? boardValue(podium[0], board) : null;
   /** Rank 1 with nobody above — either tied with the public podium or alone at the top. */
   const soleAtTop = Boolean(me && me.displayRank === 1 && gapToNext <= 0 && !above);
+  const hiddenFromPublic = Boolean(meMeta?.hiddenFromPublic);
   const uniqueLead = Boolean(
-    soleAtTop && (publicTopValue === null || meValue > publicTopValue),
+    !hiddenFromPublic &&
+      soleAtTop &&
+      publicTopValue !== null &&
+      meValue > publicTopValue,
   );
   const tiedAtTop = Boolean(
     soleAtTop && publicTopValue !== null && meValue === publicTopValue,
@@ -661,6 +667,10 @@ export default function Rankings2Client({ initial }: { initial: RankingsBootstra
         ) : me && tiedWithAbove ? (
           <p className="mb-3 text-center text-xs font-black text-primary">
             برابر با نفر بالاتر
+          </p>
+        ) : hiddenFromPublic ? (
+          <p className="mb-3 text-center text-[11px] font-bold text-secondary">
+            این حساب در جدول عمومی نیست
           </p>
         ) : me && me.displayRank > 0 ? (
           <div className="mb-3 flex items-center justify-between gap-2">

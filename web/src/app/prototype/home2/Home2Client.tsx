@@ -27,6 +27,7 @@ type HomeMission = {
   target: number;
   xp: number;
   coin: number;
+  money: number;
   done: boolean;
   claimed: boolean;
   period: "daily" | "weekly";
@@ -273,11 +274,19 @@ function FaAmount({ value }: { value: string }) {
   );
 }
 
-function RewardLine({ xp, coin }: { xp: number; coin: number }) {
+function RewardLine({
+  xp,
+  coin,
+  money = 0,
+}: {
+  xp: number;
+  coin: number;
+  money?: number;
+}) {
   return (
     <span
       className="inline-flex flex-wrap items-center gap-x-1.5"
-      aria-label={`${faNum(xp)} تجربه، ${faNum(coin)} سکه`}
+      aria-label={`${faNum(xp)} تجربه، ${faNum(coin)} سکه${money > 0 ? `، ${faNum(money)} پول` : ""}`}
     >
       <span className="reward-mark">
         <XpIcon />
@@ -287,6 +296,12 @@ function RewardLine({ xp, coin }: { xp: number; coin: number }) {
         <CoinIcon />
         <FaAmount value={faNum(coin)} />
       </span>
+      {money > 0 ? (
+        <span className="reward-mark">
+          <LootMark kind="money" />
+          <FaAmount value={faNum(money)} />
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -337,7 +352,7 @@ function ClaimRow({
           {error ? (
             <span className="text-danger">{error}</span>
           ) : (
-            <RewardLine xp={mission.xp} coin={mission.coin} />
+            <RewardLine xp={mission.xp} coin={mission.coin} money={mission.money} />
           )}
         </div>
       </div>
@@ -677,6 +692,7 @@ function RetentionStrip({
                 <RewardLine
                   xp={retention.checkInReward.xp}
                   coin={retention.checkInReward.coin}
+                  money={retention.checkInReward.money}
                 />
               </span>
             ) : (
@@ -1436,7 +1452,15 @@ function StarterHome({
         (m) => m.code === "starter_first_match" && m.claimed,
       ),
     },
+    ...starterMissions
+      .filter((m) => m.code !== "starter_first_match")
+      .map((m) => ({
+        id: m.code,
+        label: m.title,
+        done: m.claimed,
+      })),
   ];
+  const remainingStarter = starterMissions.filter((m) => !m.claimed);
   const doneCount = steps.filter((s) => s.done).length;
   const openStarter = starterMissions.filter((m) => !m.claimed).slice(0, 3);
   const firstMatchDone = steps.some((s) => s.id === "match" && s.done);
@@ -1468,7 +1492,9 @@ function StarterHome({
       </h2>
       <p className="relative z-10 mt-1 text-[12px] font-bold leading-relaxed text-secondary">
         {firstMatchDone
-          ? "مأموریت‌های شروع رو تموم کن تا خانهٔ کامل باز بشه."
+          ? remainingStarter.length > 0
+            ? `خانهٔ کامل بعد از دریافت همهٔ مأموریت‌های شروع باز می‌شود. مانده: ${remainingStarter.map((m) => m.title).join("، ")}.`
+            : "مأموریت‌های شروع دریافت شد."
           : "دانش فوتبالی‌ات رو بسنج و اولین پاداشت رو بگیر."}
       </p>
 

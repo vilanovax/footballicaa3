@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MissionsBootstrap } from "@/lib/player-bootstrap";
 import { faNum, NUM_FA_CLASS } from "@/lib/fa-num";
-import { CoinIcon, XpIcon } from "@/components/prototype/CurrencyIcon";
+import { CoinIcon, MoneyIcon, XpIcon } from "@/components/prototype/CurrencyIcon";
 import { formatPeriodResetRemaining } from "@/lib/mission-period";
 
 type MissionItem = {
@@ -186,11 +186,13 @@ function rewardLine(m: MissionItem) {
   return (
     <span
       className="inline-flex flex-wrap items-center gap-x-1.5"
-      aria-label={
-        m.coin > 0
-          ? `${faNum(m.xp)} تجربه، ${faNum(m.coin)} سکه`
-          : `${faNum(m.xp)} تجربه`
-      }
+      aria-label={[
+        `${faNum(m.xp)} تجربه`,
+        m.coin > 0 ? `${faNum(m.coin)} سکه` : "",
+        m.money > 0 ? `${faNum(m.money)} پول` : "",
+      ]
+        .filter(Boolean)
+        .join("، ")}
     >
       <span className="reward-mark">
         <XpIcon />
@@ -200,6 +202,12 @@ function rewardLine(m: MissionItem) {
         <span className="reward-mark">
           <CoinIcon />
           <FaAmount value={faNum(m.coin)} />
+        </span>
+      ) : null}
+      {m.money > 0 ? (
+        <span className="reward-mark">
+          <MoneyIcon />
+          <FaAmount value={faNum(m.money)} />
         </span>
       ) : null}
     </span>
@@ -268,9 +276,10 @@ function ClaimVault({
         (acc, m) => {
           acc.xp += m.xp;
           acc.coin += m.coin;
+          acc.money += m.money;
           return acc;
         },
-        { xp: 0, coin: 0 },
+        { xp: 0, coin: 0, money: 0 },
       ),
     [items],
   );
@@ -339,6 +348,12 @@ function ClaimVault({
                 <FaAmount value={faNum(totals.coin)} />
               </span>
             ) : null}
+            {totals.money > 0 ? (
+              <span className="reward-mark">
+                <MoneyIcon />
+                <FaAmount value={faNum(totals.money)} />
+              </span>
+            ) : null}
           </div>
         </div>
         <button
@@ -350,6 +365,9 @@ function ClaimVault({
           دریافت همه
         </button>
       </div>
+      <p className="px-3 pt-1.5 text-[10px] font-bold text-secondary">
+        جایزه‌های آمادهٔ شروع، روزانه و هفتگی با هم دریافت می‌شوند.
+      </p>
 
       <div className="px-3 py-1">
         {preview.map((m) => (
